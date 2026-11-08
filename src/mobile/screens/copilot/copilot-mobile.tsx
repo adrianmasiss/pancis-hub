@@ -12,7 +12,10 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { askAssistant } from "@/features/assistant/actions";
+import {
+  askAssistant,
+  recoverAssistantReply,
+} from "@/features/assistant/actions";
 import { FoodResearchResults } from "@/features/assistant/components/food-research-results";
 import { logMeal } from "@/features/nutrition/actions";
 import type {
@@ -35,6 +38,20 @@ const SUGERENCIAS = [
   "Buscá Choco QuQi y agregala a mi biblioteca",
 ];
 
+/**
+ * El telefono corta la conexion de una app en segundo plano, asi que al volver
+ * la respuesta puede no haber llegado aunque el servidor la termino. Se pide
+ * la guardada cada 3 s hasta 2 min (el limite de la accion es 120 s).
+ */
+async function esperarRespuesta(requestId: string) {
+  for (let intento = 0; intento < 40; intento++) {
+    const guardada = await recoverAssistantReply(requestId).catch(() => null);
+    if (guardada) return guardada;
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  return null;
+}
+
 /** Reduce la foto en el telefono: 1280 px de lado mayor, JPEG al 80 %. */
 async function reducirFoto(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
@@ -55,9 +72,12 @@ async function reducirFoto(file: File): Promise<string> {
 export function CopilotMobile({
   initialMessage,
   draft,
+  replyId,
   today,
 }: {
   initialMessage?: string;
+  /** Respuesta que se abre desde el aviso «Tu copiloto ya respondió». */
+  replyId?: string;
   /** Texto que queda escrito sin enviar (p. ej. desde un articulo). */
   draft?: string;
   today: string;
@@ -70,6 +90,8 @@ export function CopilotMobile({
   const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const sentInitial = useRef(false);
+  /** La pregunta en curso y si ya se pidio aviso por ella. */
+  const waiting = useRef<{ id: string; notify: boolean } | null>(null);
 
   const send = (text: string, deep = false) => {
     const photo = image;
@@ -82,6 +104,8 @@ export function CopilotMobile({
     ]);
     setMessage("");
     setImage(null);
+    const requestId = crypto.randomUUID();
+    waiting.current = { id: requestId, notify: false };
     startTransition(async () => {
       try {
         const result = await askAssistant({
@@ -89,6 +113,13 @@ export function CopilotMobile({
           conversationId: conversationId ?? undefined,
           image: photo ?? undefined,
           deep,
+          requestId,
+        }).catch(async (error: unknown) => {
+          // Se corto la conexion (casi siempre por salir de la app): la
+          // respuesta puede estar guardada aunque no haya llegado.
+          const guardada = await esperarRespuesta(requestId);
+          if (!guardada) throw error;
+          return guardada;
         });
         if ("error" in result) {
           toast.error(result.error);
@@ -104,9 +135,50 @@ export function CopilotMobile({
         setMessage(trimmed);
         setImage(photo);
         setEntries((e) => e.slice(0, -1));
+      } finally {
+        if (waiting.current?.id === requestId) waiting.current = null;
       }
     });
   };
+
+  /* Salir de la app con una pregunta en curso pide el aviso push. Va con
+     sendBeacon: es lo unico que el navegador manda mientras congela la
+     pagina. Una vez por pregunta. */
+  useEffect(() => {
+    const onHide = () => {
+      const current = waiting.current;
+      if (document.visibilityState !== "hidden" || !current || current.notify)
+        return;
+      current.notify = true;
+      navigator.sendBeacon?.(
+        "/api/copiloto/avisar",
+        new Blob([JSON.stringify({ requestId: current.id })], {
+          type: "application/json",
+        }),
+      );
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, []);
+
+  /* Al tocar el aviso: la pregunta y su respuesta, ya en la conversacion. */
+  useEffect(() => {
+    if (!replyId) return;
+    let active = true;
+    recoverAssistantReply(replyId)
+      .then((guardada) => {
+        if (!active || !guardada) return;
+        setConversationId(guardada.conversationId);
+        setEntries([
+          { role: "user", text: guardada.question },
+          { role: "assistant", reply: guardada.reply },
+        ]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [replyId]);
 
   /* Los accesos de otras pantallas («¿Qué como?», «Comer fuera») llegan con
      la pregunta redactada: se envia sola, una vez. */

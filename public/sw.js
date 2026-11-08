@@ -139,6 +139,8 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
+      // El copiloto manda una etiqueta por pregunta: un aviso por respuesta.
+      ...(data.tag ? { tag: data.tag } : {}),
       data: { url: data.url },
     }),
   );

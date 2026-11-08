@@ -427,6 +427,39 @@ export type Database = {
         }
         Relationships: []
       }
+      copilot_requests: {
+        Row: {
+          conversation_id: string | null
+          created_at: string
+          id: string
+          notified_at: string | null
+          notify: boolean
+          question: string | null
+          reply: Json | null
+          user_id: string
+        }
+        Insert: {
+          conversation_id?: string | null
+          created_at?: string
+          id: string
+          notified_at?: string | null
+          notify?: boolean
+          question?: string | null
+          reply?: Json | null
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          notified_at?: string | null
+          notify?: boolean
+          question?: string | null
+          reply?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_checkins: {
         Row: {
           created_at: string

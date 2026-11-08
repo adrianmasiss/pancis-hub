@@ -10,6 +10,10 @@ import {
   type GeminiTier,
 } from "@/lib/ai/google";
 import { routeAssistantQuestion } from "@/features/assistant/lib/routing";
+import {
+  completeCopilotRequest,
+  readCopilotRequest,
+} from "@/features/assistant/reply-notify";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
 import { detectRelevantFormulas } from "@/features/assistant/lib/grounding";
@@ -59,6 +63,8 @@ const askSchema = z.object({
   image: z.string().max(6_000_000).regex(IMAGE_DATA_URL).optional(),
   /** "Analizar a fondo": la misma pregunta, con el modelo fino. */
   deep: z.boolean().optional(),
+  /** Id que pone el telefono para avisar y recuperar si sale de la app. */
+  requestId: z.uuid().optional(),
 });
 
 const assistantReplySchema = z.object({
@@ -505,8 +511,11 @@ export async function askAssistant(
     ? await getRecentMessages(user.id, parsed.data.conversationId)
     : [];
 
-  const persist = (reply: AssistantReply, provider: "reglas" | "gemini") =>
-    saveConversationTurn({
+  const persist = async (
+    reply: AssistantReply,
+    provider: "reglas" | "gemini",
+  ) => {
+    const saved = await saveConversationTurn({
       userId: user.id,
       conversationId: parsed.data.conversationId,
       question: parsed.data.message,
@@ -516,6 +525,17 @@ export async function askAssistant(
       provider,
       sources,
     });
+    // Si la persona salio de la app, esto le avisa y le guarda la respuesta.
+    if (parsed.data.requestId)
+      await completeCopilotRequest({
+        requestId: parsed.data.requestId,
+        userId: user.id,
+        question: parsed.data.message,
+        reply,
+        conversationId: saved.conversationId,
+      });
+    return saved;
+  };
 
   /*
    * "Por que ese numero" NO pasa por el modelo, ni cuando hay clave.
@@ -769,6 +789,25 @@ async function buildAskPayload(userId: string, message: string) {
  * antes de llamar aqui. El dato es de salud: poder retirarlo es parte del trato,
  * no una opcion avanzada escondida.
  */
+/**
+ * La respuesta de una pregunta que el telefono dejo de esperar (la app paso a
+ * segundo plano y la conexion se corto) o que se abre desde el aviso.
+ */
+export async function recoverAssistantReply(requestId: unknown): Promise<{
+  question: string;
+  reply: AssistantReply;
+  conversationId: string | null;
+} | null> {
+  const id = z.uuid().safeParse(requestId);
+  if (!id.success) return null;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  return readCopilotRequest(id.data, user.id);
+}
+
 export async function forgetConversations(): Promise<
   { error: string } | { deleted: number }
 > {
