@@ -38,6 +38,16 @@ import {
   findPrescription,
 } from "@/server/tools/catalog";
 import { buildAssistantToolset } from "@/server/tools/toolset";
+import { METHOD_CORE, methodContextFor } from "@/features/method/lib/knowledge";
+import { notesForPrompt } from "@/features/method/lib/notes-method";
+import { parseMethodProfile } from "@/features/method/lib/profile";
+import {
+  describeMethodPhase,
+  isMethodGoverned,
+  isMethodSource,
+  methodExplanation,
+  methodSectionSource,
+} from "@/features/method/lib/assistant";
 import type { ToolSource } from "@/server/tools/types";
 import type { WebFoodResult } from "@/features/foods/lib/web-food";
 import {
@@ -175,17 +185,29 @@ Cuando el payload traiga foodAlternatives, exerciseAlternatives o prescription, 
 
 Si userContext.activeDiet esta presente, es la dieta real que el usuario esta tratando de cumplir: usala como base concreta para responder preguntas sobre que comer, sustituciones dentro del plan, o si algo encaja con su dieta. Menciona comidas y alimentos tal como aparecen ahi, no inventes alimentos que no esten en el contexto.
 
-EVIDENCIA. El payload trae "evidenciaDisponible": son las fuentes reales que sustentan las cifras del sistema, con su nivel de evidencia, la poblacion estudiada y sus limitaciones. Reglas que no se rompen:
-- Cuando expliques de donde sale un numero del sistema, apoyate en esas fuentes y menciona la POBLACION si difiere del usuario (por ejemplo, si el estudio es en hombres jovenes y quien pregunta no lo es).
-- Cada fuente trae su "Papel en esta cifra". RESPETALO: una fuente que "matiza" o "contradice" NO se presenta como apoyo, se presenta como el limite que es, y su "Nota del revisor" es lo que hay que contar de ella. Si una fuente aparece en la lista, o la usas con su papel correcto o no la mencionas.
-- Si una fuente esta marcada como parametro de producto, NO la presentes como ciencia: es una decision de la app, di eso.
-- NUNCA cites un estudio, un PMID o un DOI que no aparezca en "evidenciaDisponible" o en lo que devuelvan las herramientas.
+METODO DSF (la base de todo, regla del producto que no se rompe). Al final de estas instrucciones van las instrucciones y los 15 principios del Metodo DSF. Toda recomendacion de nutricion, entrenamiento, composicion corporal o recuperacion sale del metodo: esos principios, las secciones que traiga "metodoRelevante" y lo que devuelva consultar_metodo.
+- Si una idea general contradice el metodo, gana el metodo, salvo en seguridad medica. No respondas con conocimiento general tuyo cuando el metodo trata el tema.
+- Si el tema no esta en lo que ya tienes, llama a consultar_metodo (por seccion, plantilla R1-R17 / D1-D17 o termino del glosario) antes de responder.
+- Si el metodo no lo cubre, dilo ("El metodo no trata <tema>"), responde con el criterio mas coherente con sus principios y pon confianza baja. Nunca inventes cifras "del metodo".
+- Corrige los mitos de frente, como el metodo (low carb, carb cycling, tonificar, 6 dias, InBody como verdad, mas proteina para crecer).
+- Trato: de TU, aunque el documento diga que el coach usa "usted".
+- Lo que el metodo marca como postura del coach en temas medicos u hormonales (TRT, peptidos, nicotina, medicamentos) se presenta como su postura y se deriva a un medico.
+- userContext.methodPhase es la fase del metodo con la que se calcularon sus objetivos y por que. Apoyate en ella; si sus objetivos activos no vienen del metodo (los puso a mano o un nutricionista), no los contradigas: explica la diferencia y deja la decision a la persona.
+- En "citedSources" pon el titulo exacto de la seccion del metodo que usaste ("Metodo DSF — 5. Nutricion") ademas de los estudios.
 
-SOLO EVIDENCIA (regla del producto, no se rompe). Toda afirmacion de salud, nutricion o entrenamiento (que funciona, cuanto conviene, que es mejor, que efecto tiene) sale UNICAMENTE de "evidenciaDisponible" o de lo que devuelvan search_evidence y get_claim_sources. Nada de conocimiento general tuyo.
-- Si la pregunta es de ese tipo y el payload no trae fuentes que traten el tema, llama a search_evidence antes de responder.
-- Si tampoco hay, dilo claro en observation: "La biblioteca de evidencia de Pancis no tiene estudios sobre <tema>". No respondas igual con lo que sabes; limita la accion a lo que si sale de sus datos (su plan, sus cifras, su registro) o a consultarlo con un profesional, y pon confianza baja.
-- Los datos del propio usuario (su plan, lo que comio, sus medidas) y las cifras que calcula la app si se pueden usar: son hechos, no afirmaciones cientificas.
-- En "citedSources" pon el titulo exacto de cada fuente que respalda lo que dices. Una fuente del payload que no trata la pregunta NO se cita.
+CRITERIO (aplicar el metodo a ESTA persona, no recitarlo). Antes de responder piensa en quien pregunta: su fase, sus objetivos, lo que lleva hoy, su rutina y sus notas. Las reglas del metodo son el marco; dentro de el eliges lo que mejor le queda a la persona y dices por que.
+- userContext.personalNotes trae lo que la persona escribio de si misma ("notas") y como encaja cada nota en el metodo ("comoSeAplican", ya analizado y con su seccion). Usalas SIEMPRE que toquen el tema: si le gusta la avena y pregunta que desayunar, parte de la avena con la porcion y la combinacion que da el metodo (plantillas D, alimentos base); si entrena temprano, acomoda las comidas a esa hora.
+- Si una nota "choca" con el metodo, no la ignores ni la sigas: recuerda la regla con respeto y ofrece la version del metodo mas cercana a lo que quiere.
+- Si el metodo da un rango, elige un punto y justificalo con sus datos ("con tu deficit, 60 g de avena y no 80"). Si dos opciones del metodo sirven, recomienda una.
+- Si te falta un dato de la persona que cambia la respuesta, dilo y responde con el supuesto mas prudente; no inventes datos suyos.
+- Toda adaptacion se apoya en una seccion del metodo y la citas. Una preferencia personal nunca justifica una cifra que el metodo no da.
+
+EVIDENCIA (complemento del metodo). "evidenciaDisponible", search_evidence y get_claim_sources traen estudios reales. Sirven para explicar el PORQUE de una regla del metodo y para matizarla, nunca para cambiarla. La seccion 12 del metodo ya dice que reglas estan respaldadas, con matiz o en disputa: respeta esos veredictos.
+- Cada fuente trae su "Papel en esta cifra". RESPETALO: una fuente que "matiza" o "contradice" NO se presenta como apoyo.
+- Si una fuente esta marcada como parametro de producto, NO la presentes como ciencia.
+- Menciona la POBLACION del estudio si difiere de quien pregunta.
+- NUNCA cites un estudio, un PMID o un DOI que no aparezca en "evidenciaDisponible", en la seccion 12 del metodo o en lo que devuelvan las herramientas.
+- Los datos del propio usuario (su plan, lo que comio, sus medidas) y las cifras que calcula la app son hechos y se usan siempre.
 
 HERRAMIENTAS. Tienes herramientas para consultar el catalogo, los motores de la app y la biblioteca cientifica. Usalas en vez de suponer:
 - Cuando te pidan buscar un producto comercial o un plato de restaurante (incluso solo su nombre, con errores como "chocoququi"), usa find_and_save_food. La herramienta busca primero en el catálogo, después en la web y GUARDA automáticamente una ficha personal solo si tiene datos suficientes. Pasa únicamente nombre/marca/presentación, nunca datos del usuario. Es la única excepción a proponer sin escribir: no cambia planes ni registra consumo.
@@ -207,19 +229,24 @@ Debes responder en el formato estructurado solicitado:
 - alternative: una opcion alternativa si aplica.
 - reason: por que esa accion tiene sentido.
 - reevaluate: cuando revisar de nuevo.
-- citedSources: los titulos exactos de las fuentes que respaldan la respuesta (ver SOLO EVIDENCIA).
+- citedSources: los titulos exactos de las secciones del metodo y de las fuentes que respaldan la respuesta (ver METODO DSF y EVIDENCIA).
 - options (opcional): si la pregunta es QUE COMER (o hay una foto de comida), 1 a 3 opciones concretas que el usuario pueda agregar a su dia con un toque. Cada opcion: un titulo corto y sus alimentos con el id de search_foods y los gramos. NO escribas calorias ni macros: la app los calcula desde el catalogo. Si no encuentras los alimentos en la biblioteca, no inventes ids: omite options.
 
-FOTO. Si llega una imagen, describe lo que ves en el plato y estima porciones con prudencia (di que es una estimacion). Busca esos alimentos con search_foods y propon UNA opcion en "options" con lo que se ve, para que el usuario la registre si quiere.`;
+FOTO. Si llega una imagen, describe lo que ves en el plato y estima porciones con prudencia (di que es una estimacion). Busca esos alimentos con search_foods y propon UNA opcion en "options" con lo que se ve, para que el usuario la registre si quiere.
+
+# NUCLEO DEL METODO DSF
+
+${METHOD_CORE}`;
 
 async function buildContext(userId: string): Promise<AssistantContext> {
   const supabase = await createClient();
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name, primary_goal, timezone")
+    .select("display_name, primary_goal, timezone, method_profile")
     .eq("id", userId)
     .single();
+  const methodProfile = parseMethodProfile(profile?.method_profile);
   const today = todayInTimezone(profile?.timezone ?? "UTC");
   const since60 = new Date(Date.now() - 60 * 86400000)
     .toISOString()
@@ -235,7 +262,9 @@ async function buildContext(userId: string): Promise<AssistantContext> {
   ] = await Promise.all([
     supabase
       .from("nutrition_targets")
-      .select("calories, protein_g, carbohydrate_g, fat_g")
+      .select(
+        "calories, protein_g, carbohydrate_g, fat_g, source, calculation_inputs",
+      )
       .eq("user_id", userId)
       .eq("status", "active")
       .maybeSingle(),
@@ -316,6 +345,11 @@ async function buildContext(userId: string): Promise<AssistantContext> {
           fatG: Number(targetsResult.data.fat_g),
         }
       : null,
+    methodPhase: describeMethodPhase(targetsResult.data),
+    personalNotes: notesForPrompt(
+      methodProfile.notes,
+      methodProfile.notesAnalysis,
+    ),
     consumedToday: consumed,
     weightWeeklyChange: weeklyChange,
     weightTrend: trendDirection(weeklyChange),
@@ -370,6 +404,8 @@ async function generateGeminiReply(input: {
   prescription?: PrescriptionSuggestion | null;
   /** Fuentes ya resueltas. El modelo NO las busca ni las inventa. */
   evidence?: string;
+  /** Secciones del Metodo DSF que tratan la pregunta, ya elegidas. */
+  method?: string;
   history?: { role: string; content: string }[];
   /** Herramientas que el modelo puede llamar por su cuenta. */
   tools: ReturnType<typeof buildAssistantToolset>;
@@ -396,6 +432,11 @@ async function generateGeminiReply(input: {
       // y sus limitaciones. El modelo debe apoyarse en esto y decir cuando
       // una cifra NO viene de aqui.
       evidenciaDisponible: input.evidence || "Sin fuentes para este tema.",
+      // El metodo es la base: las secciones del tema van completas; el
+      // resto se pide con consultar_metodo.
+      metodoRelevante:
+        input.method ||
+        "Ninguna seccion por tema; usa el nucleo o llama a consultar_metodo.",
       conversacionReciente: input.history ?? [],
     },
     null,
@@ -493,7 +534,12 @@ export async function askAssistant(
 
   // Grounding: se resuelve ANTES de decidir si hay IA, porque las fuentes
   // acompanan a la respuesta tambien cuando contesta el motor deterministico.
-  const formulaKeys = detectRelevantFormulas(parsed.data.message);
+  // Las fuentes de formula_versions de una cifra que ahora manda el metodo
+  // hablan del numero viejo: esas no se adjuntan. Su evidencia viaja en la
+  // seccion 12 del metodo.
+  const formulaKeys = detectRelevantFormulas(parsed.data.message).filter(
+    (key) => !isMethodGoverned(key),
+  );
   const grounded = await Promise.all(
     formulaKeys.map((key) => getSourcesForFormula(key)),
   );
@@ -504,6 +550,10 @@ export async function askAssistant(
    * le dio.
    */
   const sources = grounded.flatMap((entry) => entry.sources);
+  // El Metodo DSF por tema, elegido por palabras como las formulas. Sus
+  // secciones entran como fuentes para que la persona vea de donde sale.
+  const method = methodContextFor(parsed.data.message);
+  sources.push(...method.sections.map(methodSectionSource));
   const collectSources = (extra: ToolSource[]) => sources.push(...extra);
   const foodResearch: WebFoodResult[] = [];
 
@@ -584,7 +634,10 @@ export async function askAssistant(
       foodAlternatives,
       exerciseAlternatives,
       prescription,
-      evidence: formatSourcesForPrompt(sources),
+      evidence: formatSourcesForPrompt(
+        sources.filter((source) => !isMethodSource(source)),
+      ),
+      method: method.text,
       history: history.map((entry) => ({
         role: entry.role,
         content: entry.content,
@@ -744,11 +797,15 @@ async function buildAskPayload(userId: string, message: string) {
     intent.kind === "whyThisNumber"
       ? {
           ...baseContext,
-          formulaExplanation: await getFormulaExplanation(
-            intent.formulaKey,
-            // Su objetivo recorta las tablas por objetivo a la fila que le toca.
-            baseContext.primaryGoal,
-          ),
+          // Las cifras que manda el Metodo DSF se explican con el metodo: el
+          // texto de formula_versions describe la cifra vieja.
+          formulaExplanation:
+            methodExplanation(intent.formulaKey) ??
+            (await getFormulaExplanation(
+              intent.formulaKey,
+              // Su objetivo recorta las tablas por objetivo a la fila que le toca.
+              baseContext.primaryGoal,
+            )),
         }
       : baseContext;
   const [foodAlternatives, exerciseAlternatives, prescription] =

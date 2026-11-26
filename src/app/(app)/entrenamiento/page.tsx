@@ -19,6 +19,7 @@ import { TrainingHistory } from "@/features/training/components/training-history
 import { Section } from "@/components/shared/section";
 import { CreatePlanDialog } from "@/features/training/components/create-plan-dialog";
 import { ImportRoutineDialog } from "@/features/training/components/import-routine-dialog";
+import { getSavedNotes } from "@/features/method/notes-analysis";
 import { GenerateRoutineDialog } from "@/features/training/components/generate-routine-dialog";
 import { PlanCard } from "@/features/training/components/plan-card";
 import { ExerciseLibrary } from "@/features/training/components/exercise-library";
@@ -117,6 +118,7 @@ export default async function TrainingPage({
   }
 
   const aiEnabled = hasGeminiApiKey();
+  const savedNotes = await getSavedNotes(supabase, user.id);
 
   const [overview, log, library] = await Promise.all([
     getTrainingOverview(user.id, { date: today, timezone }),
@@ -189,7 +191,10 @@ export default async function TrainingPage({
           title={t.plansSection}
           action={
             <span className="flex flex-wrap items-center gap-2">
-              <GenerateRoutineDialog aiEnabled={aiEnabled} />
+              <GenerateRoutineDialog
+                aiEnabled={aiEnabled}
+                savedNotes={savedNotes}
+              />
               <ImportRoutineDialog aiEnabled={aiEnabled} />
               <CreatePlanDialog />
             </span>

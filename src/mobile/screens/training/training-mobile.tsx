@@ -14,6 +14,7 @@ import { ActiveWorkout } from "./active-workout";
 import { Routines } from "./routines";
 import { ImportRoutine } from "./import-routine";
 import { AiQuestionnaire } from "./ai-questionnaire";
+import { getSavedNotes } from "@/features/method/notes-analysis";
 import { TrainingHistory } from "./history";
 import { ExerciseLibrary } from "./library";
 import { ExerciseDetail } from "./exercise-detail";
@@ -159,7 +160,13 @@ export async function TrainingMobile({
     return <ImportRoutine aiEnabled={aiEnabled} />;
   }
   if (vista === "rutinas" && params.paso === "ia") {
-    return <AiQuestionnaire aiEnabled={aiEnabled} />;
+    const supabase = await createClient();
+    return (
+      <AiQuestionnaire
+        aiEnabled={aiEnabled}
+        savedNotes={await getSavedNotes(supabase, userId)}
+      />
+    );
   }
 
   if (vista === "biblioteca" && params.ejercicio) {

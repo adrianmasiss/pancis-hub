@@ -15,6 +15,16 @@ import type { FormulaKey } from "@/features/assistant/lib/grounding";
 import type { ToolSource } from "@/server/tools/types";
 import { importWebFood } from "./import-web-food";
 import type { WebFoodResult } from "@/features/foods/lib/web-food";
+import {
+  METHOD_SECTION_IDS,
+  formatSection,
+  getMethodSection,
+  lookupGlossary,
+} from "@/features/method/lib/knowledge";
+import {
+  isMethodGoverned,
+  methodSectionSource,
+} from "@/features/method/lib/assistant";
 
 /**
  * Las herramientas que el modelo puede llamar.
@@ -356,11 +366,42 @@ export function buildAssistantToolset({
       },
     }),
 
+    consultar_metodo: tool({
+      description:
+        "Lee el Metodo DSF, la base de todas las recomendaciones. Pide una seccion por id (instrucciones, principios, glosario, fase, calculos, nutricion, vida-social, despues-deficit, entrenamiento, metricas, recuperacion, ejemplos, evidencia), una plantilla de rutina (R1-R17) o de comida (D1-D17), o el menu y la guia (menu-rutinas, reglas-comunes, menu-comidas, alimentos-base, equivalencias, guia-crear). O busca un termino en el glosario. Usala cuando el tema no venga ya en metodoRelevante.",
+      inputSchema: z.object({
+        seccion: z.enum(METHOD_SECTION_IDS).optional(),
+        termino: z.string().min(2).max(60).optional(),
+      }),
+      execute: async ({ seccion, termino }) => {
+        const section = seccion ? getMethodSection(seccion) : undefined;
+        if (section) onSources([methodSectionSource(section)]);
+        const glosario = termino ? lookupGlossary(termino) : [];
+        if (!section && glosario.length === 0)
+          return {
+            encontrado: false,
+            nota: "El metodo no trae eso. Pide otra seccion o dilo en la respuesta.",
+          };
+        return {
+          encontrado: true,
+          seccion: section ? formatSection(section) : null,
+          glosario,
+        };
+      },
+    }),
+
     get_claim_sources: tool({
       description:
         "Las fuentes que sostienen una constante del sistema, con su papel (sustenta, matiza o contradice) y la nota del revisor. Usala cuando expliques de donde sale un numero y no te hayan llegado ya sus fuentes.",
       inputSchema: z.object({
-        key: z.enum(FORMULA_KEYS),
+        // Las cifras que manda el metodo no se ofrecen: su registro habla
+        // del numero viejo. Su evidencia esta en la seccion «evidencia».
+        key: z.enum(
+          FORMULA_KEYS.filter((key) => !isMethodGoverned(key)) as [
+            FormulaKey,
+            ...FormulaKey[],
+          ],
+        ),
       }),
       execute: async ({ key }) => {
         const { sources, rationale, limitations } =

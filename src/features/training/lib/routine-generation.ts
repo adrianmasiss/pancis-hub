@@ -2,9 +2,11 @@
  * Rutinas generadas por IA: el cuestionario, los candidatos que se le ofrecen
  * y la validación de lo que devuelve. Todo puro, para probarlo sin la IA.
  *
- * La IA sólo puede elegir ejercicios de la lista que se le da (por su
- * referencia corta), y lo que devuelve se recorta a rangos con evidencia
- * antes de guardar: nunca se guarda un número inventado fuera de rango.
+ * La rutina parte de una plantilla del Método DSF (R1–R17) elegida por las
+ * respuestas, y la IA la adapta al catálogo y a la persona. Sólo puede elegir
+ * ejercicios de la lista que se le da (por su referencia corta), y lo que
+ * devuelve se recorta a los límites del método antes de guardar: nunca se
+ * guarda un número fuera de rango.
  */
 import { z } from "zod";
 import { GRUPOS_MUSCULARES } from "./library-groups";
@@ -52,8 +54,21 @@ export const EQUIPOS = [
 ] as const;
 
 export const questionnaireSchema = z.object({
-  goal: z.enum(["hipertrofia", "fuerza", "recomposicion", "resistencia"]),
-  daysPerWeek: z.number().int().min(3).max(6),
+  /**
+   * Ya no se pregunta: el Método DSF entrena igual (hipertrofia, cerca del
+   * fallo) en cualquier fase. Se conserva por compatibilidad con rutinas
+   * guardadas y clientes viejos.
+   */
+  goal: z
+    .enum(["hipertrofia", "fuerza", "recomposicion", "resistencia"])
+    .default("hipertrofia"),
+  /** El método no pasa de 4 días de pesas; 2 es la semana complicada. */
+  daysPerWeek: z.number().int().min(2).max(4),
+  sessionMinutes: z.number().int().min(30).max(90).default(60),
+  sport: z.enum(["ninguno", "cardio", "deporte", "correr"]).default("ninguno"),
+  lagging: z
+    .enum(["ninguno", "brazos", "torso_v", "pierna_gluteo"])
+    .default("ninguno"),
   level: z.enum(["principiante", "intermedio", "avanzado"]),
   equipment: z
     .array(
@@ -68,12 +83,100 @@ export const questionnaireSchema = z.object({
     )
     .max(6),
   limitations: z.string().trim().max(300).default(""),
+  /**
+   * «Notas para la IA» del último paso. Se guardan en el perfil (las usa
+   * también el copiloto); sin ellas se usan las ya guardadas.
+   */
+  notes: z.string().max(2000).optional(),
   emphasis: z
     .array(z.enum(GRUPOS_MUSCULARES.map((g) => g.id) as [string, ...string[]]))
     .max(4),
 });
 
 export type Questionnaire = z.infer<typeof questionnaireSchema>;
+/** Lo que manda la interfaz: los campos con valor por defecto son opcionales. */
+export type QuestionnaireInput = z.input<typeof questionnaireSchema>;
+
+/** Equipo del cuestionario que equivale a tener un gimnasio con máquinas. */
+const CON_MAQUINAS = new Set(["gimnasio", "maquinas"]);
+
+/**
+ * Qué plantilla del Método DSF toca, con la «Regla de elección» del documento
+ * de plantillas: con 3 días R1 (R9 si es principiante, R7 si hay poco tiempo,
+ * R15 sin máquinas); con 4 días R2, o R3–R5 si hay un grupo rezagado; con
+ * deporte R6 o R17; con 2 sesiones R16.
+ */
+export function pickMethodTemplate(
+  q: Pick<
+    Questionnaire,
+    | "daysPerWeek"
+    | "level"
+    | "equipment"
+    | "sessionMinutes"
+    | "sport"
+    | "lagging"
+  >,
+): { id: string; why: string } {
+  const sinMaquinas =
+    q.equipment.length > 0 && !q.equipment.some((e) => CON_MAQUINAS.has(e));
+  if (q.sport === "correr" && q.daysPerWeek <= 2)
+    return {
+      id: "R17",
+      why: "Corres: 2 días de pesas que complementan la carrera.",
+    };
+  if (q.daysPerWeek <= 2)
+    return {
+      id: "R16",
+      why: "Con 2 sesiones por semana, la rutina para mantener músculo con poco acceso al gimnasio.",
+    };
+  if (q.sport !== "ninguno" && q.daysPerWeek === 3)
+    return {
+      id: "R6",
+      why: "Combinas pesas con deporte o cardio: 3 días de pesas que dejan progresar en ambos.",
+    };
+  if (sinMaquinas)
+    return {
+      id: "R15",
+      why: "Sin máquinas: la versión solo con mancuernas.",
+    };
+  if (q.daysPerWeek === 3) {
+    if (q.level === "principiante")
+      return {
+        id: "R9",
+        why: "Primeros meses en el gimnasio: full body de 3 días con máquinas.",
+      };
+    if (q.sessionMinutes <= 45)
+      return { id: "R7", why: "Sesiones cortas: el express de 45 min." };
+    return {
+      id: "R1",
+      why: "3 días: el full body del protocolo del coach.",
+    };
+  }
+  if (q.lagging === "brazos")
+    return { id: "R3", why: "4 días con énfasis en brazos." };
+  if (q.lagging === "torso_v")
+    return { id: "R4", why: "4 días con énfasis en hombros y espalda." };
+  if (q.lagging === "pierna_gluteo")
+    return { id: "R5", why: "4 días con énfasis en pierna y glúteo." };
+  return {
+    id: "R2",
+    why: "4 días: upper/lower A/B, la base más versátil del método.",
+  };
+}
+
+/**
+ * Límites del Método DSF para lo que devuelve la IA: 2 series (máximo 3),
+ * 6–10 reps (5–8 en avanzados, nunca más de ~12), 0–2 RIR, descansos de 2–5
+ * min y 5–8 ejercicios por sesión.
+ */
+export const METHOD_LIMITS = {
+  sets: { min: 1, max: 3 },
+  repsMin: { min: 5, max: 10 },
+  repsMax: { max: 12 },
+  rir: { min: 0, max: 2 },
+  restSeconds: { min: 120, max: 300 },
+  exercisesPerDay: 8,
+} as const;
 
 export type GenerationCandidate = {
   id: string;
@@ -174,15 +277,26 @@ export function validateGenerated(
         const id = refs.get(e.ref.trim());
         if (!id || vistos.has(id)) return [];
         vistos.add(id);
-        const repsMin = clamp(e.repsMin, 3, 25);
+        const L = METHOD_LIMITS;
+        const repsMin = clamp(e.repsMin, L.repsMin.min, L.repsMin.max);
         return [
           {
             exerciseId: id,
-            sets: clamp(e.sets, 1, 6),
+            sets: clamp(e.sets, L.sets.min, L.sets.max),
             repsMin,
-            repsMax: Math.max(repsMin, clamp(e.repsMax, 3, 30)),
-            rir: Math.min(4, Math.max(0, Math.round(e.rir * 2) / 2)),
-            restSeconds: clamp(e.restSeconds, 60, 300),
+            repsMax: Math.max(
+              repsMin,
+              clamp(e.repsMax, repsMin, L.repsMax.max),
+            ),
+            rir: Math.min(
+              L.rir.max,
+              Math.max(L.rir.min, Math.round(e.rir * 2) / 2),
+            ),
+            restSeconds: clamp(
+              e.restSeconds,
+              L.restSeconds.min,
+              L.restSeconds.max,
+            ),
             // Las referencias («e127») son de la lista, no para el usuario.
             notes:
               e.notes
@@ -194,7 +308,7 @@ export function validateGenerated(
       });
       return {
         focus: day.focus.trim().slice(0, 80) || "Entrenamiento",
-        exercises: exercises.slice(0, 9),
+        exercises: exercises.slice(0, METHOD_LIMITS.exercisesPerDay),
       };
     })
     .filter((day) => day.exercises.length >= 3);

@@ -2,17 +2,20 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import { completeOnboarding } from "@/features/onboarding/actions";
+import { calculateAge } from "@/features/onboarding/lib/nutrition-targets";
 import {
-  calculateAge,
-  calculateInitialTargets,
-} from "@/features/onboarding/lib/nutrition-targets";
+  PHASE_LABELS,
+  calculateMethodTargets,
+} from "@/features/method/lib/targets";
 import { StepNavigation } from "@/features/onboarding/components/step-navigation";
 import {
   parseCommaList,
   type OnboardingData,
 } from "@/features/onboarding/schemas";
 import { messages } from "@/i18n/es-419";
+import { NOTES_MAX_LENGTH } from "@/features/method/lib/notes";
 
 const s = messages.onboarding.summary;
 const f = messages.onboarding.fields;
@@ -41,16 +44,23 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 export function ConfirmStep({ data, onBack }: ConfirmStepProps) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [notes, setNotes] = useState(data.notes ?? "");
 
   const targets = useMemo(
     () =>
-      calculateInitialTargets({
+      calculateMethodTargets({
         biologicalSex: data.biologicalSex,
         weightKg: data.weightKg,
         heightCm: data.heightCm,
         ageYears: calculateAge(new Date(`${data.birthDate}T00:00:00`)),
         activityLevel: data.activityLevel,
         primaryGoal: data.primaryGoal,
+        bodyFatPercentage: data.bodyFatPercentage ?? null,
+        mealsPerDay: data.mealsPerDay,
+        answers: {
+          justFinishedDeficit: data.justFinishedDeficit,
+          tracksMacros: data.tracksMacros,
+        },
       }),
     [data],
   );
@@ -65,7 +75,7 @@ export function ConfirmStep({ data, onBack }: ConfirmStepProps) {
     event.preventDefault();
     setServerError(null);
     startTransition(async () => {
-      const result = await completeOnboarding(data);
+      const result = await completeOnboarding({ ...data, notes });
       if (result && "error" in result) {
         setServerError(result.error);
       }
@@ -93,7 +103,18 @@ export function ConfirmStep({ data, onBack }: ConfirmStepProps) {
           doble caja que el sistema quita. `surface-raised` es justo el escalon
           de tono para un bloque dentro de otro. */}
       <div className="surface-raised p-4">
-        <h3 className="mb-3 text-[0.9375rem] font-semibold">{s.targets}</h3>
+        <h3 className="mb-1 text-[0.9375rem] font-semibold">{s.targets}</h3>
+        {/* La fase la decide el Método DSF; si corrige el objetivo elegido,
+            la persona tiene que ver por qué antes de confirmar. */}
+        <p className="mb-1 text-sm font-medium">
+          {PHASE_LABELS[targets.decision.phase]}
+        </p>
+        <p className="text-muted-foreground mb-3 text-xs text-balance">
+          {targets.decision.reason}
+          {targets.decision.notes.length > 0
+            ? ` ${targets.decision.notes.join(" ")}`
+            : null}
+        </p>
         <div>
           <dl className="space-y-2">
             <SummaryRow
@@ -103,7 +124,10 @@ export function ConfirmStep({ data, onBack }: ConfirmStepProps) {
             <SummaryRow label={s.protein} value={`${targets.proteinG} g`} />
             <SummaryRow label={s.carbs} value={`${targets.carbohydrateG} g`} />
             <SummaryRow label={s.fat} value={`${targets.fatG} g`} />
-            <SummaryRow label={s.fiber} value={`${targets.fiberG} g`} />
+            <SummaryRow
+              label={s.fiber}
+              value={`${targets.fiberRangeG.min}–${targets.fiberRangeG.max} g`}
+            />
             <SummaryRow label={s.water} value={`${targets.waterMl} ml`} />
           </dl>
           <Separator className="my-3" />
@@ -121,6 +145,27 @@ export function ConfirmStep({ data, onBack }: ConfirmStepProps) {
             {messages.onboarding.estimateNotice}
           </p>
         </div>
+      </div>
+
+      {/* Último paso: lo que la IA debe saber de ti. Se analiza contra el
+          método al terminar y se puede cambiar en Configuración. */}
+      <div className="space-y-1.5">
+        <label htmlFor="onboarding-notes" className="text-sm font-medium">
+          Notas para la IA{" "}
+          <span className="text-muted-foreground">(opcional)</span>
+        </label>
+        <p className="text-muted-foreground text-xs text-balance">
+          Tus gustos, horarios y lo que te acomoda. La IA los adapta al Método
+          DSF, nunca al revés.
+        </p>
+        <Textarea
+          id="onboarding-notes"
+          rows={3}
+          maxLength={NOTES_MAX_LENGTH}
+          placeholder="Ej.: me gusta desayunar avena, entreno a las 6 a. m., no como cerdo…"
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+        />
       </div>
 
       {serverError ? (

@@ -1,0 +1,72 @@
+/* «Notas para la IA»: el editor y cómo las aplica el método. */
+.notes-editor {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.notes-editor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.notes-insights {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes-insight {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--border);
+  min-width: 0;
+}
+.notes-insight-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.notes-insight-note {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.notes-insight-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.notes-insight-source {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+.notes-fit {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.notes-fit[data-fit="encaja"] {
+  background: color-mix(in oklch, var(--positive) 16%, transparent);
+  color: var(--positive);
+}
+.notes-fit[data-fit="con_ajuste"] {
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+.notes-fit[data-fit="choca"] {
+  background: color-mix(in oklch, var(--caution) 18%, transparent);
+  color: var(--caution);
+}

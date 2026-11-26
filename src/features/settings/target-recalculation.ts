@@ -13,10 +13,8 @@
  */
 
 import { createClient } from "@/lib/supabase/server";
-import { getNutritionFormulas } from "@/features/onboarding/formula-queries";
 import {
   calculateAge,
-  calculateInitialTargets,
   type ActivityLevel,
   type BiologicalSex,
   type PrimaryGoal,
@@ -29,6 +27,14 @@ import {
   type TargetInputsSnapshot,
   type TargetSnapshot,
 } from "@/features/onboarding/lib/target-drift";
+import {
+  calculateMethodTargets,
+  type PhaseDecision,
+} from "@/features/method/lib/targets";
+import {
+  parseMethodProfile,
+  phaseAnswers,
+} from "@/features/method/lib/profile";
 
 export type TargetRecalculation = {
   activeTargetId: string;
@@ -43,6 +49,8 @@ export type TargetRecalculation = {
   safetyFloorApplied: boolean;
   /** Zona horaria del perfil, para fechar el objetivo nuevo donde vive. */
   timezone: string;
+  /** Fase del Método DSF con la que se calculo la propuesta, y por que. */
+  decision: PhaseDecision;
 };
 
 /**
@@ -89,31 +97,42 @@ export async function getTargetRecalculation(
   try {
     const supabase = await createClient();
 
-    const [profileResult, weightResult, activeResult] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select(
-          "birth_date, biological_sex, height_cm, activity_level, primary_goal, timezone",
-        )
-        .eq("id", userId)
-        .maybeSingle(),
-      supabase
-        .from("body_measurements")
-        .select("measured_at, weight_kg")
-        .eq("user_id", userId)
-        .not("weight_kg", "is", null)
-        .order("measured_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("nutrition_targets")
-        .select(
-          "id, calories, protein_g, carbohydrate_g, fat_g, fiber_g, water_ml, source, calculation_inputs",
-        )
-        .eq("user_id", userId)
-        .eq("status", "active")
-        .maybeSingle(),
-    ]);
+    const [profileResult, weightResult, activeResult, fatResult] =
+      await Promise.all([
+        supabase
+          .from("profiles")
+          .select(
+            "birth_date, biological_sex, height_cm, activity_level, primary_goal, timezone, meals_per_day, method_profile",
+          )
+          .eq("id", userId)
+          .maybeSingle(),
+        supabase
+          .from("body_measurements")
+          .select("measured_at, weight_kg")
+          .eq("user_id", userId)
+          .not("weight_kg", "is", null)
+          .order("measured_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("nutrition_targets")
+          .select(
+            "id, calories, protein_g, carbohydrate_g, fat_g, fiber_g, water_ml, source, calculation_inputs",
+          )
+          .eq("user_id", userId)
+          .eq("status", "active")
+          .maybeSingle(),
+        // El % de grasa decide la fase del metodo. Puede venir de una medicion
+        // mas vieja que la del peso: se usa la ultima que lo tenga.
+        supabase
+          .from("body_measurements")
+          .select("body_fat_percentage")
+          .eq("user_id", userId)
+          .not("body_fat_percentage", "is", null)
+          .order("measured_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
 
     const profile = profileResult.data;
     const weight = weightResult.data;
@@ -139,18 +158,18 @@ export async function getTargetRecalculation(
       primaryGoal: profile.primary_goal,
     };
 
-    const formulas = await getNutritionFormulas();
-    const recalculated = calculateInitialTargets(
-      {
-        biologicalSex: profile.biological_sex as BiologicalSex,
-        weightKg: inputs.weightKg,
-        heightCm: inputs.heightCm,
-        ageYears: inputs.ageYears,
-        activityLevel: profile.activity_level as ActivityLevel,
-        primaryGoal: profile.primary_goal as PrimaryGoal,
-      },
-      formulas,
-    );
+    const bodyFat = fatResult.data?.body_fat_percentage;
+    const recalculated = calculateMethodTargets({
+      biologicalSex: profile.biological_sex as BiologicalSex,
+      weightKg: inputs.weightKg,
+      heightCm: inputs.heightCm,
+      ageYears: inputs.ageYears,
+      activityLevel: profile.activity_level as ActivityLevel,
+      primaryGoal: profile.primary_goal as PrimaryGoal,
+      bodyFatPercentage: bodyFat == null ? null : Number(bodyFat),
+      mealsPerDay: profile.meals_per_day,
+      answers: phaseAnswers(parseMethodProfile(profile.method_profile)),
+    });
 
     const proposed: TargetSnapshot = {
       calories: recalculated.calories,
@@ -187,6 +206,7 @@ export async function getTargetRecalculation(
       weightMeasuredAt: weight.measured_at,
       safetyFloorApplied: recalculated.safetyFloorApplied,
       timezone: profile.timezone ?? "UTC",
+      decision: recalculated.decision,
     };
   } catch (error) {
     console.error("[objetivos] no se pudo evaluar el recalculo", error);

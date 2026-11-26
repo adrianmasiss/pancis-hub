@@ -36,7 +36,11 @@ type GoalStepProps = {
 export function GoalStep({ defaultValues, onNext, onBack }: GoalStepProps) {
   const form = useForm<GoalInput>({
     resolver: zodResolver(goalSchema),
-    defaultValues: { primaryGoal: defaultValues.primaryGoal },
+    defaultValues: {
+      primaryGoal: defaultValues.primaryGoal,
+      justFinishedDeficit: defaultValues.justFinishedDeficit ?? false,
+      tracksMacros: defaultValues.tracksMacros ?? false,
+    },
   });
   const selected = useWatch({ control: form.control, name: "primaryGoal" });
   const error = form.formState.errors.primaryGoal?.message;
@@ -78,6 +82,28 @@ export function GoalStep({ defaultValues, onNext, onBack }: GoalStepProps) {
             </span>
           </label>
         ))}
+      </fieldset>
+      {/* Del Metodo DSF: cambian la fase que toca, no el objetivo. */}
+      <fieldset className="space-y-2">
+        <legend className="mb-1 text-sm font-medium">
+          Para ajustar tu fase
+        </legend>
+        <label className="flex cursor-pointer items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1 accent-current"
+            {...form.register("justFinishedDeficit")}
+          />
+          <span>Acabo de terminar un déficit (una dieta para bajar grasa)</span>
+        </label>
+        <label className="flex cursor-pointer items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1 accent-current"
+            {...form.register("tracksMacros")}
+          />
+          <span>Ya sé contar calorías y macros</span>
+        </label>
       </fieldset>
       {error ? (
         <p role="alert" className="text-destructive text-sm">

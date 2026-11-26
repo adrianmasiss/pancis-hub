@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  pickMethodTemplate,
   pickCandidates,
   questionnaireSchema,
   validateGenerated,
@@ -21,7 +22,7 @@ const c = (
 });
 
 describe("questionnaireSchema", () => {
-  it("sólo acepta de 3 a 6 días", () => {
+  it("sólo acepta de 2 a 4 días, como el método", () => {
     const base = {
       goal: "hipertrofia",
       level: "intermedio",
@@ -29,11 +30,14 @@ describe("questionnaireSchema", () => {
       emphasis: [],
     };
     expect(
-      questionnaireSchema.safeParse({ ...base, daysPerWeek: 2 }).success,
+      questionnaireSchema.safeParse({ ...base, daysPerWeek: 1 }).success,
     ).toBe(false);
     expect(
-      questionnaireSchema.safeParse({ ...base, daysPerWeek: 7 }).success,
+      questionnaireSchema.safeParse({ ...base, daysPerWeek: 5 }).success,
     ).toBe(false);
+    expect(
+      questionnaireSchema.safeParse({ ...base, daysPerWeek: 2 }).success,
+    ).toBe(true);
     expect(
       questionnaireSchema.safeParse({ ...base, daysPerWeek: 4 }).success,
     ).toBe(true);
@@ -79,7 +83,7 @@ describe("validateGenerated", () => {
     ...over,
   });
 
-  it("descarta ids inventados y repetidos, y recorta los números", () => {
+  it("descarta ids inventados y repetidos, y recorta a los límites del método", () => {
     const out = validateGenerated(
       {
         name: "Prueba",
@@ -102,15 +106,18 @@ describe("validateGenerated", () => {
       "id-2",
       "id-3",
     ]);
+    // 2 series (máximo 3) y descansos de al menos 2 min.
     expect(out?.days[0]?.exercises[0]).toMatchObject({
-      sets: 6,
-      restSeconds: 60,
+      sets: 3,
+      restSeconds: 120,
     });
+    // 6–10 reps; nunca más de ~12.
     expect(out?.days[0]?.exercises[1]).toMatchObject({
-      repsMin: 12,
-      repsMax: 12,
+      repsMin: 10,
+      repsMax: 10,
     });
-    expect(out?.days[0]?.exercises[2]?.rir).toBe(4);
+    // 0–2 RIR.
+    expect(out?.days[0]?.exercises[2]?.rir).toBe(2);
   });
 
   it("rechaza si no salen los días pedidos", () => {
@@ -120,5 +127,39 @@ describe("validateGenerated", () => {
       3,
     );
     expect(out).toBeNull();
+  });
+});
+
+describe("pickMethodTemplate", () => {
+  const base = {
+    daysPerWeek: 4,
+    level: "intermedio",
+    equipment: ["gimnasio"],
+    sessionMinutes: 60,
+    sport: "ninguno",
+    lagging: "ninguno",
+  } as const;
+  const pick = (over: Partial<Parameters<typeof pickMethodTemplate>[0]>) =>
+    pickMethodTemplate({
+      ...base,
+      ...over,
+      equipment: [...(over.equipment ?? base.equipment)],
+    }).id;
+
+  it("sigue la regla de elección del documento", () => {
+    expect(pick({})).toBe("R2");
+    expect(pick({ daysPerWeek: 3 })).toBe("R1");
+    expect(pick({ daysPerWeek: 3, level: "principiante" })).toBe("R9");
+    expect(pick({ daysPerWeek: 3, sessionMinutes: 45 })).toBe("R7");
+    expect(pick({ daysPerWeek: 3, equipment: ["mancuernas"] })).toBe("R15");
+    expect(pick({ daysPerWeek: 3, sport: "deporte" })).toBe("R6");
+    expect(pick({ daysPerWeek: 2 })).toBe("R16");
+    expect(pick({ daysPerWeek: 2, sport: "correr" })).toBe("R17");
+  });
+
+  it("un grupo rezagado con 4 días va a su rutina de énfasis", () => {
+    expect(pick({ lagging: "brazos" })).toBe("R3");
+    expect(pick({ lagging: "torso_v" })).toBe("R4");
+    expect(pick({ lagging: "pierna_gluteo" })).toBe("R5");
   });
 });

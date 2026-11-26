@@ -4,6 +4,7 @@
  * La UI y las acciones dependen solo de estos tipos: un proveedor real
  * de IA podra sustituir al deterministico sin tocar el resto.
  */
+import type { notesForPrompt } from "@/features/method/lib/notes-method";
 
 export type AssistantConfidence = "baja" | "media" | "alta";
 
@@ -66,6 +67,17 @@ export type AssistantContext = {
     proteinG: number;
     carbohydrateG: number;
     fatG: number;
+  } | null;
+  /**
+   * «Notas para la IA» de la persona y como las aplica el Metodo DSF (ver
+   * `method/lib/notes.ts`).
+   */
+  personalNotes?: ReturnType<typeof notesForPrompt>;
+  /** Fase del Metodo DSF con la que se calculo el objetivo activo. */
+  methodPhase?: {
+    phase: string;
+    fromMethod: boolean;
+    bodyFatPercentage: number | null;
   } | null;
   consumedToday: {
     calories: number;
