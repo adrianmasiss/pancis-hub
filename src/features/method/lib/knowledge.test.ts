@@ -1,0 +1,143 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { BASE_MD, PLANTILLAS_MD } from "../knowledge/content.generated";
+import {
+  METHOD_CORE,
+  METHOD_EXAMPLES,
+  METHOD_SECTION_IDS,
+  getMethodSection,
+  lookupGlossary,
+  methodContextFor,
+  pickMethodExamples,
+  selectMethodSections,
+} from "./knowledge";
+
+const dir = join(__dirname, "../knowledge");
+
+describe("documentos del método", () => {
+  it("el módulo generado coincide con los .md (correr `npm run metodo`)", () => {
+    expect(BASE_MD).toBe(readFileSync(join(dir, "base.md"), "utf8"));
+    expect(PLANTILLAS_MD).toBe(
+      readFileSync(join(dir, "plantillas.md"), "utf8"),
+    );
+  });
+
+  it("parte el documento principal por sus secciones numeradas", () => {
+    for (const id of [
+      "instrucciones",
+      "principios",
+      "glosario",
+      "fase",
+      "calculos",
+      "nutricion",
+      "entrenamiento",
+      "metricas",
+      "ejemplos",
+      "evidencia",
+    ])
+      expect(getMethodSection(id), id).toBeDefined();
+  });
+
+  it("cada rutina y cada plan de comida es una sección propia", () => {
+    for (let n = 1; n <= 17; n++) {
+      expect(getMethodSection(`R${n}`), `R${n}`).toBeDefined();
+      expect(getMethodSection(`D${n}`), `D${n}`).toBeDefined();
+    }
+    expect(getMethodSection("r1")?.title).toContain("Full body");
+    expect(getMethodSection("menu-rutinas")?.body).toContain(
+      "Regla de elección",
+    );
+    expect(getMethodSection("guia-crear")?.body).toContain("Lista de control");
+    expect(getMethodSection("equivalencias")?.body).toContain("escalar");
+  });
+
+  it("la lista de reels nunca se ofrece a la IA", () => {
+    expect(METHOD_SECTION_IDS).not.toContain("fuentes");
+  });
+
+  it("el núcleo lleva las instrucciones y los 15 principios, y es corto", () => {
+    expect(METHOD_CORE).toContain("Instrucciones para la IA");
+    expect(METHOD_CORE).toContain("Comer sano no es suficiente");
+    expect(METHOD_CORE).toContain("Sueño de 7–9 h");
+    // ~1.500 tokens: viaja en cada paso del bucle, tiene que ser barato.
+    expect(METHOD_CORE.length).toBeLessThan(8000);
+  });
+});
+
+describe("selectMethodSections", () => {
+  it("una pregunta de carb cycling trae nutrición", () => {
+    const ids = selectMethodSections(
+      "¿Hago carb cycling con carbos bajos el día de descanso?",
+    ).map((s) => s.id);
+    expect(ids).toContain("nutricion");
+  });
+
+  it("un estancamiento trae el protocolo de métricas", () => {
+    const ids = selectMethodSections(
+      "Llevo 10 días sin bajar, estoy estancado",
+    ).map((s) => s.id);
+    expect(ids).toContain("metricas");
+  });
+
+  it("una boda trae vida social", () => {
+    expect(
+      selectMethodSections("Tengo una boda el sábado y habrá alcohol").map(
+        (s) => s.id,
+      ),
+    ).toContain("vida-social");
+  });
+
+  it("«pan» no dispara con «pantorrilla»", () => {
+    const ids = selectMethodSections("ejercicios de pantorrilla").map(
+      (s) => s.id,
+    );
+    expect(ids).not.toContain("nutricion");
+  });
+
+  it("nunca pasa del tope de secciones", () => {
+    expect(
+      selectMethodSections(
+        "rutina de pierna, proteína, alcohol en la boda, sueño, estancado, reverse diet",
+      ).length,
+    ).toBeLessThanOrEqual(3);
+  });
+
+  it("un saludo no trae nada", () => {
+    expect(selectMethodSections("hola")).toEqual([]);
+  });
+});
+
+describe("respuestas modelo", () => {
+  it("se extraen todas las de la sección 11", () => {
+    expect(METHOD_EXAMPLES.length).toBeGreaterThanOrEqual(15);
+    expect(METHOD_EXAMPLES[0]?.answer.length).toBeGreaterThan(20);
+  });
+
+  it("elige la más parecida a la pregunta", () => {
+    const [first] = pickMethodExamples(
+      "¿Cuánto descanso entre series debo hacer?",
+    );
+    expect(first?.question).toContain("descanso");
+  });
+});
+
+describe("lookupGlossary", () => {
+  it("encuentra un término por su nombre, sin tildes", () => {
+    expect(lookupGlossary("deficit agresivo")[0]).toContain("8 semanas");
+  });
+
+  it("no devuelve nada con un término vacío", () => {
+    expect(lookupGlossary(" ")).toEqual([]);
+  });
+});
+
+describe("methodContextFor", () => {
+  it("junta secciones y ejemplos", () => {
+    const { text, sections } = methodContextFor(
+      "¿Cuánto descanso entre series hago en mi rutina?",
+    );
+    expect(sections.map((s) => s.id)).toContain("entrenamiento");
+    expect(text).toContain("Respuestas modelo");
+  });
+});

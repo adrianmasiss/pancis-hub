@@ -83,8 +83,13 @@ const WEEKLY_SET_RANGES = {
   avanzado: { min: 10, max: 20 },
 } as const;
 
-/** Por debajo de esto el estimulo directo es probablemente insuficiente. */
-const LOW_WEEKLY_SETS = WEEKLY_SET_RANGES.principiante.min;
+/**
+ * Por debajo de esto el estimulo directo es insuficiente. Es el minimo del
+ * Metodo DSF (la base de la app): 2 series, 2 veces por semana. Sus rutinas
+ * dejan muchos musculos en 4–6 series directas a proposito, cerca del fallo,
+ * y avisar "volumen bajo" ahi contradiria al metodo.
+ */
+const LOW_WEEKLY_SETS = 4;
 
 /**
  * Punto a partir del cual conviene MIRAR, no cortar. No es un techo: la
@@ -215,7 +220,7 @@ export function analyzeRoutine(days: RoutineDay[]): RoutineAnalysis {
       findings.push({
         priority: "opcional",
         title: `Volumen bajo en ${muscle}`,
-        detail: `Solo acumula ${sets} series semanales. Si es un musculo que quieres desarrollar, suele hacer falta algo mas de volumen; si es intencional, ignora este aviso.`,
+        detail: `Solo acumula ${sets} series semanales. El metodo pide al menos 2 series cerca del fallo, 2–3 veces por semana, para cada musculo que quieras desarrollar; si es intencional, ignora este aviso.`,
       });
     }
   }

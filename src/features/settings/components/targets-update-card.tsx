@@ -1,4 +1,5 @@
 "use client";
+import { PHASE_LABELS } from "@/features/method/lib/targets";
 import { useTransition } from "react";
 import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
@@ -115,8 +116,13 @@ export function TargetsUpdateCard({
   recalculation: TargetRecalculation;
 }) {
   const [pending, startTransition] = useTransition();
-  const { drift, inputChanges, weightMeasuredAt, safetyFloorApplied } =
-    recalculation;
+  const {
+    drift,
+    inputChanges,
+    weightMeasuredAt,
+    safetyFloorApplied,
+    decision,
+  } = recalculation;
 
   const onApply = () => {
     startTransition(async () => {
@@ -130,6 +136,16 @@ export function TargetsUpdateCard({
   return (
     <Section title={t.title} description={t.description}>
       <div className="flex flex-col gap-5">
+        {/* La propuesta sale del Método DSF: la fase y su motivo van primero,
+            porque explican el resto de las cifras. */}
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium">
+            {PHASE_LABELS[decision.phase]}
+          </p>
+          <p className="text-muted-foreground text-sm text-balance">
+            {[decision.reason, ...decision.notes].join(" ")}
+          </p>
+        </div>
         {inputChanges.length > 0 ? (
           <ul className="flex flex-col gap-1 text-sm">
             {inputChanges.map((change) => (

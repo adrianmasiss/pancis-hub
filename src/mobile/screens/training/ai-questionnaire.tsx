@@ -3,23 +3,39 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, ChevronLeft, Info, Pencil } from "lucide-react";
+import { Check, ChevronLeft, Info, Pencil, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { generateRoutine } from "@/features/training/generate-actions";
 import {
   EQUIPOS,
   NIVELES,
-  OBJETIVOS,
   type Questionnaire,
 } from "@/features/training/lib/routine-generation";
-import { GRUPOS_MUSCULARES } from "@/features/training/lib/library-groups";
+import { LAGGING, SPORTS } from "@/features/method/lib/profile";
+import {
+  NOTES_MAX_LENGTH,
+  cleanNotes,
+  type NotesAnalysis,
+} from "@/features/method/lib/notes";
+import { saveMethodNotes } from "@/features/method/notes-actions";
+import {
+  NOTES_PLACEHOLDER,
+  NotesInsights,
+} from "@/features/method/components/method-notes";
 import { goBack } from "@/mobile/ui/back-button";
 
-const SUB: Record<Questionnaire["goal"], string> = {
-  recomposicion: "Perder grasa y ganar músculo",
-  hipertrofia: "Más volumen e hipertrofia",
-  fuerza: "Pesos más altos, menos reps",
-  resistencia: "Más reps, menos descanso",
+const SPORT_SUB: Record<Questionnaire["sport"], string> = {
+  ninguno: "Solo gimnasio",
+  cardio: "Bici, caminadora, natación…",
+  deporte: "Fútbol, artes marciales, pádel…",
+  correr: "Preparas una carrera: 10K, medio maratón…",
+};
+
+const LAGGING_SUB: Record<Questionnaire["lagging"], string> = {
+  ninguno: "Rutina equilibrada",
+  brazos: "Bíceps y tríceps 4 veces por semana",
+  torso_v: "Deltoide medio y dorsal 3–4 veces",
+  pierna_gluteo: "Cuádriceps, isquios y glúteo 3 veces",
 };
 
 const NIVEL_SUB: Record<Questionnaire["level"], string> = {
@@ -28,7 +44,9 @@ const NIVEL_SUB: Record<Questionnaire["level"], string> = {
   avanzado: "Más de 3 años y técnica sólida",
 };
 
-const DIAS = ["3", "4", "5", "6"] as const;
+/** El Método DSF no pasa de 4 días de pesas; 2 es la semana complicada. */
+const DIAS = ["2", "3", "4"] as const;
+const MINUTOS = ["45", "60"] as const;
 
 const MOLESTIAS = [
   "Hombro",
@@ -41,14 +59,19 @@ const MOLESTIAS = [
 
 const PASOS = [
   {
-    id: "objetivo",
-    title: "¿Cuál es tu objetivo?",
-    help: "La rutina ajusta series, repeticiones y descansos a esto.",
+    id: "dias",
+    title: "¿Cuántos días de pesas por semana?",
+    help: "El método usa 3–4 días. Si te sobra tiempo, súmalo como cardio o deporte.",
   },
   {
-    id: "dias",
-    title: "¿Cuántos días por semana?",
-    help: "Los que de verdad puedes sostener, no los ideales.",
+    id: "minutos",
+    title: "¿Cuánto dura cada sesión?",
+    help: "Con 45 min se arma la versión express.",
+  },
+  {
+    id: "deporte",
+    title: "¿Haces algo además de pesas?",
+    help: "La rutina deja espacio para que progreses en ambos.",
   },
   {
     id: "nivel",
@@ -66,9 +89,14 @@ const PASOS = [
     help: "La IA evita los ejercicios que la carguen.",
   },
   {
-    id: "enfasis",
-    title: "¿Quieres darle énfasis a algo?",
-    help: "Hasta 4 grupos. Si no, queda equilibrada.",
+    id: "rezagado",
+    title: "¿Algún grupo va rezagado?",
+    help: "Se le da más días por semana, no más ejercicios el mismo día.",
+  },
+  {
+    id: "notas",
+    title: "¿Algo más que la IA deba saber?",
+    help: "Gustos, horarios, lo que te acomoda. La IA lo adapta al método, nunca al revés, y lo recuerda para el copiloto.",
   },
   {
     id: "resumen",
@@ -80,11 +108,19 @@ const PASOS = [
 type Paso = (typeof PASOS)[number]["id"];
 
 /**
- * Cuestionario para que la IA arme una rutina: una pregunta por pantalla, con
+ * Cuestionario para que la IA arme una rutina con el Método DSF: las respuestas
+ * eligen la plantilla (R1–R17) y la IA la adapta. Una pregunta por pantalla, con
  * barra de avance, «Atrás» arriba y «Siguiente» fijo abajo (apagado hasta
  * responder). El ultimo paso resume y avisa que la arma una IA.
  */
-export function AiQuestionnaire({ aiEnabled }: { aiEnabled: boolean }) {
+export function AiQuestionnaire({
+  aiEnabled,
+  savedNotes,
+}: {
+  aiEnabled: boolean;
+  /** Las «Notas para la IA» ya guardadas: el paso de notas parte de ellas. */
+  savedNotes: { notes: string; analysis: NotesAnalysis | null };
+}) {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
@@ -92,26 +128,32 @@ export function AiQuestionnaire({ aiEnabled }: { aiEnabled: boolean }) {
   const [dir, setDir] = useState(1);
   /* Si se llego a un paso desde el resumen, «Siguiente» vuelve al resumen. */
   const [desdeResumen, setDesdeResumen] = useState(false);
-  const [goal, setGoal] = useState<Questionnaire["goal"] | null>(null);
   const [days, setDays] = useState<string | null>(null);
+  const [minutes, setMinutes] = useState<string | null>(null);
+  const [sport, setSport] = useState<Questionnaire["sport"] | null>(null);
   const [level, setLevel] = useState<Questionnaire["level"] | null>(null);
   const [equipment, setEquipment] = useState<Questionnaire["equipment"]>([]);
   /* null = sin responder; [] = «Ninguna». */
   const [molestias, setMolestias] = useState<string[] | null>(null);
-  const [notes, setNotes] = useState("");
-  /* null = sin responder; [] = «Equilibrada». */
-  const [emphasis, setEmphasis] = useState<string[] | null>(null);
+  const [notes, setNotes] = useState(savedNotes.notes);
+  const [analysis, setAnalysis] = useState(savedNotes.analysis);
+  const [analyzing, startAnalyzing] = useTransition();
+  const analysisFresh =
+    analysis !== null && analysis.forNotes === cleanNotes(notes);
+  const [lagging, setLagging] = useState<Questionnaire["lagging"] | null>(null);
   const [pending, startTransition] = useTransition();
 
   const paso = PASOS[i]!;
   const resumen = PASOS.length - 1;
   const respondido: Record<Paso, boolean> = {
-    objetivo: goal !== null,
     dias: days !== null,
+    minutos: minutes !== null,
+    deporte: sport !== null,
     nivel: level !== null,
     equipo: equipment.length > 0,
     molestias: molestias !== null,
-    enfasis: emphasis !== null,
+    rezagado: lagging !== null,
+    notas: true,
     resumen: true,
   };
 
@@ -132,23 +174,20 @@ export function AiQuestionnaire({ aiEnabled }: { aiEnabled: boolean }) {
 
   const submit = () =>
     startTransition(async () => {
-      if (!goal || !days || !level) return;
-      const limitations = [
-        molestias?.length
-          ? `Molestias en: ${molestias.join(", ").toLowerCase()}.`
-          : "",
-        notes.trim(),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .slice(0, 300);
+      if (!days || !minutes || !sport || !lagging || !level) return;
+      const limitations = molestias?.length
+        ? `Molestias en: ${molestias.join(", ").toLowerCase()}.`
+        : "";
       const result = await generateRoutine({
-        goal,
         daysPerWeek: Number(days),
+        sessionMinutes: Number(minutes),
+        sport,
+        lagging,
         level,
         equipment,
         limitations,
-        emphasis: emphasis ?? [],
+        emphasis: [],
+        notes,
       });
       if ("error" in result) {
         toast.error(result.error);
@@ -162,12 +201,17 @@ export function AiQuestionnaire({ aiEnabled }: { aiEnabled: boolean }) {
     list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 
   const resumenFilas: { paso: Paso; label: string; value: string }[] = [
+    { paso: "dias", label: "Días de pesas", value: days ?? "—" },
     {
-      paso: "objetivo",
-      label: "Objetivo",
-      value: OBJETIVOS.find((o) => o.id === goal)?.label ?? "—",
+      paso: "minutos",
+      label: "Minutos por sesión",
+      value: minutes ? `${minutes} min` : "—",
     },
-    { paso: "dias", label: "Días por semana", value: days ?? "—" },
+    {
+      paso: "deporte",
+      label: "Además de pesas",
+      value: SPORTS.find((o) => o.id === sport)?.label ?? "—",
+    },
     {
       paso: "nivel",
       label: "Experiencia",
@@ -184,42 +228,22 @@ export function AiQuestionnaire({ aiEnabled }: { aiEnabled: boolean }) {
     {
       paso: "molestias",
       label: "Lesiones o molestias",
-      value: [
-        molestias?.length ? molestias.join(", ") : "Ninguna",
-        notes.trim(),
-      ]
-        .filter(Boolean)
-        .join(" · "),
+      value: molestias?.length ? molestias.join(", ") : "Ninguna",
     },
     {
-      paso: "enfasis",
-      label: "Énfasis",
-      value: emphasis?.length
-        ? GRUPOS_MUSCULARES.filter((g) => emphasis.includes(g.id))
-            .map((g) => g.label)
-            .join(", ")
-        : "Equilibrada",
+      paso: "rezagado",
+      label: "Grupo rezagado",
+      value: LAGGING.find((o) => o.id === lagging)?.label ?? "—",
+    },
+    {
+      paso: "notas",
+      label: "Notas para la IA",
+      value: cleanNotes(notes) || "Sin notas",
     },
   ];
 
   let cuerpo: React.ReactNode;
   switch (paso.id) {
-    case "objetivo":
-      cuerpo = (
-        <div className="m-stack" role="radiogroup" aria-label={paso.title}>
-          {OBJETIVOS.map((o) => (
-            <Opcion
-              key={o.id}
-              on={goal === o.id}
-              radio
-              onClick={() => setGoal(o.id)}
-              title={o.label}
-              sub={SUB[o.id]}
-            />
-          ))}
-        </div>
-      );
-      break;
     case "dias":
       cuerpo = (
         <div className="m-grid-2" role="radiogroup" aria-label={paso.title}>
@@ -235,6 +259,41 @@ export function AiQuestionnaire({ aiEnabled }: { aiEnabled: boolean }) {
               <span className="m-num">{d}</span>
               <span>días</span>
             </button>
+          ))}
+        </div>
+      );
+      break;
+    case "minutos":
+      cuerpo = (
+        <div className="m-grid-2" role="radiogroup" aria-label={paso.title}>
+          {MINUTOS.map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={minutes === m}
+              className="m-q-day m-press"
+              onClick={() => setMinutes(m)}
+            >
+              <span className="m-num">{m}</span>
+              <span>min</span>
+            </button>
+          ))}
+        </div>
+      );
+      break;
+    case "deporte":
+      cuerpo = (
+        <div className="m-stack" role="radiogroup" aria-label={paso.title}>
+          {SPORTS.map((o) => (
+            <Opcion
+              key={o.id}
+              on={sport === o.id}
+              radio
+              onClick={() => setSport(o.id)}
+              title={o.label}
+              sub={SPORT_SUB[o.id]}
+            />
           ))}
         </div>
       );
@@ -287,42 +346,65 @@ export function AiQuestionnaire({ aiEnabled }: { aiEnabled: boolean }) {
               />
             ))}
           </div>
-          <label className="m-field" style={{ marginTop: 6 }}>
-            <span>Algo más que deba saber (opcional)</span>
-            <textarea
-              className="m-input"
-              maxLength={200}
-              value={notes}
-              onChange={(ev) => setNotes(ev.target.value)}
-              placeholder="Ej.: entreno en casa los fines de semana"
-            />
-          </label>
         </div>
       );
       break;
-    case "enfasis":
+    case "rezagado":
+      cuerpo = (
+        <div className="m-stack" role="radiogroup" aria-label={paso.title}>
+          {LAGGING.map((o) => (
+            <Opcion
+              key={o.id}
+              on={lagging === o.id}
+              radio
+              onClick={() => setLagging(o.id)}
+              title={o.label}
+              sub={LAGGING_SUB[o.id]}
+            />
+          ))}
+        </div>
+      );
+      break;
+    case "notas":
       cuerpo = (
         <div className="m-stack">
-          <Opcion
-            on={emphasis !== null && emphasis.length === 0}
-            onClick={() => setEmphasis([])}
-            title="Equilibrada"
-            sub="Todo el cuerpo por igual"
-          />
-          <div className="m-grid-2">
-            {GRUPOS_MUSCULARES.map((g) => {
-              const on = emphasis?.includes(g.id) ?? false;
-              return (
-                <Opcion
-                  key={g.id}
-                  on={on}
-                  disabled={!on && (emphasis?.length ?? 0) >= 4}
-                  onClick={() => setEmphasis(toggle(emphasis ?? [], g.id))}
-                  title={g.label}
-                />
-              );
-            })}
-          </div>
+          <label className="m-field">
+            <span>Tus notas (opcional)</span>
+            <textarea
+              className="m-input"
+              rows={5}
+              maxLength={NOTES_MAX_LENGTH}
+              value={notes}
+              onChange={(ev) => setNotes(ev.target.value)}
+              placeholder={NOTES_PLACEHOLDER}
+            />
+          </label>
+          {aiEnabled && cleanNotes(notes) && !analysisFresh ? (
+            <button
+              type="button"
+              className="m-btn m-press"
+              disabled={analyzing}
+              aria-busy={analyzing}
+              onClick={() =>
+                startAnalyzing(async () => {
+                  const result = await saveMethodNotes(notes);
+                  if ("error" in result) {
+                    toast.error(result.error);
+                    return;
+                  }
+                  setAnalysis(result.analysis);
+                  if (!result.analysis)
+                    toast.error(
+                      "La IA no pudo analizarlas ahora. Las usará igual.",
+                    );
+                })
+              }
+            >
+              <Sparkles size={16} aria-hidden="true" />
+              {analyzing ? "Analizando…" : "Ver cómo lo aplica el método"}
+            </button>
+          ) : null}
+          {analysisFresh ? <NotesInsights analysis={analysis} /> : null}
         </div>
       );
       break;

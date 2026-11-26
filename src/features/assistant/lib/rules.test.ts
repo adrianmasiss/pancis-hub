@@ -227,14 +227,14 @@ describe('"por que ese numero" se responde sin IA', () => {
    * rango contesta otra pregunta: hay que decir su valor y que sale del punto
    * medio, que es como lo calcula `calculateTargets`.
    */
-  it("da el numero del usuario y de donde sale dentro del rango", () => {
+  it("da el numero del usuario y de donde sale con el metodo", () => {
     const reply = deterministicProvider.generateReply({
       context: {
         ...context,
         formulaExplanation: {
-          label: "Tu rango de proteina",
-          value: "1.8 a 2.2 g/kg de peso corporal",
-          rationale: "La necesidad cambia con el objetivo.",
+          label: "Proteína",
+          value: "1,6 g por kg de peso corporal",
+          rationale: "Es la regla del Método DSF.",
           limitations:
             "Las mujeres estan infrarrepresentadas en esta literatura.",
           isProductParameter: false,
@@ -244,7 +244,7 @@ describe('"por que ese numero" se responde sin IA', () => {
     });
 
     expect(reply.observation).toContain("126 g");
-    expect(reply.observation).toContain("punto medio");
+    expect(reply.observation).toContain("1,6 g por cada kg");
     expect(reply.confidence).toBe("alta");
     // Las limitaciones se dicen, no se guardan para el pie de pagina.
     expect(reply.alternative).toContain("infrarrepresentadas");

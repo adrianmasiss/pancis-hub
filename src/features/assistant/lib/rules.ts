@@ -282,14 +282,13 @@ export const deterministicProvider: AssistantProvider = {
           };
         }
         /*
-         * La pregunta es por SU numero, no por el rango. Contestar solo "1.8 a
-         * 2.2 g/kg" deja fuera lo que de verdad se pregunta: por que le toco
-         * ese valor y no otro del rango. El objetivo se calcula con el PUNTO
-         * MEDIO (`calculateTargets` en nutrition-targets.ts), asi que se dice.
+         * La pregunta es por SU numero, no por la regla. Con el Metodo DSF la
+         * proteina es 1,6 g por kg de peso (`calculateMethodTargets`), asi
+         * que se dice de donde sale la suya.
          */
         const yourNumber =
           intent.formulaKey === "protein_ranges" && context.targets
-            ? ` Tu objetivo son ${Math.round(context.targets.proteinG)} g al dia: el punto medio de ese rango sobre tu peso.`
+            ? ` Tu objetivo son ${Math.round(context.targets.proteinG)} g al dia: 1,6 g por cada kg de tu peso.`
             : "";
         return {
           observation: `${explanation.label}: ${explanation.value}.${yourNumber}`,

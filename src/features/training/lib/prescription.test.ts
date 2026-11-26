@@ -51,102 +51,86 @@ describe("isCompound", () => {
   });
 });
 
-describe("recommendPrescription", () => {
-  const base = { goal: "hipertrofia", experience: "intermedio" } as const;
+describe("recommendPrescription · Método DSF", () => {
+  const ctx = { goal: "hipertrofia", experience: "intermedio" } as const;
 
-  // El requisito 13 prohibe explicitamente repetir un esquema fijo.
-  it("no prescribe lo mismo a un compuesto que a un aislamiento", () => {
-    const pesado = recommendPrescription(sentadilla, base);
-    const ligero = recommendPrescription(curl, base);
-
-    expect(pesado.repsMax).toBeLessThan(ligero.repsMax);
-    expect(pesado.restSeconds).toBeGreaterThan(ligero.restSeconds);
+  it("2 series de 6–10 cerca del fallo", () => {
+    const p = recommendPrescription(sentadilla, ctx);
+    expect(p).toMatchObject({ sets: 2, repsMin: 6, repsMax: 10 });
+    expect(p.rir).toBeGreaterThanOrEqual(0);
+    expect(p.rir).toBeLessThanOrEqual(2);
   });
 
-  it("cambia el esquema segun el objetivo", () => {
-    const fuerza = recommendPrescription(sentadilla, {
-      ...base,
-      goal: "fuerza",
-    });
-    const resistencia = recommendPrescription(sentadilla, {
-      ...base,
-      goal: "resistencia",
-    });
-
-    expect(fuerza.repsMax).toBeLessThan(resistencia.repsMin);
-    expect(fuerza.restSeconds).toBeGreaterThan(resistencia.restSeconds);
+  it("descansa 3–5 min en compuestos y 2–3 min en aislados", () => {
+    const compuesto = recommendPrescription(sentadilla, ctx).restSeconds;
+    const aislado = recommendPrescription(curl, ctx).restSeconds;
+    expect(compuesto).toBeGreaterThanOrEqual(180);
+    expect(compuesto).toBeLessThanOrEqual(300);
+    expect(aislado).toBeGreaterThanOrEqual(120);
+    expect(aislado).toBeLessThanOrEqual(180);
   });
 
-  it("deja mas margen al fallo y menos series a un principiante", () => {
+  it("el objetivo no cambia el esquema", () => {
+    const base = recommendPrescription(sentadilla, ctx);
+    for (const goal of ["fuerza", "recomposicion", "resistencia"] as const) {
+      const p = recommendPrescription(sentadilla, { ...ctx, goal });
+      expect([p.sets, p.repsMin, p.repsMax, p.rir, p.restSeconds]).toEqual([
+        base.sets,
+        base.repsMin,
+        base.repsMax,
+        base.rir,
+        base.restSeconds,
+      ]);
+    }
+  });
+
+  it("brazos pesados: 5–10 reps", () => {
+    expect(recommendPrescription(curl, ctx)).toMatchObject({
+      repsMin: 5,
+      repsMax: 10,
+    });
+  });
+
+  it("avanzados en 5–8", () => {
+    expect(
+      recommendPrescription(sentadilla, { ...ctx, experience: "avanzado" }),
+    ).toMatchObject({ repsMin: 5, repsMax: 8 });
+  });
+
+  it("un principiante se queda a 2 del fallo y se le explica", () => {
     const novato = recommendPrescription(curl, {
-      ...base,
+      ...ctx,
       experience: "principiante",
     });
-    const avanzado = recommendPrescription(curl, {
-      ...base,
-      experience: "avanzado",
-    });
-
-    expect(novato.rir).toBeGreaterThan(avanzado.rir);
-    expect(novato.sets).toBeLessThanOrEqual(avanzado.sets);
-    expect(novato.reasons.some((r) => r.includes("tecnica"))).toBe(true);
+    expect(novato.rir).toBe(2);
+    expect(novato.reasons.some((r) => r.includes("técnica"))).toBe(true);
   });
 
-  it("recorta series cuando el ejercicio va al final de la sesion", () => {
-    const primero = recommendPrescription(curl, {
-      ...base,
-      positionInSession: 1,
-    });
-    const ultimo = recommendPrescription(curl, {
-      ...base,
-      positionInSession: 5,
-    });
-
-    expect(ultimo.sets).toBeLessThan(primero.sets);
-    expect(ultimo.reasons.some((r) => r.includes("posicion 5"))).toBe(true);
-  });
-
-  it("recorta volumen si el musculo ya acumula muchas series semanales", () => {
-    const normal = recommendPrescription(curl, {
-      ...base,
-      weeklySetsForMuscle: 8,
-    });
-    const saturado = recommendPrescription(curl, {
-      ...base,
-      weeklySetsForMuscle: 24,
-    });
-
-    expect(saturado.sets).toBeLessThan(normal.sets);
-    expect(saturado.reasons.some((r) => r.includes("24"))).toBe(true);
+  it("nunca baja de 2 min de descanso ni pasa de 2 RIR", () => {
+    for (const experience of [
+      "principiante",
+      "intermedio",
+      "avanzado",
+    ] as const)
+      for (const ejercicio of [sentadilla, curl]) {
+        const p = recommendPrescription(ejercicio, { ...ctx, experience });
+        expect(p.restSeconds).toBeGreaterThanOrEqual(120);
+        expect(p.rir).toBeLessThanOrEqual(2);
+      }
   });
 
   it("avisa que las series de un unilateral son por lado", () => {
     const zancadas = recommendPrescription(
-      { ...curl, isUnilateral: true },
-      base,
+      { ...sentadilla, isUnilateral: true },
+      ctx,
     );
     expect(zancadas.reasons.some((r) => r.includes("POR LADO"))).toBe(true);
   });
 
-  it("siempre explica de donde sale el esquema", () => {
-    const result = recommendPrescription(sentadilla, base);
-    expect(result.reasons.length).toBeGreaterThanOrEqual(2);
-    expect(result.progression).toContain("sube la carga");
-  });
-
-  it("mantiene los valores en rangos seguros", () => {
-    const extremo = recommendPrescription(
-      { ...sentadilla, technicalDemand: 10, systemicFatigue: 10 },
-      {
-        goal: "fuerza",
-        experience: "principiante",
-        positionInSession: 6,
-        weeklySetsForMuscle: 30,
-      },
-    );
-    expect(extremo.sets).toBeGreaterThanOrEqual(2);
-    expect(extremo.rir).toBeLessThanOrEqual(4);
-    expect(extremo.restSeconds).toBeLessThanOrEqual(300);
+  it("explica la doble progresión", () => {
+    const result = recommendPrescription(sentadilla, ctx);
+    expect(result.progression).toContain("Doble progresión");
+    expect(result.progression).toContain("10");
   });
 });
 
@@ -159,74 +143,5 @@ describe("formatPrescription", () => {
       }),
     );
     expect(text).toMatch(/^\d x \d+-\d+ · RIR \d · \d+s$/);
-  });
-});
-
-describe("BIO-003 · el fallo no importa igual para fuerza que para hipertrofia", () => {
-  const ctx = { experience: "intermedio" } as const;
-
-  /**
-   * Robinson 2024: relacion insignificante entre proximidad al fallo y
-   * ganancias de fuerza (los intervalos contienen el nulo), pero la
-   * hipertrofia si mejora al acercarse. Antes se prescribia casi lo mismo
-   * para ambos, que era justo al reves.
-   */
-  it("fuerza deja mas margen al fallo que hipertrofia", () => {
-    const fuerza = recommendPrescription(sentadilla, {
-      ...ctx,
-      goal: "fuerza",
-    });
-    const hipertrofia = recommendPrescription(sentadilla, {
-      ...ctx,
-      goal: "hipertrofia",
-    });
-
-    expect(fuerza.rir).toBeGreaterThan(hipertrofia.rir);
-  });
-
-  it("en aislados de hipertrofia se llega mas cerca del fallo", () => {
-    const aislado = recommendPrescription(curl, {
-      ...ctx,
-      goal: "hipertrofia",
-    });
-    const compuesto = recommendPrescription(sentadilla, {
-      ...ctx,
-      goal: "hipertrofia",
-    });
-
-    // Fallar en un aislado cuesta menos fatiga y menos riesgo.
-    expect(aislado.rir).toBeLessThanOrEqual(compuesto.rir);
-  });
-});
-
-describe("BIO-007 · suelo de descanso", () => {
-  const ctx = { experience: "intermedio" } as const;
-
-  it("ninguna prescripcion baja de 60 segundos", () => {
-    const objetivos = [
-      "fuerza",
-      "hipertrofia",
-      "recomposicion",
-      "resistencia",
-    ] as const;
-
-    for (const goal of objetivos) {
-      for (const ejercicio of [sentadilla, curl]) {
-        expect(
-          recommendPrescription(ejercicio, { ...ctx, goal }).restSeconds,
-        ).toBeGreaterThanOrEqual(60);
-      }
-    }
-  });
-
-  /**
-   * El objetivo "resistencia" acortaba el descanso a 60 y 75 s porque
-   * resistencia suena a poco descanso, no porque mejore nada. 07A ya advertia
-   * de no imponer descansos cortos por sensacion de intensidad.
-   */
-  it("resistencia ya no acorta el descanso por debajo de la referencia", () => {
-    expect(
-      recommendPrescription(curl, { ...ctx, goal: "resistencia" }).restSeconds,
-    ).toBeGreaterThanOrEqual(90);
   });
 });

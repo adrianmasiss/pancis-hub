@@ -1712,6 +1712,7 @@ export type Database = {
           id: string
           locale: string
           meals_per_day: number | null
+          method_profile: Json
           notification_prefs: Json
           onboarding_completed_at: string | null
           primary_goal: string | null
@@ -1743,6 +1744,7 @@ export type Database = {
           id: string
           locale?: string
           meals_per_day?: number | null
+          method_profile?: Json
           notification_prefs?: Json
           onboarding_completed_at?: string | null
           primary_goal?: string | null
@@ -1774,6 +1776,7 @@ export type Database = {
           id?: string
           locale?: string
           meals_per_day?: number | null
+          method_profile?: Json
           notification_prefs?: Json
           onboarding_completed_at?: string | null
           primary_goal?: string | null

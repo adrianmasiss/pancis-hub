@@ -1,14 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { todayInTimezone } from "@/lib/dates";
 import { messages } from "@/i18n/es-419";
-import {
-  calculateAge,
-  calculateInitialTargets,
-} from "@/features/onboarding/lib/nutrition-targets";
-import { getNutritionFormulas } from "@/features/onboarding/formula-queries";
+import { calculateAge } from "@/features/onboarding/lib/nutrition-targets";
+import { calculateMethodTargets } from "@/features/method/lib/targets";
+import { cleanNotes } from "@/features/method/lib/notes";
+import { saveNotesWithAnalysis } from "@/features/method/notes-analysis";
 import {
   onboardingSchema,
   parseCommaList,
@@ -35,20 +35,23 @@ export async function completeOnboarding(
   }
 
   const birthDate = new Date(`${data.birthDate}T00:00:00`);
-  // El valor que se GUARDA sale de formula_versions, con su fuente detras. La
-  // vista previa del cliente usa el respaldo, y si difieren manda este.
-  const formulas = await getNutritionFormulas();
-  const targets = calculateInitialTargets(
-    {
-      biologicalSex: data.biologicalSex,
-      weightKg: data.weightKg,
-      heightCm: data.heightCm,
-      ageYears: calculateAge(birthDate),
-      activityLevel: data.activityLevel,
-      primaryGoal: data.primaryGoal,
+  // Los objetivos salen del Método DSF (la base de la app): la fase la decide
+  // el % de grasa y las cifras son las del coach. Es el mismo calculo que la
+  // vista previa del cliente.
+  const targets = calculateMethodTargets({
+    biologicalSex: data.biologicalSex,
+    weightKg: data.weightKg,
+    heightCm: data.heightCm,
+    ageYears: calculateAge(birthDate),
+    activityLevel: data.activityLevel,
+    primaryGoal: data.primaryGoal,
+    bodyFatPercentage: data.bodyFatPercentage ?? null,
+    mealsPerDay: data.mealsPerDay,
+    answers: {
+      justFinishedDeficit: data.justFinishedDeficit,
+      tracksMacros: data.tracksMacros,
     },
-    formulas,
-  );
+  });
 
   const { error: profileError } = await supabase
     .from("profiles")
@@ -59,6 +62,10 @@ export async function completeOnboarding(
       height_cm: data.heightCm,
       timezone: data.timezone,
       unit_system: data.unitSystem,
+      // Se guarda lo que la persona quiere, aunque la fase del metodo lo
+      // corrija hoy (con 25 % de grasa no se hace volumen): cuando baje la
+      // grasa, la fase cambia sola hacia su objetivo. La fase vive en el
+      // objetivo nutricional (`calculation_inputs.phase`).
       primary_goal: data.primaryGoal,
       experience_level: data.experienceLevel,
       training_days_per_week: data.trainingDaysPerWeek,
@@ -69,6 +76,12 @@ export async function completeOnboarding(
       daily_steps: data.dailySteps ?? null,
       meals_per_day: data.mealsPerDay,
       usual_training_time: data.usualTrainingTime || null,
+      method_profile: {
+        justFinishedDeficit: data.justFinishedDeficit ?? false,
+        tracksMacros: data.tracksMacros ?? false,
+        phaseAnsweredAt: new Date().toISOString(),
+        notes: cleanNotes(data.notes ?? ""),
+      },
       onboarding_completed_at: new Date().toISOString(),
     })
     .eq("id", user.id);
@@ -149,6 +162,9 @@ export async function completeOnboarding(
         ageYears: calculateAge(birthDate),
         activityLevel: data.activityLevel,
         primaryGoal: data.primaryGoal,
+        bodyFatPercentage: data.bodyFatPercentage ?? null,
+        method: "dsf",
+        phase: targets.decision.phase,
       },
       source: "estimacion_inicial",
       status: "active",
@@ -156,6 +172,17 @@ export async function completeOnboarding(
 
   if (targetsError) {
     return { error: messages.onboarding.errors.saveFailed };
+  }
+
+  // Las notas ya quedaron guardadas; el análisis contra el método tarda unos
+  // segundos de IA, así que corre después de responder y no demora la entrada.
+  // Va al final para que la IA vea la fase y los objetivos recién calculados.
+  const notes = cleanNotes(data.notes ?? "");
+  if (notes) {
+    after(async () => {
+      const client = await createClient();
+      await saveNotesWithAnalysis(client, user.id, notes);
+    });
   }
 
   redirect("/");

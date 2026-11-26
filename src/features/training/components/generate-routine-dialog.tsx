@@ -20,13 +20,17 @@ import { GRUPOS_MUSCULARES } from "@/features/training/lib/library-groups";
 import {
   EQUIPOS,
   NIVELES,
-  OBJETIVOS,
   type Questionnaire,
 } from "@/features/training/lib/routine-generation";
+import { LAGGING, SPORTS } from "@/features/method/lib/profile";
+import type { NotesAnalysis } from "@/features/method/lib/notes";
+import { MethodNotesEditor } from "@/features/method/components/method-notes";
 import { AiNotice } from "./ai-notice";
 import "./generate-routine.css";
 
-const DIAS = ["3", "4", "5", "6"] as const;
+/** El Método DSF no pasa de 4 días de pesas; 2 es la semana complicada. */
+const DIAS = ["2", "3", "4"] as const;
+const MINUTOS = ["45", "60"] as const;
 
 /** Un grupo de pastillas que se encienden y apagan (selección múltiple). */
 function Chips<T extends string>({
@@ -72,22 +76,35 @@ function Chips<T extends string>({
 }
 
 /**
- * Cuestionario para que la IA arme una rutina: objetivo, días, nivel, equipo,
- * lesiones y músculos a enfatizar. Se puede usar aunque haya coach: la rutina
- * queda en «Creadas por IA» y no reemplaza a la activa.
+ * Cuestionario para que la IA arme una rutina con el Método DSF: días,
+ * minutos, nivel, deporte, equipo, lesiones y grupo rezagado deciden la
+ * plantilla (R1–R17) y la IA la adapta. Se puede usar aunque haya coach: la
+ * rutina queda en «Creadas por IA» y no reemplaza a la activa.
  */
-export function GenerateRoutineDialog({ aiEnabled }: { aiEnabled: boolean }) {
+export function GenerateRoutineDialog({
+  aiEnabled,
+  savedNotes,
+}: {
+  aiEnabled: boolean;
+  /** Las «Notas para la IA» ya guardadas: el último paso parte de ellas. */
+  savedNotes: { notes: string; analysis: NotesAnalysis | null };
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState<Questionnaire>({
     goal: "hipertrofia",
     daysPerWeek: 4,
+    sessionMinutes: 60,
+    sport: "ninguno",
+    lagging: "ninguno",
     level: "intermedio",
     equipment: ["gimnasio"],
     limitations: "",
     emphasis: [],
+    notes: savedNotes.notes,
   });
+  const [analysis, setAnalysis] = useState(savedNotes.analysis);
 
   const generate = () =>
     startTransition(async () => {
@@ -119,18 +136,27 @@ export function GenerateRoutineDialog({ aiEnabled }: { aiEnabled: boolean }) {
         </DialogHeader>
 
         <div className="generate-form">
-          <FormGroup title="Tu objetivo">
+          <FormGroup
+            title="Tu semana"
+            hint="El método usa 3–4 días de pesas; si te sobra tiempo, va a cardio o deporte"
+          >
             <ChoicePills
-              label="Qué buscas"
-              options={OBJETIVOS.map((o) => ({ value: o.id, label: o.label }))}
-              value={q.goal}
-              onChange={(goal) => setQ({ ...q, goal })}
-            />
-            <ChoicePills
-              label="Días por semana"
+              label="Días de pesas por semana"
               options={DIAS.map((d) => ({ value: d, label: `${d} días` }))}
               value={String(q.daysPerWeek) as (typeof DIAS)[number]}
               onChange={(d) => setQ({ ...q, daysPerWeek: Number(d) })}
+            />
+            <ChoicePills
+              label="Minutos por sesión"
+              options={MINUTOS.map((m) => ({ value: m, label: `${m} min` }))}
+              value={String(q.sessionMinutes) as (typeof MINUTOS)[number]}
+              onChange={(m) => setQ({ ...q, sessionMinutes: Number(m) })}
+            />
+            <ChoicePills
+              label="Además de pesas"
+              options={SPORTS.map((o) => ({ value: o.id, label: o.label }))}
+              value={q.sport}
+              onChange={(sport) => setQ({ ...q, sport })}
             />
             <ChoicePills
               label="Nivel"
@@ -165,6 +191,15 @@ export function GenerateRoutineDialog({ aiEnabled }: { aiEnabled: boolean }) {
             </div>
           </FormGroup>
 
+          <FormGroup title="¿Algún grupo rezagado?">
+            <ChoicePills
+              label="Grupo rezagado"
+              options={LAGGING.map((o) => ({ value: o.id, label: o.label }))}
+              value={q.lagging}
+              onChange={(lagging) => setQ({ ...q, lagging })}
+            />
+          </FormGroup>
+
           <FormGroup
             collapsible
             defaultOpen={false}
@@ -179,6 +214,25 @@ export function GenerateRoutineDialog({ aiEnabled }: { aiEnabled: boolean }) {
               value={q.emphasis}
               onChange={(emphasis) => setQ({ ...q, emphasis })}
               max={4}
+            />
+          </FormGroup>
+
+          {/* Último paso: lo que la IA debe saber de ti, con tus palabras. Se
+              analiza contra el método y se guarda para el copiloto. */}
+          <FormGroup
+            title="Notas para la IA"
+            hint="Opcional · gustos, horarios, lo que te acomoda"
+          >
+            <label htmlFor="generate-notes" className="sr-only">
+              Notas para la IA
+            </label>
+            <MethodNotesEditor
+              id="generate-notes"
+              notes={q.notes ?? ""}
+              onNotesChange={(notes) => setQ({ ...q, notes })}
+              analysis={analysis}
+              onAnalysis={setAnalysis}
+              aiEnabled={aiEnabled}
             />
           </FormGroup>
         </div>

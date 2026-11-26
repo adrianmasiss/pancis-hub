@@ -5,6 +5,9 @@ import { AvatarUpload } from "@/features/settings/components/avatar-upload";
 import { AccountCard } from "@/features/settings/components/account-card";
 import { UsernameCard } from "@/features/settings/components/username-card";
 import { AppearanceCard } from "@/features/settings/components/appearance-card";
+import { MethodNotesCard } from "@/features/method/components/method-notes";
+import { getSavedNotes } from "@/features/method/notes-analysis";
+import { hasGeminiApiKey } from "@/lib/ai/google";
 import { AssistantMemoryCard } from "@/features/settings/components/assistant-memory-card";
 import { GoalSettingsForm } from "@/features/settings/components/goal-settings-form";
 import { ProfileSettingsForm } from "@/features/settings/components/profile-settings-form";
@@ -79,13 +82,19 @@ export default async function SettingsPage({
     )
     .eq("id", user.id)
     .single();
-  const [avatarUrl, conversationCount, recalculation, foodsToReview] =
-    await Promise.all([
-      resolveAvatarUrl(supabase, profile?.avatar_storage_path ?? null),
-      countConversations(user.id),
-      getTargetRecalculation(user.id),
-      countFoodsToReview(),
-    ]);
+  const [
+    avatarUrl,
+    conversationCount,
+    recalculation,
+    foodsToReview,
+    savedNotes,
+  ] = await Promise.all([
+    resolveAvatarUrl(supabase, profile?.avatar_storage_path ?? null),
+    countConversations(user.id),
+    getTargetRecalculation(user.id),
+    countFoodsToReview(),
+    getSavedNotes(supabase, user.id),
+  ]);
 
   const tolerances = {
     caloriesPct: Number(
@@ -158,6 +167,12 @@ export default async function SettingsPage({
       {/* Junto a las tolerancias: las dos deciden que numero de nutricion
           vale para ti. Vivia como franja en la Biblioteca. */}
       <FoodSourcesCard count={foodsToReview} />
+      {/* Junto a la memoria del copiloto: las dos son lo que la IA sabe de ti. */}
+      <MethodNotesCard
+        initialNotes={savedNotes.notes}
+        initialAnalysis={savedNotes.analysis}
+        aiEnabled={hasGeminiApiKey()}
+      />
       <AssistantMemoryCard count={conversationCount} />
       <AppearanceCard />
       {/* Junto a la cuenta y no arriba con el perfil: el usuario no es como te

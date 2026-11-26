@@ -33,7 +33,8 @@ export async function applyRecalculatedTargets(): Promise<ApplyTargetsResult> {
   // objetivos ya coinciden con los datos de hoy.
   if (!recalculation) return { unchanged: true };
 
-  const { proposed, inputs, drift, activeTargetId, timezone } = recalculation;
+  const { proposed, inputs, drift, activeTargetId, timezone, decision } =
+    recalculation;
 
   const { error: archiveError } = await supabase
     .from("nutrition_targets")
@@ -55,7 +56,11 @@ export async function applyRecalculatedTargets(): Promise<ApplyTargetsResult> {
       fat_g: proposed.fatG,
       fiber_g: proposed.fiberG,
       water_ml: proposed.waterMl,
-      calculation_inputs: inputs,
+      calculation_inputs: {
+        ...inputs,
+        method: "dsf",
+        phase: decision.phase,
+      },
       source: "ajuste_recomendado",
       status: "active",
     })
@@ -97,6 +102,7 @@ export async function applyRecalculatedTargets(): Promise<ApplyTargetsResult> {
       peso_kg: inputs.weightKg,
       objetivo: inputs.primaryGoal,
       actividad: inputs.activityLevel,
+      fase_metodo: decision.phase,
     },
     reason: t.auditReason,
     origin: "usuario",

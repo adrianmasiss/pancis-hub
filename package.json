@@ -23,7 +23,8 @@
     "alimentos": "node --env-file=.env.local scripts/sembrar-alimentos.mjs",
     "traducir": "node --env-file=.env.local scripts/traducir-alimentos.mjs",
     "unidades": "node --env-file=.env.local scripts/unidades-alimentos.mjs",
-    "verificar": "node --env-file=.env.local scripts/verificar-nutricion.mjs"
+    "verificar": "node --env-file=.env.local scripts/verificar-nutricion.mjs",
+    "metodo": "node scripts/generar-metodo.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.18",
