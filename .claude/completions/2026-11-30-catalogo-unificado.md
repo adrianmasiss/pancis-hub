@@ -28,4 +28,4 @@ overhead). 4 sin instrucciones en la fuente (Navaja lateral, Swing a una mano,
 Cruz de hierro, Push press): no se inventaron.
 
 ## Pendiente
-Aplicar en prod 20261129000000-2 y 20261130000000-2 (en orden) y desplegar.
+Hecho: prod con 20261129000000-2 y 20261130000000-4 (000004 sube los 923 de ExerciseDB que prod nunca tuvo); main=faf54bd desplegado. Respaldo previo en ~/.pancis-hub/respaldos/.
