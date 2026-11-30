@@ -16,6 +16,9 @@ import { RecipeSteps } from "@/features/recipes/components/recipe-steps";
 import { getRecipeDetail } from "@/features/recipes/queries";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
+import { isPhone } from "@/lib/device";
+import { RecipeDetailMobile } from "@/mobile/screens/recipes/recipe-detail";
+import { RecipeFormMobile } from "@/mobile/screens/recipes/recipe-form";
 
 const t = messages.recipes;
 
@@ -23,8 +26,10 @@ export const metadata: Metadata = { title: t.title };
 
 export default async function RecipeDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ editar?: string }>;
 }) {
   const supabase = await createClient();
   const {
@@ -35,6 +40,13 @@ export default async function RecipeDetailPage({
   const { id } = await params;
   const recipe = await getRecipeDetail(user.id, id);
   if (!recipe) notFound();
+
+  // Telefono: ficha propia; «?editar» abre el formulario a pantalla completa.
+  if (await isPhone()) {
+    const { editar } = await searchParams;
+    if (editar && recipe.isOwn) return <RecipeFormMobile recipe={recipe} />;
+    return <RecipeDetailMobile recipe={recipe} />;
+  }
 
   return (
     <>

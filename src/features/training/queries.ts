@@ -1,5 +1,7 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { localDateOf, todayLocalISO, weekBoundsISO } from "@/lib/dates";
+import { condicionDeBusqueda, filtrarPorTexto } from "./lib/exercise-search";
 import { musculosDeBusqueda } from "./lib/library-groups";
 import {
   applyExerciseDaySwaps,
@@ -461,14 +463,13 @@ export async function getSessionDetail(
  * `date` decide que sustituciones del dia se aplican al plan activo. El plan
  * guardado nunca cambia: se lee tal cual y la excepcion se superpone.
  */
-export async function getTrainingOverview(
-  userId: string,
-  {
-    date = todayLocalISO(),
-    timezone = "America/Costa_Rica",
-  }: { date?: string; timezone?: string } = {},
-): Promise<TrainingOverview> {
-  const supabase = await createClient();
+const getTrainingOverviewCached = cache(
+  async (
+    userId: string,
+    date: string,
+    timezone: string,
+  ): Promise<TrainingOverview> => {
+    const supabase = await createClient();
   const since7 = new Date(Date.now() - 7 * 86400000).toISOString();
   /* La semana se decide en la zona del usuario. Se pide un día de margen
      antes del lunes (en UTC el lunes local puede empezar el domingo) y se
@@ -648,6 +649,16 @@ export async function getTrainingOverview(
     doneThisWeek,
     weekSessions,
   };
+});
+
+export async function getTrainingOverview(
+  userId: string,
+  {
+    date = todayLocalISO(),
+    timezone = "America/Costa_Rica",
+  }: { date?: string; timezone?: string } = {},
+): Promise<TrainingOverview> {
+  return getTrainingOverviewCached(userId, date, timezone);
 }
 
 /**
@@ -664,7 +675,7 @@ export async function getRoutineAnalysis(
   const { data } = await supabase
     .from("workout_plans")
     .select(
-      "id, workout_plan_days(day_index, name, workout_plan_exercises(position, sets, target_reps_min, target_reps_max, target_rir, exercise_catalog(name, primary_muscle, secondary_muscles, movement_pattern, systemic_fatigue)))",
+      "id, workout_plan_days(day_index, name, workout_plan_exercises(position, sets, target_reps_min, target_reps_max, target_rir, exercise_catalog(name, primary_muscle, secondary_muscles, movement_pattern, systemic_fatigue, dsf_function, dsf_secondary, dsf_profile)))",
     )
     .eq("id", planId)
     .eq("user_id", userId)
@@ -688,6 +699,9 @@ export async function getRoutineAnalysis(
           secondary_muscles: string[] | null;
           movement_pattern: string | null;
           systemic_fatigue: number | null;
+          dsf_function: string | null;
+          dsf_secondary: string[] | null;
+          dsf_profile: string | null;
         } | null;
       }[];
     }[];
@@ -712,6 +726,9 @@ export async function getRoutineAnalysis(
           rir:
             exercise.target_rir === null ? null : Number(exercise.target_rir),
           systemicFatigue: exercise.exercise_catalog!.systemic_fatigue,
+          dsfFunction: exercise.exercise_catalog!.dsf_function,
+          dsfSecondary: exercise.exercise_catalog!.dsf_secondary ?? [],
+          dsfProfile: exercise.exercise_catalog!.dsf_profile,
         })),
     }));
 
@@ -771,7 +788,7 @@ export async function getExerciseCatalog(filtros: CatalogoFiltros): Promise<{
     )
     .is("deleted_at", null);
 
-  if (filtros.query) consulta = consulta.ilike("name", `%${filtros.query}%`);
+  if (filtros.query) consulta = filtrarPorTexto(consulta, filtros.query);
   if (filtros.muscle) consulta = consulta.eq("primary_muscle", filtros.muscle);
   if (filtros.equipment) consulta = consulta.eq("equipment", filtros.equipment);
 
@@ -908,19 +925,21 @@ export async function getExerciseLibrary(
     .is("deleted_at", null);
   if (ids) consulta = consulta.in("id", ids);
   if (filtros.query) {
-    /* Por nombre o por musculo («gluteo» trae los que lo trabajan, como
-       principal o secundario). Comas y parentesis romperian el `or`. */
+    /* Por nombre, en español o inglés, o por musculo («gluteo» trae los que
+       lo trabajan, como principal o secundario). Comas y parentesis
+       romperian el `or`. */
     const texto = filtros.query.replace(/[,()"{}]/g, " ").trim();
     const musculos = musculosDeBusqueda(texto).map((m) => `"${m}"`);
+    const porNombre = condicionDeBusqueda(texto);
     consulta = musculos.length
       ? consulta.or(
           [
-            `name.ilike.%${texto}%`,
+            ...(porNombre ? [porNombre] : []),
             `primary_muscle.in.(${musculos.join(",")})`,
             `secondary_muscles.ov.{${musculos.join(",")}}`,
           ].join(","),
         )
-      : consulta.ilike("name", `%${texto}%`);
+      : filtrarPorTexto(consulta, texto);
   }
   if (filtros.muscles?.length)
     consulta = consulta.in("primary_muscle", [...filtros.muscles]);

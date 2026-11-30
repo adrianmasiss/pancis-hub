@@ -116,6 +116,49 @@ export type ProgressData = {
 const numberOrNull = (value: unknown): number | null =>
   value === null || value === undefined ? null : Number(value);
 
+const PHOTO_URL_TTL_MS = 8 * 60 * 1000;
+const MAX_PHOTO_CACHE = 500;
+const photoUrlCache = new Map<string, { url: string; expiresAt: number }>();
+
+async function resolveProgressPhotoUrls(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  paths: string[],
+): Promise<Map<string, string>> {
+  const now = Date.now();
+  const resolved = new Map<string, string>();
+  const missing: string[] = [];
+
+  for (const path of paths) {
+    const cached = photoUrlCache.get(path);
+    if (cached && cached.expiresAt > now) {
+      resolved.set(path, cached.url);
+    } else {
+      missing.push(path);
+    }
+  }
+
+  if (missing.length > 0) {
+    const { data } = await supabase.storage
+      .from("progress-photos")
+      .createSignedUrls(missing, 600);
+    for (const entry of data ?? []) {
+      if (entry.path && entry.signedUrl) {
+        if (photoUrlCache.size >= MAX_PHOTO_CACHE) {
+          const oldest = photoUrlCache.keys().next().value;
+          if (oldest) photoUrlCache.delete(oldest);
+        }
+        photoUrlCache.set(entry.path, {
+          url: entry.signedUrl,
+          expiresAt: now + PHOTO_URL_TTL_MS,
+        });
+        resolved.set(entry.path, entry.signedUrl);
+      }
+    }
+  }
+
+  return resolved;
+}
+
 export async function getProgressData(userId: string): Promise<ProgressData> {
   const supabase = await createClient();
 
@@ -236,22 +279,20 @@ export async function getProgressData(userId: string): Promise<ProgressData> {
   const weeklyChange = windowDifference(weightSeries, 7);
   const monthlyChange = windowDifference(weightSeries, 30);
 
-  // URLs firmadas de corta duracion para las fotos privadas.
-  const photos: PhotoViewItem[] = await Promise.all(
-    (photosResult.data ?? []).map(async (photo) => {
-      const { data } = await supabase.storage
-        .from("progress-photos")
-        .createSignedUrl(photo.private_storage_path, 600);
-      return {
-        id: photo.id,
-        measurementId: photo.measurement_id,
-        capturedAt: photo.captured_at,
-        viewType: photo.view_type as PhotoView,
-        notes: photo.notes,
-        signedUrl: data?.signedUrl ?? null,
-      };
-    }),
+  // URLs firmadas en lote (1 petición) con caché temporal por ruta inmutable.
+  const photoRows = photosResult.data ?? [];
+  const signedUrls = await resolveProgressPhotoUrls(
+    supabase,
+    photoRows.map((photo) => photo.private_storage_path),
   );
+  const photos: PhotoViewItem[] = photoRows.map((photo) => ({
+    id: photo.id,
+    measurementId: photo.measurement_id,
+    capturedAt: photo.captured_at,
+    viewType: photo.view_type as PhotoView,
+    notes: photo.notes,
+    signedUrl: signedUrls.get(photo.private_storage_path) ?? null,
+  }));
 
   const snapshots: CompositionSnapshot[] = measurements.map((row) => ({
     measuredAt: row.measuredAt,

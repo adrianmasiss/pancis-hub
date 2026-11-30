@@ -34,7 +34,7 @@ import {
   getTrainingLog,
   getTrainingOverview,
 } from "@/features/training/queries";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAppProfile, getAuthUser } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
 import { todayInTimezone } from "@/lib/dates";
 import { hasGeminiApiKey } from "@/lib/ai/google";
@@ -71,10 +71,7 @@ export default async function TrainingPage({
     ejercicio?: string;
   }>;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) redirect("/login");
 
   const params = await searchParams;
@@ -97,11 +94,7 @@ export default async function TrainingPage({
     pagina: Math.max(1, Number(params.pagina) || 1),
   };
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("timezone")
-    .eq("id", user.id)
-    .maybeSingle();
+  const profile = await getAppProfile(user.id);
   const timezone = profile?.timezone ?? "America/Costa_Rica";
   const today = todayInTimezone(timezone);
 
@@ -117,6 +110,7 @@ export default async function TrainingPage({
     );
   }
 
+  const supabase = await createClient();
   const aiEnabled = hasGeminiApiKey();
   const savedNotes = await getSavedNotes(supabase, user.id);
 

@@ -19,7 +19,7 @@ import { DEFAULT_TOLERANCES } from "@/features/nutrition/lib/tolerances";
 import { getTargetRecalculation } from "@/features/settings/target-recalculation";
 import type { GoalSettingsInput } from "@/features/settings/schemas";
 import { countConversations } from "@/features/assistant/persistence";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAppProfile, getAuthUser } from "@/lib/supabase/server";
 import { resolveAvatarUrl } from "@/lib/storage/avatar-url";
 import { messages } from "@/i18n/es-419";
 import { isPhone } from "@/lib/device";
@@ -36,15 +36,13 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ vista?: string }>;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
 
   if (!user) {
     redirect("/login");
   }
 
+  const supabase = await createClient();
   const phone = await isPhone();
   const { vista } = await searchParams;
   if (phone && vista === "notificaciones") {
@@ -61,11 +59,7 @@ export default async function SettingsPage({
     );
   }
   if (phone && vista !== "editar") {
-    const { data: tz } = await supabase
-      .from("profiles")
-      .select("timezone")
-      .eq("id", user.id)
-      .maybeSingle();
+    const tz = await getAppProfile(user.id);
     return (
       <ProfileMobile
         userId={user.id}

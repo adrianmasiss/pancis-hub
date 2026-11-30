@@ -1,0 +1,121 @@
+# La regla por nombre corrigió a la IA
+ext:Groiners	Saltos de plancha a pies junto a manos	IA aductores	→ regla no_fuerza
+ext:1623	Dumbbell palms in incline bench press	IA triceps_compuesto	→ regla pecho_superior
+ext:Jerk_Balance	Equilibrio de envión	IA deltoide_anterior	→ regla no_fuerza
+ext:3318	Swing 360	IA core	→ regla no_fuerza
+ext:One-Arm_Kettlebell_Swings	Swing a una mano con kettlebell	IA isquios_bisagra	→ regla no_fuerza
+ext:Snatch_from_Blocks	Arrancada desde bloques	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:1620	Dumbbell incline one arm hammer press on exercise ball	IA triceps_compuesto	→ regla pecho_superior
+ext:1745	Exercise ball seated triceps stretch	IA triceps_larga	→ regla no_fuerza
+ext:Side_Standing_Long_Jump	Salto largo lateral	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:0048	Barbell incline reverse-grip press	IA triceps_compuesto	→ regla pecho_superior
+ext:Box_Jump_Multiple_Response	Salto al Cajón	IA isquios_bisagra	→ regla no_fuerza
+ext:Frog_Hops	Saltos de rana	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:0203	Cable rear delt row (with rope)	IA espalda_grosor	→ regla deltoide_posterior
+ext:Bottoms-Up_Clean_From_The_Hang_Position	Cargada Invertida con Kettlebell desde el Hang	IA antebrazo	→ regla no_fuerza
+ext:Kneeling_Jump_Squat	Salto desde rodillas a sentadilla	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Split_Jerk	Envión en tijera	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Kettlebell_Thruster	Thruster con kettlebells	IA deltoide_anterior	→ regla no_fuerza
+ext:Clean_Pull	Tirón de cargada	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:0518	Kettlebell alternating hang clean	IA espalda_grosor	→ regla no_fuerza
+ext:3888	Dumbbell one arm snatch	IA gluteo_extension	→ regla no_fuerza
+ext:Keg_Load	Carga de barriles	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:1619	Dumbbell incline one arm hammer press	IA triceps_compuesto	→ regla pecho_superior
+ext:0320	Dumbbell incline hammer curl	IA biceps	→ regla braquial
+ext:Vertical_Swing	Swing vertical con mancuerna	IA isquios_bisagra	→ regla no_fuerza
+ext:Scissors_Jump	Salto en tijera	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Weighted_Jump_Squat	Sentadilla con salto con peso	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Hang_Snatch	Arrancada colgante	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:1341	Exercise ball lower back stretch (pyramid)	IA lumbar	→ regla no_fuerza
+ext:Kettlebell_Halo_With_Overhead_Extension	Kettlebell Halo with Overhead Extension	IA triceps_larga	→ regla no_fuerza
+ext:1473	Backward jump	IA gluteo_extension	→ regla no_fuerza
+ext:Clean	Cargada	IA isquios_bisagra	→ regla no_fuerza
+ext:Front_Raise_And_Pullover	Elevación frontal y pullover con barra	IA dorsal	→ regla deltoide_anterior
+ext:3644	Weighted lunge with swing	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Depth_Jump_Leap	Salto en profundidad a cajón	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Single-Leg_Stride_Jump	Salto de zancada a una pierna	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Alternating_Hang_Clean	Cargada colgante alternada con kettlebells	IA isquios_bisagra	→ regla no_fuerza
+ext:Atlas_Stones	Piedras Atlas	IA espalda_grosor	→ regla no_fuerza
+ext:Lunge_Sprint	Zancada con salto en máquina Smith	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Snatch_Deadlift	Peso muerto de arrancada	IA isquios_bisagra	→ regla no_fuerza
+ext:Rickshaw_Carry	Acarreo con rickshaw	IA antebrazo	→ regla no_fuerza
+ext:0594	Lever seated calf raise	IA gemelo	→ regla soleo
+ext:Rickshaw_Deadlift	Peso muerto con rickshaw	IA isquios_bisagra	→ regla no_fuerza
+ext:Hang_Clean_-_Below_the_Knees	Cargada colgante desde debajo de las rodillas	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:3560	Dumbbell standing alternate hammer curl and press	IA biceps	→ regla braquial
+ext:Snatch_Pull	Jalón de arrancada	IA espalda_grosor	→ regla no_fuerza
+ext:1678	Dumbbell seated hammer curl	IA biceps	→ regla braquial
+ext:Double_Kettlebell_Jerk	Envión con dos kettlebells	IA deltoide_anterior	→ regla no_fuerza
+ext:Snatch_Balance	Snatch balance	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:1666	Dumbbell one arm prone hammer curl	IA biceps	→ regla braquial
+ext:3305	Barbell thruster	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Kettlebell_Hang_Clean	Cargada colgante con kettlebell	IA isquios_bisagra	→ regla no_fuerza
+ext:Muscle_Snatch	Arrancada de fuerza	IA isquios_bisagra	→ regla no_fuerza
+ext:0514	Jump squat	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Power_Clean	Cargada de potencia	IA isquios_bisagra	→ regla no_fuerza
+ext:Clean_from_Blocks	Cargada desde bloques	IA isquios_bisagra	→ regla no_fuerza
+ext:Double_Kettlebell_Alternating_Hang_Clean	Cargada colgante alterna con dos kettlebells	IA isquios_bisagra	→ regla no_fuerza
+ext:0525	Kettlebell bottoms up clean from the hang position	IA espalda_grosor	→ regla no_fuerza
+ext:0053	Barbell jump squat	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Power_Snatch	Arrancada de potencia	IA espalda_grosor	→ regla no_fuerza
+ext:Power_Clean_from_Blocks	Cargada de potencia desde bloques	IA isquios_bisagra	→ regla no_fuerza
+ext:Jerk_Dip_Squat	Flexión de envión	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Split_Snatch	Arrancada en tijera	IA isquios_bisagra	→ regla no_fuerza
+ext:One-Arm_Kettlebell_Split_Jerk	Envión en tijera a una mano con kettlebell	IA deltoide_anterior	→ regla no_fuerza
+ext:Kettlebell_Turkish_Get-Up_Lunge_style	Levantamiento turco con kettlebell (en zancada)	IA core	→ regla no_fuerza
+ext:Smith_Machine_Hang_Power_Clean	Cargada de potencia colgante en Smith	IA isquios_bisagra	→ regla no_fuerza
+ext:Clean_and_Press	Cargada y press	IA deltoide_anterior	→ regla no_fuerza
+ext:One-Arm_Kettlebell_Clean_and_Jerk	Cargada y envión a una mano con kettlebell	IA deltoide_anterior	→ regla no_fuerza
+ext:1712	Assisted side lying adductor stretch	IA aductores	→ regla no_fuerza
+ext:0400	Dumbbell seated one leg calf raise	IA gemelo	→ regla soleo
+ext:Snatch_Shrug	Encogimiento de arrancada	IA trapecio	→ regla no_fuerza
+ext:1379	Dumbbell seated calf raise	IA gemelo	→ regla soleo
+ext:1433	Smith front squat (clean grip)	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:0335	Dumbbell lateral to front raise	IA deltoide_medio	→ regla deltoide_anterior
+ext:0165	Cable hammer curl (with rope)	IA biceps	→ regla braquial
+ext:1626	Smith machine reverse decline close grip bench press	IA pecho_medio	→ regla triceps_compuesto
+ext:3642	Weighted stretch lunge	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Front_Squat_Clean_Grip	Sentadilla frontal con agarre de cargada	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Dumbbell_Seated_Box_Jump	Salto al cajón sentado con mancuerna	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:0029	Barbell clean-grip front squat	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:0076	Barbell rear delt row	IA espalda_grosor	→ regla deltoide_posterior
+ext:1395	Smith seated one leg calf raise	IA gemelo	→ regla soleo
+ext:2335	Lever seated calf press	IA gemelo	→ regla soleo
+ext:Atlas_Stone_Trainer	Entrenador de Piedra Atlas	IA espalda_grosor	→ regla no_fuerza
+ext:1648	Dumbbell alternate seated hammer curl	IA biceps	→ regla braquial
+ext:3641	Weighted kneeling step with swing	IA deltoide_anterior	→ regla no_fuerza
+ext:3220	Astride jumps (male)	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:3582	Lunge with jump	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Lateral_Bound	Salto lateral largo	IA aductores	→ regla no_fuerza
+ext:2798	Barbell squat jump step rear lunge	IA cuadriceps_compuesto	→ regla no_fuerza
+ext:Clean_Shrug	Encogimiento de cargada	IA trapecio	→ regla no_fuerza
+
+# No cuadran con el músculo del catálogo
+ext:Dumbbell_Lying_Pronation	Rotación externa acostado boca abajo	antebrazo	→ manguito_rotador
+ext:Rack_Pulls	Peso muerto desde soportes	espalda baja	→ espalda_grosor
+ext:0756	Smith hip raise	abdominales	→ gluteo_extension
+ext:Rear_Leg_Raises	Elevación de pierna atrás en cuadrupedia	cuadriceps	→ gluteo_extension
+ext:Crossover_Reverse_Lunge	Zancada atrás con rotación	espalda baja	→ cuadriceps_compuesto
+ext:Dumbbell_Lying_Supination	Rotación externa acostado de lado	antebrazo	→ manguito_rotador
+ext:1417	Exercise ball one legged diagonal kick hamstring curl	gluteos	→ isquios_flexion
+ext:1332	Exercise ball alternating arm ups	espalda	→ deltoide_anterior
+ext:0642	Outside leg kick push-up	gluteos	→ pecho_medio
+ext:Leg_Lift	Elevación de pierna atrás de pie	gluteos	→ isquios_flexion
+ext:Lunge_Pass_Through	Zancada con pase de kettlebell	isquiotibiales	→ cuadriceps_compuesto
+ext:0778	Spider crawl push up	gluteos	→ pecho_medio
+ext:0040	Barbell front raise and pullover	pecho	→ deltoide_anterior
+ext:One_Handed_Hang	Colgado a una mano	espalda	→ antebrazo
+ext:3637	Wheel run	cuadriceps	→ core
+ext:3119	Potty squat	abdominales	→ cuadriceps_compuesto
+ext:3662	Pike-to-cobra push-up	gluteos	→ pecho_medio
+ext:3292	Elevator	espalda	→ lumbar
+ext:1684	Dumbbell step up single leg balance with bicep curl	biceps	→ cuadriceps_compuesto
+ext:1618	Dumbbell incline hammer press on exercise ball	triceps	→ pecho_superior
+ext:0191	Cable one arm lateral bent-over	pecho	→ deltoide_posterior
+ext:Side_Leg_Raises	Balanceo lateral de pierna	aductores	→ gluteo_abduccion
+ext:0484	Hip raise (bent knee)	abdominales	→ gluteo_extension
+ext:3664	Dumbbell side plank with rear fly	espalda	→ core
+ext:0140	Biceps pull-up	biceps	→ dorsal
+ext:Reverse_Hyperextension	Hiperextensión inversa	isquiotibiales	→ lumbar
+ext:Lower_Back_Curl	Extensión lumbar en el piso	abdominales	→ lumbar
+ext:3639	Bent knee lying twist (male)	gluteos	→ core

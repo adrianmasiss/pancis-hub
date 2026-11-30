@@ -5,6 +5,7 @@ import {
 } from "@/features/foods/lib/equivalence";
 import { getFavoriteFoodIds, getRecentFoodIds } from "@/features/foods/queries";
 import { rankComparisons } from "@/features/training/lib/exercise-comparison";
+import { palabrasDeBusqueda } from "@/features/training/lib/exercise-search";
 import {
   formatPrescription,
   recommendPrescription,
@@ -80,7 +81,7 @@ export async function findCatalogExercise(
     const { data } = await supabase
       .from("exercise_catalog")
       .select(BIOMECHANICS_SELECT)
-      .ilike("name", `%${candidate}%`)
+      .ilike("search_text", `%${palabrasDeBusqueda(candidate).join("%")}%`)
       .is("deleted_at", null)
       .limit(1);
     if (data?.[0]) return toBiomechanical(data[0]);

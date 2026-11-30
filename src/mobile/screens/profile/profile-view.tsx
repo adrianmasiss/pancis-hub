@@ -19,6 +19,7 @@ import { useMobile } from "@/mobile/shell/mobile-shell";
 import { PasskeyRow } from "./passkeys";
 import { Segmented, Switch } from "@/mobile/ui/controls";
 import { useUnits } from "@/mobile/units";
+import { fechaCorta } from "@/mobile/screens/progress/format";
 import {
   updateTrainingAdjustment,
   updateUnitSystem,
@@ -34,7 +35,9 @@ export type ProfileSummary = {
   since: string | null;
   workouts: number;
   streak: number;
+  /** Cambio de peso en 4 semanas, la misma cuenta que Inicio y Progreso. */
   weightChange: number | null;
+  /** Fecha de la referencia si la serie no llega a 4 semanas. */
   weightSince: string | null;
   heightCm: number | null;
   weightKg: number | null;
@@ -177,8 +180,8 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
             </span>
             <span className="m-stat-label">
               {s.weightSince
-                ? `${u.weightUnit} desde ${mes(s.weightSince).split(" ")[0]}`
-                : u.weightUnit}
+                ? `${u.weightUnit} desde el ${fechaCorta(s.weightSince)}`
+                : `${u.weightUnit} en 4 sem`}
             </span>
           </div>
         </div>
@@ -238,11 +241,6 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
               }
               href="/entrenamiento?vista=rutinas"
             />
-            <Row
-              label="Evidencia científica"
-              value="De dónde salen tus cifras"
-              href="/evidencia"
-            />
             <div className="m-pref-row" style={{ alignItems: "flex-start" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span className="m-pref-label" style={{ display: "block" }}>
@@ -271,6 +269,24 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
                 }}
               />
             </div>
+          </div>
+        </section>
+
+        {/* Lo que antes solo existia en escritorio (nov 2026): recetas,
+            despensa y academia, junto a la evidencia que ya estaba. */}
+        <section className="m-pref-group" aria-labelledby="m-p-library">
+          <h2 id="m-p-library" className="m-eyebrow m-pref-title">
+            Biblioteca
+          </h2>
+          <div className="m-pref-card">
+            <Row label="Recetas" value="Con sus macros" href="/recetas" />
+            <Row label="Despensa" value="Lo que tienes en casa" href="/despensa" />
+            <Row label="Academia" value="El porqué de tu plan" href="/academia" />
+            <Row
+              label="Evidencia científica"
+              value="De dónde salen tus cifras"
+              href="/evidencia"
+            />
           </div>
         </section>
 
@@ -373,6 +389,11 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
             </Link>
             <Row label="Fotos de progreso" value="Siempre privadas" />
             <Row label="Correo" value={s.email ?? "—"} />
+            <Row
+              label="Historial de cambios"
+              value="Qué cambió y por qué"
+              href="/historial"
+            />
             <a href="/api/exportar" download className="m-pref-row m-press">
               <span className="m-pref-label">Exportar mis datos</span>
               <Download size={18} className="m-chevron" aria-hidden="true" />

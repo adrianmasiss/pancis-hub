@@ -1,0 +1,74 @@
+{
+ "ext:1637": {
+  "funcion": "biceps"
+ },
+ "ext:1003": {
+  "funcion": "espalda_grosor"
+ },
+ "ext:Bent_Over_Low-Pulley_Side_Lateral": {
+  "funcion": "deltoide_posterior"
+ },
+ "ext:Barbell_Incline_Shoulder_Raise": {
+  "funcion": "deltoide_anterior"
+ },
+ "ext:0984": {
+  "funcion": "no_fuerza",
+  "secundarias": [],
+  "tipo": null,
+  "perfil": null
+ },
+ "id:00000000-0000-4000-8000-000000000116": {
+  "funcion": "biceps",
+  "secundarias": [],
+  "tipo": "aislado",
+  "perfil": "estirado"
+ },
+ "id:00000000-0000-4000-8000-000000000117": {
+  "funcion": "triceps_larga",
+  "secundarias": [],
+  "tipo": "aislado",
+  "perfil": "estirado"
+ },
+ "id:00000000-0000-4000-8000-000000000118": {
+  "funcion": "cuadriceps_compuesto",
+  "secundarias": [
+   "gluteo_extension"
+  ],
+  "tipo": "compuesto",
+  "perfil": "estirado"
+ },
+ "id:00000000-0000-4000-8000-000000000119": {
+  "funcion": "triceps_lateral",
+  "secundarias": [],
+  "tipo": "aislado",
+  "perfil": "acortado"
+ },
+ "id:00000000-0000-4000-8000-000000000120": {
+  "funcion": "deltoide_posterior",
+  "secundarias": [
+   "trapecio"
+  ],
+  "tipo": "aislado",
+  "perfil": "medio"
+ },
+ "id:00000000-0000-4000-8000-000000000121": {
+  "funcion": "deltoide_medio",
+  "secundarias": [],
+  "tipo": "aislado",
+  "perfil": "medio"
+ },
+ "id:00000000-0000-4000-8000-000000000122": {
+  "funcion": "soleo",
+  "secundarias": [],
+  "tipo": "aislado",
+  "perfil": "estirado"
+ },
+ "id:00000000-0000-4000-8000-000000000123": {
+  "funcion": "gemelo",
+  "secundarias": [
+   "soleo"
+  ],
+  "tipo": "aislado",
+  "perfil": "estirado"
+ }
+}

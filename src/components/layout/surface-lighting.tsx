@@ -11,6 +11,10 @@ export function SurfaceLighting() {
     let target: HTMLElement | null = null;
     let x = 0;
     let y = 0;
+    let rects = new WeakMap<HTMLElement, DOMRect>();
+    const clearRects = () => {
+      rects = new WeakMap();
+    };
     const move = (event: PointerEvent) => {
       if (
         !finePointer.matches ||
@@ -32,7 +36,11 @@ export function SurfaceLighting() {
         // the card's independently animated corner highlights.
         let surface: HTMLElement | null = target;
         while (surface) {
-          const rect = surface.getBoundingClientRect();
+          let rect = rects.get(surface);
+          if (!rect) {
+            rect = surface.getBoundingClientRect();
+            rects.set(surface, rect);
+          }
           surface.style.setProperty("--gx", `${x - rect.left}px`);
           surface.style.setProperty("--gy", `${y - rect.top}px`);
           surface =
@@ -50,10 +58,17 @@ export function SurfaceLighting() {
     };
     visibility();
     document.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", clearRects, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("resize", clearRects, { passive: true });
     document.addEventListener("visibilitychange", visibility);
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", clearRects, true);
+      window.removeEventListener("resize", clearRects);
       document.removeEventListener("visibilitychange", visibility);
       document.documentElement.removeAttribute("data-motion-paused");
     };

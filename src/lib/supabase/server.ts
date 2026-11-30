@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
@@ -32,3 +33,25 @@ export async function createClient() {
     },
   );
 }
+
+/** Usuario autenticado, cacheado dentro de la misma petición RSC. */
+export const getAuthUser = cache(async () => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user;
+});
+
+/** Datos base del perfil compartidos entre el layout y las páginas de la petición. */
+export const getAppProfile = cache(async (userId: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("profiles")
+    .select(
+      "display_name, onboarding_completed_at, avatar_storage_path, unit_system, timezone",
+    )
+    .eq("id", userId)
+    .maybeSingle();
+  return data;
+});

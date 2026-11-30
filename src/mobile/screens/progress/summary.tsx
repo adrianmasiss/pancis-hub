@@ -16,11 +16,9 @@ import { Trends } from "./trends";
  */
 export function ProgressSummary({
   data,
-  today,
   goal,
 }: {
   data: ProgressData;
-  today: string;
   goal: PrimaryGoal | null;
 }) {
   const meds = data.measurements;
@@ -60,7 +58,7 @@ export function ProgressSummary({
         open={extras}
         onOpenChange={setExtras}
       />
-      <Trends measurements={meds} goal={goal} today={today} />
+      <Trends measurements={meds} goal={goal} />
       <ScanHistory measurements={meds} />
     </div>
   );

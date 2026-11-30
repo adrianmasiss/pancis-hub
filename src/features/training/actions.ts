@@ -374,9 +374,15 @@ type ExerciseRow = {
   movement_pattern: string | null;
   equipment: string | null;
   difficulty: string | null;
+  dsf_function?: string | null;
+  dsf_secondary?: string[] | null;
+  dsf_profile?: string | null;
+  dsf_kind?: string | null;
 };
 
-function toCatalogExercise(row: ExerciseRow): CatalogExercise {
+function toCatalogExercise(row: ExerciseRow): CatalogExercise & {
+  dsfKind: string | null;
+} {
   return {
     id: row.id,
     name: row.name,
@@ -385,6 +391,10 @@ function toCatalogExercise(row: ExerciseRow): CatalogExercise {
     movementPattern: row.movement_pattern,
     equipment: row.equipment,
     difficulty: row.difficulty,
+    dsfFunction: row.dsf_function ?? null,
+    dsfSecondary: row.dsf_secondary ?? [],
+    dsfProfile: row.dsf_profile ?? null,
+    dsfKind: row.dsf_kind ?? null,
   };
 }
 
@@ -412,11 +422,12 @@ export async function searchExercises(
 
 /** Columnas biomecanicas del catalogo, usadas por la ficha y la comparacion. */
 const BIOMECHANICS_COLUMNS =
-  "id, name, primary_muscle, secondary_muscles, movement_pattern, equipment, difficulty, joints, resistance_profile, hardest_point, stability, range_of_motion, technical_demand, systemic_fatigue, progression_ease, is_unilateral, common_errors, technique_cues, setup_notes, execution_notes, image_url, image_end_url, summary, instructions";
+  "id, name, primary_muscle, secondary_muscles, movement_pattern, equipment, difficulty, joints, resistance_profile, hardest_point, stability, range_of_motion, technical_demand, systemic_fatigue, progression_ease, is_unilateral, common_errors, technique_cues, setup_notes, execution_notes, image_url, image_end_url, gif_url, summary, instructions, dsf_function, dsf_secondary, dsf_profile, dsf_kind";
 
 type BiomechanicsRow = ExerciseRow & {
   image_url: string | null;
   image_end_url: string | null;
+  gif_url?: string | null;
   joints: string[] | null;
   resistance_profile: string | null;
   hardest_point: string | null;
@@ -450,6 +461,7 @@ function toBiomechanicalExercise(row: BiomechanicsRow): BiomechanicalExercise {
     techniqueCues: row.technique_cues ?? [],
     imageUrl: row.image_url ?? null,
     imageEndUrl: row.image_end_url ?? null,
+    gifUrl: row.gif_url ?? null,
   };
 }
 

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { resolveAvatarUrl } from "@/lib/storage/avatar-url";
 import { getProgressData } from "@/features/progress/queries";
+import { changeOver } from "@/features/progress/lib/trends-view";
 import { addDaysISO } from "@/lib/dates";
 import { streakDays } from "@/mobile/streak";
 import { messages } from "@/i18n/es-419";
@@ -65,7 +66,8 @@ export async function ProfileMobile({
     today,
   );
 
-  const pesos = progress.weightSeries;
+  // El mismo cambio de peso que Inicio y Progreso: 4 semanas desde la ultima.
+  const cambio = changeOver(progress.weightSeries, 28);
   const goal = profile?.primary_goal as
     keyof typeof messages.dashboard.goals | null;
   const summary: ProfileSummary = {
@@ -79,9 +81,8 @@ export async function ProfileMobile({
     since: profile?.created_at ?? null,
     workouts: sessions.data?.length ?? 0,
     streak: racha,
-    weightChange:
-      pesos.length > 1 ? pesos.at(-1)!.value - pesos[0]!.value : null,
-    weightSince: pesos[0]?.date ?? null,
+    weightChange: cambio?.delta ?? null,
+    weightSince: cambio && !cambio.full ? cambio.from.date.slice(0, 10) : null,
     heightCm: profile?.height_cm ?? null,
     weightKg: progress.lastWeight,
     bodyFat:

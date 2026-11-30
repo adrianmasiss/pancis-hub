@@ -5,6 +5,7 @@
  * rango normal que imprime el InBody. Sin React y sin Supabase.
  */
 
+import { addDaysISO } from "@/lib/dates";
 import type { MeasurementView } from "../queries";
 import type { PrimaryGoal } from "./composition";
 
@@ -104,15 +105,44 @@ export function seriesOf(
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export type Change = {
+  /** Ultimo menos referencia, en la unidad de la serie. */
+  delta: number;
+  from: Point;
+  to: Point;
+  /**
+   * true si la referencia cubre la ventana entera. false si la serie no llega
+   * tan atras y el cambio es «desde la primera medida», que la pantalla debe
+   * decir tal cual en vez de «en 4 semanas».
+   */
+  full: boolean;
+};
+
 /**
- * Lo que cae en el rango (`desde` en adelante). Si en el rango hay un solo
- * punto, se suma el anterior: sin el no hay contra que medir el cambio.
+ * El cambio en los ultimos `days` dias, contados hacia atras desde el ultimo
+ * punto (no desde hoy: si la ultima medicion fue hace dos meses, «4 sem»
+ * sigue diciendo algo). La referencia es el punto mas reciente en la fecha de
+ * corte o antes, asi la cifra cubre la ventana completa; si ninguno llega tan
+ * atras, se toma el primero de la serie y `full` queda en false.
+ *
+ * Es LA definicion del cambio de peso en el telefono: Inicio, Progreso y
+ * Perfil la usan para decir el mismo numero (antes cada una contaba distinto
+ * y el usuario veia −4,5, −4,3 y −4,9 kg para el mismo peso).
  */
-export function inRange(series: readonly Point[], desde: string): Point[] {
-  const dentro = series.filter((p) => p.date >= desde);
-  if (dentro.length >= 2 || series.length < 2) return dentro;
-  const antes = series.filter((p) => p.date < desde).at(-1);
-  return antes ? [antes, ...dentro] : dentro;
+export function changeOver(
+  series: readonly Point[],
+  days: number,
+): Change | null {
+  if (series.length < 2) return null;
+  const to = series[series.length - 1]!;
+  const first = series[0]!;
+  if (!Number.isFinite(days)) {
+    return { delta: to.value - first.value, from: first, to, full: true };
+  }
+  const cutoff = addDaysISO(to.date.slice(0, 10), -days);
+  const ref = [...series].reverse().find((p) => p.date.slice(0, 10) <= cutoff);
+  const from = ref ?? first;
+  return { delta: to.value - from.value, from, to, full: ref !== undefined };
 }
 
 export type Tone = "good" | "bad" | "neutral";

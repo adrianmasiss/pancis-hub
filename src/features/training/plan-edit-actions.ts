@@ -48,6 +48,9 @@ export async function planReplacementOptions(
       secondaryMuscles: r.secondary_muscles ?? [],
       movementPattern: r.movement_pattern,
       equipment: r.equipment,
+      dsfFunction: r.dsf_function,
+      dsfSecondary: r.dsf_secondary ?? [],
+      dsfProfile: r.dsf_profile,
     }));
     const source = todos.find((e) => e.id === parsed.data.exerciseId);
     if (!source) return { error: "No pudimos cargar alternativas." };

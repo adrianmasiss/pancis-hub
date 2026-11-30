@@ -14,6 +14,10 @@ import { getRecipes, type RecipeFilters } from "@/features/recipes/queries";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
 import { cn } from "@/lib/utils";
+import { isPhone } from "@/lib/device";
+import { BackButton } from "@/mobile/ui/back-button";
+import { RecipesList } from "@/mobile/screens/recipes/recipes-list";
+import { RecipeFormMobile } from "@/mobile/screens/recipes/recipe-form";
 
 const t = messages.recipes;
 
@@ -38,7 +42,7 @@ function buildHref(params: { q?: string; vista?: string }): string {
 export default async function RecipesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; vista?: string }>;
+  searchParams: Promise<{ q?: string; vista?: string; nueva?: string }>;
 }) {
   const supabase = await createClient();
   const {
@@ -47,6 +51,24 @@ export default async function RecipesPage({
   if (!user) redirect("/login");
 
   const params = await searchParams;
+
+  // Telefono: lista con busqueda y filtros propios; «?nueva» abre el alta.
+  if (await isPhone()) {
+    if (params.nueva) return <RecipeFormMobile />;
+    const recipes = await getRecipes(user.id, { view: "all" });
+    return (
+      <div className="m-screen" data-m-fullscreen="">
+        <header className="m-step-head">
+          <BackButton fallback="/nutricion" label="Volver" />
+          <h1 className="m-title" style={{ fontSize: 26 }}>
+            {t.title}
+          </h1>
+        </header>
+        <RecipesList recipes={recipes} />
+      </div>
+    );
+  }
+
   const query = params.q?.trim() || undefined;
   const view: RecipeFilters["view"] = VIEWS.includes(
     params.vista as (typeof VIEWS)[number],

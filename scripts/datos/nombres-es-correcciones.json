@@ -1,0 +1,68 @@
+{
+ "ext:0226": {
+  "nombre": "Crunch de pie en polea"
+ },
+ "ext:Cable_Crunch": {
+  "nombre": "Crunch de rodillas en polea"
+ },
+ "ext:Elbow_to_Knee": {
+  "nombre": "Crunch codo a rodilla con pierna cruzada"
+ },
+ "ext:0111": {
+  "nombre": "Elevación de talones de pie con barra y balanceo"
+ },
+ "ext:1000": {
+  "nombre": "Elevación de puntas a una pierna con banda"
+ },
+ "ext:0977": {
+  "nombre": "Elevación frontolateral con banda"
+ },
+ "ext:Spinal_Stretch": {
+  "nombre": "Estiramiento de columna con giro en silla"
+ },
+ "ext:1363": {
+  "nombre": "Estiramiento de columna sentado en el suelo"
+ },
+ "ext:1710": {
+  "nombre": "Estiramiento asistido de glúteo y piriforme acostado"
+ },
+ "ext:1753": {
+  "nombre": "Fondos entre tres bancos"
+ },
+ "ext:0661": {
+  "nombre": "Lagartija con patada hacia adentro"
+ },
+ "ext:0642": {
+  "nombre": "Lagartija con patada hacia afuera"
+ },
+ "ext:1353": {
+  "nombre": "Atrapar y lanzar balón medicinal sobre la cabeza"
+ },
+ "ext:3758": {
+  "nombre": "Press de pecho de pie en máquina"
+ },
+ "ext:Box_Jump_Multiple_Response": {
+  "nombre": "Saltos al cajón continuos"
+ },
+ "ext:0099": {
+  "nombre": "Sentadilla dividida con barra"
+ },
+ "ext:0543": {
+  "nombre": "Barco pirata con kettlebell, torso inclinado"
+ },
+ "ext:Kettlebell_Halo": {
+  "nombre": "Halo con kettlebell"
+ },
+ "ext:Kettlebell_Halo_With_Overhead_Extension": {
+  "nombre": "Halo con kettlebell y extensión sobre la cabeza"
+ },
+ "id:00000000-0000-4000-8000-000000000107": {
+  "nombre": "Jalón al pecho"
+ },
+ "id:00000000-0000-4000-8000-000000000110": {
+  "nombre": "Curl de bíceps con mancuernas"
+ },
+ "id:00000000-0000-4000-8000-000000000111": {
+  "nombre": "Extensión de tríceps en polea"
+ }
+}

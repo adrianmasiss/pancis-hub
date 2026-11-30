@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  changeOver,
   changeTone,
-  inRange,
   rangePosition,
   seriesOf,
   trendDef,
@@ -24,7 +24,7 @@ const medicion = (
     ...extra,
   }) as MeasurementView;
 
-describe("seriesOf / inRange", () => {
+describe("seriesOf / changeOver", () => {
   const meds = [
     medicion("2026-11-06", { weightKg: 65.1 }),
     medicion("2026-10-01", { weightKg: 66 }),
@@ -38,13 +38,44 @@ describe("seriesOf / inRange", () => {
     ]);
   });
 
-  it("con un solo punto en el rango, suma el anterior para medir el cambio", () => {
+  it("mide contra la medida mas reciente que cubre la ventana entera", () => {
     const s = seriesOf(meds, "weightKg");
-    expect(inRange(s, "2026-11-01").map((p) => p.date)).toEqual([
-      "2026-10-01",
-      "2026-11-06",
-    ]);
-    expect(inRange(s, "2026-07-01")).toHaveLength(3);
+    // 4 semanas antes del 6 nov es el 9 oct: la referencia es la del 1 oct.
+    const c = changeOver(s, 28)!;
+    expect(c.from.date).toBe("2026-10-01");
+    expect(c.delta).toBeCloseTo(-0.9);
+    expect(c.full).toBe(true);
+    // 3 meses: el 7 ago; la referencia es la del 1 ago.
+    expect(changeOver(s, 91)!.delta).toBeCloseTo(-1.9);
+  });
+
+  it("si la serie no llega tan atras, cuenta desde la primera y lo dice", () => {
+    const corta = [
+      { date: "2026-10-20", value: 66 },
+      { date: "2026-11-06", value: 65.1 },
+    ];
+    const c = changeOver(corta, 28)!;
+    expect(c.from.date).toBe("2026-10-20");
+    expect(c.delta).toBeCloseTo(-0.9);
+    expect(c.full).toBe(false);
+  });
+
+  it("«todo» va desde la primera, y con una sola medida no hay cambio", () => {
+    const s = seriesOf(meds, "weightKg");
+    const todo = changeOver(s, Infinity)!;
+    expect(todo.delta).toBeCloseTo(-1.9);
+    expect(todo.full).toBe(true);
+    expect(changeOver(s.slice(-1), 28)).toBeNull();
+  });
+
+  it("acepta fechas con hora y cuenta desde la ultima medida, no desde hoy", () => {
+    const s = [
+      { date: "2026-06-01T08:00:00+00:00", value: 70 },
+      { date: "2026-06-30T08:00:00+00:00", value: 69 },
+      { date: "2026-07-01T08:00:00+00:00", value: 68.5 },
+    ];
+    // Corte: 3 jun. Solo la del 1 jun esta en o antes.
+    expect(changeOver(s, 28)!.from.value).toBe(70);
   });
 });
 

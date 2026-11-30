@@ -5,14 +5,13 @@ import type { MeasurementView } from "@/features/progress/queries";
 import type { PrimaryGoal } from "@/features/progress/lib/composition";
 import {
   TRENDS,
+  changeOver,
   changeTone,
-  inRange,
   seriesOf,
   trendDef,
   type Point,
   type TrendKey,
 } from "@/features/progress/lib/trends-view";
-import { addDaysISO } from "@/lib/dates";
 import { triggerHaptic } from "@/lib/haptics";
 import { Segmented } from "@/mobile/ui/controls";
 import { useCountUp } from "@/mobile/ui/use-count-up";
@@ -83,32 +82,36 @@ function puntos(serie: readonly Point[], W: number, H: number, pad = 8) {
 export function Trends({
   measurements,
   goal,
-  today,
 }: {
   measurements: MeasurementView[];
   goal: PrimaryGoal | null;
-  today: string;
 }) {
   const u = useUnits();
   const gradId = useId();
   const [metric, setMetric] = useState<TrendKey>("weightKg");
   const [rangoId, setRangoId] = useState<RangoId>("4s");
   const rango = RANGOS.find((r) => r.id === rangoId)!;
-  // El rango cuenta hacia atras desde la ultima medicion, no desde hoy: si
-  // la ultima fue hace dos meses, «4 sem» sigue mostrando un cambio.
-  const ancla = measurements[0]?.measuredAt ?? today;
-  const desde = Number.isFinite(rango.days)
-    ? addDaysISO(ancla, -rango.days)
-    : "";
 
   const filas = TRENDS.flatMap((def) => {
     const toda = seriesOf(measurements, def.key);
     if (toda.length === 0) return [];
-    const serie = inRange(toda, desde);
+    // La misma cuenta que Inicio y Perfil (`changeOver`): el rango se mide
+    // hacia atras desde la ultima medicion, contra la que cubre la ventana.
+    const cambio = changeOver(toda, rango.days);
     const ultimo = toda.at(-1)!;
-    const primero = serie[0] ?? ultimo;
-    const delta = serie.length > 1 ? ultimo.value - primero.value : null;
-    return [{ def, serie, ultimo, primero, delta }];
+    const primero = cambio?.from ?? ultimo;
+    // La curva arranca en esa referencia: lo que se ve es lo que se cuenta.
+    const serie = toda.filter((p) => p.date >= primero.date);
+    return [
+      {
+        def,
+        serie,
+        ultimo,
+        primero,
+        delta: cambio?.delta ?? null,
+        full: cambio?.full ?? true,
+      },
+    ];
   });
   const elegida = filas.find((f) => f.def.key === metric) ?? filas[0];
   // La cifra grande cuenta hasta la nueva al cambiar de metrica o de rango.
@@ -159,7 +162,7 @@ export function Trends({
           </div>
           <span className="m-prog-trend-delta m-num" data-tone={tone}>
             {actual.delta !== null
-              ? `${signo(enUnidad(u, def, actual.delta))} ${unidadDe(u, def)} ${rango.texto}`
+              ? `${signo(enUnidad(u, def, actual.delta))} ${unidadDe(u, def)} ${actual.full ? rango.texto : `desde el ${fechaCorta(actual.primero.date.slice(0, 10))}`}`
               : "Sin cambio que medir aún"}
           </span>
         </div>

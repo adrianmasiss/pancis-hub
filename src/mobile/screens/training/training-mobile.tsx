@@ -60,41 +60,66 @@ async function favoriteIds(userId: string): Promise<Set<string>> {
   return new Set((data ?? []).map((f) => f.exercise_id));
 }
 
+const SECONDARY_TTL_MS = 15 * 60 * 1000;
+let secondaryCache: {
+  data: Record<string, string[]>;
+  expiresAt: number;
+} | null = null;
+let secondaryInFlight: Promise<Record<string, string[]>> | null = null;
+
 /**
  * Por grupo muscular, los secundarios que trabajan sus ejercicios, los mas
  * comunes primero (sin los del propio grupo ni los que casi no aparecen).
  */
 async function secondaryByGroup(): Promise<Record<string, string[]>> {
-  const supabase = await createClient();
-  // En tandas: la API devuelve a lo sumo mil filas por consulta.
-  const data: { primary_muscle: string; secondary_muscles: string[] | null }[] =
-    [];
-  for (let desde = 0; ; desde += 1000) {
-    const { data: tanda } = await supabase
-      .from("exercise_catalog")
-      .select("primary_muscle, secondary_muscles")
-      .is("deleted_at", null)
-      .order("id")
-      .range(desde, desde + 999);
-    data.push(...(tanda ?? []));
-    if (!tanda || tanda.length < 1000) break;
+  const now = Date.now();
+  if (secondaryCache && secondaryCache.expiresAt > now) {
+    return secondaryCache.data;
   }
-  const porGrupo: Record<string, string[]> = {};
-  for (const g of GRUPOS_MUSCULARES) {
-    const propios = g.catalogo as readonly string[];
-    const cuenta = new Map<string, number>();
-    for (const fila of data) {
-      if (!propios.includes(fila.primary_muscle)) continue;
-      for (const m of fila.secondary_muscles ?? []) {
-        if (!propios.includes(m)) cuenta.set(m, (cuenta.get(m) ?? 0) + 1);
-      }
+  if (secondaryInFlight) return secondaryInFlight;
+
+  secondaryInFlight = (async () => {
+    const supabase = await createClient();
+    // En tandas: la API devuelve a lo sumo mil filas por consulta.
+    const data: {
+      primary_muscle: string;
+      secondary_muscles: string[] | null;
+    }[] = [];
+    for (let desde = 0; ; desde += 1000) {
+      const { data: tanda } = await supabase
+        .from("exercise_catalog")
+        .select("primary_muscle, secondary_muscles")
+        .is("deleted_at", null)
+        .order("id")
+        .range(desde, desde + 999);
+      data.push(...(tanda ?? []));
+      if (!tanda || tanda.length < 1000) break;
     }
-    porGrupo[g.id] = [...cuenta]
-      .filter(([, n]) => n >= 3)
-      .sort((a, b) => b[1] - a[1])
-      .map(([m]) => m);
-  }
-  return porGrupo;
+    const porGrupo: Record<string, string[]> = {};
+    for (const g of GRUPOS_MUSCULARES) {
+      const propios = g.catalogo as readonly string[];
+      const cuenta = new Map<string, number>();
+      for (const fila of data) {
+        if (!propios.includes(fila.primary_muscle)) continue;
+        for (const m of fila.secondary_muscles ?? []) {
+          if (!propios.includes(m)) cuenta.set(m, (cuenta.get(m) ?? 0) + 1);
+        }
+      }
+      porGrupo[g.id] = [...cuenta]
+        .filter(([, n]) => n >= 3)
+        .sort((a, b) => b[1] - a[1])
+        .map(([m]) => m);
+    }
+    secondaryCache = {
+      data: porGrupo,
+      expiresAt: Date.now() + SECONDARY_TTL_MS,
+    };
+    return porGrupo;
+  })().finally(() => {
+    secondaryInFlight = null;
+  });
+
+  return secondaryInFlight;
 }
 
 /** Foto de cada ejercicio del catalogo, por id. */
@@ -311,9 +336,17 @@ export async function TrainingMobile({
     );
   } else {
     /* Sin la fecha de hoy, la rutina llega tal cual esta guardada: editarla
-       no debe volver permanente un cambio de «solo hoy». */
+       no debe volver permanente un cambio de «solo hoy». Si no hay
+       sustituciones activas hoy, `overview.activePlan` ya es idéntica y
+       ahorra una consulta completa. */
+    const hasDaySwaps =
+      overview.activePlan?.days.some((d) =>
+        d.exercises.some((e) => e.daySwap !== null),
+      ) ?? false;
     const routine = overview.activePlan
-      ? await getPlanDetail(userId, overview.activePlan.id, "1970-01-01")
+      ? hasDaySwaps
+        ? await getPlanDetail(userId, overview.activePlan.id, "1970-01-01")
+        : overview.activePlan
       : null;
     const ids = (routine?.days ?? []).flatMap((d) =>
       d.exercises.map((e) => e.exerciseId),

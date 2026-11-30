@@ -458,7 +458,15 @@ export type Database = {
           reply?: Json | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "copilot_requests_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       daily_checkins: {
         Row: {
@@ -823,9 +831,14 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           difficulty: string | null
+          dsf_function: string | null
+          dsf_kind: string | null
+          dsf_profile: string | null
+          dsf_secondary: string[]
           equipment: string | null
           execution_notes: string | null
           external_id: string | null
+          gif_url: string | null
           hardest_point: string | null
           has_image: boolean | null
           id: string
@@ -836,10 +849,12 @@ export type Database = {
           joints: string[]
           movement_pattern: string | null
           name: string
+          name_en: string | null
           primary_muscle: string
           progression_ease: number | null
           range_of_motion: number | null
           resistance_profile: string | null
+          search_text: string | null
           secondary_muscles: string[]
           setup_notes: string | null
           source: string
@@ -856,9 +871,14 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           difficulty?: string | null
+          dsf_function?: string | null
+          dsf_kind?: string | null
+          dsf_profile?: string | null
+          dsf_secondary?: string[]
           equipment?: string | null
           execution_notes?: string | null
           external_id?: string | null
+          gif_url?: string | null
           hardest_point?: string | null
           has_image?: boolean | null
           id?: string
@@ -869,10 +889,12 @@ export type Database = {
           joints?: string[]
           movement_pattern?: string | null
           name: string
+          name_en?: string | null
           primary_muscle: string
           progression_ease?: number | null
           range_of_motion?: number | null
           resistance_profile?: string | null
+          search_text?: string | null
           secondary_muscles?: string[]
           setup_notes?: string | null
           source?: string
@@ -889,9 +911,14 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           difficulty?: string | null
+          dsf_function?: string | null
+          dsf_kind?: string | null
+          dsf_profile?: string | null
+          dsf_secondary?: string[]
           equipment?: string | null
           execution_notes?: string | null
           external_id?: string | null
+          gif_url?: string | null
           hardest_point?: string | null
           has_image?: boolean | null
           id?: string
@@ -902,10 +929,12 @@ export type Database = {
           joints?: string[]
           movement_pattern?: string | null
           name?: string
+          name_en?: string | null
           primary_muscle?: string
           progression_ease?: number | null
           range_of_motion?: number | null
           resistance_profile?: string | null
+          search_text?: string | null
           secondary_muscles?: string[]
           setup_notes?: string | null
           source?: string
@@ -1259,8 +1288,8 @@ export type Database = {
           source_updated_at: string | null
           sugar_g: number | null
           updated_at: string
-          web_provenance: Json | null
           verified: boolean
+          web_provenance: Json | null
         }
         Insert: {
           barcode?: string | null
@@ -1294,8 +1323,8 @@ export type Database = {
           source_updated_at?: string | null
           sugar_g?: number | null
           updated_at?: string
-          web_provenance?: Json | null
           verified?: boolean
+          web_provenance?: Json | null
         }
         Update: {
           barcode?: string | null
@@ -1329,8 +1358,8 @@ export type Database = {
           source_updated_at?: string | null
           sugar_g?: number | null
           updated_at?: string
-          web_provenance?: Json | null
           verified?: boolean
+          web_provenance?: Json | null
         }
         Relationships: []
       }

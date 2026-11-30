@@ -9,7 +9,19 @@
  * Los hallazgos se clasifican por prioridad y SIEMPRE explican por que se
  * emiten. El analisis no modifica nada: es material para que el usuario
  * decida.
+ *
+ * Con la función del Método DSF de cada ejercicio (dsf-functions.ts) suma
+ * tres reglas del método: no repetir dos ejercicios que estimulan igual el
+ * mismo día, no pasar de 2 por músculo por sesión, y cubrir en la semana las
+ * subdivisiones de cada músculo que se entrena.
  */
+import {
+  DSF_PROFILE_LABEL,
+  dsfFunction,
+  type DsfFunction,
+  type DsfProfile,
+} from "./dsf-functions";
+import { grupoDe } from "./library-groups";
 
 export type FindingPriority =
   "alta" | "mejora" | "opcional" | "observacion" | "sin_cambios";
@@ -32,6 +44,10 @@ export type RoutineExercise = {
   repsMax: number | null;
   rir: number | null;
   systemicFatigue: number | null;
+  /** Función según el Método DSF; ausente o null sin clasificar. */
+  dsfFunction?: string | null;
+  dsfSecondary?: string[];
+  dsfProfile?: string | null;
 };
 
 export type RoutineDay = {
@@ -294,6 +310,8 @@ export function analyzeRoutine(days: RoutineDay[]): RoutineAnalysis {
     }
   }
 
+  findings.push(...dsfFindings(days));
+
   // --- Orden: los ejercicios mas fatigantes deberian ir primero ---
   for (const day of days) {
     const ordered = [...day.exercises].sort((a, b) => a.position - b.position);
@@ -351,4 +369,97 @@ function sortFindings(findings: RoutineFinding[]): RoutineFinding[] {
   return [...findings].sort(
     (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority],
   );
+}
+
+/**
+ * Subdivisiones que el método pide cubrir en la semana para cada grupo que se
+ * entrena (glosario de músculos y «Por grupo muscular»). Sólo las que tienen
+ * receta en el documento: las de complemento no se exigen.
+ */
+const COBERTURA: Record<string, DsfFunction[]> = {
+  pecho: ["pecho_superior", "pecho_medio"],
+  hombros: ["deltoide_anterior", "deltoide_medio", "deltoide_posterior"],
+  espalda: ["dorsal", "espalda_grosor"],
+  biceps: ["biceps", "braquial"],
+  triceps: ["triceps_larga", "triceps_lateral"],
+  cuadriceps: ["cuadriceps_compuesto", "cuadriceps_aislado"],
+  isquios: ["isquios_flexion", "isquios_bisagra"],
+};
+
+/** Máximo de ejercicios del mismo grupo en una sesión («1–2 por músculo»). */
+const MAX_POR_GRUPO_DIA = 2;
+
+const nombreDia = (day: RoutineDay) => day.name ?? `día ${day.dayIndex}`;
+
+/** Las reglas del Método DSF que necesitan la función de cada ejercicio. */
+export function dsfFindings(days: RoutineDay[]): RoutineFinding[] {
+  const findings: RoutineFinding[] = [];
+  const clasificados = days.flatMap((d) =>
+    d.exercises.filter((e) => {
+      const fn = dsfFunction(e.dsfFunction);
+      return fn && fn.id !== "no_fuerza";
+    }),
+  );
+  if (clasificados.length === 0) return findings;
+
+  for (const day of days) {
+    // Mismo estímulo dos veces: misma función y mismo perfil.
+    const porEstimulo = new Map<string, string[]>();
+    const porGrupo = new Map<string, string[]>();
+    for (const e of day.exercises) {
+      const fn = dsfFunction(e.dsfFunction);
+      if (!fn || fn.id === "no_fuerza") continue;
+      const clave = `${fn.id}|${e.dsfProfile ?? ""}`;
+      porEstimulo.set(clave, [...(porEstimulo.get(clave) ?? []), e.name]);
+      if (fn.grupo)
+        porGrupo.set(fn.grupo, [...(porGrupo.get(fn.grupo) ?? []), e.name]);
+    }
+    for (const [clave, nombres] of porEstimulo) {
+      if (nombres.length < 2) continue;
+      const [id, perfil] = clave.split("|");
+      const fn = dsfFunction(id)!;
+      const detallePerfil =
+        perfil && perfil in DSF_PROFILE_LABEL
+          ? `, ${DSF_PROFILE_LABEL[perfil as DsfProfile]}`
+          : "";
+      findings.push({
+        priority: "alta",
+        title: `Dos ejercicios que estimulan igual en ${nombreDia(day)}`,
+        detail: `${nombres.join(" y ")} trabajan lo mismo (${fn.label.toLowerCase()}${detallePerfil}). El Método DSF: dos ejercicios que estimulan el músculo igual son tiempo perdido. Deja uno y usa el espacio para otra subdivisión.`,
+      });
+    }
+    for (const [grupo, nombres] of porGrupo) {
+      if (nombres.length <= MAX_POR_GRUPO_DIA) continue;
+      findings.push({
+        priority: "mejora",
+        title: `${nombres.length} ejercicios de ${(grupoDe(grupo)?.label ?? grupo).toLowerCase()} en ${nombreDia(day)}`,
+        detail: `${nombres.join(", ")}. El método pide 1–2 ejercicios por músculo por sesión: más volumen el mismo día sólo suma fatiga. Pasa el extra a otro día de la semana.`,
+      });
+    }
+  }
+
+  // Subdivisiones sin trabajo en la semana, de los grupos que sí se entrenan.
+  const cubiertas = new Set<string>();
+  const gruposEntrenados = new Set<string>();
+  for (const e of clasificados) {
+    cubiertas.add(e.dsfFunction!);
+    for (const s of e.dsfSecondary ?? []) cubiertas.add(s);
+    const grupo = dsfFunction(e.dsfFunction)?.grupo;
+    if (grupo) gruposEntrenados.add(grupo);
+  }
+  const faltan = Object.entries(COBERTURA).flatMap(([grupo, funciones]) =>
+    gruposEntrenados.has(grupo)
+      ? funciones.filter((f) => !cubiertas.has(f))
+      : [],
+  );
+  if (faltan.length > 0) {
+    findings.push({
+      priority: "opcional",
+      title: "Subdivisiones sin trabajo directo esta semana",
+      detail: `Falta: ${faltan
+        .map((f) => dsfFunction(f)!.label.toLowerCase())
+        .join(", ")}. El método pide cubrir todas las acciones musculares en la semana, no necesariamente el mismo día (para eso están las versiones A y B de cada día).`,
+    });
+  }
+  return findings;
 }

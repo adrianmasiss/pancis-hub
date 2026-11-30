@@ -6,6 +6,7 @@ import { hasGeminiApiKey, withGeminiFallback } from "@/lib/ai/google";
 import { createClient } from "@/lib/supabase/server";
 import { GRUPOS_MUSCULARES } from "@/features/training/lib/library-groups";
 import { analyzeRoutine } from "@/features/training/lib/routine-analysis";
+import { dsfFunction } from "@/features/training/lib/dsf-functions";
 import {
   EQUIPOS,
   NIVELES,
@@ -37,6 +38,20 @@ import {
 const FALLO =
   "No pudimos generar la rutina ahora. Intenta de nuevo en un momento.";
 
+/** La función del Método DSF de un candidato, como la lee la IA. */
+function funcionDelEjercicio(c: GenerationCandidate) {
+  const fn = dsfFunction(c.dsfFunction);
+  if (!fn) return {};
+  const tambien = (c.dsfSecondary ?? []).flatMap(
+    (id) => dsfFunction(id)?.label ?? [],
+  );
+  return {
+    funcion: fn.label,
+    ...(tambien.length ? { tambien } : {}),
+    ...(c.dsfProfile ? { perfil: c.dsfProfile } : {}),
+  };
+}
+
 /**
  * La rutina sale del Método DSF: la plantilla elegida, sus reglas comunes, la
  * sección de entrenamiento y la guía para crear rutinas viajan completas.
@@ -50,6 +65,7 @@ Reglas que no se rompen (del método):
 - Descanso: 180–300 s en compuestos, 120–180 s en aislados.
 - 1–2 ejercicios por músculo por día, sin redundancia (no dos press de pecho ni dos curls el mismo día). Cada músculo 2–3 veces por semana.
 - El énfasis se logra con más días del grupo (1 ejercicio por día), no con más ejercicios el mismo día.
+- Cada ejercicio de la lista trae su "funcion" (la subdivisión o acción muscular que trabaja: braquial, deltoide posterior, isquios por bisagra…), "tambien" (las que trabaja de rebote) y "perfil" (dónde le cuesta más al músculo: estirado, a la mitad o contraído). Nunca pongas el mismo día dos ejercicios con la misma función y el mismo perfil: estimulan igual. En la semana cubre todas las subdivisiones de cada músculo que entrenas (deltoide anterior, medio y posterior; dorsal y grosor de espalda; bíceps y braquial; tríceps cabeza larga y lateral; cuádriceps compuesto y aislado; isquios por flexión y por bisagra), repartidas entre los días como las versiones A y B.
 - Los nombres de la plantilla están en inglés. "equivalencias" trae, para cada uno, las refs del catálogo que cumplen esa función: usa la primera salvo que una lesión o el equipo lo impida. Si un ejercicio de la plantilla no tiene equivalencias, elige de la lista el de la misma función biomecánica y perfil de resistencia. Nunca cambies un ejercicio por otro de distinta función (una sentadilla en máquina no se cambia por una arrancada ni un curl femoral por un buenos días).
 - CRITERIO CON LA PERSONA. "notasDeLaPersona" trae lo que escribió con sus palabras y, en "comoSeAplican", cómo encaja cada nota en el método (ya analizado, con su sección). Úsalas para elegir entre opciones que el método permite: el ejercicio que prefiere o que su gimnasio tiene, el orden de días que le acomoda a su horario, evitar lo que le molesta. Las notas nunca rompen las reglas de arriba: si una "choca" (más días, más series, otra técnica), mantén el método y explícalo en una línea en "notes", con la alternativa del método.
 - Usa SOLO ejercicios de la lista dada, por su "ref" exacta. Nunca inventes uno, y no escribas refs en las notas.
@@ -83,7 +99,7 @@ export async function generateRoutine(
   const { data: rows } = await supabase
     .from("exercise_catalog")
     .select(
-      "id, name, primary_muscle, secondary_muscles, equipment, difficulty, image_url, resistance_profile",
+      "id, name, primary_muscle, secondary_muscles, equipment, difficulty, image_url, resistance_profile, dsf_function, dsf_secondary, dsf_profile",
     )
     .is("deleted_at", null)
     .or("image_url.not.is.null,resistance_profile.not.is.null")
@@ -95,6 +111,9 @@ export async function generateRoutine(
     secondaryMuscles: r.secondary_muscles ?? [],
     equipment: r.equipment,
     difficulty: r.difficulty,
+    dsfFunction: r.dsf_function,
+    dsfSecondary: r.dsf_secondary ?? [],
+    dsfProfile: r.dsf_profile,
   }));
   // Las notas del último paso se guardan y se analizan contra el método (si
   // no cambiaron, se reutiliza el análisis). Sin notas nuevas, las guardadas.
@@ -162,6 +181,7 @@ export async function generateRoutine(
       principal: c.primaryMuscle,
       secundarios: c.secondaryMuscles,
       equipo: c.equipment ?? "peso corporal",
+      ...funcionDelEjercicio(c),
     })),
   };
 
@@ -199,6 +219,9 @@ export async function generateRoutine(
               primaryMuscle: c.primaryMuscle,
               secondaryMuscles: c.secondaryMuscles,
               movementPattern: null,
+              dsfFunction: c.dsfFunction,
+              dsfSecondary: c.dsfSecondary,
+              dsfProfile: c.dsfProfile,
               position: position + 1,
               sets: e.sets,
               repsMin: e.repsMin,

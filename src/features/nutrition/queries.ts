@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { sortBySchedule } from "@/features/nutrition/lib/meal-schedule";
 import {
@@ -64,34 +65,37 @@ const MEAL_ORDER: Record<string, number> = {
   otro: 4,
 };
 
-export async function getDayPlan(
-  userId: string,
-  date: string,
-): Promise<DayPlan> {
+const fetchDayMeals = cache(async (userId: string, date: string) => {
   const supabase = await createClient();
+  return supabase
+    .from("meals")
+    .select(
+      "id, source_template_meal_id, extra_of_template_meal_id, meal_type, name, status, notes, created_at, scheduled_time, meal_items(id, food_id, external_name, quantity_g, serving_equivalence, calories_snapshot, protein_snapshot, carbohydrate_snapshot, fat_snapshot, fiber_snapshot, sodium_snapshot_mg, sugar_snapshot_g, created_at, foods(name, brand, food_group, image_url, cooked_state, serving_amount, serving_unit, food_portions(label, grams)))",
+    )
+    .eq("user_id", userId)
+    .eq("date", date)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true });
+});
 
-  const [mealsResult, targetsResult, waterResult] = await Promise.all([
-    supabase
-      .from("meals")
-      .select(
-        "id, source_template_meal_id, extra_of_template_meal_id, meal_type, name, status, notes, created_at, scheduled_time, meal_items(id, food_id, external_name, quantity_g, serving_equivalence, calories_snapshot, protein_snapshot, carbohydrate_snapshot, fat_snapshot, fiber_snapshot, sodium_snapshot_mg, sugar_snapshot_g, created_at, foods(name, brand, food_group, image_url, cooked_state, serving_amount, serving_unit, food_portions(label, grams)))",
-      )
-      .eq("user_id", userId)
-      .eq("date", date)
-      .is("deleted_at", null)
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("nutrition_targets")
-      .select("calories, protein_g, carbohydrate_g, fat_g, fiber_g, water_ml")
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .maybeSingle(),
-    supabase
-      .from("water_logs")
-      .select("amount_ml")
-      .eq("user_id", userId)
-      .eq("date", date),
-  ]);
+export const getDayPlan = cache(
+  async (userId: string, date: string): Promise<DayPlan> => {
+    const supabase = await createClient();
+
+    const [mealsResult, targetsResult, waterResult] = await Promise.all([
+      fetchDayMeals(userId, date),
+      supabase
+        .from("nutrition_targets")
+        .select("calories, protein_g, carbohydrate_g, fat_g, fiber_g, water_ml")
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .maybeSingle(),
+      supabase
+        .from("water_logs")
+        .select("amount_ml")
+        .eq("user_id", userId)
+        .eq("date", date),
+    ]);
 
   if (mealsResult.error || targetsResult.error)
     throw new Error("No se pudo cargar el registro de nutrición.");
@@ -185,7 +189,7 @@ export async function getDayPlan(
       0,
     ),
   };
-}
+});
 
 /**
  * El plan de dieta para una fecha, con las sustituciones de ese dia y el
@@ -196,50 +200,50 @@ export async function getDayPlan(
  * (`nutrition/lib/diet-plan`), asi que las dos pantallas no pueden discrepar
  * en una cifra.
  */
-export async function getDietPlanForDate(
-  userId: string,
-  date: string,
-  scope: "day" | "plan" = "day",
-): Promise<DietTemplateView | null> {
-  const supabase = await createClient();
+export const getDietPlanForDate = cache(
+  async (
+    userId: string,
+    date: string,
+    scope: "day" | "plan" = "day",
+  ): Promise<DietTemplateView | null> => {
+    const supabase = await createClient();
 
-  const [templateResult, daySwapsResult, loggedMealsResult] = await Promise.all(
-    [
-      supabase
-        .from("diet_templates")
-        .select(
-          "id, name, target_calories, target_protein, target_carbs, target_fat, diet_template_meals(id, name, meal_type, order_index, scheduled_time, diet_template_items(id, quantity_g, serving_equivalence, foods(id, name, owner_user_id, food_group, image_url, sodium_mg, sugar_g, calories, protein_g, carbohydrate_g, fat_g, fiber_g, food_portions(label, grams))))",
-        )
-        .eq("user_id", userId)
-        .eq("is_active", true)
-        .maybeSingle(),
-      // Solo las de ESTA fecha: el plan guardado no se toca nunca.
-      supabase
-        .from("diet_item_day_swaps")
-        .select(
-          "template_item_id, quantity_g, source, omitted, external_name, external_calories, external_protein_g, external_carbohydrate_g, external_fat_g, foods(id, name, owner_user_id, food_group, image_url, sodium_mg, sugar_g, calories, protein_g, carbohydrate_g, fat_g, fiber_g, food_portions(label, grams))",
-        )
-        .eq("user_id", userId)
-        .eq("date", date),
-      supabase
-        .from("meals")
-        .select("source_template_meal_id")
-        .eq("user_id", userId)
-        .eq("date", date)
-        .is("deleted_at", null),
-    ],
-  );
+    const [templateResult, daySwapsResult, loggedMealsResult] =
+      await Promise.all([
+        supabase
+          .from("diet_templates")
+          .select(
+            "id, name, target_calories, target_protein, target_carbs, target_fat, diet_template_meals(id, name, meal_type, order_index, scheduled_time, diet_template_items(id, quantity_g, serving_equivalence, foods(id, name, owner_user_id, food_group, image_url, sodium_mg, sugar_g, calories, protein_g, carbohydrate_g, fat_g, fiber_g, food_portions(label, grams))))",
+          )
+          .eq("user_id", userId)
+          .eq("is_active", true)
+          .maybeSingle(),
+        // Solo las de ESTA fecha: el plan guardado no se toca nunca.
+        supabase
+          .from("diet_item_day_swaps")
+          .select(
+            "template_item_id, quantity_g, source, omitted, external_name, external_calories, external_protein_g, external_carbohydrate_g, external_fat_g, foods(id, name, owner_user_id, food_group, image_url, sodium_mg, sugar_g, calories, protein_g, carbohydrate_g, fat_g, fiber_g, food_portions(label, grams))",
+          )
+          .eq("user_id", userId)
+          .eq("date", date),
+        fetchDayMeals(userId, date),
+      ]);
 
-  if (templateResult.error || daySwapsResult.error || loggedMealsResult.error)
-    throw new Error("No se pudo cargar el plan de alimentación.");
+    if (
+      templateResult.error ||
+      daySwapsResult.error ||
+      loggedMealsResult.error
+    )
+      throw new Error("No se pudo cargar el plan de alimentación.");
 
-  return mapDietTemplate({
-    template: templateResult.data,
-    daySwaps: scope === "day" ? (daySwapsResult.data ?? []) : [],
-    loggedTemplateMealIds: new Set(
-      (loggedMealsResult.data ?? [])
-        .map((row) => row.source_template_meal_id)
-        .filter((id): id is string => Boolean(id)),
-    ),
-  });
-}
+    return mapDietTemplate({
+      template: templateResult.data,
+      daySwaps: scope === "day" ? (daySwapsResult.data ?? []) : [],
+      loggedTemplateMealIds: new Set(
+        (loggedMealsResult.data ?? [])
+          .map((row) => row.source_template_meal_id)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    });
+  },
+);
