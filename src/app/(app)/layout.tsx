@@ -4,7 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { isPhone } from "@/lib/device";
 import { MobileShell } from "@/mobile/shell/mobile-shell";
 import { MOBILE_ACCENT_COOKIE, resolveMobileAccent } from "@/mobile/accent";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAppProfile, getAuthUser } from "@/lib/supabase/server";
 import { resolveAvatarUrl } from "@/lib/storage/avatar-url";
 import { messages } from "@/i18n/es-419";
 
@@ -16,23 +16,17 @@ export default async function AppLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
 
   // El proxy ya protege estas rutas; esto es defensa en profundidad.
   if (!user) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select(
-      "display_name, onboarding_completed_at, avatar_storage_path, unit_system",
-    )
-    .eq("id", user.id)
-    .single();
+  const [supabase, profile] = await Promise.all([
+    createClient(),
+    getAppProfile(user.id),
+  ]);
 
   if (!profile?.onboarding_completed_at) {
     redirect("/onboarding");

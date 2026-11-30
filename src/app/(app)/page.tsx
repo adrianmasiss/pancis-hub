@@ -11,7 +11,7 @@ import {
 } from "@/features/dashboard/components/v11-activity-and-sleep";
 import { ViewHeader } from "@/components/shared/view-header";
 import { getDashboardData } from "@/features/dashboard/queries";
-import { createClient } from "@/lib/supabase/server";
+import { getAppProfile, getAuthUser } from "@/lib/supabase/server";
 import { isPhone } from "@/lib/device";
 import { HomeMobile } from "@/mobile/screens/home/home-mobile";
 
@@ -44,20 +44,13 @@ const MAQUETA = {
 } as const;
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
 
   if (!user) redirect("/login");
 
   // Telefono: su propia version de Hoy, con las consultas de cada modulo.
   if (await isPhone()) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("display_name")
-      .eq("id", user.id)
-      .maybeSingle();
+    const profile = await getAppProfile(user.id);
     return (
       <HomeMobile userId={user.id} displayName={profile?.display_name ?? ""} />
     );

@@ -6,6 +6,12 @@ import { addDaysISO, todayInTimezone } from "@/lib/dates";
 import { getTrainingAdjustment } from "@/mobile/training-adjustment";
 import { streakDays } from "@/mobile/streak";
 import {
+  changeOver,
+  changeTone,
+  trendDef,
+} from "@/features/progress/lib/trends-view";
+import type { PrimaryGoal } from "@/features/progress/lib/composition";
+import {
   buildWeek,
   nextPlanDay,
   planDaysOf,
@@ -74,7 +80,7 @@ export async function HomeMobile({
         .eq("user_id", userId)
         .not("weight_kg", "is", null)
         .order("measured_at", { ascending: false })
-        .limit(24),
+        .limit(200),
     ]);
 
   // El dia que toca por orden: el primero que falta esta semana.
@@ -93,24 +99,27 @@ export async function HomeMobile({
     today,
   );
 
-  /* Peso: la ultima medida y su cambio en las 4 semanas previas a ella (la
-     medida mas cercana a esa fecha, sin pasarse; sin una, no hay cambio).
-     La linea usa las ultimas 12. */
+  /* Peso: la ultima medida y su cambio en las 4 semanas previas a ella, con
+     la misma cuenta que Progreso y Perfil (`changeOver`). La linea usa las
+     ultimas 12. */
   const serie = [...(weights.data ?? [])].reverse().map((w) => ({
     date: w.measured_at,
-    kg: Number(w.weight_kg),
+    value: Number(w.weight_kg),
   }));
   const last = serie.at(-1) ?? null;
-  const hace4 = last ? addDaysISO(last.date.slice(0, 10), -28) : "";
-  const ref = [...serie].reverse().find((w) => w.date <= hace4) ?? null;
-  const goal = profile?.primary_goal ?? null;
+  const cambio = changeOver(serie, 28);
+  const goal = (profile?.primary_goal ?? null) as PrimaryGoal | null;
   const weight: WeightSummary | null = last
     ? {
-        kg: last.kg,
-        change4w: ref && ref !== last ? last.kg - ref.kg : null,
-        direction:
-          goal === "perdida_grasa" ? -1 : goal === "ganancia_muscular" ? 1 : 0,
-        points: serie.slice(-12).map((w) => w.kg),
+        kg: last.value,
+        change: cambio
+          ? {
+              delta: cambio.delta,
+              since: cambio.full ? null : cambio.from.date.slice(0, 10),
+              tone: changeTone(trendDef("weightKg"), cambio.delta, goal),
+            }
+          : null,
+        points: serie.slice(-12).map((w) => w.value),
       }
     : null;
 

@@ -43,6 +43,11 @@ const MOBILE_READY: readonly RegExp[] = [
   /^\/evidencia$/,
   /^\/progreso$/,
   /^\/configuracion$/,
+  // Nov 2026: las cuatro que seguian cayendo al armazon de escritorio.
+  /^\/recetas(\/|$)/,
+  /^\/despensa$/,
+  /^\/academia(\/|$)/,
+  /^\/historial$/,
 ];
 
 export function isMobileReady(pathname: string): boolean {

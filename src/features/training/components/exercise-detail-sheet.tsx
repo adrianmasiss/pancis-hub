@@ -27,6 +27,7 @@ import { RESISTANCE_PROFILE_DESCRIPTIONS } from "@/features/training/lib/biomech
 import { formatPrescription } from "@/features/training/lib/prescription";
 import { messages } from "@/i18n/es-419";
 import { rotuloCatalogo } from "@/features/training/lib/library-groups";
+import { describeDsf } from "@/features/training/lib/dsf-functions";
 import "./exercise-detail.css";
 
 const t = messages.training.biomechanics;
@@ -72,6 +73,7 @@ const dateFmt = new Intl.DateTimeFormat("es-CR", { dateStyle: "medium" });
  */
 function DetailBody({ detail }: { detail: ExerciseDetail }) {
   const { exercise } = detail;
+  const dsf = describeDsf(exercise);
   // Sin resumen escrito, la ejecucion ya es el "como se hace": se usa aqui y
   // no se repite en el detalle tecnico.
   const howTo = detail.summary ?? detail.executionNotes;
@@ -96,7 +98,15 @@ function DetailBody({ detail }: { detail: ExerciseDetail }) {
 
   return (
     <>
-      {exercise.imageUrl ? (
+      {exercise.gifUrl ? (
+        <figure className="xd-frames" data-single="">
+          <Frame
+            src={exercise.gifUrl}
+            alt={`${exercise.name} — ${t.howItMoves}`}
+            label={t.howItMoves}
+          />
+        </figure>
+      ) : exercise.imageUrl ? (
         <figure
           className="xd-frames"
           data-single={!exercise.imageEndUrl ? "" : undefined}
@@ -159,6 +169,24 @@ function DetailBody({ detail }: { detail: ExerciseDetail }) {
                 </dd>
               </div>
             ) : null}
+            {dsf ? (
+              <div>
+                <dt>Método DSF</dt>
+                <dd className="xd-muscle-primary">{dsf.funcion}</dd>
+                {dsf.tambien.length > 0 || dsf.detalle ? (
+                  <dd className="xd-muscle-secondary">
+                    {[
+                      dsf.tambien.length
+                        ? `también ${dsf.tambien.join(", ").toLowerCase()}`
+                        : null,
+                      dsf.detalle?.toLowerCase(),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </dd>
+                ) : null}
+              </div>
+            ) : null}
           </dl>
         </div>
       </Block>
@@ -191,7 +219,11 @@ function DetailBody({ detail }: { detail: ExerciseDetail }) {
 
       <TechnicalDetail detail={detail} execution={executionInTechnical} />
 
-      {exercise.imageUrl ? <p className="xd-credit">{t.imageCredit}</p> : null}
+      {exercise.gifUrl ? (
+        <p className="xd-credit">{t.gifCredit}</p>
+      ) : exercise.imageUrl ? (
+        <p className="xd-credit">{t.imageCredit}</p>
+      ) : null}
     </>
   );
 }

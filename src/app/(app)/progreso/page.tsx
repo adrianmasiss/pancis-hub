@@ -16,7 +16,7 @@ import {
 } from "@/features/progress/components/progress-nav";
 import { WellbeingForm } from "@/features/progress/components/wellbeing-form";
 import { getProgressData } from "@/features/progress/queries";
-import { createClient } from "@/lib/supabase/server";
+import { getAppProfile, getAuthUser } from "@/lib/supabase/server";
 import { isPhone } from "@/lib/device";
 import { hasGeminiApiKey } from "@/lib/ai/google";
 import { todayInTimezone } from "@/lib/dates";
@@ -53,21 +53,14 @@ export default async function ProgressPage({
 }: {
   searchParams: Promise<{ vista?: string; m?: string }>;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) redirect("/login");
 
   const params = await searchParams;
 
   // Telefono: Resumen, Escaneos y Fotos, con los mismos datos.
   if (await isPhone()) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("timezone")
-      .eq("id", user.id)
-      .maybeSingle();
+    const profile = await getAppProfile(user.id);
     const timezone = profile?.timezone ?? "America/Costa_Rica";
     return (
       <ProgressMobile

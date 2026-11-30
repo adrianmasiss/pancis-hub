@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ViewHeader } from "@/components/shared/view-header";
 import { DateSelector } from "@/components/shared/date-selector";
-import { createClient } from "@/lib/supabase/server";
+import { getAppProfile, getAuthUser } from "@/lib/supabase/server";
 import { todayInTimezone } from "@/lib/dates";
 import { NutritionHistory } from "@/features/nutrition/components/nutrition-history";
 import { NutritionNav } from "@/features/nutrition/components/nutrition-nav";
@@ -35,16 +35,9 @@ export default async function NutritionPage({
   }>;
 }) {
   const params = await searchParams;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) redirect("/login");
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("timezone")
-    .eq("id", user.id)
-    .maybeSingle();
+  const profile = await getAppProfile(user.id);
   const today = todayInTimezone(profile?.timezone ?? "America/Costa_Rica");
   const date = resolveNutritionDate(params.fecha, today);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic, useTransition } from "react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { Check, Dumbbell, Heart, Play } from "lucide-react";
 import { toggleExerciseFavorite } from "@/features/training/favorite-actions";
 import { triggerHaptic } from "@/lib/haptics";
@@ -14,6 +14,7 @@ import {
   musculo,
   reps,
 } from "@/features/training/components/training-ui";
+import { describeDsf } from "@/features/training/lib/dsf-functions";
 import { ModelDisclosure } from "@/mobile/ui/exercise-model";
 import { BackButton } from "@/mobile/ui/back-button";
 import { useUnits } from "@/mobile/units";
@@ -40,8 +41,10 @@ export function ExerciseDetail({
   favorite: boolean;
 }) {
   const ex = detail.exercise;
+  const dsf = describeDsf(ex);
   const u = useUnits();
-  const photo = imageUrl ?? ex.imageUrl;
+  /* La animación enseña el movimiento completo: manda sobre la foto. */
+  const photo = ex.gifUrl ?? imageUrl ?? ex.imageUrl;
   const [, startTransition] = useTransition();
   const [fav, setFav] = useOptimistic(favorite);
   const toggleFav = () =>
@@ -92,9 +95,22 @@ export function ExerciseDetail({
   return (
     <div className="m-active" data-m-fullscreen="">
       <div className="m-active-hero" style={{ height: 320 }}>
-        {photo ? (
+        {!ex.gifUrl && photo && ex.imageEndUrl ? (
+          <AlternatingPhotos start={photo} end={ex.imageEndUrl} />
+        ) : photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- foto del catalogo
-          <img src={photo} alt="" className="m-active-photo" />
+          <img
+            src={photo}
+            alt=""
+            className="m-active-photo"
+            // Las animaciones de exercises-dataset son dibujos pequeños sobre
+            // blanco: enteras, sin recortar. Las grabadas llenan el espacio.
+            style={
+              ex.gifUrl?.includes("exercises-dataset")
+                ? { objectFit: "contain" }
+                : undefined
+            }
+          />
         ) : (
           <div className="m-active-placeholder" aria-hidden="true">
             <Dumbbell size={40} strokeWidth={1.5} />
@@ -185,6 +201,24 @@ export function ExerciseDetail({
               </div>
             </div>
           )}
+          {dsf && (
+            <div className="m-ex-muscle-group">
+              <h3 className="m-ex-muscle-title">Función en el Método DSF</h3>
+              <div className="m-muscles">
+                <span className="m-muscle" data-primary="">
+                  {dsf.funcion}
+                </span>
+                {dsf.tambien.map((f) => (
+                  <span key={f} className="m-muscle" data-secondary="">
+                    {f}
+                  </span>
+                ))}
+              </div>
+              {dsf.detalle && (
+                <p className="m-ex-stats-note">{dsf.detalle}</p>
+              )}
+            </div>
+          )}
         </section>
 
         <ModelDisclosure exercises={[ex]} withSecondary />
@@ -228,5 +262,35 @@ export function ExerciseDetail({
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * Sin animación, las dos fotos (inicio y fin) se alternan con un fundido para
+ * enseñar el movimiento. Con «reducir movimiento» queda quieta en el inicio.
+ */
+function AlternatingPhotos({ start, end }: { start: string; end: string }) {
+  const [showEnd, setShowEnd] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setShowEnd((v) => !v), 1400);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <>
+      {[start, end].map((src, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- foto del catalogo
+        <img
+          key={src}
+          src={src}
+          alt=""
+          className="m-active-photo"
+          style={{
+            opacity: (i === 1) === showEnd ? 1 : 0,
+            transition: "opacity 450ms ease-in-out",
+          }}
+        />
+      ))}
+    </>
   );
 }

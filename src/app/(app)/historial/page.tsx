@@ -7,6 +7,8 @@ import { ViewHeader } from "@/components/shared/view-header";
 import { getChangeHistory, type ChangeEntry } from "@/features/history/queries";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
+import { isPhone } from "@/lib/device";
+import { HistoryMobile } from "@/mobile/screens/history/history-mobile";
 
 const t = messages.history;
 
@@ -68,6 +70,20 @@ export default async function HistoryPage() {
   if (!user) redirect("/login");
 
   const entries = await getChangeHistory(user.id);
+
+  if (await isPhone()) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("timezone")
+      .eq("id", user.id)
+      .maybeSingle();
+    return (
+      <HistoryMobile
+        entries={entries}
+        timezone={profile?.timezone ?? "America/Costa_Rica"}
+      />
+    );
+  }
 
   return (
     <>

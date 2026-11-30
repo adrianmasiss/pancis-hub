@@ -24,7 +24,9 @@
     "traducir": "node --env-file=.env.local scripts/traducir-alimentos.mjs",
     "unidades": "node --env-file=.env.local scripts/unidades-alimentos.mjs",
     "verificar": "node --env-file=.env.local scripts/verificar-nutricion.mjs",
-    "metodo": "node scripts/generar-metodo.mjs"
+    "metodo": "node scripts/generar-metodo.mjs",
+    "clasificar:ejercicios": "node --env-file=.env.local scripts/clasificar-ejercicios.mts",
+    "unificar:catalogo": "node --env-file=.env.local scripts/unificar-catalogo.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.18",

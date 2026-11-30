@@ -185,6 +185,10 @@ export type GenerationCandidate = {
   secondaryMuscles: string[];
   equipment: string | null;
   difficulty: string | null;
+  /** Función según el Método DSF; null sin clasificar. */
+  dsfFunction?: string | null;
+  dsfSecondary?: string[];
+  dsfProfile?: string | null;
 };
 
 /** El catálogo que se ofrece: lo que permite el equipo y el nivel. */
@@ -202,7 +206,9 @@ export function pickCandidates(
     (c.equipment === null ||
       c.equipment === "peso corporal" ||
       permitidos.has(c.equipment)) &&
-    !(q.level === "principiante" && c.difficulty === "avanzado");
+    !(q.level === "principiante" && c.difficulty === "avanzado") &&
+    // Estiramientos, cardio o saltos no van en una rutina de pesas.
+    c.dsfFunction !== "no_fuerza";
 
   const porMusculo = new Map<string, GenerationCandidate[]>();
   for (const c of catalog) {

@@ -49,7 +49,7 @@ export async function ProgressMobile({
       <ProgressEvidence photos={data.photos} measurements={data.measurements} />
     );
   } else {
-    body = <ProgressSummary data={data} today={today} goal={data.goal} />;
+    body = <ProgressSummary data={data} goal={data.goal} />;
   }
 
   return (

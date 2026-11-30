@@ -9,6 +9,8 @@ import { ViewHeader } from "@/components/shared/view-header";
 import { getArticleBySlug } from "@/features/academy/queries";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
+import { isPhone } from "@/lib/device";
+import { AcademyReader } from "@/mobile/screens/academy/academy-reader";
 
 const t = messages.academy;
 
@@ -36,6 +38,8 @@ export default async function ArticlePage({
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
+
+  if (await isPhone()) return <AcademyReader article={article} />;
 
   return (
     <>

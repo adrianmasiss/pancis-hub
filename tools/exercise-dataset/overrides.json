@@ -1,0 +1,175 @@
+{
+ "force": [
+  {
+   "hasaneyldrm": "0293",
+   "yuhonas": "Bent_Over_Two-Dumbbell_Row",
+   "_": "dumbbell bent over row = Bent Over Two-Dumbbell Row"
+  },
+  {
+   "hasaneyldrm": "0533",
+   "yuhonas": "Front_Squats_With_Two_Kettlebells",
+   "_": "kettlebell front squat = Front Squats With Two Kettlebells"
+  },
+  {
+   "hasaneyldrm": "1599",
+   "yuhonas": "Standing_Hamstring_and_Calf_Stretch",
+   "_": "standing hamstring and calf stretch with strap = Standing Hamstring and Calf Stretch"
+  },
+  {
+   "hasaneyldrm": "0310",
+   "yuhonas": "Front_Two-Dumbbell_Raise",
+   "_": "dumbbell front raise = Front Two-Dumbbell Raise"
+  },
+  {
+   "hasaneyldrm": "2330",
+   "yuhonas": "Full_Range-Of-Motion_Lat_Pulldown",
+   "_": "cable lat pulldown full range of motion = Full Range-Of-Motion Lat Pulldown"
+  },
+  {
+   "hasaneyldrm": "0321",
+   "yuhonas": "Hammer_Grip_Incline_DB_Bench_Press",
+   "_": "dumbbell incline hammer press = Hammer Grip Incline DB Bench Press"
+  },
+  {
+   "hasaneyldrm": "0423",
+   "yuhonas": "Standing_One-Arm_Dumbbell_Triceps_Extension",
+   "_": "dumbbell standing one arm extension = Standing One-Arm Dumbbell Triceps Extension"
+  },
+  {
+   "hasaneyldrm": "0036",
+   "yuhonas": "Wide-Grip_Decline_Barbell_Bench_Press",
+   "_": "barbell decline wide-grip press = Wide-Grip Decline Barbell Bench Press"
+  },
+  {
+   "hasaneyldrm": "0237",
+   "yuhonas": "Rope_Straight-Arm_Pulldown",
+   "_": "cable straight arm pulldown (with rope) = Rope Straight-Arm Pulldown"
+  },
+  {
+   "hasaneyldrm": "1411",
+   "yuhonas": "Palms-Down_Wrist_Curl_Over_A_Bench",
+   "_": "barbell palms down wrist curl over a bench = Palms-Down Wrist Curl Over A Bench"
+  },
+  {
+   "hasaneyldrm": "0047",
+   "yuhonas": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+   "_": "barbell incline bench press = Barbell Incline Bench Press - Medium Grip"
+  },
+  {
+   "hasaneyldrm": "0369",
+   "yuhonas": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench",
+   "_": "dumbbell over bench wrist curl = Palms-Up Dumbbell Wrist Curl Over A Bench"
+  },
+  {
+   "hasaneyldrm": "0314",
+   "yuhonas": "Incline_Dumbbell_Press",
+   "_": "dumbbell incline bench press = Incline Dumbbell Press"
+  },
+  {
+   "hasaneyldrm": "0325",
+   "yuhonas": "Front_Incline_Dumbbell_Raise",
+   "_": "dumbbell incline raise = Front Incline Dumbbell Raise"
+  },
+  {
+   "hasaneyldrm": "0018",
+   "yuhonas": "Standing_Towel_Triceps_Extension",
+   "_": "assisted standing triceps extension (with towel) = Standing Towel Triceps Extension"
+  },
+  {
+   "hasaneyldrm": "0238",
+   "yuhonas": "Straight-Arm_Pulldown",
+   "_": "cable straight arm pulldown = Straight-Arm Pulldown"
+  },
+  {
+   "hasaneyldrm": "0290",
+   "yuhonas": "Seated_Dumbbell_Press",
+   "_": "dumbbell bench seated press = Seated Dumbbell Press"
+  },
+  {
+   "hasaneyldrm": "0194",
+   "yuhonas": "Cable_Rope_Overhead_Triceps_Extension",
+   "_": "cable overhead triceps extension (rope attachment) = Cable Rope Overhead Triceps Extension"
+  },
+  {
+   "hasaneyldrm": "0064",
+   "yuhonas": "Bent_Over_One-Arm_Long_Bar_Row",
+   "_": "barbell one arm bent over row = Bent Over One-Arm Long Bar Row"
+  },
+  {
+   "hasaneyldrm": "0405",
+   "yuhonas": "Dumbbell_Shoulder_Press",
+   "_": "dumbbell seated shoulder press = Dumbbell Shoulder Press"
+  },
+  {
+   "hasaneyldrm": "0788",
+   "yuhonas": "Standing_Barbell_Press_Behind_Neck",
+   "_": "standing behind neck press = Standing Barbell Press Behind Neck"
+  },
+  {
+   "hasaneyldrm": "0323",
+   "yuhonas": "One-Arm_Incline_Lateral_Raise",
+   "_": "dumbbell incline one arm lateral raise = One-Arm Incline Lateral Raise"
+  },
+  {
+   "hasaneyldrm": "0753",
+   "yuhonas": "Decline_Smith_Press",
+   "_": "smith decline bench press = Decline Smith Press"
+  },
+  {
+   "hasaneyldrm": "0525",
+   "yuhonas": "Bottoms-Up_Clean_From_The_Hang_Position",
+   "_": "kettlebell bottoms up clean from the hang position = Bottoms-Up Clean From The Hang Position"
+  },
+  {
+   "hasaneyldrm": "0083",
+   "yuhonas": "Barbell_Rollout_from_Bench",
+   "_": "barbell rollerout from bench = Barbell Rollout from Bench"
+  },
+  {
+   "hasaneyldrm": "0148",
+   "yuhonas": "Alternating_Cable_Shoulder_Press",
+   "_": "cable alternate shoulder press = Alternating Cable Shoulder Press"
+  },
+  {
+   "hasaneyldrm": "0248",
+   "yuhonas": "Lying_Cambered_Barbell_Row",
+   "_": "cambered bar lying row = Lying Cambered Barbell Row"
+  },
+  {
+   "hasaneyldrm": "0331",
+   "yuhonas": "Incline_Dumbbell_Flyes_-_With_A_Twist",
+   "_": "dumbbell incline twisted flyes = Incline Dumbbell Flyes - With A Twist"
+  },
+  {
+   "hasaneyldrm": "0368",
+   "yuhonas": "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench",
+   "_": "dumbbell over bench revers wrist curl = Palms-Down Dumbbell Wrist Curl Over A Bench"
+  },
+  {
+   "hasaneyldrm": "0386",
+   "yuhonas": "Reverse_Flyes_With_External_Rotation",
+   "_": "dumbbell rotation reverse fly = Reverse Flyes With External Rotation"
+  },
+  {
+   "hasaneyldrm": "0418",
+   "yuhonas": "Standing_Concentration_Curl",
+   "_": "dumbbell standing concentration curl = Standing Concentration Curl"
+  },
+  {
+   "hasaneyldrm": "0432",
+   "yuhonas": "Stiff-Legged_Dumbbell_Deadlift",
+   "_": "dumbbell stiff leg deadlift = Stiff-Legged Dumbbell Deadlift"
+  },
+  {
+   "hasaneyldrm": "0445",
+   "yuhonas": "Anti-Gravity_Press",
+   "_": "ez barbell anti gravity press = Anti-Gravity Press"
+  },
+  {
+   "hasaneyldrm": "3563",
+   "yuhonas": "One_Arm_Lat_Pulldown",
+   "_": "cable one arm pulldown = One Arm Lat Pulldown"
+  }
+ ],
+ "block": []
+}

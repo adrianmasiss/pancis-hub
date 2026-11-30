@@ -35,14 +35,22 @@ import {
 import { dayTitle } from "@/mobile/screens/training/today";
 import { ESTADO, type WeekDay } from "@/mobile/screens/training/week";
 import type { Insight } from "./insight";
+import type { Tone } from "@/features/progress/lib/trends-view";
+import { fechaCorta } from "@/mobile/screens/progress/format";
 import { Haptic } from "@/mobile/ui/haptic";
 
 export type WeightSummary = {
   kg: number;
-  /** Cambio frente a hace 4 semanas, en kg; null sin medida de referencia. */
-  change4w: number | null;
-  /** -1 si el objetivo es bajar, 1 si es subir, 0 si no hay direccion. */
-  direction: -1 | 0 | 1;
+  /**
+   * El cambio frente a hace 4 semanas, en kg, con la misma cuenta que
+   * Progreso y Perfil; null sin segunda medida.
+   */
+  change: {
+    delta: number;
+    /** La fecha de la referencia si la serie no llega a 4 semanas. */
+    since: string | null;
+    tone: Tone;
+  } | null;
   /** Ultimas medidas, de la mas vieja a la mas nueva, para la linea. */
   points: number[];
 };
@@ -206,13 +214,16 @@ export function HomeView({
     ? Math.min(10, Math.floor((water.shown / waterTarget) * 10))
     : 0;
 
-  const change = weight?.change4w ?? null;
+  const change = weight?.change ?? null;
   const tone =
-    change === null || weight?.direction === 0 || Math.abs(change) < 0.05
-      ? undefined
-      : Math.sign(change) === weight?.direction
-        ? "positive"
-        : "caution";
+    change?.tone === "good"
+      ? "positive"
+      : change?.tone === "bad"
+        ? "caution"
+        : undefined;
+  const lapso = change?.since
+    ? `desde el ${fechaCorta(change.since)}`
+    : "en 4 sem";
 
   return (
     <div className="m-screen m-home">
@@ -462,11 +473,13 @@ export function HomeView({
                   {u.fmtWeight(weight.kg)}
                   <small> {u.weightUnit}</small>
                 </div>
-                {change !== null && Math.abs(change) >= 0.05 ? (
+                {change && Math.abs(change.delta) >= 0.05 ? (
                   <span className="m-home-change" data-tone={tone}>
-                    {change > 0 ? "+" : "−"}
-                    {u.fmtWeight(Math.abs(change))} {u.weightUnit} en 4 sem
+                    {change.delta > 0 ? "+" : "−"}
+                    {u.fmtWeight(Math.abs(change.delta))} {u.weightUnit} {lapso}
                   </span>
+                ) : change ? (
+                  <span className="m-home-change">Sin cambio {lapso}</span>
                 ) : (
                   <span className="m-home-change">Último registro</span>
                 )}

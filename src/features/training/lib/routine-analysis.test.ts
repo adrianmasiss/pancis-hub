@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   analyzeRoutine,
+  dsfFindings,
   type RoutineDay,
   type RoutineExercise,
 } from "@/features/training/lib/routine-analysis";
@@ -291,5 +292,69 @@ describe("BIO-004 · el volumen deja de tener techo", () => {
     expect(
       analisis.findings.some((f) => f.title.toLowerCase().includes("volumen")),
     ).toBe(true);
+  });
+});
+
+describe("dsfFindings (reglas del Método DSF)", () => {
+  const e = (
+    name: string,
+    dsfFunction: string | null,
+    dsfProfile: string | null = null,
+    dsfSecondary: string[] = [],
+  ) => ({
+    name,
+    primaryMuscle: "x",
+    secondaryMuscles: [],
+    movementPattern: null,
+    position: 1,
+    sets: 2,
+    repsMin: 6,
+    repsMax: 10,
+    rir: 1,
+    systemicFatigue: null,
+    dsfFunction,
+    dsfSecondary,
+    dsfProfile,
+  });
+  const day = (name: string, exercises: ReturnType<typeof e>[]) => ({
+    name,
+    dayIndex: 1,
+    exercises,
+  });
+
+  it("avisa dos ejercicios con la misma función y perfil el mismo día", () => {
+    const f = dsfFindings([
+      day("Upper A", [
+        e("Preacher curl", "biceps", "medio"),
+        e("Curl en polea", "biceps", "medio"),
+        e("Bayesian curl", "biceps", "estirado"),
+      ]),
+    ]);
+    const repetido = f.filter((x) => x.priority === "alta");
+    expect(repetido).toHaveLength(1);
+    expect(repetido[0]!.detail).toContain("Preacher curl y Curl en polea");
+    // Tres del mismo grupo también pasan del máximo por sesión.
+    expect(f.some((x) => x.title.startsWith("3 ejercicios de bíceps"))).toBe(
+      true,
+    );
+  });
+
+  it("cuenta las secundarias para la cobertura de la semana", () => {
+    const f = dsfFindings([
+      day("A", [
+        e("Press inclinado", "pecho_superior", null, ["deltoide_anterior"]),
+        e("Elevación lateral", "deltoide_medio"),
+      ]),
+    ]);
+    const cobertura = f.find((x) => x.title.startsWith("Subdivisiones"));
+    expect(cobertura?.detail).toContain("pecho medio e inferior");
+    expect(cobertura?.detail).toContain("deltoide posterior");
+    expect(cobertura?.detail).not.toContain("deltoide anterior");
+  });
+
+  it("sin funciones clasificadas no dice nada", () => {
+    expect(
+      dsfFindings([day("A", [{ ...e("x", "biceps"), dsfFunction: null }])]),
+    ).toEqual([]);
   });
 });

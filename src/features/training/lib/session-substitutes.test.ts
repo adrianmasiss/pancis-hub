@@ -91,3 +91,63 @@ describe("rankSubstitutes y los movimientos balísticos", () => {
     ).toEqual(["Bench hip extension"]);
   });
 });
+
+describe("rankSubstitutes con la función del Método DSF", () => {
+  const dsf = (
+    id: string,
+    primaryMuscle: string,
+    dsfFunction: string,
+    extra: { dsfProfile?: string; secondaryMuscles?: string[] } = {},
+  ) => ({
+    ...ex(id, primaryMuscle, extra.secondaryMuscles ?? []),
+    dsfFunction,
+    dsfSecondary: [],
+    dsfProfile: extra.dsfProfile ?? null,
+  });
+
+  it("un martillo se cambia por otro de braquial, no por un curl supino", () => {
+    const martillo = dsf("Hammer curl", "biceps", "braquial", {
+      secondaryMuscles: ["antebrazo"],
+    });
+    const ranked = rankSubstitutes(martillo, [
+      dsf("Preacher curl", "biceps", "biceps", {
+        secondaryMuscles: ["antebrazo"],
+      }),
+      dsf("Cable rope hammer curl", "biceps", "braquial"),
+    ]);
+    expect(ranked.map((m) => m.exercise.id)).toEqual([
+      "Cable rope hammer curl",
+      "Preacher curl",
+    ]);
+    expect(ranked[0]?.sameFunction).toBe(true);
+    expect(ranked[1]?.sameFunction).toBe(false);
+  });
+
+  it("a igual función, desempata el mismo perfil de resistencia", () => {
+    const bayesian = dsf("Bayesian curl", "biceps", "biceps", {
+      dsfProfile: "estirado",
+    });
+    const ranked = rankSubstitutes(bayesian, [
+      dsf("A curl en polea", "biceps", "biceps", { dsfProfile: "medio" }),
+      dsf("Z curl inclinado", "biceps", "biceps", { dsfProfile: "estirado" }),
+    ]);
+    expect(ranked[0]?.exercise.id).toBe("Z curl inclinado");
+    expect(ranked[0]?.sameProfile).toBe(true);
+  });
+
+  it("no propone algo que no es de fuerza", () => {
+    const jalon = dsf("Jalón", "espalda", "dorsal");
+    const ranked = rankSubstitutes(jalon, [
+      dsf("Colgarse de la barra", "espalda", "no_fuerza"),
+      dsf("Dominada", "espalda", "dorsal"),
+    ]);
+    expect(ranked.map((m) => m.exercise.id)).toEqual(["Dominada"]);
+  });
+
+  it("sin clasificar en alguno de los dos, mide sólo músculos", () => {
+    const remo = ex("remo", "espalda", ["biceps"]);
+    const m = compareMuscles(remo, dsf("otro", "espalda", "espalda_grosor"));
+    expect(m.sameFunction).toBeNull();
+    expect(m.similarity).toBe(67);
+  });
+});

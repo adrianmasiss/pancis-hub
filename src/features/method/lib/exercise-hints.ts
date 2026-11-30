@@ -72,6 +72,7 @@ const HINTS: Hint[] = [
     in: /lateral raises|elevaciones laterales/,
     catalog: [
       /elevacion lateral en polea/,
+      /elevacion lateral en maquina/,
       /^elevaciones laterales$/,
       /elevacion lateral/,
     ],
@@ -80,6 +81,7 @@ const HINTS: Hint[] = [
     label: "Cross cable reverse fly",
     in: /reverse fly/,
     catalog: [
+      /aperturas inversas con poleas cruzadas/,
       /aperturas invertidas en maquina/,
       /deltoide posterior/,
       /aperturas invertidas/,
@@ -116,6 +118,11 @@ const HINTS: Hint[] = [
     catalog: [/curl bayesiano/, /^curl en polea$/, /curl inclinado/],
   },
   {
+    label: "Cross cable pushdown",
+    in: /cross cable pushdown/,
+    catalog: [/pushdown cruzado en polea/, /extension de triceps en polea/],
+  },
+  {
     label: "Cable rope pushdown",
     in: /pushdown/,
     catalog: [
@@ -126,7 +133,11 @@ const HINTS: Hint[] = [
   {
     label: "Katana extensions",
     in: /katana|extension de triceps sobre la cabeza/,
-    catalog: [/sobre la cabeza/, /extension de triceps.*polea/],
+    catalog: [
+      /extension katana en polea/,
+      /sobre la cabeza/,
+      /extension de triceps.*polea/,
+    ],
   },
   {
     label: "Close-grip press o dips",
@@ -147,6 +158,7 @@ const HINTS: Hint[] = [
     in: /squat machine|sentadilla o prensa/,
     catalog: [
       /^sentadilla hack$/,
+      /sentadilla pendulo/,
       /sentadilla en smith/,
       /sentadilla acostado en maquina/,
     ],
@@ -195,6 +207,7 @@ const HINTS: Hint[] = [
     label: "Calves machine",
     in: /calves machine|pantorrilla/,
     catalog: [
+      /elevacion de talones de pie en maquina/,
       /elevacion de talones sentado/,
       /prensa de pantorrillas/,
       /elevacion de talones/,

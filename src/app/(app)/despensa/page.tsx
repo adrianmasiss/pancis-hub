@@ -6,6 +6,9 @@ import { PantryList } from "@/features/pantry/components/pantry-list";
 import { getPantryItems } from "@/features/pantry/queries";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
+import { isPhone } from "@/lib/device";
+import { BackButton } from "@/mobile/ui/back-button";
+import { PantryMobile } from "@/mobile/screens/pantry/pantry-mobile";
 
 const t = messages.pantry;
 
@@ -19,6 +22,20 @@ export default async function PantryPage() {
   if (!user) redirect("/login");
 
   const items = await getPantryItems(user.id);
+
+  if (await isPhone()) {
+    return (
+      <div className="m-screen" data-m-fullscreen="">
+        <header className="m-step-head">
+          <BackButton fallback="/nutricion" label="Volver" />
+          <h1 className="m-title" style={{ fontSize: 26 }}>
+            {t.title}
+          </h1>
+        </header>
+        <PantryMobile items={items} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

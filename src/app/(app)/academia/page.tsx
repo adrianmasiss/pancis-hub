@@ -10,6 +10,9 @@ import { getArticles } from "@/features/academy/queries";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
 import { cn } from "@/lib/utils";
+import { isPhone } from "@/lib/device";
+import { BackButton } from "@/mobile/ui/back-button";
+import { AcademyList } from "@/mobile/screens/academy/academy-list";
 
 const t = messages.academy;
 
@@ -27,6 +30,23 @@ export default async function AcademyPage({
   if (!user) redirect("/login");
 
   const { categoria } = await searchParams;
+
+  // Telefono: todos los articulos y el filtro por categoria en la pantalla.
+  if (await isPhone()) {
+    const todos = await getArticles();
+    return (
+      <div className="m-screen" data-m-fullscreen="">
+        <header className="m-step-head">
+          <BackButton fallback="/configuracion" label="Volver" />
+          <h1 className="m-title" style={{ fontSize: 26 }}>
+            {t.title}
+          </h1>
+        </header>
+        <AcademyList articles={todos.articles} categories={todos.categories} />
+      </div>
+    );
+  }
+
   const { articles, categories } = await getArticles(categoria);
 
   return (

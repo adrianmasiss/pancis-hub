@@ -901,6 +901,9 @@ export const messages = {
       endPosition: "Fin",
       imageCredit:
         "Imágenes de free-exercise-db (dominio público). Son una referencia general del movimiento, no una corrección de tu técnica.",
+      howItMoves: "Cómo se mueve",
+      gifCredit:
+        "Animación © Gym visual, vía exercises-dataset. Es una referencia general del movimiento, no una corrección de tu técnica.",
       detailDescription: "Cómo se hace, qué trabaja y sus puntos clave.",
       secondaryMuscles: "Músculos secundarios",
       primaryMuscles: "Músculos principales",

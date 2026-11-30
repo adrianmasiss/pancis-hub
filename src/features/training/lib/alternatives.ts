@@ -14,4 +14,8 @@ export type CatalogExercise = {
   movementPattern: string | null;
   equipment: string | null;
   difficulty: string | null;
+  /** Función según el Método DSF; ausente o null sin clasificar. */
+  dsfFunction?: string | null;
+  dsfSecondary?: string[];
+  dsfProfile?: string | null;
 };

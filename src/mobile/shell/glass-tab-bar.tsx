@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { markNav } from "@/mobile/nav-direction";
 import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { triggerHaptic } from "@/lib/haptics";
 import { MOBILE_NAV, isActiveMobileRoute } from "@/mobile/routes";
@@ -17,6 +17,7 @@ import { Haptic } from "@/mobile/ui/haptic";
  */
 export function GlassTabBar() {
   const pathname = usePathname();
+  const router = useRouter();
   const reduce = useReducedMotion();
   const current = MOBILE_NAV.findIndex(({ href }) =>
     isActiveMobileRoute(pathname, href),
@@ -53,12 +54,18 @@ export function GlassTabBar() {
             <Link
               key={href}
               href={href}
-              /* Las cinco pestañas con sus datos, no solo hasta el esqueleto:
-                 cambiar de pestaña es instantaneo. Guardar algo llama a
-                 `revalidatePath`, que descarta lo precargado. */
-              prefetch
+              /* Evita precargar las 5 rutas dinámicas al montar o tras cada
+                 revalidatePath; precarga al tocar/enfocar para mantener
+                 respuesta inmediata sin saturar Supabase. */
+              prefetch={false}
               aria-current={i === current ? "page" : undefined}
               data-active={active ? "" : undefined}
+              onPointerDown={() => {
+                if (i !== current) router.prefetch(href);
+              }}
+              onFocus={() => {
+                if (i !== current) router.prefetch(href);
+              }}
               onClick={() => {
                 markNav("tab");
                 triggerHaptic("selection");
