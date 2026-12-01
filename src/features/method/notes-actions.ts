@@ -9,7 +9,7 @@ import { saveNotesWithAnalysis } from "./notes-analysis";
 const notesInput = z.string().max(NOTES_MAX_LENGTH * 2);
 
 /**
- * Guarda las «Notas para la IA» y devuelve cómo las aplica el Método DSF. Si
+ * Guarda las «Notas para la IA» y devuelve cómo las aplica el Método AMS. Si
  * no cambiaron desde el último análisis, no vuelve a llamar a la IA.
  */
 export async function saveMethodNotes(

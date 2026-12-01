@@ -1,5 +1,5 @@
 /**
- * El Método DSF como conocimiento consultable por la IA.
+ * El Método AMS como conocimiento consultable por la IA.
  *
  * Es la base de todas las recomendaciones de la app (decisión del usuario,
  * 2026-11-25): si una idea general contradice el método, gana el método,
@@ -145,7 +145,7 @@ export const METHOD_SECTION_IDS = METHOD_SECTIONS.map((s) => s.id).filter(
 ) as [string, ...string[]];
 
 export function formatSection(section: MethodSection): string {
-  return `### Método DSF — ${section.title}\n${section.body}`;
+  return `### Método AMS — ${section.title}\n${section.body}`;
 }
 
 /**

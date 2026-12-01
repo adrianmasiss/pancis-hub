@@ -1,5 +1,5 @@
 /**
- * La parte de «Notas para la IA» que necesita el documento del Método DSF:
+ * La parte de «Notas para la IA» que necesita el documento del Método AMS:
  * qué lee la IA del análisis, cómo se limpia lo que devuelve y cómo se le
  * pasan las notas a las demás IA. Sólo servidor (el documento pesa).
  */
@@ -116,7 +116,7 @@ export function notesForPrompt(
       area: item.area,
       encaje: item.encaje,
       aplicacion: item.aplicacion,
-      secciones: item.secciones.map((id) => `Método DSF — ${sectionTitle(id)}`),
+      secciones: item.secciones.map((id) => `Método AMS — ${sectionTitle(id)}`),
     })),
   };
 }

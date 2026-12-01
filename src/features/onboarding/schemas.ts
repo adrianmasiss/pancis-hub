@@ -44,7 +44,7 @@ export const goalSchema = z.object({
     ["recomposicion", "perdida_grasa", "ganancia_muscular", "mantenimiento"],
     { error: t.required },
   ),
-  // Preguntas del Metodo DSF que cambian la fase (seccion 3): quien acaba de
+  // Preguntas del Metodo AMS que cambian la fase (seccion 3): quien acaba de
   // terminar un deficit va a reverse diet, y quien cuenta macros puede optar
   // por un deficit agresivo entre 14 y 16 % de grasa.
   justFinishedDeficit: z.boolean().optional(),

@@ -38,7 +38,7 @@ export function NotesInsights({ analysis }: { analysis: NotesAnalysis }) {
           <p className="notes-insight-text">{item.aplicacion}</p>
           {item.fuentes.length ? (
             <p className="notes-insight-source">
-              Método DSF — {item.fuentes.join(" · ")}
+              Método AMS — {item.fuentes.join(" · ")}
             </p>
           ) : null}
         </li>
@@ -137,7 +137,7 @@ export function MethodNotesCard({
   return (
     <Section
       title="Notas para la IA"
-      description="Tus gustos, horarios y lo que debe saber de ti. El copiloto y las rutinas las adaptan al Método DSF."
+      description="Tus gustos, horarios y lo que debe saber de ti. El copiloto y las rutinas las adaptan al Método AMS."
       action={
         // Con IA se guarda al analizar; sin IA, o al borrarlas, con este botón.
         changed && (!aiEnabled || !cleanNotes(notes)) ? (

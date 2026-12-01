@@ -1,5 +1,5 @@
 /**
- * La función de cada ejercicio según el Método DSF: qué subdivisión o acción
+ * La función de cada ejercicio según el Método AMS: qué subdivisión o acción
  * muscular trabaja, si es compuesto o aislado y en qué parte del recorrido le
  * cuesta más al músculo (su perfil de resistencia).
  *
@@ -39,7 +39,8 @@ export const DSF_FUNCTIONS = [
     id: "pecho_aperturas",
     label: "Pecho en aperturas",
     grupo: "pecho",
-    pista: "aperturas o cruces en polea, pec deck: aducción horizontal sin codo",
+    pista:
+      "aperturas o cruces en polea, pec deck: aducción horizontal sin codo",
   },
   // Hombro
   {
@@ -72,7 +73,8 @@ export const DSF_FUNCTIONS = [
     id: "dorsal",
     label: "Dorsal (ancho)",
     grupo: "espalda",
-    pista: "jalones, dominadas, pullover: llevar el brazo de arriba hacia abajo",
+    pista:
+      "jalones, dominadas, pullover: llevar el brazo de arriba hacia abajo",
   },
   {
     id: "espalda_grosor",

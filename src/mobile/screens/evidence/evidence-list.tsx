@@ -43,8 +43,26 @@ export function EvidenceList({ articles }: { articles: EvidenceArticle[] }) {
 
   return (
     <div className="m-body m-stagger">
+      <Link
+        href="/evidencia/metodo"
+        className="m-card m-ev-card m-press"
+        data-glow=""
+      >
+        <span className="m-ev-meta">
+          <span className="m-tag" data-tone="ia">
+            Documento principal
+          </span>
+        </span>
+        <span className="m-ev-title">Método AMS</span>
+        <span className="m-ev-summary">
+          La base de todo lo que te recomienda la app: principios, fases,
+          cálculos, plantillas de rutinas y comidas, y cómo se personaliza tu
+          plan.
+        </span>
+        <ChevronRight className="m-ev-chevron" size={18} aria-hidden="true" />
+      </Link>
       <p className="m-sub">
-        Los estudios en los que se basa el copiloto. Toca uno para leerlo.
+        Los estudios que respaldan y matizan el método. Toca uno para leerlo.
       </p>
       <label className="m-search">
         <Search size={18} aria-hidden="true" />

@@ -172,7 +172,7 @@ function DetailBody({ detail }: { detail: ExerciseDetail }) {
             ) : null}
             {dsf ? (
               <div>
-                <dt>Método DSF</dt>
+                <dt>Método AMS</dt>
                 <dd className="xd-muscle-primary">{dsf.funcion}</dd>
                 {dsf.tambien.length > 0 || dsf.detalle ? (
                   <dd className="xd-muscle-secondary">

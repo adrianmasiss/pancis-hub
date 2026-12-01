@@ -83,7 +83,7 @@ export function GoalStep({ defaultValues, onNext, onBack }: GoalStepProps) {
           </label>
         ))}
       </fieldset>
-      {/* Del Metodo DSF: cambian la fase que toca, no el objetivo. */}
+      {/* Del Metodo AMS: cambian la fase que toca, no el objetivo. */}
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-medium">
           Para ajustar tu fase

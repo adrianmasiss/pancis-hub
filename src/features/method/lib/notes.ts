@@ -1,7 +1,7 @@
 /**
  * «Notas para la IA»: lo que la persona escribe con sus palabras («me gusta la
  * avena», «entreno a las 6 a. m.», «no como cerdo») y cómo lo aplica el
- * Método DSF.
+ * Método AMS.
  *
  * La IA lee las notas UNA vez, cuando cambian, y las traduce a ítems atados a
  * secciones del método. Ese análisis se guarda y lo usan el copiloto y el

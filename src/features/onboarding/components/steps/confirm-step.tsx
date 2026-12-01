@@ -104,7 +104,7 @@ export function ConfirmStep({ data, onBack }: ConfirmStepProps) {
           de tono para un bloque dentro de otro. */}
       <div className="surface-raised p-4">
         <h3 className="mb-1 text-[0.9375rem] font-semibold">{s.targets}</h3>
-        {/* La fase la decide el Método DSF; si corrige el objetivo elegido,
+        {/* La fase la decide el Método AMS; si corrige el objetivo elegido,
             la persona tiene que ver por qué antes de confirmar. */}
         <p className="mb-1 text-sm font-medium">
           {PHASE_LABELS[targets.decision.phase]}
@@ -156,7 +156,7 @@ export function ConfirmStep({ data, onBack }: ConfirmStepProps) {
         </label>
         <p className="text-muted-foreground text-xs text-balance">
           Tus gustos, horarios y lo que te acomoda. La IA los adapta al Método
-          DSF, nunca al revés.
+          AMS, nunca al revés.
         </p>
         <Textarea
           id="onboarding-notes"

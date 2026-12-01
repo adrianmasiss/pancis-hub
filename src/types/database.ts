@@ -427,6 +427,54 @@ export type Database = {
         }
         Relationships: []
       }
+      cardio_sessions: {
+        Row: {
+          activity: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          intensity: string
+          kcal: number
+          met: number
+          minutes: number
+          notes: string | null
+          performed_on: string
+          updated_at: string
+          user_id: string
+          weight_kg: number
+        }
+        Insert: {
+          activity: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          intensity: string
+          kcal: number
+          met: number
+          minutes: number
+          notes?: string | null
+          performed_on: string
+          updated_at?: string
+          user_id: string
+          weight_kg: number
+        }
+        Update: {
+          activity?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          intensity?: string
+          kcal?: number
+          met?: number
+          minutes?: number
+          notes?: string | null
+          performed_on?: string
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number
+        }
+        Relationships: []
+      }
       copilot_requests: {
         Row: {
           conversation_id: string | null

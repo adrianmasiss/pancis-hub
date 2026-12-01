@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { EvidenceLayer } from "@/features/evidence/components/evidence-layer";
 import { EvidenceRing } from "@/features/evidence/components/evidence-ring";
@@ -160,6 +162,27 @@ export default async function EvidencePage({
           </p>
         </div>
       </ViewHeader>
+
+      {/* El Método AMS manda sobre la evidencia: va primero. */}
+      <Link
+        href="/evidencia/metodo"
+        className="surface-card border-hairline hover:bg-muted/30 flex items-center gap-4 rounded-2xl px-6 py-5"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="label-micro text-subtle-foreground">
+            Documento principal
+          </span>
+          <span className="text-foreground text-xl font-semibold">
+            Método AMS
+          </span>
+          <span className="text-muted-foreground max-w-[62ch] text-[14px] leading-relaxed">
+            La base de todo lo que recomienda la app: principios, fases,
+            cálculos, plantillas de rutinas y comidas, y la guía de
+            personalización. Los estudios de abajo lo respaldan y matizan.
+          </span>
+        </span>
+        <ChevronRight size={18} className="opacity-50" aria-hidden="true" />
+      </Link>
 
       {/* El anillo es el resumen en perspectiva; las tres capas de abajo son
           la biblioteca completa y la alternativa tabular que el handoff exige

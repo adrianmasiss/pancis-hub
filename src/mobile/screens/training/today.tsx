@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { startSession } from "@/features/training/actions";
+import type { CardioWeek } from "@/features/cardio/queries";
+import { CardioCard } from "./cardio-card";
 import type {
   PlanDayView,
   PlanDetail,
@@ -47,6 +49,7 @@ export function TrainingToday({
   nextDayId,
   routine,
   images,
+  cardio,
 }: {
   overview: TrainingOverview;
   today: string;
@@ -56,6 +59,8 @@ export function TrainingToday({
   routine: PlanDetail | null;
   /** Foto de cada ejercicio de la rutina, por id del catalogo. */
   images: Record<string, string>;
+  /** El cardio de esta semana; va aparte de la rutina de pesas. */
+  cardio: CardioWeek;
 }) {
   const plan = overview.activePlan;
   const days = plan?.days ?? [];
@@ -245,6 +250,8 @@ export function TrainingToday({
           </div>
         </section>
       )}
+
+      <CardioCard week={cardio} today={today} />
 
       {routine && (
         <ActiveRoutine

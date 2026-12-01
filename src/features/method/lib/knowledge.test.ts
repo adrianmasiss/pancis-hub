@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BASE_MD, PLANTILLAS_MD } from "../knowledge/content.generated";
+import {
+  BASE_MD,
+  GUIA_MD,
+  PLANTILLAS_MD,
+} from "../knowledge/content.generated";
 import {
   METHOD_CORE,
   METHOD_EXAMPLES,
@@ -21,6 +25,7 @@ describe("documentos del método", () => {
     expect(PLANTILLAS_MD).toBe(
       readFileSync(join(dir, "plantillas.md"), "utf8"),
     );
+    expect(GUIA_MD).toBe(readFileSync(join(dir, "personalizacion.md"), "utf8"));
   });
 
   it("parte el documento principal por sus secciones numeradas", () => {

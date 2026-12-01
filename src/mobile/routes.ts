@@ -40,7 +40,7 @@ const MOBILE_READY: readonly RegExp[] = [
   /^\/nutricion\/dieta$/,
   /^\/asistente$/,
   // La biblioteca de evidencia, dentro del marco movil (sin el anillo 3D).
-  /^\/evidencia$/,
+  /^\/evidencia(\/metodo)?$/,
   /^\/progreso$/,
   /^\/configuracion$/,
   // Nov 2026: las cuatro que seguian cayendo al armazon de escritorio.

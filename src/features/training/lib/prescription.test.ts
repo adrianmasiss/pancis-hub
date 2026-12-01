@@ -51,7 +51,7 @@ describe("isCompound", () => {
   });
 });
 
-describe("recommendPrescription · Método DSF", () => {
+describe("recommendPrescription · Método AMS", () => {
   const ctx = { goal: "hipertrofia", experience: "intermedio" } as const;
 
   it("2 series de 6–10 cerca del fallo", () => {

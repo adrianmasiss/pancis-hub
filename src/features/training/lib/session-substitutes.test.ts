@@ -96,7 +96,7 @@ describe("rankSubstitutes y los movimientos balísticos", () => {
   });
 });
 
-describe("rankSubstitutes con la función del Método DSF", () => {
+describe("rankSubstitutes con la función del Método AMS", () => {
   const dsf = (
     id: string,
     primaryMuscle: string,

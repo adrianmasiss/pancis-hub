@@ -136,12 +136,10 @@ export function TargetsUpdateCard({
   return (
     <Section title={t.title} description={t.description}>
       <div className="flex flex-col gap-5">
-        {/* La propuesta sale del Método DSF: la fase y su motivo van primero,
+        {/* La propuesta sale del Método AMS: la fase y su motivo van primero,
             porque explican el resto de las cifras. */}
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium">
-            {PHASE_LABELS[decision.phase]}
-          </p>
+          <p className="text-sm font-medium">{PHASE_LABELS[decision.phase]}</p>
           <p className="text-muted-foreground text-sm text-balance">
             {[decision.reason, ...decision.notes].join(" ")}
           </p>

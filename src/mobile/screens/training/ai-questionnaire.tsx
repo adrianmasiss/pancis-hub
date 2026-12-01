@@ -44,7 +44,7 @@ const NIVEL_SUB: Record<Questionnaire["level"], string> = {
   avanzado: "Más de 3 años y técnica sólida",
 };
 
-/** El Método DSF no pasa de 4 días de pesas; 2 es la semana complicada. */
+/** El Método AMS no pasa de 4 días de pesas; 2 es la semana complicada. */
 const DIAS = ["2", "3", "4"] as const;
 const MINUTOS = ["45", "60"] as const;
 
@@ -108,7 +108,7 @@ const PASOS = [
 type Paso = (typeof PASOS)[number]["id"];
 
 /**
- * Cuestionario para que la IA arme una rutina con el Método DSF: las respuestas
+ * Cuestionario para que la IA arme una rutina con el Método AMS: las respuestas
  * eligen la plantilla (R1–R17) y la IA la adapta. Una pregunta por pantalla, con
  * barra de avance, «Atrás» arriba y «Siguiente» fijo abajo (apagado hasta
  * responder). El ultimo paso resume y avisa que la arma una IA.

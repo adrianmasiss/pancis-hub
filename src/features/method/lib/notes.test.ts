@@ -79,15 +79,13 @@ describe("notesForPrompt", () => {
     const prompt = notesForPrompt(NOTES, analysis);
     expect(prompt?.notas).toBe(cleanNotes(NOTES));
     expect(prompt?.comoSeAplican[0]?.secciones[0]).toBe(
-      "Método DSF — 5. Nutrición",
+      "Método AMS — 5. Nutrición",
     );
   });
 
   it("para rutinas, sólo lo de entrenamiento y hábitos", () => {
     const prompt = notesForPrompt(NOTES, analysis, "entrenamiento");
-    expect(prompt?.comoSeAplican.map((i) => i.area)).toEqual([
-      "entrenamiento",
-    ]);
+    expect(prompt?.comoSeAplican.map((i) => i.area)).toEqual(["entrenamiento"]);
   });
 
   it("con un análisis viejo manda sólo las notas", () => {

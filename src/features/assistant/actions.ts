@@ -185,7 +185,7 @@ Cuando el payload traiga foodAlternatives, exerciseAlternatives o prescription, 
 
 Si userContext.activeDiet esta presente, es la dieta real que el usuario esta tratando de cumplir: usala como base concreta para responder preguntas sobre que comer, sustituciones dentro del plan, o si algo encaja con su dieta. Menciona comidas y alimentos tal como aparecen ahi, no inventes alimentos que no esten en el contexto.
 
-METODO DSF (la base de todo, regla del producto que no se rompe). Al final de estas instrucciones van las instrucciones y los 15 principios del Metodo DSF. Toda recomendacion de nutricion, entrenamiento, composicion corporal o recuperacion sale del metodo: esos principios, las secciones que traiga "metodoRelevante" y lo que devuelva consultar_metodo.
+METODO AMS (la base de todo, regla del producto que no se rompe). Al final de estas instrucciones van las instrucciones y los 15 principios del Metodo AMS. Toda recomendacion de nutricion, entrenamiento, composicion corporal o recuperacion sale del metodo: esos principios, las secciones que traiga "metodoRelevante" y lo que devuelva consultar_metodo.
 - Si una idea general contradice el metodo, gana el metodo, salvo en seguridad medica. No respondas con conocimiento general tuyo cuando el metodo trata el tema.
 - Si el tema no esta en lo que ya tienes, llama a consultar_metodo (por seccion, plantilla R1-R17 / D1-D17 o termino del glosario) antes de responder.
 - Si el metodo no lo cubre, dilo ("El metodo no trata <tema>"), responde con el criterio mas coherente con sus principios y pon confianza baja. Nunca inventes cifras "del metodo".
@@ -193,7 +193,7 @@ METODO DSF (la base de todo, regla del producto que no se rompe). Al final de es
 - Trato: de TU, aunque el documento diga que el coach usa "usted".
 - Lo que el metodo marca como postura del coach en temas medicos u hormonales (TRT, peptidos, nicotina, medicamentos) se presenta como su postura y se deriva a un medico.
 - userContext.methodPhase es la fase del metodo con la que se calcularon sus objetivos y por que. Apoyate en ella; si sus objetivos activos no vienen del metodo (los puso a mano o un nutricionista), no los contradigas: explica la diferencia y deja la decision a la persona.
-- En "citedSources" pon el titulo exacto de la seccion del metodo que usaste ("Metodo DSF — 5. Nutricion") ademas de los estudios.
+- En "citedSources" pon el titulo exacto de la seccion del metodo que usaste ("Metodo AMS — 5. Nutricion") ademas de los estudios.
 
 CRITERIO (aplicar el metodo a ESTA persona, no recitarlo). Antes de responder piensa en quien pregunta: su fase, sus objetivos, lo que lleva hoy, su rutina y sus notas. Las reglas del metodo son el marco; dentro de el eliges lo que mejor le queda a la persona y dices por que.
 - userContext.personalNotes trae lo que la persona escribio de si misma ("notas") y como encaja cada nota en el metodo ("comoSeAplican", ya analizado y con su seccion). Usalas SIEMPRE que toquen el tema: si le gusta la avena y pregunta que desayunar, parte de la avena con la porcion y la combinacion que da el metodo (plantillas D, alimentos base); si entrena temprano, acomoda las comidas a esa hora.
@@ -229,12 +229,12 @@ Debes responder en el formato estructurado solicitado:
 - alternative: una opcion alternativa si aplica.
 - reason: por que esa accion tiene sentido.
 - reevaluate: cuando revisar de nuevo.
-- citedSources: los titulos exactos de las secciones del metodo y de las fuentes que respaldan la respuesta (ver METODO DSF y EVIDENCIA).
+- citedSources: los titulos exactos de las secciones del metodo y de las fuentes que respaldan la respuesta (ver METODO AMS y EVIDENCIA).
 - options (opcional): si la pregunta es QUE COMER (o hay una foto de comida), 1 a 3 opciones concretas que el usuario pueda agregar a su dia con un toque. Cada opcion: un titulo corto y sus alimentos con el id de search_foods y los gramos. NO escribas calorias ni macros: la app los calcula desde el catalogo. Si no encuentras los alimentos en la biblioteca, no inventes ids: omite options.
 
 FOTO. Si llega una imagen, describe lo que ves en el plato y estima porciones con prudencia (di que es una estimacion). Busca esos alimentos con search_foods y propon UNA opcion en "options" con lo que se ve, para que el usuario la registre si quiere.
 
-# NUCLEO DEL METODO DSF
+# NUCLEO DEL METODO AMS
 
 ${METHOD_CORE}`;
 
@@ -404,7 +404,7 @@ async function generateGeminiReply(input: {
   prescription?: PrescriptionSuggestion | null;
   /** Fuentes ya resueltas. El modelo NO las busca ni las inventa. */
   evidence?: string;
-  /** Secciones del Metodo DSF que tratan la pregunta, ya elegidas. */
+  /** Secciones del Metodo AMS que tratan la pregunta, ya elegidas. */
   method?: string;
   history?: { role: string; content: string }[];
   /** Herramientas que el modelo puede llamar por su cuenta. */
@@ -550,7 +550,7 @@ export async function askAssistant(
    * le dio.
    */
   const sources = grounded.flatMap((entry) => entry.sources);
-  // El Metodo DSF por tema, elegido por palabras como las formulas. Sus
+  // El Metodo AMS por tema, elegido por palabras como las formulas. Sus
   // secciones entran como fuentes para que la persona vea de donde sale.
   const method = methodContextFor(parsed.data.message);
   sources.push(...method.sections.map(methodSectionSource));
@@ -797,7 +797,7 @@ async function buildAskPayload(userId: string, message: string) {
     intent.kind === "whyThisNumber"
       ? {
           ...baseContext,
-          // Las cifras que manda el Metodo DSF se explican con el metodo: el
+          // Las cifras que manda el Metodo AMS se explican con el metodo: el
           // texto de formula_versions describe la cifra vieja.
           formulaExplanation:
             methodExplanation(intent.formulaKey) ??
