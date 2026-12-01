@@ -48,7 +48,7 @@ export type BiomechanicalExercise = {
   imageEndUrl: string | null;
   /** Animación del movimiento completo; si existe, se prefiere a las fotos. */
   gifUrl?: string | null;
-  /** Función según el Método DSF (dsf-functions.ts); null sin clasificar. */
+  /** Función según el Método AMS (dsf-functions.ts); null sin clasificar. */
   dsfFunction?: string | null;
   dsfSecondary?: string[];
   dsfProfile?: string | null;

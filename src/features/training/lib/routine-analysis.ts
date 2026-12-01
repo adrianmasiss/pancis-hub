@@ -10,7 +10,7 @@
  * emiten. El analisis no modifica nada: es material para que el usuario
  * decida.
  *
- * Con la función del Método DSF de cada ejercicio (dsf-functions.ts) suma
+ * Con la función del Método AMS de cada ejercicio (dsf-functions.ts) suma
  * tres reglas del método: no repetir dos ejercicios que estimulan igual el
  * mismo día, no pasar de 2 por músculo por sesión, y cubrir en la semana las
  * subdivisiones de cada músculo que se entrena.
@@ -44,7 +44,7 @@ export type RoutineExercise = {
   repsMax: number | null;
   rir: number | null;
   systemicFatigue: number | null;
-  /** Función según el Método DSF; ausente o null sin clasificar. */
+  /** Función según el Método AMS; ausente o null sin clasificar. */
   dsfFunction?: string | null;
   dsfSecondary?: string[];
   dsfProfile?: string | null;
@@ -101,7 +101,7 @@ const WEEKLY_SET_RANGES = {
 
 /**
  * Por debajo de esto el estimulo directo es insuficiente. Es el minimo del
- * Metodo DSF (la base de la app): 2 series, 2 veces por semana. Sus rutinas
+ * Metodo AMS (la base de la app): 2 series, 2 veces por semana. Sus rutinas
  * dejan muchos musculos en 4–6 series directas a proposito, cerca del fallo,
  * y avisar "volumen bajo" ahi contradiria al metodo.
  */
@@ -391,7 +391,7 @@ const MAX_POR_GRUPO_DIA = 2;
 
 const nombreDia = (day: RoutineDay) => day.name ?? `día ${day.dayIndex}`;
 
-/** Las reglas del Método DSF que necesitan la función de cada ejercicio. */
+/** Las reglas del Método AMS que necesitan la función de cada ejercicio. */
 export function dsfFindings(days: RoutineDay[]): RoutineFinding[] {
   const findings: RoutineFinding[] = [];
   const clasificados = days.flatMap((d) =>
@@ -425,7 +425,7 @@ export function dsfFindings(days: RoutineDay[]): RoutineFinding[] {
       findings.push({
         priority: "alta",
         title: `Dos ejercicios que estimulan igual en ${nombreDia(day)}`,
-        detail: `${nombres.join(" y ")} trabajan lo mismo (${fn.label.toLowerCase()}${detallePerfil}). El Método DSF: dos ejercicios que estimulan el músculo igual son tiempo perdido. Deja uno y usa el espacio para otra subdivisión.`,
+        detail: `${nombres.join(" y ")} trabajan lo mismo (${fn.label.toLowerCase()}${detallePerfil}). El Método AMS: dos ejercicios que estimulan el músculo igual son tiempo perdido. Deja uno y usa el espacio para otra subdivisión.`,
       });
     }
     for (const [grupo, nombres] of porGrupo) {
@@ -458,7 +458,9 @@ export function dsfFindings(days: RoutineDay[]): RoutineFinding[] {
       title: "Subdivisiones sin trabajo directo esta semana",
       detail: `Falta: ${faltan
         .map((f) => dsfFunction(f)!.label.toLowerCase())
-        .join(", ")}. El método pide cubrir todas las acciones musculares en la semana, no necesariamente el mismo día (para eso están las versiones A y B de cada día).`,
+        .join(
+          ", ",
+        )}. El método pide cubrir todas las acciones musculares en la semana, no necesariamente el mismo día (para eso están las versiones A y B de cada día).`,
     });
   }
   return findings;

@@ -1,5 +1,5 @@
 /**
- * La función de cada ejercicio según el Método DSF (subdivisión, compuesto o
+ * La función de cada ejercicio según el Método AMS (subdivisión, compuesto o
  * aislado, perfil de resistencia).
  *
  *   npm run clasificar:ejercicios            # clasifica lo que falte y escribe la migración
@@ -176,7 +176,7 @@ const esquema = z.object({
 const lista = DSF_FUNCTIONS.map((f) => `- ${f.id}: ${f.label} — ${f.pista}`).join(
   "\n",
 );
-const PROMPT = `Clasificas ejercicios de gimnasio según el Método DSF, que elige ejercicios por su acción biomecánica y su perfil de resistencia.
+const PROMPT = `Clasificas ejercicios de gimnasio según el Método AMS, que elige ejercicios por su acción biomecánica y su perfil de resistencia.
 
 Para cada ejercicio, con SU nombre, sus músculos y su explicación:
 - "funcion": la subdivisión o acción muscular PRINCIPAL que trabaja, de esta lista y sólo de ella:
@@ -277,7 +277,7 @@ if (REVISION) process.exit(0);
 const sql = (s: string) => `'${s.replace(/'/g, "''")}'`;
 const lit = (s: string | null) => (s ? sql(s) : "null");
 const lineas = [
-  "-- Función de cada ejercicio según el Método DSF. Generada por",
+  "-- Función de cada ejercicio según el Método AMS. Generada por",
   "-- scripts/clasificar-ejercicios.mts (Gemini con la lista cerrada de",
   "-- dsf-functions.ts, más las correcciones a mano). No editar a mano.",
   "",

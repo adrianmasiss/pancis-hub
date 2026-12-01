@@ -1,6 +1,6 @@
 /**
  * Recomendacion de series, repeticiones, RIR y descanso
- * (docs/02_PRODUCT_REQUIREMENTS.md 13), con las reglas del Metodo DSF.
+ * (docs/02_PRODUCT_REQUIREMENTS.md 13), con las reglas del Metodo AMS.
  *
  * El metodo fija la base (2 series de 6–10 cerca del fallo) y la
  * prescripcion la ajusta al ejercicio (compuesto o aislado, brazos, demanda
@@ -49,7 +49,7 @@ export function isCompound(exercise: BiomechanicalExercise): boolean {
 }
 
 /**
- * Prescripcion del Metodo DSF (seccion 8 y reglas comunes de las
+ * Prescripcion del Metodo AMS (seccion 8 y reglas comunes de las
  * plantillas), la base de la app desde 2026-11-25:
  *
  * - 2 series por ejercicio (maximo 3, solo en brazos).
@@ -95,7 +95,7 @@ export function recommendPrescription(
   const compound = isCompound(exercise);
   const arm = isArm(exercise);
   const reasons: string[] = [
-    "El Método DSF trabaja con pocas series efectivas, cerca del fallo, igual en cualquier fase: lo que hace crecer el músculo es el estímulo, no el volumen.",
+    "El Método AMS trabaja con pocas series efectivas, cerca del fallo, igual en cualquier fase: lo que hace crecer el músculo es el estímulo, no el volumen.",
   ];
 
   const sets = METHOD_SETS;

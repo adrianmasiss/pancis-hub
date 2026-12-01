@@ -28,7 +28,7 @@ import { MethodNotesEditor } from "@/features/method/components/method-notes";
 import { AiNotice } from "./ai-notice";
 import "./generate-routine.css";
 
-/** El Método DSF no pasa de 4 días de pesas; 2 es la semana complicada. */
+/** El Método AMS no pasa de 4 días de pesas; 2 es la semana complicada. */
 const DIAS = ["2", "3", "4"] as const;
 const MINUTOS = ["45", "60"] as const;
 
@@ -76,7 +76,7 @@ function Chips<T extends string>({
 }
 
 /**
- * Cuestionario para que la IA arme una rutina con el Método DSF: días,
+ * Cuestionario para que la IA arme una rutina con el Método AMS: días,
  * minutos, nivel, deporte, equipo, lesiones y grupo rezagado deciden la
  * plantilla (R1–R17) y la IA la adapta. Se puede usar aunque haya coach: la
  * rutina queda en «Creadas por IA» y no reemplaza a la activa.

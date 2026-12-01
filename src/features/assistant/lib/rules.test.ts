@@ -234,7 +234,7 @@ describe('"por que ese numero" se responde sin IA', () => {
         formulaExplanation: {
           label: "Proteína",
           value: "1,6 g por kg de peso corporal",
-          rationale: "Es la regla del Método DSF.",
+          rationale: "Es la regla del Método AMS.",
           limitations:
             "Las mujeres estan infrarrepresentadas en esta literatura.",
           isProductParameter: false,

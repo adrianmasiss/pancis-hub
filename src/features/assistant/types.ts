@@ -69,11 +69,11 @@ export type AssistantContext = {
     fatG: number;
   } | null;
   /**
-   * «Notas para la IA» de la persona y como las aplica el Metodo DSF (ver
+   * «Notas para la IA» de la persona y como las aplica el Metodo AMS (ver
    * `method/lib/notes.ts`).
    */
   personalNotes?: ReturnType<typeof notesForPrompt>;
-  /** Fase del Metodo DSF con la que se calculo el objetivo activo. */
+  /** Fase del Metodo AMS con la que se calculo el objetivo activo. */
   methodPhase?: {
     phase: string;
     fromMethod: boolean;

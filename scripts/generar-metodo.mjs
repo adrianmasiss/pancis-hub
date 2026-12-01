@@ -1,5 +1,5 @@
 /**
- * Convierte los documentos del Método DSF en un módulo TypeScript.
+ * Convierte los documentos del Método AMS en un módulo TypeScript.
  *
  * Los `.md` de `src/features/method/knowledge/` son la fuente: se editan ahí
  * (o se reemplazan por una versión nueva del documento) y después se corre
@@ -20,12 +20,15 @@ const dir = join(
 );
 const base = readFileSync(join(dir, "base.md"), "utf8");
 const plantillas = readFileSync(join(dir, "plantillas.md"), "utf8");
+// Guía de cómo la app aplica el método: se lee en Evidencia, no va a la IA.
+const guia = readFileSync(join(dir, "personalizacion.md"), "utf8");
 
 writeFileSync(
   join(dir, "content.generated.ts"),
   `// GENERADO por scripts/generar-metodo.mjs. No editar: editar los .md y correr \`npm run metodo\`.
 export const BASE_MD = ${JSON.stringify(base)};
 export const PLANTILLAS_MD = ${JSON.stringify(plantillas)};
+export const GUIA_MD = ${JSON.stringify(guia)};
 `,
 );
-console.log("Método DSF regenerado.");
+console.log("Método AMS regenerado.");

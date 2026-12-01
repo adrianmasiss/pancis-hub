@@ -211,7 +211,7 @@ export function ExerciseDetail({
           )}
           {dsf && (
             <div className="m-ex-muscle-group">
-              <h3 className="m-ex-muscle-title">Función en el Método DSF</h3>
+              <h3 className="m-ex-muscle-title">Función en el Método AMS</h3>
               <div className="m-muscles">
                 <span className="m-muscle" data-primary="">
                   {dsf.funcion}
@@ -222,9 +222,7 @@ export function ExerciseDetail({
                   </span>
                 ))}
               </div>
-              {dsf.detalle && (
-                <p className="m-ex-stats-note">{dsf.detalle}</p>
-              )}
+              {dsf.detalle && <p className="m-ex-stats-note">{dsf.detalle}</p>}
             </div>
           )}
         </section>
@@ -289,7 +287,13 @@ export function ExerciseDetail({
  * Sin animación, las dos fotos (inicio y fin) se alternan con un fundido para
  * enseñar el movimiento. Con «reducir movimiento» queda quieta en el inicio.
  */
-export function AlternatingPhotos({ start, end }: { start: string; end: string }) {
+export function AlternatingPhotos({
+  start,
+  end,
+}: {
+  start: string;
+  end: string;
+}) {
   const [showEnd, setShowEnd] = useState(false);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

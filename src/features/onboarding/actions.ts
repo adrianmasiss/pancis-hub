@@ -35,7 +35,7 @@ export async function completeOnboarding(
   }
 
   const birthDate = new Date(`${data.birthDate}T00:00:00`);
-  // Los objetivos salen del Método DSF (la base de la app): la fase la decide
+  // Los objetivos salen del Método AMS (la base de la app): la fase la decide
   // el % de grasa y las cifras son las del coach. Es el mismo calculo que la
   // vista previa del cliente.
   const targets = calculateMethodTargets({

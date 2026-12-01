@@ -282,7 +282,7 @@ export const deterministicProvider: AssistantProvider = {
           };
         }
         /*
-         * La pregunta es por SU numero, no por la regla. Con el Metodo DSF la
+         * La pregunta es por SU numero, no por la regla. Con el Metodo AMS la
          * proteina es 1,6 g por kg de peso (`calculateMethodTargets`), asi
          * que se dice de donde sale la suya.
          */

@@ -8,7 +8,7 @@ type CatalogRow = {
   movement_pattern: string | null;
   equipment: string | null;
   difficulty: string | null;
-  /** Función según el Método DSF (dsf-functions.ts); null sin clasificar. */
+  /** Función según el Método AMS (dsf-functions.ts); null sin clasificar. */
   dsf_function: string | null;
   dsf_secondary: string[] | null;
   dsf_profile: string | null;

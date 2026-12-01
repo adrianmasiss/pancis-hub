@@ -295,7 +295,7 @@ describe("BIO-004 · el volumen deja de tener techo", () => {
   });
 });
 
-describe("dsfFindings (reglas del Método DSF)", () => {
+describe("dsfFindings (reglas del Método AMS)", () => {
   const e = (
     name: string,
     dsfFunction: string | null,

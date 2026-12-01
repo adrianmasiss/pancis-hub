@@ -38,7 +38,7 @@ import {
 const FALLO =
   "No pudimos generar la rutina ahora. Intenta de nuevo en un momento.";
 
-/** La función del Método DSF de un candidato, como la lee la IA. */
+/** La función del Método AMS de un candidato, como la lee la IA. */
 function funcionDelEjercicio(c: GenerationCandidate) {
   const fn = dsfFunction(c.dsfFunction);
   if (!fn) return {};
@@ -53,11 +53,11 @@ function funcionDelEjercicio(c: GenerationCandidate) {
 }
 
 /**
- * La rutina sale del Método DSF: la plantilla elegida, sus reglas comunes, la
+ * La rutina sale del Método AMS: la plantilla elegida, sus reglas comunes, la
  * sección de entrenamiento y la guía para crear rutinas viajan completas.
  * La IA adapta, no inventa un sistema propio.
  */
-const SYSTEM = `Eres un entrenador que aplica el Método DSF al pie de la letra. Adaptas una plantilla del método a una persona y a un catálogo de ejercicios.
+const SYSTEM = `Eres un entrenador que aplica el Método AMS al pie de la letra. Adaptas una plantilla del método a una persona y a un catálogo de ejercicios.
 Reglas que no se rompen (del método):
 - Parte de la plantilla dada ("plantilla"): mismo split, mismo orden de días y la misma intención en cada ejercicio. Cámbiala solo para respetar el equipo, las lesiones o el número de días pedido.
 - Exactamente el número de días pedido; cada día de 5 a 8 ejercicios (menos si la plantilla lo dice), 45–60 min.
@@ -193,7 +193,7 @@ export async function generateRoutine(
         generateObject({
           model,
           schema: generatedRoutineSchema,
-          system: `${SYSTEM}\n\n# MÉTODO DSF\n\n${methodText}`,
+          system: `${SYSTEM}\n\n# MÉTODO AMS\n\n${methodText}`,
           prompt:
             JSON.stringify(brief) +
             (feedback
@@ -265,7 +265,7 @@ export async function generateRoutine(
       // De qué plantilla del método sale, para que se vea y se pueda
       // volver a ella.
       notes: [
-        `Basada en la plantilla ${template.id} del Método DSF. ${template.why}`,
+        `Basada en la plantilla ${template.id} del Método AMS. ${template.why}`,
         routine.notes,
       ]
         .filter(Boolean)

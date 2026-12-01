@@ -2,7 +2,7 @@
  * Rutinas generadas por IA: el cuestionario, los candidatos que se le ofrecen
  * y la validación de lo que devuelve. Todo puro, para probarlo sin la IA.
  *
- * La rutina parte de una plantilla del Método DSF (R1–R17) elegida por las
+ * La rutina parte de una plantilla del Método AMS (R1–R17) elegida por las
  * respuestas, y la IA la adapta al catálogo y a la persona. Sólo puede elegir
  * ejercicios de la lista que se le da (por su referencia corta), y lo que
  * devuelve se recorta a los límites del método antes de guardar: nunca se
@@ -57,7 +57,7 @@ export const questionnaireSchema = z.object({
   /** Nombre que el usuario le pone; vacío, lo propone la IA. */
   name: z.string().trim().max(80).optional(),
   /**
-   * Ya no se pregunta: el Método DSF entrena igual (hipertrofia, cerca del
+   * Ya no se pregunta: el Método AMS entrena igual (hipertrofia, cerca del
    * fallo) en cualquier fase. Se conserva por compatibilidad con rutinas
    * guardadas y clientes viejos.
    */
@@ -103,7 +103,7 @@ export type QuestionnaireInput = z.input<typeof questionnaireSchema>;
 const CON_MAQUINAS = new Set(["gimnasio", "maquinas"]);
 
 /**
- * Qué plantilla del Método DSF toca, con la «Regla de elección» del documento
+ * Qué plantilla del Método AMS toca, con la «Regla de elección» del documento
  * de plantillas: con 3 días R1 (R9 si es principiante, R7 si hay poco tiempo,
  * R15 sin máquinas); con 4 días R2, o R3–R5 si hay un grupo rezagado; con
  * deporte R6 o R17; con 2 sesiones R16.
@@ -167,7 +167,7 @@ export function pickMethodTemplate(
 }
 
 /**
- * Límites del Método DSF para lo que devuelve la IA: 2 series (máximo 3),
+ * Límites del Método AMS para lo que devuelve la IA: 2 series (máximo 3),
  * 6–10 reps (5–8 en avanzados, nunca más de ~12), 0–2 RIR, descansos de 2–5
  * min y 5–8 ejercicios por sesión.
  */
@@ -187,7 +187,7 @@ export type GenerationCandidate = {
   secondaryMuscles: string[];
   equipment: string | null;
   difficulty: string | null;
-  /** Función según el Método DSF; null sin clasificar. */
+  /** Función según el Método AMS; null sin clasificar. */
   dsfFunction?: string | null;
   dsfSecondary?: string[];
   dsfProfile?: string | null;

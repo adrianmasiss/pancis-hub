@@ -1,5 +1,5 @@
 /**
- * Fase y objetivos nutricionales según el Método DSF (secciones 3 y 4 de
+ * Fase y objetivos nutricionales según el Método AMS (secciones 3 y 4 de
  * `knowledge/base.md`). Reemplaza al cálculo por rangos de evidencia como
  * fuente de los objetivos de la app: el método es la base (decisión del
  * usuario, 2026-11-25).

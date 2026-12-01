@@ -49,7 +49,7 @@ export type TargetRecalculation = {
   safetyFloorApplied: boolean;
   /** Zona horaria del perfil, para fechar el objetivo nuevo donde vive. */
   timezone: string;
-  /** Fase del Método DSF con la que se calculo la propuesta, y por que. */
+  /** Fase del Método AMS con la que se calculo la propuesta, y por que. */
   decision: PhaseDecision;
 };
 

@@ -8,7 +8,7 @@
  * con mancuerna y uno en polea trabajan lo mismo), pero desempatan al
  * ordenar: a igual parecido, el que se mueve igual va antes.
  *
- * Con la función del Método DSF (dsf-functions.ts) en los dos, manda la
+ * Con la función del Método AMS (dsf-functions.ts) en los dos, manda la
  * función: el método pide sustituir por la misma acción biomecánica, y el
  * músculo grueso no distingue un curl martillo (braquial) de un predicador
  * (bíceps). El perfil de resistencia desempata.
@@ -41,7 +41,7 @@ export type SubstituteMatch<
   /** Los que el sustituto suma y el original no. */
   added: string[];
   /**
-   * Si los dos tienen la misma función principal del Método DSF. `null` si
+   * Si los dos tienen la misma función principal del Método AMS. `null` si
    * a alguno le falta clasificar.
    */
   sameFunction?: boolean | null;

@@ -368,7 +368,7 @@ export function buildAssistantToolset({
 
     consultar_metodo: tool({
       description:
-        "Lee el Metodo DSF, la base de todas las recomendaciones. Pide una seccion por id (instrucciones, principios, glosario, fase, calculos, nutricion, vida-social, despues-deficit, entrenamiento, metricas, recuperacion, ejemplos, evidencia), una plantilla de rutina (R1-R17) o de comida (D1-D17), o el menu y la guia (menu-rutinas, reglas-comunes, menu-comidas, alimentos-base, equivalencias, guia-crear). O busca un termino en el glosario. Usala cuando el tema no venga ya en metodoRelevante.",
+        "Lee el Metodo AMS, la base de todas las recomendaciones. Pide una seccion por id (instrucciones, principios, glosario, fase, calculos, nutricion, vida-social, despues-deficit, entrenamiento, metricas, recuperacion, ejemplos, evidencia), una plantilla de rutina (R1-R17) o de comida (D1-D17), o el menu y la guia (menu-rutinas, reglas-comunes, menu-comidas, alimentos-base, equivalencias, guia-crear). O busca un termino en el glosario. Usala cuando el tema no venga ya en metodoRelevante.",
       inputSchema: z.object({
         seccion: z.enum(METHOD_SECTION_IDS).optional(),
         termino: z.string().min(2).max(60).optional(),

@@ -8,6 +8,7 @@ import {
 import { getCatalogExerciseDetail } from "@/features/training/actions";
 import { createClient } from "@/lib/supabase/server";
 import { hasGeminiApiKey } from "@/lib/ai/google";
+import { getCardioWeek } from "@/features/cardio/queries";
 import { TrainingTabs } from "./training-tabs";
 import { TrainingToday } from "./today";
 import { ActiveWorkout } from "./active-workout";
@@ -375,6 +376,7 @@ export async function TrainingMobile({
         nextDayId={nextDay?.id ?? null}
         routine={routine}
         images={await exerciseImages([...new Set(ids)])}
+        cardio={await getCardioWeek(userId, today)}
       />
     );
   }

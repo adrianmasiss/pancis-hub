@@ -24,7 +24,7 @@ import { PHASE_LABELS, type MethodPhase } from "./lib/targets";
  * persona (su fase, sus macros) y lo dice con la regla del método que lo
  * respalda.
  */
-const SYSTEM = `Eres el coach del Método DSF leyendo las notas que una persona escribió sobre sí misma (gustos, comidas, horarios, deporte, molestias, rutina diaria). Tu trabajo es decidir, CON CRITERIO, cómo se aplica cada nota dentro del método a ESTA persona, para que la app la personalice sin salirse del método.
+const SYSTEM = `Eres el coach del Método AMS leyendo las notas que una persona escribió sobre sí misma (gustos, comidas, horarios, deporte, molestias, rutina diaria). Tu trabajo es decidir, CON CRITERIO, cómo se aplica cada nota dentro del método a ESTA persona, para que la app la personalice sin salirse del método.
 
 Cómo trabajar:
 - Separa las notas en ítems, una idea por ítem. Junta lo repetido. Ignora lo que no sirva para nutrición, entrenamiento, recuperación, salud o hábitos.
@@ -65,7 +65,7 @@ export async function analyzeNotes(
       generateObject({
         model,
         schema: notesAnalysisOutputSchema,
-        system: `${SYSTEM}\n\n# Secciones\n${notesSectionIndex()}\n\n# MÉTODO DSF\n\n${notesMethodText()}`,
+        system: `${SYSTEM}\n\n# Secciones\n${notesSectionIndex()}\n\n# MÉTODO AMS\n\n${notesMethodText()}`,
         prompt: JSON.stringify({
           persona: {
             fase: person.phase ? PHASE_LABELS[person.phase] : "sin calcular",

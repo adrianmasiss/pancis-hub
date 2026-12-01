@@ -1,5 +1,5 @@
 /**
- * Equivalencias entre los ejercicios de las plantillas del Método DSF (en
+ * Equivalencias entre los ejercicios de las plantillas del Método AMS (en
  * inglés, como los nombra el coach) y el catálogo de la app (en español).
  *
  * Sin esto la IA sólo veía 12 ejercicios por músculo en orden alfabético, y

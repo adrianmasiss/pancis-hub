@@ -8,3 +8,5 @@ supabase/.temp/
 # lineas y la siguiente regeneracion lo deshacia.
 src/types/database.ts
 src/features/method/knowledge/content.generated.ts
+# Documentos del Método AMS: se guardan tal cual los entrega el usuario.
+src/features/method/knowledge/*.md
