@@ -11,7 +11,7 @@ import { searchExerciseCatalog } from "@/features/training/lib/exercise-matcher"
 import { dsfFunction } from "@/features/training/lib/dsf-functions";
 import {
   compareMuscles,
-  rankSubstitutes,
+  rankAtLeast,
   type SubstituteCandidate,
   type SubstituteMatch,
 } from "@/features/training/lib/session-substitutes";
@@ -79,7 +79,7 @@ const pickSchema = z.object({
       }),
     )
     .min(1)
-    .max(3),
+    .max(6),
 });
 
 /* Sin IA, la razón sólo se dice cuando agrega algo: el parecido y los
@@ -106,11 +106,15 @@ function funcionParaIa(e: SubstituteCandidate) {
     : {};
 }
 
+/** Opciones mínimas al cambiar un ejercicio. */
+const MIN_OPCIONES = 5;
+
 /**
- * Dos o tres sugerencias. El motor elige los candidatos y calcula el
- * parecido; la IA sólo escoge entre ellos y dice por qué. Si devuelve un id
- * que no está en la lista, se descarta: nunca se inventa un ejercicio. Sin
- * clave, o si falla, quedan los tres mejores del motor.
+ * Al menos cinco sugerencias. El motor elige los candidatos y calcula el
+ * parecido; la IA sólo escoge entre ellos, las ordena y dice por qué. Si
+ * devuelve un id que no está en la lista, se descarta: nunca se inventa un
+ * ejercicio. Si elige menos de cinco, se completa con los mejores del motor;
+ * sin clave, o si falla, quedan los del motor.
  */
 export async function suggestSubstitutes(
   input: unknown,
@@ -130,12 +134,13 @@ export async function suggestSubstitutes(
   const source = todos.find((e) => e.id === parsed.data.exerciseId);
   if (!source) return { error: FALLO };
 
-  const candidatos = rankSubstitutes(source, todos, {
+  const candidatos = rankAtLeast(source, todos, {
+    min: MIN_OPCIONES,
     limit: 12,
     minSimilarity: 40,
   });
   const delMotor = candidatos
-    .slice(0, 3)
+    .slice(0, MIN_OPCIONES)
     .map((m) => ({ ...m, reason: razonDelMotor(m) }));
   if (candidatos.length === 0) return { suggestions: [], byAi: false };
   if (!hasGeminiApiKey()) return { suggestions: delMotor, byAi: false };
@@ -154,7 +159,7 @@ export async function suggestSubstitutes(
         maxRetries: 0,
         abortSignal: AbortSignal.timeout(6000),
         system: `Eres un entrenador de fuerza. Eliges sustitutos de un ejercicio para una sola sesión.
-- Elige 2 o 3 de la lista dada, por su id exacto. Nunca propongas uno fuera de la lista.
+- Elige 5 o 6 de la lista dada (todas si hay menos), por su id exacto, de la mejor a la peor. Nunca propongas uno fuera de la lista.
 - Método DSF: el sustituto debe tener la MISMA función (la subdivisión o acción muscular, por ejemplo braquial o deltoide posterior) y, si se puede, el mismo perfil (dónde le cuesta más al músculo: estirado, a la mitad o contraído). Después, los mismos músculos y el mismo tipo de movimiento (una bisagra por otra bisagra, un press por otro press). Varía el equipo si puedes, por si el original no está disponible.
 - No propongas un movimiento olímpico, balístico o de salto si el original no lo es.
 - "reason": una frase corta en español neutro (máx. 120 caracteres), sin tecnicismos.
@@ -187,9 +192,16 @@ export async function suggestSubstitutes(
       vistos.add(p.id);
       return [{ ...m, reason: p.reason.trim() || razonDelMotor(m) }];
     });
-    return elegidos.length >= 2
-      ? { suggestions: elegidos, byAi: true }
-      : { suggestions: delMotor, byAi: false };
+    if (elegidos.length < 2) return { suggestions: delMotor, byAi: false };
+    // Menos de cinco: se completa con los mejores del motor que faltan.
+    const relleno = delMotor.filter((m) => !vistos.has(m.exercise.id));
+    return {
+      suggestions: [...elegidos, ...relleno].slice(
+        0,
+        Math.max(MIN_OPCIONES, elegidos.length),
+      ),
+      byAi: true,
+    };
   } catch {
     return { suggestions: delMotor, byAi: false };
   }

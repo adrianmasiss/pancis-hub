@@ -37,7 +37,13 @@ type Row = CatalogPick &
     rowId?: string;
   };
 
-type Day = { id: string; title: string; rows: Row[] };
+type Day = {
+  id: string;
+  title: string;
+  /** Nombre propio del dia (vacio: se titula por sus musculos). */
+  name: string;
+  rows: Row[];
+};
 
 const BACK = "/entrenamiento?vista=rutinas";
 
@@ -45,6 +51,7 @@ function fromPlan(plan: PlanDetail): Day[] {
   return plan.days.map((d) => ({
     id: d.id,
     title: dayTitle(d),
+    name: d.name?.trim() ?? "",
     rows: d.exercises.map((e) => ({
       key: e.id,
       rowId: e.id,
@@ -63,13 +70,15 @@ function fromPlan(plan: PlanDetail): Day[] {
 }
 
 /** Lo que cambio frente a lo guardado, para la confirmacion. */
-function changesOf(before: Day[], after: Day[]) {
+function changesOf(before: Day[], after: Day[], renamed: boolean) {
   let added = 0;
+  let dayNames = 0;
   let removed = 0;
   let replaced = 0;
   let edited = 0;
   let moved = 0;
   for (const [i, day] of after.entries()) {
+    if (before[i]!.name !== day.name.trim()) dayNames++;
     const old = before[i]!.rows;
     const oldById = new Map(old.map((r) => [r.rowId, r]));
     const keep = new Set(day.rows.map((r) => r.rowId));
@@ -85,6 +94,9 @@ function changesOf(before: Day[], after: Day[]) {
     }
   }
   const partes = [
+    renamed && "nombre de la rutina",
+    dayNames &&
+      `${dayNames} ${dayNames === 1 ? "día renombrado" : "días renombrados"}`,
     replaced &&
       `${replaced} ${replaced === 1 ? "reemplazado" : "reemplazados"}`,
     added && `${added} ${added === 1 ? "agregado" : "agregados"}`,
@@ -111,6 +123,7 @@ export function usePlanEditor(
 ) {
   const [initial] = useState(() => fromPlan(plan));
   const [days, setDays] = useState(initial);
+  const [name, setName] = useState(plan.name);
   const [editing, setEditing] = useState<{ day: number; key: string } | null>(
     null,
   );
@@ -121,7 +134,11 @@ export function usePlanEditor(
   const [confirm, setConfirm] = useState(false);
   const [saving, startSaving] = useTransition();
 
-  const cambios = changesOf(initial, days);
+  const cambios = changesOf(
+    initial,
+    days,
+    Boolean(name.trim()) && name.trim() !== plan.name,
+  );
   const dirty = cambios.length > 0;
   const coach = plan.origin === "coach";
 
@@ -177,8 +194,11 @@ export function usePlanEditor(
     startSaving(async () => {
       const result = await savePlanEdits({
         planId: plan.id,
-        days: days.map((d) => ({
+        name:
+          name.trim() && name.trim() !== plan.name ? name.trim() : undefined,
+        days: days.map((d, i) => ({
           dayId: d.id,
+          name: d.name.trim() !== initial[i]!.name ? d.name.trim() : undefined,
           exercises: d.rows.map((r) => ({
             id: r.rowId,
             exerciseId: r.id,
@@ -211,8 +231,20 @@ export function usePlanEditor(
       aria-labelledby={`m-ed-${day.id}`}
     >
       <h2 id={`m-ed-${day.id}`} className="m-section">
-        Día {d + 1} · {day.title}
+        Día {d + 1}
       </h2>
+      <input
+        className="m-input"
+        value={day.name}
+        placeholder={day.title}
+        maxLength={60}
+        aria-label={`Nombre del día ${d + 1}`}
+        onChange={(e) =>
+          setDays((ds) =>
+            ds.map((x, i) => (i === d ? { ...x, name: e.target.value } : x)),
+          )
+        }
+      />
       <Reorder.Group
         as="ol"
         axis="y"
@@ -315,6 +347,8 @@ export function usePlanEditor(
     coach,
     saving,
     askSave: () => setConfirm(true),
+    name,
+    setName,
     lists,
     overlays,
   };
@@ -413,7 +447,7 @@ export function RoutineEditorMobile({
         </button>
         <div className="m-list-row-main">
           <span style={{ fontSize: 17, fontWeight: 800 }}>Editar rutina</span>
-          <span className="m-list-row-sub">{plan.name}</span>
+          <span className="m-list-row-sub">{ed.name.trim() || plan.name}</span>
         </div>
       </header>
 
@@ -425,6 +459,15 @@ export function RoutineEditorMobile({
             importada. La original queda en Versiones.
           </p>
         )}
+        <label className="m-stack" style={{ gap: 6 }}>
+          <span className="m-section">Nombre de la rutina</span>
+          <input
+            className="m-input"
+            value={ed.name}
+            maxLength={80}
+            onChange={(e) => ed.setName(e.target.value)}
+          />
+        </label>
         {ed.lists}
         <p className="m-sub" style={{ fontSize: 12, fontWeight: 500 }}>
           Arrastra desde el asa para reordenar; desliza a la izquierda para

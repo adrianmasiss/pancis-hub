@@ -28,6 +28,7 @@ import { formatPrescription } from "@/features/training/lib/prescription";
 import { messages } from "@/i18n/es-419";
 import { rotuloCatalogo } from "@/features/training/lib/library-groups";
 import { describeDsf } from "@/features/training/lib/dsf-functions";
+import { exerciseSearchUrl } from "@/lib/google-search";
 import "./exercise-detail.css";
 
 const t = messages.training.biomechanics;
@@ -219,6 +220,14 @@ function DetailBody({ detail }: { detail: ExerciseDetail }) {
 
       <TechnicalDetail detail={detail} execution={executionInTechnical} />
 
+      <a
+        className="xd-credit underline underline-offset-2"
+        href={exerciseSearchUrl(exercise.name)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Ver videos de «{exercise.name}» en Google ↗
+      </a>
       {exercise.gifUrl ? (
         <p className="xd-credit">{t.gifCredit}</p>
       ) : exercise.imageUrl ? (

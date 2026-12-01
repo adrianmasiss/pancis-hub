@@ -1,12 +1,21 @@
 "use client";
 
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
-import { Apple, ChevronDown, Plus, Star, TriangleAlert } from "lucide-react";
+import {
+  Apple,
+  ChevronDown,
+  ExternalLink,
+  Plus,
+  Search,
+  Star,
+  TriangleAlert,
+} from "lucide-react";
 import { toast } from "sonner";
 import { toggleFavoriteFood } from "@/features/foods/actions";
 import type { LibraryFood } from "@/features/foods/queries";
 import { WebFoodProvenance } from "@/features/foods/components/web-food-sources";
 import { messages } from "@/i18n/es-419";
+import { foodSearchUrl } from "@/lib/google-search";
 import { triggerHaptic } from "@/lib/haptics";
 import { BackButton } from "@/mobile/ui/back-button";
 import { Stepper } from "@/mobile/ui/controls";
@@ -558,6 +567,18 @@ export function FoodDetail({
             )}
           </div>
         </section>
+
+        <a
+          className="m-btn m-press"
+          data-block=""
+          href={foodSearchUrl(food.name, food.brand)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Search size={16} aria-hidden="true" />
+          Buscar en Google
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
       </div>
 
       <div className="m-active-spacer" />
