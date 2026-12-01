@@ -2,8 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
-import { Check, Dumbbell, Heart, Play } from "lucide-react";
+import {
+  Check,
+  Dumbbell,
+  ExternalLink,
+  Heart,
+  Play,
+  Search,
+} from "lucide-react";
 import { toggleExerciseFavorite } from "@/features/training/favorite-actions";
+import { exerciseSearchUrl } from "@/lib/google-search";
 import { triggerHaptic } from "@/lib/haptics";
 import { toast } from "sonner";
 import type { ExerciseDetail as Detail } from "@/features/training/actions";
@@ -242,6 +250,18 @@ export function ExerciseDetail({
             </ul>
           </section>
         )}
+
+        <a
+          className="m-btn m-press"
+          data-block=""
+          href={exerciseSearchUrl(ex.name)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Search size={16} aria-hidden="true" />
+          Ver videos en Google
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
       </div>
 
       {/* Desde la biblioteca no se empieza a entrenar; con una sesion en
@@ -269,7 +289,7 @@ export function ExerciseDetail({
  * Sin animación, las dos fotos (inicio y fin) se alternan con un fundido para
  * enseñar el movimiento. Con «reducir movimiento» queda quieta en el inicio.
  */
-function AlternatingPhotos({ start, end }: { start: string; end: string }) {
+export function AlternatingPhotos({ start, end }: { start: string; end: string }) {
   const [showEnd, setShowEnd] = useState(false);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

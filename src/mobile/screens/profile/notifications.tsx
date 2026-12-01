@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import {
   Bell,
   BellOff,
+  Check,
   CalendarDays,
   Droplets,
   Dumbbell,
@@ -24,6 +31,14 @@ import { BackButton } from "@/mobile/ui/back-button";
 import { Segmented, Switch } from "@/mobile/ui/controls";
 import { Sheet } from "@/mobile/ui/sheet";
 import { REST_NOTICE_KEY } from "@/mobile/rest-notice";
+import {
+  getRestSound,
+  playRestSound,
+  REST_SOUNDS,
+  setRestSound,
+  unlockAudio,
+  type RestSound,
+} from "@/lib/rest-sound";
 
 /**
  * En que punto esta ESTE telefono: sin soporte, iPhone sin instalar (Web
@@ -451,6 +466,8 @@ export function NotificationsScreen({
           Las horas son las de tu zona horaria. Los avisos pueden llegar con
           unos minutos de diferencia.
         </p>
+
+        <RestSoundPicker />
       </div>
 
       <Sheet
@@ -557,5 +574,70 @@ function Hora({
         }}
       />
     </label>
+  );
+}
+
+/** Otra pestaña que cambie el sonido también se refleja aquí. */
+function suscribirSonido(avisar: () => void) {
+  window.addEventListener("storage", avisar);
+  return () => window.removeEventListener("storage", avisar);
+}
+
+/**
+ * El sonido al terminar el descanso, con la app a la vista. Tocar una opcion
+ * la elige y la hace sonar, para escucharla antes de entrenar.
+ */
+function RestSoundPicker() {
+  // Vive en localStorage: en el servidor no hay elección que marcar.
+  const [, refrescar] = useState(0);
+  const elegido = useSyncExternalStore<RestSound | null>(
+    suscribirSonido,
+    getRestSound,
+    () => null,
+  );
+
+  const elegir = (id: RestSound) => {
+    unlockAudio();
+    setRestSound(id);
+    refrescar((n) => n + 1);
+    triggerHaptic("selection");
+    playRestSound(id);
+  };
+
+  return (
+    <>
+      <h2 className="m-eyebrow" style={{ marginTop: 18 }}>
+        Sonido al terminar el descanso
+      </h2>
+      <div className="m-pref-card" role="radiogroup" aria-label="Sonido">
+        {REST_SOUNDS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            role="radio"
+            aria-checked={elegido === s.id}
+            className="m-pref-row m-press"
+            onClick={() => elegir(s.id)}
+            style={{ width: "100%", textAlign: "left" }}
+          >
+            <span className="m-notif-type-text">
+              <span className="m-pref-label">{s.label}</span>
+              <span className="m-notif-hint">{s.hint}</span>
+            </span>
+            {elegido === s.id && (
+              <Check
+                size={18}
+                aria-hidden="true"
+                style={{ marginLeft: "auto" }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
+      <p className="m-sub" style={{ fontSize: 12 }}>
+        Suena en este teléfono con Pancis abierta. En iPhone no suena con el
+        interruptor de silencio puesto.
+      </p>
+    </>
   );
 }

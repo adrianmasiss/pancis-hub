@@ -17,6 +17,7 @@ import { ExerciseDetailSheet } from "./exercise-detail-sheet";
 import { QuantityStepper } from "@/features/foods/components/quantity-stepper";
 import type { MeasureUnit } from "@/features/foods/lib/units";
 import { triggerHaptic } from "@/lib/haptics";
+import { playRestSound } from "@/lib/rest-sound";
 import type { LiveSet, PlanExerciseView } from "../queries";
 import type { ExerciseHistory } from "../lib/stats";
 import { EquipmentIcon, descanso, kg, numero, reps } from "./training-ui";
@@ -68,36 +69,6 @@ type TimerApi = {
 const TimerContext = createContext<TimerApi | null>(null);
 export const useTimer = () => useContext(TimerContext);
 
-/** Un pitido corto, generado: sin archivo de audio que descargar. */
-function beep() {
-  try {
-    const Ctx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    const ctx = new Ctx();
-    [0, 0.22].forEach((offset) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = 880;
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + offset);
-      gain.gain.exponentialRampToValueAtTime(
-        0.25,
-        ctx.currentTime + offset + 0.02,
-      );
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        ctx.currentTime + offset + 0.18,
-      );
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(ctx.currentTime + offset);
-      osc.stop(ctx.currentTime + offset + 0.2);
-    });
-    setTimeout(() => void ctx.close(), 800);
-  } catch {
-    /* Sin audio, queda la vibración y el aviso visual. */
-  }
-}
 
 /**
  * El temporizador flotante. Va encima de la barra de navegación, en una
@@ -186,7 +157,7 @@ export function TimerProvider({
             : `${timer.label}: listo`,
         );
         navigator.vibrate?.([180, 90, 180]);
-        beep();
+        playRestSound();
         callback?.();
         window.clearTimeout(hideRef.current);
         hideRef.current = window.setTimeout(() => setDone(null), 4000);

@@ -189,3 +189,26 @@ export function rankSubstitutes<T extends SubstituteCandidate>(
     .slice(0, limit)
     .map(({ match }) => match);
 }
+
+/**
+ * Como `rankSubstitutes`, pero asegura al menos `min` opciones: primero las
+ * que pasan el umbral de parecido; si no alcanzan, completa con las mejores
+ * por debajo de él (siempre ordenadas por parecido).
+ */
+export function rankAtLeast<T extends SubstituteCandidate>(
+  source: SubstituteCandidate,
+  candidates: readonly T[],
+  {
+    min,
+    limit,
+    minSimilarity,
+  }: { min: number; limit: number; minSimilarity: number },
+): SubstituteMatch<T>[] {
+  const fuertes = rankSubstitutes(source, candidates, { limit, minSimilarity });
+  if (fuertes.length >= min) return fuertes;
+  const vistos = new Set(fuertes.map((m) => m.exercise.id));
+  const resto = rankSubstitutes(source, candidates, {
+    limit: limit + fuertes.length,
+  }).filter((m) => !vistos.has(m.exercise.id));
+  return [...fuertes, ...resto].slice(0, Math.max(min, fuertes.length));
+}

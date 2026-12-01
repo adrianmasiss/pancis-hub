@@ -54,6 +54,8 @@ export const EQUIPOS = [
 ] as const;
 
 export const questionnaireSchema = z.object({
+  /** Nombre que el usuario le pone; vacío, lo propone la IA. */
+  name: z.string().trim().max(80).optional(),
   /**
    * Ya no se pregunta: el Método DSF entrena igual (hipertrofia, cerca del
    * fallo) en cualquier fase. Se conserva por compatibilidad con rutinas

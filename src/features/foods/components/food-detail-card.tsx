@@ -25,6 +25,7 @@ import {
 import { SourceSeal } from "./source-seal";
 import { WebFoodProvenance } from "./web-food-sources";
 import { messages } from "@/i18n/es-419";
+import { foodSearchUrl } from "@/lib/google-search";
 import "./food-detail-card.css";
 
 const format = (n: number, decimals = 1) =>
@@ -426,6 +427,15 @@ function FoodDetailBody({
             : "La fuente no especifica si el alimento está crudo o cocido."}{" "}
           Un guion indica un dato no disponible.
         </p>
+
+        <a
+          className="food-detail-note underline underline-offset-2"
+          href={foodSearchUrl(food.name, food.brand)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Buscar «{food.name}» en Google ↗
+        </a>
 
         {food.local && (
           <details className="food-detail-more">

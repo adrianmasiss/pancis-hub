@@ -37,11 +37,6 @@ export type TrainingParams = {
   sec?: string;
 };
 
-/** Dos minutos: lo justo para volver de «Empezar entrenamiento». */
-function startedRecently(iso: string): boolean {
-  return Date.now() - Date.parse(iso) < 2 * 60 * 1000;
-}
-
 /** Titulo de cada seccion: el mismo criterio que Nutricion. */
 const TITULOS = {
   hoy: { title: "Entrenar", subtitle: "" },
@@ -122,18 +117,38 @@ async function secondaryByGroup(): Promise<Record<string, string[]>> {
   return secondaryInFlight;
 }
 
-/** Foto de cada ejercicio del catalogo, por id. */
+/** Segunda foto (posicion final) de los que no tienen animacion: en la
+ *  sesion se alterna con la primera para enseñar el movimiento. */
+async function exerciseImageEnds(
+  ids: string[],
+): Promise<Record<string, string>> {
+  if (ids.length === 0) return {};
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("exercise_catalog")
+    .select("id, image_end_url")
+    .in("id", ids)
+    .is("gif_url", null)
+    .not("image_end_url", "is", null);
+  return Object.fromEntries(
+    (data ?? []).map((r) => [r.id, r.image_end_url as string]),
+  );
+}
+
+/** Imagen de cada ejercicio del catalogo, por id: la animacion si la
+ *  tiene (enseña el movimiento), si no la foto. */
 async function exerciseImages(ids: string[]): Promise<Record<string, string>> {
   if (ids.length === 0) return {};
   const supabase = await createClient();
   const { data } = await supabase
     .from("exercise_catalog")
-    .select("id, image_url")
+    .select("id, image_url, gif_url")
     .in("id", ids);
   return Object.fromEntries(
-    (data ?? [])
-      .filter((r) => r.image_url)
-      .map((r) => [r.id, r.image_url as string]),
+    (data ?? []).flatMap((r) => {
+      const src = r.gif_url ?? r.image_url;
+      return src ? [[r.id, src]] : [];
+    }),
   );
 }
 
@@ -158,11 +173,11 @@ export async function TrainingMobile({
   const overview = await getTrainingOverview(userId, { date: today, timezone });
   const enCurso = overview.sessionInProgress;
 
-  /* La sesion en curso vive en `?vista=sesion`. Sin `vista` solo se abre
-     sola si acaba de empezar (es la vuelta de «Empezar entrenamiento»): una
-     sesion olvidada no debe tapar Entrenar · Hoy. */
-  const recien = enCurso && startedRecently(enCurso.startedAt);
-  if (enCurso && (vista === "sesion" || (!vista && recien))) {
+  /* La sesion en curso vive en `?vista=sesion` («Empezar entrenamiento»
+     lleva ahi). Sin `vista` nunca se abre sola: antes lo hacia si habia
+     empezado hacia poco, y «atras» desde Hoy reabria la sesion que se acababa
+     de dejar en curso. */
+  if (enCurso && vista === "sesion") {
     const session = await getSessionDetail(userId, enCurso.id);
     if (session && !session.completedAt) {
       const ids = session.plannedExercises.map((e) => e.exerciseId);
@@ -171,6 +186,7 @@ export async function TrainingMobile({
           session={session}
           history={overview.history}
           images={await exerciseImages(ids)}
+          imageEnds={await exerciseImageEnds(ids)}
           backHref="/entrenamiento?vista=hoy"
           today={today}
           timezone={timezone}

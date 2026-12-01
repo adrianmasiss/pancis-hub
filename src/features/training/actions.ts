@@ -777,7 +777,7 @@ export async function startSession(
   if (inProgress)
     redirect(
       parsed.data.planDayId
-        ? "/entrenamiento"
+        ? "/entrenamiento?vista=sesion"
         : `/entrenamiento/sesion/${inProgress.id}`,
     );
 
@@ -801,7 +801,7 @@ export async function startSession(
   revalidateTraining();
   redirect(
     parsed.data.planDayId
-      ? "/entrenamiento"
+      ? "/entrenamiento?vista=sesion"
       : `/entrenamiento/sesion/${created.id}`,
   );
 }

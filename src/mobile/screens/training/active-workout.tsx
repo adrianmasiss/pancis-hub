@@ -43,6 +43,8 @@ import {
   type LivePause,
 } from "./live-store";
 import { notifyRestEnd } from "@/mobile/rest-notice";
+import { playRestSound, unlockAudio } from "@/lib/rest-sound";
+import { AlternatingPhotos } from "./exercise-detail";
 import {
   addSessionPause,
   deleteSet,
@@ -151,6 +153,7 @@ export function ActiveWorkout({
   session,
   history,
   images,
+  imageEnds = {},
   backHref,
   today,
   timezone,
@@ -160,6 +163,8 @@ export function ActiveWorkout({
   session: SessionDetail;
   history: Record<string, ExerciseHistory>;
   images: Record<string, string>;
+  /** Foto final de los que no tienen animacion: se alterna con `images`. */
+  imageEnds?: Record<string, string>;
   backHref: string;
   today: string;
   timezone: string;
@@ -305,12 +310,20 @@ export function ActiveWorkout({
   const elapsed = now ? now - Date.parse(session.startedAt) - pausedMs : 0;
   const restLeft = rest && now ? rest.endsAt - now : 0;
 
+  /* iPhone sólo deja sonar audio tras un toque: el primero lo prepara. */
+  useEffect(() => {
+    const preparar = () => unlockAudio();
+    window.addEventListener("pointerdown", preparar, { once: true });
+    return () => window.removeEventListener("pointerdown", preparar);
+  }, []);
+
   useEffect(() => {
     if (!rest || paused) return;
     const id = window.setTimeout(
       () => {
         setRest(null);
         triggerHaptic("success");
+        if (document.visibilityState === "visible") playRestSound();
         toast("¡A la siguiente serie!");
         void notifyRestEnd();
       },
@@ -457,12 +470,7 @@ export function ActiveWorkout({
   /** «Dejar en curso»: a la pantalla de antes; la mini barra trae de vuelta. */
   const leave = () => {
     setExitOpen(false);
-    // Recien empezada, la sesion se abre sobre Entrenar (sin `?vista=`): la
-    // pantalla de antes es la misma URL, asi que se va directo a Hoy.
-    const sobreEntrenar = !new URLSearchParams(window.location.search).has(
-      "vista",
-    );
-    if (!canGoBackInApp() || sobreEntrenar) {
+    if (!canGoBackInApp()) {
       guard.disarm();
       markNav("back");
       router.replace(backHref);
@@ -505,6 +513,7 @@ export function ActiveWorkout({
   }
 
   const image = e ? images[e.exerciseId] : undefined;
+  const imageEnd = e ? imageEnds[e.exerciseId] : undefined;
   const muscles = e
     ? [e.primaryMuscle, ...e.secondaryMuscles.slice(0, 2)]
         .filter(Boolean)
@@ -514,9 +523,22 @@ export function ActiveWorkout({
   return (
     <div className="m-active" data-m-fullscreen="">
       <div className="m-active-hero">
-        {image ? (
+        {image && imageEnd ? (
+          <AlternatingPhotos key={image} start={image} end={imageEnd} />
+        ) : image ? (
           // eslint-disable-next-line @next/next/no-img-element -- foto del catalogo
-          <img src={image} alt="" className="m-active-photo" />
+          <img
+            src={image}
+            alt=""
+            className="m-active-photo"
+            // Las animaciones de exercises-dataset son dibujos pequeños sobre
+            // blanco: enteras, sin recortar.
+            style={
+              image.includes("exercises-dataset")
+                ? { objectFit: "contain" }
+                : undefined
+            }
+          />
         ) : (
           <div className="m-active-placeholder" aria-hidden="true">
             <Dumbbell size={40} strokeWidth={1.5} />

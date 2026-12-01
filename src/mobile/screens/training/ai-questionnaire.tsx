@@ -136,6 +136,7 @@ export function AiQuestionnaire({
   /* null = sin responder; [] = «Ninguna». */
   const [molestias, setMolestias] = useState<string[] | null>(null);
   const [notes, setNotes] = useState(savedNotes.notes);
+  const [nombre, setNombre] = useState("");
   const [analysis, setAnalysis] = useState(savedNotes.analysis);
   const [analyzing, startAnalyzing] = useTransition();
   const analysisFresh =
@@ -188,6 +189,7 @@ export function AiQuestionnaire({
         limitations,
         emphasis: [],
         notes,
+        name: nombre.trim() || undefined,
       });
       if ("error" in result) {
         toast.error(result.error);
@@ -411,6 +413,18 @@ export function AiQuestionnaire({
     case "resumen":
       cuerpo = (
         <div className="m-stack">
+          <label className="m-stack" style={{ gap: 6 }}>
+            <span className="m-list-row-sub">
+              Nombre de la rutina (opcional)
+            </span>
+            <input
+              className="m-input"
+              value={nombre}
+              maxLength={80}
+              placeholder="Si lo dejas vacío, la IA le pone uno"
+              onChange={(e) => setNombre(e.target.value)}
+            />
+          </label>
           <ul className="m-q-summary">
             {resumenFilas.map((f) => (
               <li key={f.paso}>

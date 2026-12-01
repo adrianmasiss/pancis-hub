@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { compareMuscles, rankSubstitutes } from "./session-substitutes";
+import {
+  compareMuscles,
+  rankAtLeast,
+  rankSubstitutes,
+} from "./session-substitutes";
 
 const ex = (
   id: string,
@@ -149,5 +153,39 @@ describe("rankSubstitutes con la función del Método DSF", () => {
     const m = compareMuscles(remo, dsf("otro", "espalda", "espalda_grosor"));
     expect(m.sameFunction).toBeNull();
     expect(m.similarity).toBe(67);
+  });
+});
+
+describe("rankAtLeast", () => {
+  const curl = ex("curl", "biceps", ["antebrazo"]);
+  const todos = [
+    ex("martillo", "biceps", ["antebrazo"]),
+    ex("predicador", "biceps"),
+    ex("remo", "espalda", ["biceps"]),
+    ex("jalon", "espalda", ["biceps", "antebrazo"]),
+    ex("muneca", "antebrazo"),
+    ex("sentadilla", "cuadriceps", ["gluteos"]),
+  ];
+
+  it("si el umbral deja pocas, completa con las de menos parecido", () => {
+    const fuertes = rankSubstitutes(curl, todos, { minSimilarity: 60 });
+    expect(fuertes.length).toBeLessThan(5);
+    const r = rankAtLeast(curl, todos, {
+      min: 5,
+      limit: 12,
+      minSimilarity: 60,
+    });
+    expect(r).toHaveLength(5);
+    // Las que pasan el umbral van primero, en el mismo orden.
+    expect(r.slice(0, fuertes.length).map((m) => m.exercise.id)).toEqual(
+      fuertes.map((m) => m.exercise.id),
+    );
+    expect(new Set(r.map((m) => m.exercise.id)).size).toBe(5);
+  });
+
+  it("si alcanzan, no agrega nada", () => {
+    const r = rankAtLeast(curl, todos, { min: 2, limit: 3, minSimilarity: 1 });
+    expect(r.length).toBeLessThanOrEqual(3);
+    expect(r.length).toBeGreaterThanOrEqual(2);
   });
 });

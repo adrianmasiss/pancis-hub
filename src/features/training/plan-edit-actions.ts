@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { loadExerciseCatalog } from "@/features/training/catalog-cache";
 import {
-  rankSubstitutes,
+  rankAtLeast,
   type SubstituteMatch,
 } from "@/features/training/lib/session-substitutes";
 import { savePlanVersion } from "@/features/training/version-actions";
@@ -54,7 +54,8 @@ export async function planReplacementOptions(
     }));
     const source = todos.find((e) => e.id === parsed.data.exerciseId);
     if (!source) return { error: "No pudimos cargar alternativas." };
-    const options = rankSubstitutes(source, todos, {
+    const options = rankAtLeast(source, todos, {
+      min: 5,
       limit: 12,
       minSimilarity: 30,
     })
@@ -83,10 +84,14 @@ const exerciseSchema = z.object({
 
 const savePlanEditsSchema = z.object({
   planId: z.uuid(),
+  /** Nombre nuevo de la rutina; sin él, queda el que tenía. */
+  name: z.string().trim().min(1).max(80).optional(),
   days: z
     .array(
       z.object({
         dayId: z.uuid(),
+        /** Nombre nuevo del día; vacío lo borra (se titula por músculos). */
+        name: z.string().trim().max(60).optional(),
         exercises: z.array(exerciseSchema).max(40),
       }),
     )
@@ -99,7 +104,7 @@ export async function savePlanEdits(
   const parsed = savePlanEditsSchema.safeParse(input);
   const { supabase, user } = await requireUser();
   if (!parsed.success || !user) return { error: FALLO };
-  const { planId, days } = parsed.data;
+  const { planId, days, name } = parsed.data;
 
   // Solo dias de una rutina del usuario (RLS lo exige igual).
   const { data: plan } = await supabase
@@ -115,7 +120,24 @@ export async function savePlanEdits(
   // Lo de antes queda como version («ya no hay cambios» no es un error).
   await savePlanVersion({ planId, reason: "Antes de editar la rutina" });
 
+  if (name) {
+    const { error } = await supabase
+      .from("workout_plans")
+      .update({ name })
+      .eq("id", planId)
+      .eq("user_id", user.id);
+    if (error) return { error: FALLO };
+  }
+
   for (const day of days) {
+    if (day.name !== undefined) {
+      const { error } = await supabase
+        .from("workout_plan_days")
+        .update({ name: day.name || null })
+        .eq("id", day.dayId)
+        .eq("workout_plan_id", planId);
+      if (error) return { error: FALLO };
+    }
     const { data: existing, error: readError } = await supabase
       .from("workout_plan_exercises")
       .select("id")

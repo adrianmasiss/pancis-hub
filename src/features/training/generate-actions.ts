@@ -257,7 +257,7 @@ export async function generateRoutine(
     .from("workout_plans")
     .insert({
       user_id: user.id,
-      name: routine.name,
+      name: q.name || routine.name,
       objective: q.goal,
       origin: "ia",
       ai_inputs: { ...q, notes: saved?.notes ?? q.notes },
