@@ -8,6 +8,8 @@ import {
   Brain,
   CopyPlus,
   EllipsisVertical,
+  MessageCircle,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -71,6 +73,18 @@ export function NutritionActionsMenu({
           <Link href="/nutricion/dieta">
             <Brain className="size-4" aria-hidden="true" />
             {messages.nutrition.aiDiet.pageTitle}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/nutricion/generar">
+            <Sparkles className="size-4" aria-hidden="true" />
+            Plan con el Método AMS
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/nutricion/chat">
+            <MessageCircle className="size-4" aria-hidden="true" />
+            Chat del plan
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

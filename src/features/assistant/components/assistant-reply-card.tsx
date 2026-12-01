@@ -135,6 +135,16 @@ export function AssistantReplyCard({
             </p>
           </div>
 
+          {reply.actions && reply.actions.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {reply.actions.map((a) => (
+                <Link key={a.key} href={a.href} className="v11-button">
+                  {a.label}
+                </Link>
+              ))}
+            </div>
+          )}
+
           {/*
             Las fuentes las resuelve el SERVIDOR desde `formula_versions`, no
             las escribe el modelo: por eso pueden citarse sin miedo a que

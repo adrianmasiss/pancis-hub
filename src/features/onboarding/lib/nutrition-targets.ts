@@ -222,7 +222,8 @@ export function calculateInitialTargets(
     dailyDelta === 0
       ? null
       : Math.abs(
-          ((dailyDelta * 7) / formulas.kcalPerKgBodyMass / input.weightKg) * 100,
+          ((dailyDelta * 7) / formulas.kcalPerKgBodyMass / input.weightKg) *
+            100,
         );
   const band = formulas.weeklyRateBandPercent;
   const rateOutsideRecommendedBand =
@@ -245,7 +246,9 @@ export function calculateInitialTargets(
     waterMl,
     safetyFloorApplied,
     weeklyRatePercent:
-      weeklyRatePercent === null ? null : Math.round(weeklyRatePercent * 100) / 100,
+      weeklyRatePercent === null
+        ? null
+        : Math.round(weeklyRatePercent * 100) / 100,
     rateOutsideRecommendedBand,
     proteinMayBeOverestimated,
   };

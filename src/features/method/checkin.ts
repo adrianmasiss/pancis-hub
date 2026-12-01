@@ -1,0 +1,269 @@
+import { createClient } from "@/lib/supabase/server";
+import { parseMethodProfile } from "./lib/profile";
+import {
+  epley,
+  loadsDownTwoWeeks,
+  weeklyAdjustment,
+  weeklyAverage,
+  type Adjustment,
+  type WeeklyInput,
+} from "./lib/adjust";
+import { PHASE_LABELS, type MethodPhase } from "./lib/targets";
+import reglas from "./reglas.json";
+
+const DAY = 86_400_000;
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+export type WeeklyCheckin = {
+  adjustment: Adjustment;
+  input: WeeklyInput;
+  /** Ya se aplicó un ajuste hace menos de 7 días: no se propone otro. */
+  appliedRecently: { what: string; nextOn: string } | null;
+  stepsGoal: number;
+  stepsAvg: number | null;
+  waistChange: number | null;
+  targets: { calories: number; carbohydrateG: number; fatG: number } | null;
+  phaseLabel: string;
+  phase: MethodPhase;
+  /** Cuándo empezó la fase actual (ISO). */
+  phaseStart: string;
+  /** Pasos y sueño de los últimos 7 días, del más reciente al más viejo. */
+  recentDays: {
+    date: string;
+    steps: number | null;
+    sleepHours: number | null;
+  }[];
+  /** Lo anotado hoy (pasos, sueño, si cumplió la comida). */
+  todayLog: {
+    date: string;
+    steps: number | null;
+    sleepHours: number | null;
+    ateToPlan: boolean | null;
+  };
+};
+
+/**
+ * Junta los datos de la semana (Guía §8.1) y corre el motor de ajustes.
+ * Null si todavía no hay objetivos activos.
+ */
+export async function getWeeklyCheckin(
+  userId: string,
+  todayIso: string = iso(new Date()),
+  today = new Date(),
+): Promise<WeeklyCheckin | null> {
+  const supabase = await createClient();
+  const since21 = iso(new Date(today.getTime() - 21 * DAY));
+  const since14 = iso(new Date(today.getTime() - 14 * DAY));
+  const [targets, weights, fat, checkins, meals, sessions, profile] =
+    await Promise.all([
+      supabase
+        .from("nutrition_targets")
+        .select(
+          "id, status, calories, carbohydrate_g, fat_g, created_at, calculation_inputs",
+        )
+        .eq("user_id", userId)
+        .in("status", ["active", "superseded"])
+        .order("created_at", { ascending: false })
+        .limit(20),
+      supabase
+        .from("body_measurements")
+        .select("measured_at, weight_kg, waist_cm")
+        .eq("user_id", userId)
+        .gte("measured_at", since21)
+        .order("measured_at", { ascending: true }),
+      supabase
+        .from("body_measurements")
+        .select("body_fat_percentage")
+        .eq("user_id", userId)
+        .not("body_fat_percentage", "is", null)
+        .order("measured_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("daily_checkins")
+        .select("date, sleep_hours, energy, nutrition_adherence, steps")
+        .eq("user_id", userId)
+        .gte("date", iso(new Date(today.getTime() - 7 * DAY))),
+      supabase
+        .from("meals")
+        .select("date, status")
+        .eq("user_id", userId)
+        .is("deleted_at", null)
+        .gte("date", since14),
+      supabase
+        .from("workout_sessions")
+        .select(
+          "started_at, workout_sets(exercise_id, weight_kg, repetitions, is_warmup)",
+        )
+        .eq("user_id", userId)
+        .gte("started_at", since21),
+      supabase
+        .from("profiles")
+        .select("method_profile")
+        .eq("id", userId)
+        .single(),
+    ]);
+
+  const all = targets.data ?? [];
+  const active = all.find((t) => t.status === "active");
+  if (!active) return null;
+  const phaseOf = (t: (typeof all)[number]) =>
+    ((t.calculation_inputs ?? {}) as { phase?: MethodPhase }).phase;
+  const phase = phaseOf(active) ?? "mantenimiento";
+  // La semana cuenta desde que empezó la fase (los ajustes semanales no la
+  // reinician): el objetivo más viejo seguido con la misma fase.
+  let start = active.created_at;
+  for (const t of all) {
+    if (phaseOf(t) !== phase) break;
+    start = t.created_at;
+  }
+  const weekNumber =
+    Math.floor((today.getTime() - Date.parse(start)) / (7 * DAY)) + 1;
+
+  // Promedios de 7 días.
+  const w = (weights.data ?? []).filter((m) => m.weight_kg !== null);
+  const inWindow = (from: number, to: number) =>
+    w
+      .filter((m) => {
+        const age = (today.getTime() - Date.parse(m.measured_at)) / DAY;
+        return age >= from && age < to;
+      })
+      .map((m) => Number(m.weight_kg));
+  const avgCurrent = weeklyAverage(inWindow(0, 7));
+  const avgPrevious = weeklyAverage(inWindow(7, 14));
+  const avgOlder = weeklyAverage(inWindow(14, 21));
+  const lastWeight = w.at(-1)?.weight_kg ?? null;
+  const waist = (weights.data ?? []).filter((m) => m.waist_cm !== null);
+  const waistChange =
+    waist.length >= 2
+      ? Number(waist.at(-1)!.waist_cm) - Number(waist[0]!.waist_cm)
+      : null;
+
+  // Bienestar de la semana.
+  const ck = checkins.data ?? [];
+  const sleeps = ck.flatMap((c) =>
+    c.sleep_hours !== null ? [Number(c.sleep_hours)] : [],
+  );
+  const energies = ck.flatMap((c) => (c.energy !== null ? [c.energy] : []));
+  const steps = ck.flatMap((c) => (c.steps !== null ? [c.steps] : []));
+
+  // Adherencia: el check-in diario manda; si no hay, las comidas marcadas.
+  const byDay = new Map<string, boolean>();
+  for (const c of ck)
+    if (c.nutrition_adherence !== null)
+      byDay.set(c.date, c.nutrition_adherence >= 4);
+  const doneByDay = new Map<string, number>();
+  for (const m of meals.data ?? [])
+    if (m.status === "completada" || m.status === "completada_con_cambios")
+      doneByDay.set(m.date, (doneByDay.get(m.date) ?? 0) + 1);
+  for (const [d, n] of doneByDay) if (!byDay.has(d)) byDay.set(d, n >= 3);
+  const adherence = byDay.size
+    ? [...byDay.values()].filter(Boolean).length / byDay.size
+    : null;
+
+  // Cargas por semana (mejor 1RM estimado por ejercicio).
+  const weekMaps: [
+    Map<string, number>,
+    Map<string, number>,
+    Map<string, number>,
+  ] = [new Map(), new Map(), new Map()];
+  for (const s of sessions.data ?? []) {
+    const age = (today.getTime() - Date.parse(s.started_at)) / DAY;
+    const idx = age >= 14 ? 0 : age >= 7 ? 1 : 2;
+    for (const set of s.workout_sets ?? []) {
+      if (set.is_warmup || !set.weight_kg || !set.repetitions) continue;
+      const e = epley(Number(set.weight_kg), set.repetitions);
+      const map = weekMaps[idx];
+      map.set(set.exercise_id, Math.max(map.get(set.exercise_id) ?? 0, e));
+    }
+  }
+
+  const mp = parseMethodProfile(profile.data?.method_profile);
+  const stepsGoal = mp.stepsGoal ?? reglas.valores.pasos_minimos;
+  const fastLoss = (a: number | null, b: number | null) =>
+    a !== null &&
+    b !== null &&
+    a - b > reglas.valores.ajustes.perdida_alarma_kg;
+
+  const input: WeeklyInput = {
+    phase,
+    weekNumber,
+    weightKg: Number(lastWeight ?? avgCurrent ?? 70),
+    avgCurrent,
+    avgPrevious,
+    adherence,
+    extraStepsActive: stepsGoal > reglas.valores.pasos_minimos,
+    stepsAvg: steps.length
+      ? Math.round(steps.reduce((s, x) => s + x, 0) / steps.length)
+      : null,
+    stepsGoal,
+    loadsDown2Weeks: loadsDownTwoWeeks(weekMaps),
+    sleepAvg: sleeps.length
+      ? sleeps.reduce((s, x) => s + x, 0) / sleeps.length
+      : null,
+    lowEnergy:
+      energies.length >= 3 &&
+      energies.filter((e) => e <= 2).length > energies.length / 2,
+    fastLossSustained:
+      fastLoss(avgPrevious, avgCurrent) && fastLoss(avgOlder, avgPrevious),
+    bodyFatPct:
+      fat.data?.body_fat_percentage != null
+        ? Number(fat.data.body_fat_percentage)
+        : null,
+  };
+
+  // Un ajuste por semana: si ya se aplicó uno hace menos de 7 días, esperar.
+  const lastAdj = (active.calculation_inputs ?? {}) as {
+    weeklyAdjustment?: { rule: string; at: string };
+  };
+  const recent = [
+    lastAdj.weeklyAdjustment
+      ? { what: "calorías", at: lastAdj.weeklyAdjustment.at }
+      : null,
+    mp.stepsGoalSince ? { what: "pasos", at: mp.stepsGoalSince } : null,
+  ]
+    .filter((x) => x !== null)
+    .filter((x) => today.getTime() - Date.parse(x.at) < 7 * DAY)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+
+  const mine = ck.find((c) => c.date === todayIso);
+  return {
+    phaseLabel: PHASE_LABELS[phase],
+    phase,
+    phaseStart: start,
+    recentDays: [...ck]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map((c) => ({
+        date: c.date,
+        steps: c.steps,
+        sleepHours: c.sleep_hours != null ? Number(c.sleep_hours) : null,
+      })),
+    todayLog: {
+      date: todayIso,
+      steps: mine?.steps ?? null,
+      sleepHours: mine?.sleep_hours != null ? Number(mine.sleep_hours) : null,
+      ateToPlan:
+        mine?.nutrition_adherence != null
+          ? mine.nutrition_adherence >= 4
+          : null,
+    },
+    adjustment: weeklyAdjustment(input),
+    input,
+    appliedRecently: recent
+      ? {
+          what: recent.what,
+          nextOn: iso(new Date(Date.parse(recent.at) + 7 * DAY)),
+        }
+      : null,
+    stepsGoal,
+    stepsAvg: steps.length
+      ? Math.round(steps.reduce((s, x) => s + x, 0) / steps.length)
+      : null,
+    waistChange,
+    targets: {
+      calories: active.calories,
+      carbohydrateG: Number(active.carbohydrate_g),
+      fatG: Number(active.fat_g),
+    },
+  };
+}

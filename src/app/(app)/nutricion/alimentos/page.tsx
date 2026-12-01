@@ -71,9 +71,7 @@ export default async function FoodsLibraryPage({
      pantalla movil. La biblioteca movil vive en Nutricion › Biblioteca. */
   if (await isPhone()) {
     return (
-      <AddFoodMobile
-        method={params.metodo === "manual" ? "manual" : "foto"}
-      />
+      <AddFoodMobile method={params.metodo === "manual" ? "manual" : "foto"} />
     );
   }
   const query = params.q?.trim().slice(0, 80) || undefined;

@@ -235,6 +235,11 @@ export const messages = {
         title: "Línea base",
         description: "Tu punto de partida. Solo el peso es obligatorio.",
       },
+      method: {
+        title: "Tu método",
+        description:
+          "Lo que un coach te preguntaría en la primera consulta. Con esto se decide tu fase y se arma tu plan.",
+      },
       confirm: {
         title: "Confirma tu información",
         description:

@@ -5,6 +5,8 @@ import { ProgressEvidence } from "./evidence";
 import { ProgressFab } from "./progress-fab";
 import { ScansList } from "./scans";
 import { ProgressSegment, type ProgressTab } from "./segment";
+import { getWeeklyCheckin } from "@/features/method/checkin";
+import { WeeklyCheckinCard } from "@/features/method/components/weekly-checkin-card";
 
 /**
  * Progreso en telefono: Resumen (el cuerpo con sus cifras, los rangos del
@@ -33,7 +35,10 @@ export async function ProgressMobile({
       : vista === "escaneos"
         ? "escaneos"
         : "resumen";
-  const data = await getProgressData(userId);
+  const [data, checkin] = await Promise.all([
+    getProgressData(userId),
+    tab === "resumen" ? getWeeklyCheckin(userId, today) : null,
+  ]);
 
   let body: React.ReactNode;
   if (tab === "escaneos") {
@@ -49,7 +54,18 @@ export async function ProgressMobile({
       <ProgressEvidence photos={data.photos} measurements={data.measurements} />
     );
   } else {
-    body = <ProgressSummary data={data} goal={data.goal} />;
+    body = (
+      <>
+        {checkin && (
+          <div className="m-body" style={{ paddingBottom: 0 }}>
+            <section className="m-card">
+              <WeeklyCheckinCard checkin={checkin} />
+            </section>
+          </div>
+        )}
+        <ProgressSummary data={data} goal={data.goal} />
+      </>
+    );
   }
 
   return (

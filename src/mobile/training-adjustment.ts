@@ -15,11 +15,36 @@ export type TrainingAdjustment = {
   dietOrigin: "nutricionista" | "ia" | "manual" | null;
   /** Kcal que se suman hoy; 0 si no hay entreno o esta apagado. */
   kcal: number;
+  /**
+   * Los objetivos son del Método AMS: el entreno y el cardio planificados ya
+   * están contados (Guía §14.8, sin carb cycling). En déficit no se suma
+   * nada aunque la persona lo haya encendido.
+   */
+  method: "deficit" | "otra" | null;
   /** «Dia B», para el aviso. */
   dayName: string | null;
   /** Si sale de un entreno ya hecho hoy o del que toca. */
   basis: "hecho" | "previsto" | null;
 };
+
+/** Si los objetivos activos son del Método AMS y si es un déficit. */
+export function methodMode(
+  calculationInputs: unknown,
+): TrainingAdjustment["method"] {
+  const phase = (calculationInputs as { phase?: unknown } | null)?.phase;
+  if (typeof phase !== "string") return null;
+  return phase.startsWith("deficit") ? "deficit" : "otra";
+}
+
+/** El valor del interruptor: en déficit del método, siempre apagado. */
+export function adjustmentEnabled(
+  pref: boolean | null,
+  dietOrigin: string | null,
+  method: TrainingAdjustment["method"],
+): boolean {
+  if (method === "deficit") return false;
+  return pref ?? (dietOrigin === "ia" && !method);
+}
 
 /**
  * Ajuste de la meta de calorias por entreno, solo para hoy.
@@ -35,8 +60,8 @@ export async function getTrainingAdjustment(
   timezone: string,
 ): Promise<TrainingAdjustment> {
   const supabase = await createClient();
-  const [{ data: profile }, { data: diet }, { data: peso }] = await Promise.all(
-    [
+  const [{ data: profile }, { data: diet }, { data: peso }, { data: target }] =
+    await Promise.all([
       supabase
         .from("profiles")
         .select("training_adjustment")
@@ -56,15 +81,22 @@ export async function getTrainingAdjustment(
         .order("measured_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
-    ],
-  );
+      supabase
+        .from("nutrition_targets")
+        .select("calculation_inputs")
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .maybeSingle(),
+    ]);
   const dietOrigin = (diet?.origin as TrainingAdjustment["dietOrigin"]) ?? null;
   const pref = profile?.training_adjustment ?? null;
-  const enabled = pref ?? dietOrigin === "ia";
+  const method = methodMode(target?.calculation_inputs);
+  const enabled = adjustmentEnabled(pref, dietOrigin, method);
   const base: TrainingAdjustment = {
     enabled,
     byDefault: pref === null,
     dietOrigin,
+    method,
     kcal: 0,
     dayName: null,
     basis: null,

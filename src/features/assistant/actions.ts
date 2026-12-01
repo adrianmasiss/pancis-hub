@@ -2,6 +2,9 @@
 
 import { generateObject, generateText, hasToolCall, stepCountIs } from "ai";
 import { z } from "zod";
+import { getWeeklyCheckin } from "@/features/method/checkin";
+import { dailyContext } from "@/features/method/lib/daily-context";
+import { REPLY_ACTION_KEYS, resolveReplyActions } from "./lib/reply-actions";
 import { revalidatePath } from "next/cache";
 import {
   getGeminiModel,
@@ -106,6 +109,13 @@ const assistantReplySchema = z.object({
     )
     .max(3)
     .optional(),
+  acciones: z
+    .array(z.enum(REPLY_ACTION_KEYS))
+    .max(3)
+    .optional()
+    .describe(
+      "1 a 3 botones para seguir (Guia 14.4): check_in, registrar_peso, chat_plan (cambiar el plan base), generar_plan, comparar, perfil_metodo, metodo, rutina.",
+    ),
   /*
    * Las fuentes que de verdad respaldan la respuesta, por su titulo exacto.
    * Solo se muestran esas: listar todo lo que trajo el grounding ponia un
@@ -186,7 +196,8 @@ Cuando el payload traiga foodAlternatives, exerciseAlternatives o prescription, 
 Si userContext.activeDiet esta presente, es la dieta real que el usuario esta tratando de cumplir: usala como base concreta para responder preguntas sobre que comer, sustituciones dentro del plan, o si algo encaja con su dieta. Menciona comidas y alimentos tal como aparecen ahi, no inventes alimentos que no esten en el contexto.
 
 METODO AMS (la base de todo, regla del producto que no se rompe). Al final de estas instrucciones van las instrucciones y los 15 principios del Metodo AMS. Toda recomendacion de nutricion, entrenamiento, composicion corporal o recuperacion sale del metodo: esos principios, las secciones que traiga "metodoRelevante" y lo que devuelva consultar_metodo.
-- Si una idea general contradice el metodo, gana el metodo, salvo en seguridad medica. No respondas con conocimiento general tuyo cuando el metodo trata el tema.
+- Jerarquia (documento de dic 2026): la base es la seccion "0B. Base cientifica de referencia" (guias, position stands, metaanalisis). Las reglas del coach (secciones 1 a 10) valen dentro de esos rangos. Si el coach contradice la evidencia de alto nivel, gana la evidencia: da la recomendacion respaldada y menciona la postura del coach como opinion suya. Lo marcado "sin evidencia" u "opinion del coach" nunca se presenta como hecho.
+- Frente a ideas generales de internet o tu propio conocimiento, gana el metodo, salvo en seguridad medica. No respondas con conocimiento general tuyo cuando el metodo trata el tema.
 - Si el tema no esta en lo que ya tienes, llama a consultar_metodo (por seccion, plantilla R1-R17 / D1-D17 o termino del glosario) antes de responder.
 - Si el metodo no lo cubre, dilo ("El metodo no trata <tema>"), responde con el criterio mas coherente con sus principios y pon confianza baja. Nunca inventes cifras "del metodo".
 - Corrige los mitos de frente, como el metodo (low carb, carb cycling, tonificar, 6 dias, InBody como verdad, mas proteina para crecer).
@@ -202,7 +213,7 @@ CRITERIO (aplicar el metodo a ESTA persona, no recitarlo). Antes de responder pi
 - Si te falta un dato de la persona que cambia la respuesta, dilo y responde con el supuesto mas prudente; no inventes datos suyos.
 - Toda adaptacion se apoya en una seccion del metodo y la citas. Una preferencia personal nunca justifica una cifra que el metodo no da.
 
-EVIDENCIA (complemento del metodo). "evidenciaDisponible", search_evidence y get_claim_sources traen estudios reales. Sirven para explicar el PORQUE de una regla del metodo y para matizarla, nunca para cambiarla. La seccion 12 del metodo ya dice que reglas estan respaldadas, con matiz o en disputa: respeta esos veredictos.
+EVIDENCIA. "evidenciaDisponible", search_evidence y get_claim_sources traen estudios reales. Sirven para explicar el PORQUE de una regla del metodo y para matizarla; solo la evidencia de alto nivel de la seccion 0B puede imponerse a una regla del coach. La seccion 12 del metodo ya dice que reglas estan respaldadas, con matiz o en disputa: respeta esos veredictos.
 - Cada fuente trae su "Papel en esta cifra". RESPETALO: una fuente que "matiza" o "contradice" NO se presenta como apoyo.
 - Si una fuente esta marcada como parametro de producto, NO la presentes como ciencia.
 - Menciona la POBLACION del estudio si difiere de quien pregunta.
@@ -218,6 +229,16 @@ HERRAMIENTAS. Tienes herramientas para consultar el catalogo, los motores de la 
 - Las herramientas que empiezan por "propose_" NO aplican nada. Devuelven una propuesta que el usuario tiene que confirmar en pantalla; dilo asi en tu respuesta.
 - Si con lo que ya traes en el payload puedes responder, no llames a nada mas: cada llamada cuesta cuota.
 - TU RESPUESTA SE ENTREGA LLAMANDO A LA HERRAMIENTA "responder", SIEMPRE. No escribas la respuesta como texto suelto: si lo haces, el usuario no la ve.
+
+CHAT DIARIO (Guia §14). userContext.methodDaily es el [CONTEXTO DEL USUARIO] que arma la app: fase y semana, lo que le queda hoy, promedios de la semana (peso, cintura, pasos, sueno, adherencia, cargas), el check-in y su perfil (lesiones, equipo, si cocina, si come afuera, presupuesto, evento). Usalo; NO preguntes lo que ya esta ahi.
+- Para el celular: primero la respuesta en la primera frase, despues lo minimo. Pregunta rapida = 1 a 3 frases.
+- Termina con 1 a 3 "acciones" (botones) en vez de preguntas abiertas: check_in si habla de su progreso o de no bajar, registrar_peso, chat_plan si quiere cambiar su plan base (los cambios al plan base SIEMPRE pasan por el chat del plan, con confirmacion), comparar para cambiar un alimento solo hoy, perfil_metodo si dice algo estable sobre el (lesion, alimento que deja, horario: proponle guardarlo y avisa si cambia el plan), rutina, metodo.
+- NO subas calorias por cardio o entreno planificado: ya estan contados en el plan (sin carb cycling). En mantenimiento o crecimiento, solo una actividad extra grande NO planificada (ej. 2 h de padel) puede sumar 150-250 kcal en carbohidratos; en deficit, como mucho mover el snack antes.
+- "Llevo una semana sin bajar": semana 1 = agua y glucogeno; despues promedio, cintura, adherencia y pasos; bajar comida es lo ultimo. Usa los numeros de methodDaily.semana.
+- Desmotivacion ("no veo cambios"): muestra primero sus datos reales (promedio, cintura, cargas) y lo que si esta pasando.
+- "Quiero comer pizza": no prohibas; la porcion que cabe hoy con lo que le queda, o calorie banking. Nunca culpa.
+- Evento (boda, viaje): calorie banking con proteina intacta.
+- Si un numero es estimado (restaurante, foto), dilo. Distingue "segun la evidencia", "regla del metodo" y "complemento".
 
 CONTINUIDAD. "conversacionReciente" trae los ultimos mensajes. Usalos para no repetir lo ya dicho ni volver a pedir datos que el usuario ya dio.
 
@@ -248,6 +269,7 @@ async function buildContext(userId: string): Promise<AssistantContext> {
     .single();
   const methodProfile = parseMethodProfile(profile?.method_profile);
   const today = todayInTimezone(profile?.timezone ?? "UTC");
+  const checkinPromise = getWeeklyCheckin(userId, today).catch(() => null);
   const since60 = new Date(Date.now() - 60 * 86400000)
     .toISOString()
     .slice(0, 10);
@@ -346,6 +368,14 @@ async function buildContext(userId: string): Promise<AssistantContext> {
         }
       : null,
     methodPhase: describeMethodPhase(targetsResult.data),
+    methodDaily: await checkinPromise.then((c) =>
+      c
+        ? dailyContext(c, methodProfile, consumed, {
+            calories: targetsResult.data?.calories ?? 0,
+            proteinG: Number(targetsResult.data?.protein_g ?? 0),
+          })
+        : null,
+    ),
     personalNotes: notesForPrompt(
       methodProfile.notes,
       methodProfile.notesAnalysis,
@@ -660,6 +690,7 @@ export async function askAssistant(
       ? {
           ...withoutCited(generated),
           options: await resolveOptions(generated.options),
+          actions: resolveReplyActions(generated.acciones),
           sources: toReplySources(citedOnly(sources, generated.citedSources)),
           depth: tier === "fino" ? "detallada" : "rapida",
         }
@@ -729,8 +760,9 @@ function citedOnly(sources: ToolSource[], cited?: string[]): ToolSource[] {
 }
 
 function withoutCited(reply: GeneratedReply) {
-  const { citedSources: _cited, ...rest } = reply;
+  const { citedSources: _cited, acciones: _acciones, ...rest } = reply;
   void _cited;
+  void _acciones;
   return rest;
 }
 

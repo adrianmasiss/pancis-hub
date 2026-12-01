@@ -54,9 +54,17 @@ export default async function UploadDietPage() {
         title={t.pageTitle}
         description={t.pageDescription}
         actions={
-          <Link href="/nutricion?vista=plan" className="v11-button">
-            Volver a mi plan
-          </Link>
+          <>
+            <Link href="/nutricion/generar" className="v11-button">
+              Armar con el Método AMS
+            </Link>
+            <Link href="/nutricion/chat" className="v11-button">
+              Chat del plan
+            </Link>
+            <Link href="/nutricion?vista=plan" className="v11-button">
+              Volver a mi plan
+            </Link>
+          </>
         }
       />
       <div className="max-w-3xl space-y-6 py-6">

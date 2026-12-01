@@ -8,6 +8,7 @@ import { BaselineStep } from "@/features/onboarding/components/steps/baseline-st
 import { BasicsStep } from "@/features/onboarding/components/steps/basics-step";
 import { ConfirmStep } from "@/features/onboarding/components/steps/confirm-step";
 import { GoalStep } from "@/features/onboarding/components/steps/goal-step";
+import { MethodStep } from "@/features/onboarding/components/steps/method-step";
 import { NutritionStep } from "@/features/onboarding/components/steps/nutrition-step";
 import type { OnboardingData } from "@/features/onboarding/schemas";
 import { messages } from "@/i18n/es-419";
@@ -18,6 +19,7 @@ const STEPS = [
   messages.onboarding.steps.activity,
   messages.onboarding.steps.nutrition,
   messages.onboarding.steps.baseline,
+  messages.onboarding.steps.method,
   messages.onboarding.steps.confirm,
 ] as const;
 
@@ -84,6 +86,9 @@ export function OnboardingWizard({
             />
           ) : null}
           {stepIndex === 5 ? (
+            <MethodStep defaultValues={data} onNext={advance} onBack={goBack} />
+          ) : null}
+          {stepIndex === 6 ? (
             <ConfirmStep data={data as OnboardingData} onBack={goBack} />
           ) : null}
         </div>

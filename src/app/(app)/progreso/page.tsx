@@ -22,6 +22,8 @@ import { hasGeminiApiKey } from "@/lib/ai/google";
 import { todayInTimezone } from "@/lib/dates";
 import { ProgressMobile } from "@/mobile/screens/progress/progress-mobile";
 import { messages } from "@/i18n/es-419";
+import { getWeeklyCheckin } from "@/features/method/checkin";
+import { WeeklyCheckinCard } from "@/features/method/components/weekly-checkin-card";
 
 const t = messages.progress;
 
@@ -76,7 +78,17 @@ export default async function ProgressPage({
   const vista: ProgressView = VISTAS.includes(params.vista as ProgressView)
     ? (params.vista as ProgressView)
     : "resumen";
-  const data = await getProgressData(user.id);
+  const [data, profile] = await Promise.all([
+    getProgressData(user.id),
+    getAppProfile(user.id),
+  ]);
+  const checkin =
+    vista === "resumen"
+      ? await getWeeklyCheckin(
+          user.id,
+          todayInTimezone(profile?.timezone ?? "America/Costa_Rica"),
+        )
+      : null;
   /*
     La tarjeta del cuerpo usa la última medición CON composición, no la última
     a secas: un pesaje suelto de ayer dejaría la tarjeta con seis «Sin dato» y
@@ -111,6 +123,13 @@ export default async function ProgressPage({
       </header>
 
       <ProgressNav active={vista} />
+
+      {/* Lo único de Progreso que espera una decisión: va primero. */}
+      {checkin ? (
+        <section className="v11-card progress-checkin-card">
+          <WeeklyCheckinCard checkin={checkin} />
+        </section>
+      ) : null}
 
       {!data.measurements[0] || !ultima ? (
         <EmptyState

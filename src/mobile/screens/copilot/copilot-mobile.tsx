@@ -409,6 +409,15 @@ function Reply({
       {reply.options?.map((o) => (
         <OptionCard key={o.title} option={o} today={today} />
       ))}
+      {reply.actions && reply.actions.length > 0 && (
+        <div className="m-row" style={{ gap: 8, flexWrap: "wrap" }}>
+          {reply.actions.map((a) => (
+            <Link key={a.key} href={a.href} className="m-plan-copy m-press">
+              {a.label}
+            </Link>
+          ))}
+        </div>
+      )}
       {reply.alternative && (
         <p className="m-sheet-text">
           <strong>{t.sections.alternative}: </strong>

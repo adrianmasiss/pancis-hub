@@ -1,0 +1,653 @@
+/**
+ * Plan de comida del Método AMS en código (Guía §5): la IA (o una plantilla
+ * D#) propone qué alimentos y cuántos gramos; aquí se suman los macros con la
+ * tabla del método, se ajustan las porciones y se valida con la lista de
+ * control de §5.3. La IA nunca pone números.
+ */
+import reglas from "../reglas.json";
+import { FOOD_BY_SLUG, METHOD_FOODS, type MethodFood } from "./foods";
+import {
+  DIET_TEMPLATES,
+  TEMPLATE_BY_ID,
+  type DietTemplate,
+  type MealMoment,
+} from "./diet-templates";
+import type { MethodPhase } from "./targets";
+
+const V = reglas.valores;
+
+export type PlanItem = { slug: string; grams: number };
+export type PlanMeal = { name: string; moment: MealMoment; items: PlanItem[] };
+export type DietPlan = { meals: PlanMeal[] };
+
+export type Macros = {
+  kcal: number;
+  p: number;
+  c: number;
+  f: number;
+  fiber: number;
+};
+
+export type DietTargets = {
+  calories: number;
+  proteinG: number;
+  fatG: number;
+  carbohydrateG: number;
+  weightKg: number;
+  mealsPerDay?: number;
+};
+
+const ZERO: Macros = { kcal: 0, p: 0, c: 0, f: 0, fiber: 0 };
+
+function food(slug: string): MethodFood {
+  const f = FOOD_BY_SLUG.get(slug);
+  if (!f) throw new Error(`Alimento desconocido: ${slug}`);
+  return f;
+}
+
+export function itemMacros({ slug, grams }: PlanItem): Macros {
+  const k = grams / 100;
+  const p = food(slug).per100;
+  return {
+    kcal: p.kcal * k,
+    p: p.p * k,
+    c: p.c * k,
+    f: p.f * k,
+    fiber: p.fiber * k,
+  };
+}
+
+const add = (a: Macros, b: Macros): Macros => ({
+  kcal: a.kcal + b.kcal,
+  p: a.p + b.p,
+  c: a.c + b.c,
+  f: a.f + b.f,
+  fiber: a.fiber + b.fiber,
+});
+
+export function mealMacros(meal: PlanMeal): Macros {
+  return meal.items.map(itemMacros).reduce(add, ZERO);
+}
+
+export function planMacros(plan: DietPlan): Macros {
+  return plan.meals.map(mealMacros).reduce(add, ZERO);
+}
+
+/** Proteína de fuentes animales y whey (la que cuenta para el 1,6 g/kg). */
+export function animalProtein(plan: DietPlan): number {
+  return plan.meals
+    .flatMap((m) => m.items)
+    .filter((i) => food(i.slug).animal)
+    .reduce((s, i) => s + itemMacros(i).p, 0);
+}
+
+export const round = (n: number, d = 0) => {
+  const k = 10 ** d;
+  return Math.round(n * k) / k;
+};
+
+// ------------------------------------------------------------ exclusiones
+
+const norm = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+
+const VEGETARIAN = /vegetarian|sin carne|no como carne|no carne/;
+const VEGAN = /vegan|vegetal estricto|sin productos animales/;
+
+/**
+ * Los alimentos del método que la persona no come: alergias, restricciones y
+ * lo que no le gusta (texto libre), cruzados con las palabras clave de cada
+ * alimento. Vegetariano saca carnes y pescados; vegano, además huevo,
+ * lácteos, whey y miel.
+ */
+export function excludedFoods(preferences: string[]): Set<string> {
+  const out = new Set<string>();
+  const prefs = preferences.map(norm).filter((p) => p.length >= 3);
+  const vegan = prefs.some((p) => VEGAN.test(p));
+  const vegetarian = vegan || prefs.some((p) => VEGETARIAN.test(p));
+  for (const f of METHOD_FOODS) {
+    if (vegetarian && f.meat) out.add(f.slug);
+    if (vegan && (f.animal || f.slug === "miel")) out.add(f.slug);
+    const words = [norm(f.name), ...f.keywords.map(norm)];
+    if (
+      prefs.some((p) =>
+        words.some((w) => w === p || w.includes(p) || p.includes(w)),
+      )
+    )
+      out.add(f.slug);
+  }
+  return out;
+}
+
+export function isVegetarian(preferences: string[]): boolean {
+  return preferences.map(norm).some((p) => VEGETARIAN.test(p) || VEGAN.test(p));
+}
+
+/** Por qué macro se intercambia cada papel (Plantillas: equivalencias). */
+const SWAP_BY: Record<MethodFood["role"], keyof Macros> = {
+  proteina: "p",
+  carbo: "c",
+  grasa: "f",
+  fruta: "c",
+  vegetal: "kcal",
+  lacteo: "p",
+};
+
+const SUBSTITUTES: Record<MethodFood["role"], string[]> = {
+  proteina: [
+    "pollo",
+    "tilapia",
+    "res_magra",
+    "atun",
+    "claras",
+    "yogur_griego",
+    "huevo",
+    "tofu",
+    "cottage",
+  ],
+  carbo: [
+    "arroz",
+    "papa",
+    "camote",
+    "tortilla_maiz",
+    "avena",
+    "pasta",
+    "maduro",
+  ],
+  grasa: ["aceite", "aguacate", "chia", "mani"],
+  fruta: ["banano", "manzana", "papaya", "berries", "pina", "mango"],
+  vegetal: ["vegetales", "ensalada"],
+  lacteo: ["yogur_griego", "cottage", "whey"],
+};
+
+/**
+ * Cambia lo excluido por el equivalente del mismo papel con el mismo macro
+ * principal (la tabla de equivalencias del método). Sin sustituto se quita.
+ */
+export function swapExcluded(plan: DietPlan, excluded: Set<string>): DietPlan {
+  if (excluded.size === 0) return plan;
+  return {
+    meals: plan.meals.map((meal) => {
+      const items: PlanItem[] = [];
+      for (const it of meal.items) {
+        if (!excluded.has(it.slug)) {
+          items.push(it);
+          continue;
+        }
+        const f = food(it.slug);
+        const raw = !meal.items.some((x) => food(x.slug).state === "cocido");
+        const order =
+          f.role === "grasa" && raw
+            ? ["chia", "aguacate", "mani", "aceite"]
+            : SUBSTITUTES[f.role];
+        const sub = order.find(
+          (s) =>
+            !excluded.has(s) &&
+            s !== it.slug &&
+            !meal.items.some((x) => x.slug === s),
+        );
+        if (!sub) continue;
+        const key = SWAP_BY[f.role];
+        const per = food(sub).per100[key];
+        const grams = per > 0 ? (itemMacros(it)[key] / per) * 100 : it.grams;
+        items.push({ slug: sub, grams });
+      }
+      return { ...meal, items };
+    }),
+  };
+}
+
+// ------------------------------------------------------------ estructura
+
+/**
+ * Lo que la lista de control pide agregar (§5.3): vegetales en al menos 2
+ * comidas y una porción de fruta. Se agrega a las comidas con proteína.
+ */
+export function ensureStructure(
+  input: DietPlan,
+  excluded: Set<string> = new Set(),
+): DietPlan {
+  const plan: DietPlan = structuredClone(input);
+  const veg = ["ensalada", "vegetales"].find((s) => !excluded.has(s));
+  const hasRole = (m: PlanMeal, role: MethodFood["role"]) =>
+    m.items.some((x) => food(x.slug).role === role);
+  const byProtein = [...plan.meals].sort(
+    (a, b) => mealMacros(b).p - mealMacros(a).p,
+  );
+  if (veg)
+    for (const m of byProtein) {
+      if (plan.meals.filter((x) => hasRole(x, "vegetal")).length >= 2) break;
+      if (!hasRole(m, "vegetal") && m.moment !== "desayuno")
+        m.items.push({ slug: veg, grams: 150 });
+    }
+  const fruitG = plan.meals
+    .flatMap((m) => m.items)
+    .filter((x) => food(x.slug).role === "fruta")
+    .reduce((s, x) => s + x.grams, 0);
+  const fruit = ["berries", "sandia", "manzana", "papaya"].find(
+    (s) => !excluded.has(s),
+  );
+  if (fruitG < 100 && fruit) {
+    const target =
+      plan.meals.find((m) => m.moment === "desayuno") ?? byProtein[0];
+    target?.items.push({ slug: fruit, grams: food(fruit).portion.g });
+  }
+  return plan;
+}
+
+// --------------------------------------------------------------- ajuste
+
+/** Gramos redondeados a como se sirve cada alimento. */
+function roundGrams(slug: string, g: number): number {
+  const step =
+    slug === "huevo"
+      ? 50
+      : slug === "whey"
+        ? 15
+        : slug === "pan_integral" || slug === "tortilla_maiz"
+          ? 15
+          : 5;
+  const min = slug === "aceite" ? 0 : step;
+  return Math.max(min, Math.round(g / step) * step);
+}
+
+function scale(plan: DietPlan, pick: (f: MethodFood) => boolean, k: number) {
+  for (const m of plan.meals)
+    for (const it of m.items) if (pick(food(it.slug))) it.grams *= k;
+}
+
+const clamp = (x: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, x));
+
+/** Comidas que cuentan para el mínimo de 4 (las que llevan proteína). */
+export function proteinMeals(plan: DietPlan): PlanMeal[] {
+  return plan.meals.filter(
+    (m) => mealMacros(m).p >= V.proteina_min_por_comida_g,
+  );
+}
+
+/**
+ * Ajusta porciones para llegar a los objetivos (Guía §5.3, «si falla»):
+ * 1. la proteína animal y whey a 1,6 g/kg, sin que el total pase de
+ *    2,0 g/kg («si se pasa, bajar carne y subir carbos»);
+ * 2. cada comida con proteína a más de 25 g;
+ * 3. las grasas añadidas (aceite, aguacate, maní, chía) al 20 %;
+ * 4. los carbohidratos a las calorías.
+ * Después redondea a porciones reales y corrige lo que mueve el redondeo.
+ */
+export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
+  const plan: DietPlan = structuredClone(input);
+  const maxP = V.proteina_max_g_kg * t.weightKg;
+  const minMealP = V.proteina_min_por_comida_g + 1;
+
+  for (let i = 0; i < 6; i++) {
+    // 1. Proteína animal.
+    const animal = animalProtein(plan);
+    const animalTarget = Math.min(t.proteinG, maxP);
+    if (animal > 0)
+      scale(
+        plan,
+        (f) => f.animal && f.role === "proteina",
+        clamp(animalTarget / animal, 0.5, 2),
+      );
+
+    // 2. Mínimo por comida: sube la fuente animal principal de esa comida.
+    for (const m of plan.meals) {
+      const p = mealMacros(m).p;
+      const main = m.items
+        .filter((x) => food(x.slug).role === "proteina")
+        .sort((a, b) => itemMacros(b).p - itemMacros(a).p)[0];
+      if (main && p < minMealP) {
+        const per = food(main.slug).per100.p;
+        main.grams += ((minMealP - p) / per) * 100;
+      }
+    }
+
+    // 3. Grasa añadida.
+    const fat = planMacros(plan).f;
+    const added = plan.meals
+      .flatMap((m) => m.items)
+      .filter((x) => food(x.slug).role === "grasa")
+      .reduce((s, x) => s + itemMacros(x).f, 0);
+    if (added > 0)
+      scale(
+        plan,
+        (f) => f.role === "grasa",
+        clamp((t.fatG - (fat - added)) / added, 0, 3),
+      );
+
+    // 4. Carbohidratos a las calorías.
+    const total = planMacros(plan).kcal;
+    const carbKcal = plan.meals
+      .flatMap((m) => m.items)
+      .filter((x) => food(x.slug).role === "carbo")
+      .reduce((s, x) => s + itemMacros(x).kcal, 0);
+    if (carbKcal > 0)
+      scale(
+        plan,
+        (f) => f.role === "carbo",
+        clamp((t.calories - (total - carbKcal)) / carbKcal, 0.3, 3),
+      );
+  }
+
+  for (const m of plan.meals)
+    m.items = m.items
+      .map((x) => ({ ...x, grams: roundGrams(x.slug, x.grams) }))
+      .filter((x) => x.grams > 0);
+
+  // El redondeo puede dejar una comida bajo 25 g: un paso más de su fuente.
+  for (const m of plan.meals) {
+    const main = m.items
+      .filter((x) => food(x.slug).role === "proteina")
+      .sort((a, b) => itemMacros(b).p - itemMacros(a).p)[0];
+    for (let k = 0; main && k < 8 && mealMacros(m).p < minMealP - 0.5; k++)
+      main.grams = roundGrams(
+        main.slug,
+        main.grams +
+          (main.slug === "huevo" ? 50 : main.slug === "whey" ? 15 : 10),
+      );
+  }
+
+  // Fibra corta (§5.3: «sumar vegetales»): más vegetales, que casi no suman
+  // calorías; lo poco que suman lo corrige el paso siguiente.
+  const minFiber = (V.fibra_g_por_1000kcal[0] ?? 15) / 1000;
+  for (let k = 0; k < 4; k++) {
+    const tot = planMacros(plan);
+    if (tot.fiber >= tot.kcal * minFiber + 0.5) break;
+    for (const it of plan.meals.flatMap((m) => m.items))
+      if (food(it.slug).role === "vegetal") it.grams += 50;
+  }
+
+  // El redondeo mueve las calorías: se corrige con el carbohidrato más grande.
+  const diff = t.calories - planMacros(plan).kcal;
+  const biggest = plan.meals
+    .flatMap((m) => m.items)
+    .filter((x) => food(x.slug).role === "carbo" && x.slug !== "miel")
+    .sort((a, b) => b.grams - a.grams)[0];
+  if (biggest && Math.abs(diff) > t.calories * 0.02) {
+    const per = food(biggest.slug).per100.kcal;
+    biggest.grams = roundGrams(
+      biggest.slug,
+      Math.max(20, biggest.grams + (diff / per) * 100),
+    );
+  }
+  return plan;
+}
+
+// ------------------------------------------------------------- validador
+
+export type CheckId =
+  | "DIET-KCAL-01"
+  | "DIET-PROT-01"
+  | "DIET-GRASA-01"
+  | "DIET-FIBRA-01"
+  | "DIET-COMIDAS-01"
+  | "DIET-VEG-01"
+  | "DIET-FRUTA-01"
+  | "DIET-EXCL-01";
+
+export type Check = {
+  id: CheckId;
+  label: string;
+  ok: boolean;
+  /** Lo que se midió, para mostrar y para devolverle a la IA. */
+  detail: string;
+  /** Qué hacer si falla (la columna «Si falla» de §5.3). */
+  fix: string;
+};
+
+const fmt = (n: number, d = 0) =>
+  n.toLocaleString("es-ES", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d,
+  });
+
+/** La lista de control de §5.3. */
+export function validatePlan(
+  plan: DietPlan,
+  t: DietTargets,
+  excluded: Set<string> = new Set(),
+): Check[] {
+  const tot = planMacros(plan);
+  const pKg = tot.p / t.weightKg;
+  const animal = animalProtein(plan);
+  const aKg = animal / t.weightKg;
+  const fatPct = tot.kcal > 0 ? ((tot.f * 9) / tot.kcal) * 100 : 0;
+  const fiberPer1000 = tot.kcal > 0 ? (tot.fiber / tot.kcal) * 1000 : 0;
+  const kcalOff = t.calories > 0 ? (tot.kcal - t.calories) / t.calories : 0;
+  const withProtein = proteinMeals(plan).length;
+  const minMeals = Math.max(V.comidas_minimas, t.mealsPerDay ?? 0);
+  const vegMeals = plan.meals.filter((m) =>
+    m.items.some((x) => food(x.slug).role === "vegetal"),
+  ).length;
+  const fruitG = plan.meals
+    .flatMap((m) => m.items)
+    .filter((x) => food(x.slug).role === "fruta")
+    .reduce((s, x) => s + x.grams, 0);
+  const bad = plan.meals
+    .flatMap((m) => m.items)
+    .filter((x) => excluded.has(x.slug))
+    .map((x) => food(x.slug).name);
+  const fLo = V.grasa_rango_pct[0] ?? 0.15;
+  const fHi = V.grasa_rango_pct[1] ?? 0.25;
+
+  return [
+    {
+      id: "DIET-KCAL-01",
+      label: "Calorías",
+      ok: Math.abs(kcalOff) <= 0.05,
+      detail: `${fmt(tot.kcal)} kcal de ${fmt(t.calories)} (${kcalOff >= 0 ? "+" : ""}${fmt(kcalOff * 100, 1)} %; tolerancia ±5 %)`,
+      fix: "Ajustar porciones de carbohidrato.",
+    },
+    {
+      id: "DIET-PROT-01",
+      label: "Proteína",
+      // Guía §5.3: «1,6–2,0 g/kg (de fuentes animales + whey ≈ 1,6)». Se
+      // mide la animal: la de cereales y legumbres sube el total sin contar
+      // (en alguien liviano con muchos carbos el total pasa de 2,0 solo).
+      ok:
+        aKg >= V.proteina_g_kg * 0.95 - 0.02 &&
+        aKg <= V.proteina_max_g_kg + 0.05,
+      detail: `${fmt(animal)} g de fuentes animales y whey (${fmt(aKg, 1)} g/kg; va de ${fmt(V.proteina_g_kg, 1)} a ${fmt(V.proteina_max_g_kg, 1)}); ${fmt(tot.p)} g contando cereales y legumbres (${fmt(pKg, 1)} g/kg)`,
+      fix: "Si se pasa, bajar carne y subir carbohidratos; si falta, subir la fuente animal.",
+    },
+    {
+      id: "DIET-GRASA-01",
+      label: "Grasa",
+      ok: fatPct >= fLo * 100 - 0.5 && fatPct <= fHi * 100 + 0.5,
+      detail: `${fmt(tot.f)} g (${fmt(fatPct)} % de las calorías; va de ${fLo * 100} a ${fHi * 100} %)`,
+      fix: "Ajustar aceite, aguacate o maní.",
+    },
+    {
+      id: "DIET-FIBRA-01",
+      label: "Fibra",
+      ok: fiberPer1000 >= (V.fibra_g_por_1000kcal[0] ?? 15) - 0.2,
+      detail: `${fmt(tot.fiber)} g (${fmt(fiberPer1000, 1)} g por 1000 kcal; mínimo ${V.fibra_g_por_1000kcal[0] ?? 15})`,
+      fix: "Sumar legumbres, papa, fruta o vegetales.",
+    },
+    {
+      id: "DIET-COMIDAS-01",
+      label: "Comidas",
+      ok: withProtein >= minMeals,
+      detail: `${withProtein} comidas con más de ${V.proteina_min_por_comida_g} g de proteína (mínimo ${minMeals})`,
+      fix: "Redistribuir la proteína entre las comidas.",
+    },
+    {
+      id: "DIET-VEG-01",
+      label: "Vegetales",
+      ok: vegMeals >= 2,
+      detail: `en ${vegMeals} comidas (mínimo 2)`,
+      fix: "Agregar vegetales o ensalada.",
+    },
+    {
+      id: "DIET-FRUTA-01",
+      label: "Fruta",
+      ok: fruitG >= 100,
+      detail: fruitG > 0 ? `${fmt(fruitG)} g en el día` : "ninguna",
+      fix: "Agregar una porción (sandía o berries de postre).",
+    },
+    {
+      id: "DIET-EXCL-01",
+      label: "Lo que no comes",
+      ok: bad.length === 0,
+      detail: bad.length ? `lleva ${bad.join(", ")}` : "nada de tu lista",
+      fix: "Reemplazar por un equivalente.",
+    },
+  ];
+}
+
+export const passes = (checks: Check[]) => checks.every((c) => c.ok);
+
+// ------------------------------------------------------ elegir plantilla
+
+export type DietContext = {
+  phase: MethodPhase;
+  /** Eligió el bloque de déficit agresivo de 8 semanas. */
+  aggressive?: boolean;
+  calories: number;
+  cooking?: "meal_prep" | "diario" | "no_cocina";
+  budget?: "bajo" | "medio" | "sin_limite";
+  eatingOut?: "nunca" | "a_veces" | "seguido";
+  /** «HH:MM» del entreno habitual. */
+  trainingTime?: string | null;
+  vegetarian?: boolean;
+};
+
+/** La plantilla D# que mejor encaja con la persona, y por qué. */
+export function pickDietTemplate(c: DietContext): {
+  template: DietTemplate;
+  why: string;
+} {
+  const pick = (id: string, why: string) => ({
+    template: TEMPLATE_BY_ID.get(id)!,
+    why,
+  });
+  const hour = c.trainingTime ? Number(c.trainingTime.slice(0, 2)) : NaN;
+  if (c.vegetarian) return pick("D13", "comes sin carne ni pescado");
+  if (c.aggressive)
+    return pick("D12", "es el plan del bloque de déficit agresivo");
+  if (c.cooking === "no_cocina")
+    return pick("D16", "no cocinas: todo se compra listo");
+  if (c.budget === "bajo")
+    return pick(
+      "D15",
+      "tu presupuesto es ajustado: alimentos baratos y sin whey",
+    );
+  if (c.cooking === "meal_prep")
+    return pick("D4", "cocinas por adelantado para varios días");
+  if (c.calories >= 2900)
+    return c.phase === "crecimiento_limpio"
+      ? pick("D11", "estás en crecimiento con calorías altas")
+      : pick("D10", "tus calorías de mantenimiento son altas");
+  if (Number.isFinite(hour) && hour >= 15)
+    return pick("D7", "entrenas en la tarde: pre-entreno y cena post-entreno");
+  if (c.eatingOut === "seguido")
+    return pick(
+      "D3",
+      "comes afuera seguido: deja la cena libre para el restaurante",
+    );
+  return pick("D1", "es la estructura base del coach para un día de trabajo");
+}
+
+export function planFromTemplate(t: DietTemplate): DietPlan {
+  return {
+    meals: t.meals.map((m) => ({
+      name: m.name,
+      moment: m.moment,
+      items: m.items.map(([slug, grams]) => ({ slug, grams })),
+    })),
+  };
+}
+
+/**
+ * El respaldo sin IA: la plantilla elegida, sin lo que no come, con las
+ * porciones ajustadas a sus objetivos.
+ */
+export function dietFromTemplate(
+  template: DietTemplate,
+  t: DietTargets,
+  excluded: Set<string>,
+): DietPlan {
+  return adjustPortions(
+    ensureStructure(
+      swapExcluded(planFromTemplate(template), excluded),
+      excluded,
+    ),
+    t,
+  );
+}
+
+export { DIET_TEMPLATES };
+
+// ---------------------------------------------------------- presentación
+
+/** Crudo aproximado por gramo cocido (para el meal prep). */
+const RAW_PER_COOKED: Record<string, number> = {
+  pollo: 1.4,
+  muslo_pollo: 1.35,
+  res_magra: 1.35,
+  tilapia: 1.25,
+  salmon: 1.25,
+  camarones: 1.2,
+  arroz: 0.36,
+  pasta: 0.42,
+  frijoles: 0.4,
+  lentejas: 0.4,
+  garbanzos: 0.45,
+  papa: 1,
+  camote: 1,
+  vegetales: 1.1,
+};
+
+export type PrepLine = {
+  name: string;
+  cookedG: number;
+  rawG: number | null;
+};
+
+/** Cantidades para cocinar de una vez `days` días (Guía §5.4.3). */
+export function mealPrep(plan: DietPlan, days = 3): PrepLine[] {
+  const sum = new Map<string, number>();
+  for (const it of plan.meals.flatMap((m) => m.items)) {
+    const f = food(it.slug);
+    if (f.state !== "cocido" || it.slug === "huevo") continue;
+    sum.set(it.slug, (sum.get(it.slug) ?? 0) + it.grams * days);
+  }
+  return [...sum.entries()]
+    .filter(([slug]) => slug in RAW_PER_COOKED)
+    .map(([slug, g]) => ({
+      name: food(slug).name,
+      cookedG: round(g, -1),
+      rawG:
+        RAW_PER_COOKED[slug] === 1
+          ? null
+          : round(g * RAW_PER_COOKED[slug]!, -1),
+    }))
+    .sort((a, b) => b.cookedG - a.cookedG);
+}
+
+/** «Se ve alta porque ~X g vienen de cereales y legumbres» (§5.4.2). */
+export function proteinNote(plan: DietPlan, t: DietTargets): string {
+  const tot = planMacros(plan).p;
+  const animal = animalProtein(plan);
+  const plant = tot - animal;
+  return `La proteína total (${fmt(tot)} g) se ve más alta que tu objetivo de ${fmt(t.proteinG)} g porque ~${fmt(plant)} g vienen de cereales, legumbres y vegetales. La que cuenta para el método es la de fuentes animales y whey: ${fmt(animal)} g (${fmt(animal / t.weightKg, 1)} g/kg).`;
+}
+
+/** Comer afuera ese mes: calorie banking (§5.4.5). */
+export function eatingOutNote(t: DietTargets): string {
+  const bank = round((t.calories * 0.1) / 50, 0) * 50;
+  return `Para una comida afuera, guarda calorías en la semana (calorie banking): unas ${fmt(bank)} kcal menos de lunes a viernes, recortando grasas y algo de carbohidratos, nunca la proteína, te dejan ~${fmt(bank * 5)} kcal extra para el fin de semana. En el restaurante: carne o pescado a la plancha, papa o arroz, ensalada con el aderezo aparte.`;
+}
+
+/** «2 huevos», «1 scoop de whey (30 g)», «150 g de papa». */
+export function describeItem({ slug, grams }: PlanItem): string {
+  const f = food(slug);
+  const n = grams / f.portion.g;
+  const units = Number.isInteger(n * 2) ? fmt(n, n % 1 ? 1 : 0) : null;
+  if (slug === "huevo" && units)
+    return `${units} ${n === 1 ? "huevo" : "huevos"}`;
+  if (slug === "whey" && units)
+    return `${units} scoop${n === 1 ? "" : "s"} de whey (${fmt(grams)} g)`;
+  return `${fmt(grams)} g de ${f.name.charAt(0).toLowerCase()}${f.name.slice(1)}`;
+}

@@ -6,6 +6,9 @@ import { AccountCard } from "@/features/settings/components/account-card";
 import { UsernameCard } from "@/features/settings/components/username-card";
 import { AppearanceCard } from "@/features/settings/components/appearance-card";
 import { MethodNotesCard } from "@/features/method/components/method-notes";
+import { MethodProfileCard } from "@/features/method/components/method-profile-card";
+import { parseMethodProfile } from "@/features/method/lib/profile";
+import { missingRequired } from "@/features/method/lib/questionnaire";
 import { getSavedNotes } from "@/features/method/notes-analysis";
 import { hasGeminiApiKey } from "@/lib/ai/google";
 import { AssistantMemoryCard } from "@/features/settings/components/assistant-memory-card";
@@ -19,7 +22,11 @@ import { DEFAULT_TOLERANCES } from "@/features/nutrition/lib/tolerances";
 import { getTargetRecalculation } from "@/features/settings/target-recalculation";
 import type { GoalSettingsInput } from "@/features/settings/schemas";
 import { countConversations } from "@/features/assistant/persistence";
-import { createClient, getAppProfile, getAuthUser } from "@/lib/supabase/server";
+import {
+  createClient,
+  getAppProfile,
+  getAuthUser,
+} from "@/lib/supabase/server";
 import { resolveAvatarUrl } from "@/lib/storage/avatar-url";
 import { messages } from "@/i18n/es-419";
 import { isPhone } from "@/lib/device";
@@ -72,7 +79,7 @@ export default async function SettingsPage({
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "display_name, username, height_cm, unit_system, timezone, avatar_storage_path, primary_goal, activity_level, tolerance_calories_pct, tolerance_protein_pct, tolerance_carbs_pct, tolerance_fat_pct",
+      "display_name, username, height_cm, unit_system, timezone, avatar_storage_path, primary_goal, activity_level, tolerance_calories_pct, tolerance_protein_pct, tolerance_carbs_pct, tolerance_fat_pct, method_profile",
     )
     .eq("id", user.id)
     .single();
@@ -162,6 +169,11 @@ export default async function SettingsPage({
           vale para ti. Vivia como franja en la Biblioteca. */}
       <FoodSourcesCard count={foodsToReview} />
       {/* Junto a la memoria del copiloto: las dos son lo que la IA sabe de ti. */}
+      <MethodProfileCard
+        missing={
+          missingRequired(parseMethodProfile(profile?.method_profile)).length
+        }
+      />
       <MethodNotesCard
         initialNotes={savedNotes.notes}
         initialAnalysis={savedNotes.analysis}

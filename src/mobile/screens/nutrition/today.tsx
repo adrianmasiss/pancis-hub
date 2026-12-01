@@ -4,7 +4,14 @@ import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Reorder, useDragControls } from "motion/react";
-import { Copy, Dumbbell, Lightbulb, Plus, Search } from "lucide-react";
+import {
+  Copy,
+  Dumbbell,
+  Lightbulb,
+  MessageCircle,
+  Plus,
+  Search,
+} from "lucide-react";
 import { toast } from "sonner";
 import { logDietTemplateMeal } from "@/features/dashboard/actions";
 import { deleteMeal, updateMealTime } from "@/features/nutrition/actions";
@@ -324,21 +331,35 @@ export function NutritionToday({
               </p>
             )}
           </div>
-          <Link
-            href="/nutricion?vista=historial&copiar=1"
-            className="m-plan-copy m-press"
-            aria-label="Copiar el plan de otro día"
-          >
-            <Haptic />
-            <Copy size={14} aria-hidden="true" />
-            Copiar día
-          </Link>
+          <div className="m-row" style={{ gap: 8 }}>
+            {meals.length > 0 && (
+              <Link
+                href="/nutricion/chat"
+                className="m-plan-copy m-press"
+                aria-label="Chat del plan: preguntar o pedir cambios"
+              >
+                <Haptic />
+                <MessageCircle size={14} aria-hidden="true" />
+                Chat
+              </Link>
+            )}
+            <Link
+              href="/nutricion?vista=historial&copiar=1"
+              className="m-plan-copy m-press"
+              aria-label="Copiar el plan de otro día"
+            >
+              <Haptic />
+              <Copy size={14} aria-hidden="true" />
+              Copiar día
+            </Link>
+          </div>
         </div>
         {meals.length === 0 && (
           <div className="m-card" data-size="sm">
             <p className="m-sheet-text">
               Aún no tienes un plan activo. Sube el de tu nutricionista (PDF o
-              foto) o registra lo que comas con el «+».
+              foto), ármalo con el Método AMS o registra lo que comas con el
+              «+».
             </p>
             <Link
               href="/nutricion/dieta"
@@ -346,6 +367,9 @@ export function NutritionToday({
               data-variant="primary"
             >
               Subir plan de nutrición
+            </Link>
+            <Link href="/nutricion/generar" className="m-btn m-press">
+              Armarlo con el Método AMS
             </Link>
           </div>
         )}

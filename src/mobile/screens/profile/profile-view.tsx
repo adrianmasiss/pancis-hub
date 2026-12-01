@@ -49,6 +49,10 @@ export type ProfileSummary = {
   /** Ajuste por entreno vigente (preferencia o defecto por la dieta). */
   trainingAdjustment: boolean;
   trainingAdjustmentByDefault: boolean;
+  /** Objetivos del Método AMS (Guía §14.8): el entreno ya está contado. */
+  trainingAdjustmentMethod: "deficit" | "otra" | null;
+  /** Preguntas obligatorias del Método AMS sin responder. */
+  methodMissing: number;
   remindersEnabled: boolean;
 };
 
@@ -228,6 +232,13 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
               href="/configuracion?vista=editar"
             />
             <Row
+              label="Perfil del método"
+              value={
+                s.methodMissing > 0 ? `Faltan ${s.methodMissing}` : "Completo"
+              }
+              href="/configuracion/metodo"
+            />
+            <Row
               label="Plan de nutrición"
               value={s.dietName ?? "Sin plan"}
               href="/nutricion/dieta"
@@ -247,16 +258,22 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
                   Ajuste automático por entreno
                 </span>
                 <span className="m-list-row-sub" style={{ display: "block" }}>
-                  {s.trainingAdjustmentByDefault
-                    ? s.dietOrigin === "ia"
-                      ? "Encendido por defecto porque tu plan lo hizo la IA."
-                      : "Apagado por defecto porque tu plan es del nutricionista."
-                    : "Los días que entrenas, tu meta de calorías sube según el entreno."}
+                  {s.trainingAdjustmentMethod === "deficit"
+                    ? "Apagado: en déficit del Método AMS el entreno y el cardio ya están contados en tus calorías."
+                    : s.trainingAdjustmentMethod &&
+                        s.trainingAdjustmentByDefault
+                      ? "Apagado por defecto: el Método AMS ya cuenta tu entreno (sin subir carbohidratos los días que entrenas)."
+                      : s.trainingAdjustmentByDefault
+                        ? s.dietOrigin === "ia"
+                          ? "Encendido por defecto porque tu plan lo hizo la IA."
+                          : "Apagado por defecto porque tu plan es del nutricionista."
+                        : "Los días que entrenas, tu meta de calorías sube según el entreno."}
                 </span>
               </span>
               <Switch
                 label="Ajuste automático por entreno"
                 checked={ajuste}
+                disabled={s.trainingAdjustmentMethod === "deficit"}
                 onCheckedChange={(v) => {
                   setAjuste(v);
                   startTransition(async () => {
@@ -280,8 +297,16 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
           </h2>
           <div className="m-pref-card">
             <Row label="Recetas" value="Con sus macros" href="/recetas" />
-            <Row label="Despensa" value="Lo que tienes en casa" href="/despensa" />
-            <Row label="Academia" value="El porqué de tu plan" href="/academia" />
+            <Row
+              label="Despensa"
+              value="Lo que tienes en casa"
+              href="/despensa"
+            />
+            <Row
+              label="Academia"
+              value="El porqué de tu plan"
+              href="/academia"
+            />
             <Row
               label="Evidencia científica"
               value="De dónde salen tus cifras"

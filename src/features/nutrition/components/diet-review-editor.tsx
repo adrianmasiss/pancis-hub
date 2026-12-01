@@ -375,7 +375,8 @@ export function DietReviewEditor({
         toast.error(result.error);
       } else {
         toast.success(t.saved);
-        router.push("/");
+        // Guía §6: revisar el plan del coach contra el Método AMS.
+        router.push("/nutricion/chat?revisar=1");
       }
     });
   };

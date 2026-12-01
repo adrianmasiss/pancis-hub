@@ -27,6 +27,49 @@ export const methodProfileSchema = z.object({
   sessionMinutes: z.number().int().min(20).max(120).optional(),
   sport: z.enum(["ninguno", "cardio", "deporte", "correr"]).optional(),
   lagging: z.enum(["ninguno", "brazos", "torso_v", "pierna_gluteo"]).optional(),
+  /** Guía §2.1: en qué fase está hoy y desde hace cuántos meses. */
+  currentPhase: z
+    .enum(["deficit", "mantenimiento", "volumen", "ninguna"])
+    .optional(),
+  phaseSinceMonths: z.number().min(0).max(240).optional(),
+  /** «A veces» no habilita el déficit agresivo: solo «sí». */
+  macrosTracking: z.enum(["si", "no", "a_veces"]).optional(),
+  /** Se compromete a 10.000 pasos diarios: decide el factor (Guía §4). */
+  stepsCommitment: z.boolean().optional(),
+  equipment: z
+    .enum(["gym_completo", "basico", "mancuernas", "casa"])
+    .optional(),
+  /** Con sus palabras («me duele la rodilla»). */
+  injuries: z.string().max(300).optional(),
+  /** Lesiones como lista corta («rodilla», «hombro»). */
+  injuryList: z.array(z.string().max(40)).max(10).optional(),
+  sportDetail: z.string().max(120).optional(),
+  cooking: z.enum(["meal_prep", "diario", "no_cocina"]).optional(),
+  eatingOut: z.enum(["nunca", "a_veces", "seguido"]).optional(),
+  budget: z.enum(["bajo", "medio", "sin_limite"]).optional(),
+  /** Guía §2.2 (opcionales). */
+  weightTrend: z.enum(["bajando", "estable", "subiendo"]).optional(),
+  eventDate: z.string().max(10).optional(),
+  eventLabel: z.string().max(80).optional(),
+  /**
+   * Guía §2.3 y §9: con cualquiera de estos solo información general y
+   * derivar a un profesional; nunca un plan con déficit.
+   */
+  medical: z
+    .object({
+      pregnant: z.boolean().optional(),
+      eatingDisorder: z.boolean().optional(),
+      medication: z.boolean().optional(),
+      condition: z.boolean().optional(),
+    })
+    .optional(),
+  /** Meta de pasos tras un ajuste semanal (+2500) y desde cuándo. */
+  stepsGoal: z.number().int().min(0).max(40000).optional(),
+  stepsGoalSince: z.string().optional(),
+  /** Avisos del coach (Guía §14.5); sin respuesta, encendidos. */
+  proactive: z.boolean().optional(),
+  /** Día (YYYY-MM-DD) en que cerró el aviso: no vuelve hasta mañana. */
+  proactiveSeen: z.string().optional(),
   answeredAt: z.string().optional(),
   /** Cuándo respondió las preguntas de fase; solo ellas lo actualizan. */
   phaseAnsweredAt: z.string().optional(),
@@ -62,7 +105,16 @@ export const REVERSE_DIET_DAYS = 56;
 export function phaseAnswers(
   profile: MethodProfile,
   today: Date = new Date(),
-): { justFinishedDeficit?: boolean; tracksMacros?: boolean } {
+): {
+  justFinishedDeficit?: boolean;
+  tracksMacros?: boolean;
+  sleepHours?: number;
+  stress?: MethodProfile["stress"];
+  sport?: MethodProfile["sport"];
+  stepsCommitment?: boolean;
+  currentPhase?: MethodProfile["currentPhase"];
+  needsReferral?: boolean;
+} {
   const answeredAt = profile.phaseAnsweredAt
     ? Date.parse(profile.phaseAnsweredAt)
     : NaN;
@@ -71,6 +123,22 @@ export function phaseAnswers(
     today.getTime() - answeredAt <= REVERSE_DIET_DAYS * 86_400_000;
   return {
     justFinishedDeficit: fresh ? profile.justFinishedDeficit : false,
-    tracksMacros: profile.tracksMacros,
+    tracksMacros: profile.macrosTracking
+      ? profile.macrosTracking === "si"
+      : profile.tracksMacros,
+    sleepHours: profile.sleepHours,
+    stress: profile.stress,
+    sport: profile.sport,
+    stepsCommitment: profile.stepsCommitment,
+    currentPhase: profile.currentPhase,
+    needsReferral: needsReferral(profile),
   };
+}
+
+/** Guía §2.3: embarazo, TCA, medicación o condición médica → derivar. */
+export function needsReferral(profile: MethodProfile): boolean {
+  const m = profile.medical;
+  return Boolean(
+    m?.pregnant || m?.eatingDisorder || m?.medication || m?.condition,
+  );
 }

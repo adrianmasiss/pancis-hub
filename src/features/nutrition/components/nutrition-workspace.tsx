@@ -32,8 +32,7 @@ export function NutritionWorkspace({
   const pendingMeals = planMeals.filter((meal) => !meal.loggedToday);
   /* La comida que toca: en telefono es la unica que llega desplegada. Hoy es
      la primera sin registrar; en el plan habitual, la primera del dia. */
-  const focusMealId =
-    mode === "plan" ? planMeals[0]?.id : pendingMeals[0]?.id;
+  const focusMealId = mode === "plan" ? planMeals[0]?.id : pendingMeals[0]?.id;
   /* Solo las que NO salen del plan: las que si, ya tienen su fila arriba
      marcada «Registrada», y mostrarlas otra vez aqui seria contar dos veces
      la misma comida. */

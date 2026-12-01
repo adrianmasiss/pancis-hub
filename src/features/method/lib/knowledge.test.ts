@@ -61,12 +61,15 @@ describe("documentos del método", () => {
     expect(METHOD_SECTION_IDS).not.toContain("fuentes");
   });
 
-  it("el núcleo lleva las instrucciones y los 15 principios, y es corto", () => {
+  it("el núcleo lleva las instrucciones, la base científica y los 15 principios, y es corto", () => {
     expect(METHOD_CORE).toContain("Instrucciones para la IA");
+    expect(METHOD_CORE).toContain("Base científica de referencia");
+    expect(METHOD_CORE).toContain("Ritmo de pérdida de grasa");
+    expect(METHOD_CORE).not.toContain("https://");
     expect(METHOD_CORE).toContain("Comer sano no es suficiente");
     expect(METHOD_CORE).toContain("Sueño de 7–9 h");
-    // ~1.500 tokens: viaja en cada paso del bucle, tiene que ser barato.
-    expect(METHOD_CORE.length).toBeLessThan(8000);
+    // ~3.000 tokens: viaja en cada paso del bucle, tiene que ser barato.
+    expect(METHOD_CORE.length).toBeLessThan(12000);
   });
 });
 
@@ -144,5 +147,16 @@ describe("methodContextFor", () => {
     );
     expect(sections.map((s) => s.id)).toContain("entrenamiento");
     expect(text).toContain("Respuestas modelo");
+  });
+});
+
+describe("secciones nuevas del documento (dic 2026)", () => {
+  it("0B, 11B y 14 tienen ids estables; lo largo no viaja", () => {
+    expect(getMethodSection("ciencia")?.title).toMatch(/^0B\./);
+    expect(getMethodSection("videos")?.title).toMatch(/^11B\./);
+    expect(getMethodSection("directorio")?.title).toMatch(/^14\./);
+    expect(METHOD_SECTION_IDS).not.toContain("directorio");
+    expect(METHOD_SECTION_IDS).not.toContain("videos-detalle");
+    expect(METHOD_SECTION_IDS).toContain("videos");
   });
 });
