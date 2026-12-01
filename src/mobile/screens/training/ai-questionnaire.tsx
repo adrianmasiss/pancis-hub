@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { RoutineDefaults } from "@/features/method/lib/routine";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronLeft, Info, Pencil, Sparkles } from "lucide-react";
@@ -116,8 +117,11 @@ type Paso = (typeof PASOS)[number]["id"];
 export function AiQuestionnaire({
   aiEnabled,
   savedNotes,
+  defaults,
 }: {
   aiEnabled: boolean;
+  /** Lo que el perfil del método ya sabe (equipo, lesiones, minutos…). */
+  defaults?: RoutineDefaults;
   /** Las «Notas para la IA» ya guardadas: el paso de notas parte de ellas. */
   savedNotes: { notes: string; analysis: NotesAnalysis | null };
 }) {
@@ -129,19 +133,35 @@ export function AiQuestionnaire({
   /* Si se llego a un paso desde el resumen, «Siguiente» vuelve al resumen. */
   const [desdeResumen, setDesdeResumen] = useState(false);
   const [days, setDays] = useState<string | null>(null);
-  const [minutes, setMinutes] = useState<string | null>(null);
-  const [sport, setSport] = useState<Questionnaire["sport"] | null>(null);
+  const [minutes, setMinutes] = useState<string | null>(
+    defaults?.sessionMinutes
+      ? defaults.sessionMinutes <= 45
+        ? "45"
+        : "60"
+      : null,
+  );
+  const [sport, setSport] = useState<Questionnaire["sport"] | null>(
+    defaults?.sport ?? null,
+  );
   const [level, setLevel] = useState<Questionnaire["level"] | null>(null);
-  const [equipment, setEquipment] = useState<Questionnaire["equipment"]>([]);
+  const [equipment, setEquipment] = useState<Questionnaire["equipment"]>(
+    defaults?.equipment ?? [],
+  );
   /* null = sin responder; [] = «Ninguna». */
-  const [molestias, setMolestias] = useState<string[] | null>(null);
+  const [molestias, setMolestias] = useState<string[] | null>(() => {
+    const zones = (defaults?.injuries ?? []).map((z) => z.toLowerCase());
+    const known = MOLESTIAS.filter((m) => zones.includes(m.toLowerCase()));
+    return known.length ? [...known] : null;
+  });
   const [notes, setNotes] = useState(savedNotes.notes);
   const [nombre, setNombre] = useState("");
   const [analysis, setAnalysis] = useState(savedNotes.analysis);
   const [analyzing, startAnalyzing] = useTransition();
   const analysisFresh =
     analysis !== null && analysis.forNotes === cleanNotes(notes);
-  const [lagging, setLagging] = useState<Questionnaire["lagging"] | null>(null);
+  const [lagging, setLagging] = useState<Questionnaire["lagging"] | null>(
+    defaults?.lagging ?? null,
+  );
   const [pending, startTransition] = useTransition();
 
   const paso = PASOS[i]!;

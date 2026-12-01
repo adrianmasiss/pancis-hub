@@ -20,6 +20,8 @@ import { Section } from "@/components/shared/section";
 import { CreatePlanDialog } from "@/features/training/components/create-plan-dialog";
 import { ImportRoutineDialog } from "@/features/training/components/import-routine-dialog";
 import { getSavedNotes } from "@/features/method/notes-analysis";
+import { parseMethodProfile } from "@/features/method/lib/profile";
+import { questionnaireDefaults } from "@/features/method/lib/routine";
 import { GenerateRoutineDialog } from "@/features/training/components/generate-routine-dialog";
 import { PlanCard } from "@/features/training/components/plan-card";
 import { ExerciseLibrary } from "@/features/training/components/exercise-library";
@@ -112,7 +114,17 @@ export default async function TrainingPage({
 
   const supabase = await createClient();
   const aiEnabled = hasGeminiApiKey();
-  const savedNotes = await getSavedNotes(supabase, user.id);
+  const [savedNotes, routineDefaults] = await Promise.all([
+    getSavedNotes(supabase, user.id),
+    supabase
+      .from("profiles")
+      .select("method_profile")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) =>
+        questionnaireDefaults(parseMethodProfile(data?.method_profile)),
+      ),
+  ]);
 
   const [overview, log, library] = await Promise.all([
     getTrainingOverview(user.id, { date: today, timezone }),
@@ -188,6 +200,7 @@ export default async function TrainingPage({
               <GenerateRoutineDialog
                 aiEnabled={aiEnabled}
                 savedNotes={savedNotes}
+                defaults={routineDefaults}
               />
               <ImportRoutineDialog aiEnabled={aiEnabled} />
               <CreatePlanDialog />

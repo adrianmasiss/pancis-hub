@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { RoutineCheck } from "@/features/method/lib/routine";
 import { useRouter } from "next/navigation";
 import { Reorder, useDragControls } from "motion/react";
 import {
@@ -420,9 +421,15 @@ export function DiscardSheet({
 export function RoutineEditorMobile({
   plan,
   images,
+  methodChecks = [],
+  week = null,
 }: {
   plan: PlanDetail;
   images?: Record<string, string>;
+  /** Validador del Método AMS sobre la rutina guardada (Guía §7.4). */
+  methodChecks?: RoutineCheck[];
+  /** «Tu semana» con pasos y cardio (Guía §7.5), si la armó el generador. */
+  week?: string | null;
 }) {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
@@ -473,6 +480,36 @@ export function RoutineEditorMobile({
           Arrastra desde el asa para reordenar; desliza a la izquierda para
           quitar.
         </p>
+        {methodChecks.length > 0 && (
+          <details className="m-card rut-checks" data-size="sm">
+            <summary className="m-section">
+              Revisión del Método AMS ·{" "}
+              {methodChecks.every((c) => c.ok)
+                ? "cumple"
+                : `${methodChecks.filter((c) => !c.ok).length} por revisar`}
+            </summary>
+            <ul>
+              {methodChecks
+                .filter(
+                  (c) => c.id !== "RUT-FULLBODY-01" || c.detail !== "No aplica",
+                )
+                .map((c) => (
+                  <li key={c.id} data-ok={c.ok ? "" : undefined}>
+                    <strong>{c.label}</strong>: {c.detail}
+                  </li>
+                ))}
+            </ul>
+            <p className="m-sub">De la rutina guardada.</p>
+          </details>
+        )}
+        {week && (
+          <details className="m-card rut-checks" data-size="sm">
+            <summary className="m-section">Tu semana: pasos y cardio</summary>
+            <p className="rut-week">
+              {week.replace("Tu semana (Método AMS):\n", "")}
+            </p>
+          </details>
+        )}
       </div>
 
       <div className="m-editor-foot">

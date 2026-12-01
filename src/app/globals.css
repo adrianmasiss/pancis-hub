@@ -7869,9 +7869,37 @@ html[data-carga-envio="pantalla"]
   font-weight: 650;
   font-size: 14px;
 }
-.pc-scope,
 .pc-why {
   opacity: 0.75;
+}
+/* Alcance del cambio (§16.3): segmento «Plan base | Solo hoy». */
+.pc-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pc-scope-opt.pc-scope-opt {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.pc-scope-opt.pc-scope-opt[aria-checked="true"] {
+  opacity: 1;
+  border-color: var(--m-accent, var(--primary, #ff5a1f));
+  color: var(--m-accent, var(--primary, #ff5a1f));
+}
+.pc-scope-opt:disabled {
+  opacity: 0.35;
+}
+.pc-scope-note {
+  flex-basis: 100%;
+  font-size: 12px;
+  opacity: 0.7;
 }
 .pc-card .pc-lines,
 .pc-card .pc-fails {
@@ -8041,4 +8069,38 @@ html[data-carga-envio="pantalla"]
   border: 0;
   padding: 0 4px;
   height: auto;
+}
+
+/* Revisión del método en el editor de rutina del teléfono (§7.4–7.5). */
+.rut-checks summary {
+  cursor: pointer;
+  list-style: none;
+}
+.rut-checks ul {
+  margin: 10px 0 6px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rut-checks li::before {
+  content: "• ";
+  color: var(--m-warn, #f5a524);
+}
+.rut-checks li[data-ok]::before {
+  content: "✓ ";
+  color: inherit;
+  opacity: 0.6;
+}
+.rut-checks li[data-ok] {
+  opacity: 0.75;
+}
+.rut-week {
+  margin-top: 10px;
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.5;
 }

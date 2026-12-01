@@ -212,14 +212,28 @@ export function pickCandidates(
     // Estiramientos, cardio o saltos no van en una rutina de pesas.
     c.dsfFunction !== "no_fuerza";
 
-  const porMusculo = new Map<string, GenerationCandidate[]>();
+  /* El cupo de cada músculo se reparte entre sus funciones del método
+     (press, aperturas, inclinado…) por turnos: antes se llenaba en orden
+     alfabético y en pecho las «Aperturas» dejaban fuera a todos los press. */
+  const porMusculo = new Map<string, Map<string, GenerationCandidate[]>>();
   for (const c of catalog) {
     if (!sirve(c)) continue;
-    const lista = porMusculo.get(c.primaryMuscle) ?? [];
-    if (lista.length < perMuscle) lista.push(c);
-    porMusculo.set(c.primaryMuscle, lista);
+    const funciones = porMusculo.get(c.primaryMuscle) ?? new Map();
+    const lista = funciones.get(c.dsfFunction ?? "") ?? [];
+    lista.push(c);
+    funciones.set(c.dsfFunction ?? "", lista);
+    porMusculo.set(c.primaryMuscle, funciones);
   }
-  return [...porMusculo.values()].flat();
+  return [...porMusculo.values()].flatMap((funciones) => {
+    const colas = [...funciones.values()];
+    const elegidos: GenerationCandidate[] = [];
+    for (let i = 0; elegidos.length < perMuscle; i++) {
+      const ronda = colas.flatMap((cola) => cola[i] ?? []);
+      if (!ronda.length) break;
+      elegidos.push(...ronda.slice(0, perMuscle - elegidos.length));
+    }
+    return elegidos;
+  });
 }
 
 /** Lo que devuelve la IA, con referencias cortas («e12») a los candidatos. */

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { RoutineDefaults } from "@/features/method/lib/routine";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -84,8 +85,11 @@ function Chips<T extends string>({
 export function GenerateRoutineDialog({
   aiEnabled,
   savedNotes,
+  defaults,
 }: {
   aiEnabled: boolean;
+  /** Lo que el perfil del método ya sabe (equipo, lesiones, minutos…). */
+  defaults?: RoutineDefaults;
   /** Las «Notas para la IA» ya guardadas: el último paso parte de ellas. */
   savedNotes: { notes: string; analysis: NotesAnalysis | null };
 }) {
@@ -95,12 +99,13 @@ export function GenerateRoutineDialog({
   const [q, setQ] = useState<Questionnaire>({
     goal: "hipertrofia",
     daysPerWeek: 4,
-    sessionMinutes: 60,
-    sport: "ninguno",
-    lagging: "ninguno",
+    sessionMinutes:
+      defaults?.sessionMinutes && defaults.sessionMinutes <= 45 ? 45 : 60,
+    sport: defaults?.sport ?? "ninguno",
+    lagging: defaults?.lagging ?? "ninguno",
     level: "intermedio",
-    equipment: ["gimnasio"],
-    limitations: "",
+    equipment: defaults?.equipment ?? ["gimnasio"],
+    limitations: defaults?.limitations ?? "",
     emphasis: [],
     notes: savedNotes.notes,
   });
