@@ -64,6 +64,8 @@ export type RoutineAnalysis = {
   coveredPatterns: string[];
   missingPatterns: string[];
   findings: RoutineFinding[];
+  /** Validador del Método AMS (Guía §7.4), con el ID de cada regla. */
+  methodChecks?: import("@/features/method/lib/routine").RoutineCheck[];
 };
 
 /**

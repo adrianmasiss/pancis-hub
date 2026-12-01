@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { checkRoutine } from "@/features/method/lib/routine";
+import { allRows } from "@/features/training/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { localDateOf, todayLocalISO, weekBoundsISO } from "@/lib/dates";
 import { condicionDeBusqueda, filtrarPorTexto } from "./lib/exercise-search";
@@ -470,186 +472,187 @@ const getTrainingOverviewCached = cache(
     timezone: string,
   ): Promise<TrainingOverview> => {
     const supabase = await createClient();
-  const since7 = new Date(Date.now() - 7 * 86400000).toISOString();
-  /* La semana se decide en la zona del usuario. Se pide un día de margen
+    const since7 = new Date(Date.now() - 7 * 86400000).toISOString();
+    /* La semana se decide en la zona del usuario. Se pide un día de margen
      antes del lunes (en UTC el lunes local puede empezar el domingo) y se
      filtra después por fecha local. */
-  const week = weekBoundsISO(date);
-  const weekSince = new Date(
-    Date.parse(`${week.start}T00:00:00Z`) - 86400000,
-  ).toISOString();
+    const week = weekBoundsISO(date);
+    const weekSince = new Date(
+      Date.parse(`${week.start}T00:00:00Z`) - 86400000,
+    ).toISOString();
 
-  const [
-    plansResult,
-    activePlanResult,
-    inProgressResult,
-    sessionsResult,
-    setsResult,
-    daySwaps,
-    weekResult,
-  ] = await Promise.all([
-    supabase
-      .from("workout_plans")
-      .select("id, name, objective, active, origin, workout_plan_days(id)")
-      .eq("user_id", userId)
-      .is("deleted_at", null)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("workout_plans")
-      .select(PLAN_SELECT)
-      .eq("user_id", userId)
-      .eq("active", true)
-      .is("deleted_at", null)
-      .maybeSingle(),
-    supabase
-      .from("workout_sessions")
-      .select(
-        "id, started_at, workout_plan_day_id, workout_sets(id, exercise_id, set_number, is_warmup, weight_kg, repetitions, created_at)",
-      )
-      .eq("user_id", userId)
-      .is("completed_at", null)
-      .order("started_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase
-      .from("workout_sessions")
-      .select(
-        "id, started_at, completed_at, paused_seconds, workout_plan_day_id, workout_plans(name), workout_sets(is_warmup, weight_kg, repetitions)",
-      )
-      .eq("user_id", userId)
-      .not("completed_at", "is", null)
-      .order("started_at", { ascending: false })
-      .limit(10),
-    supabase
-      .from("workout_sets")
-      .select(
-        "exercise_id, is_warmup, weight_kg, repetitions, created_at, exercise_catalog(name, primary_muscle), workout_sessions!inner(user_id)",
-      )
-      .eq("workout_sessions.user_id", userId)
-      // Las más recientes: el tope no puede dejar fuera la última sesión.
-      .order("created_at", { ascending: false })
-      .limit(1000),
-    getExerciseDaySwaps(userId, date),
-    supabase
-      .from("workout_sessions")
-      .select("workout_plan_day_id, completed_at")
-      .eq("user_id", userId)
-      .not("completed_at", "is", null)
-      .not("workout_plan_day_id", "is", null)
-      .gte("completed_at", weekSince)
-      .order("completed_at", { ascending: true }),
-  ]);
+    const [
+      plansResult,
+      activePlanResult,
+      inProgressResult,
+      sessionsResult,
+      setsResult,
+      daySwaps,
+      weekResult,
+    ] = await Promise.all([
+      supabase
+        .from("workout_plans")
+        .select("id, name, objective, active, origin, workout_plan_days(id)")
+        .eq("user_id", userId)
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("workout_plans")
+        .select(PLAN_SELECT)
+        .eq("user_id", userId)
+        .eq("active", true)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      supabase
+        .from("workout_sessions")
+        .select(
+          "id, started_at, workout_plan_day_id, workout_sets(id, exercise_id, set_number, is_warmup, weight_kg, repetitions, created_at)",
+        )
+        .eq("user_id", userId)
+        .is("completed_at", null)
+        .order("started_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("workout_sessions")
+        .select(
+          "id, started_at, completed_at, paused_seconds, workout_plan_day_id, workout_plans(name), workout_sets(is_warmup, weight_kg, repetitions)",
+        )
+        .eq("user_id", userId)
+        .not("completed_at", "is", null)
+        .order("started_at", { ascending: false })
+        .limit(10),
+      supabase
+        .from("workout_sets")
+        .select(
+          "exercise_id, is_warmup, weight_kg, repetitions, created_at, exercise_catalog(name, primary_muscle), workout_sessions!inner(user_id)",
+        )
+        .eq("workout_sessions.user_id", userId)
+        // Las más recientes: el tope no puede dejar fuera la última sesión.
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      getExerciseDaySwaps(userId, date),
+      supabase
+        .from("workout_sessions")
+        .select("workout_plan_day_id, completed_at")
+        .eq("user_id", userId)
+        .not("completed_at", "is", null)
+        .not("workout_plan_day_id", "is", null)
+        .gte("completed_at", weekSince)
+        .order("completed_at", { ascending: true }),
+    ]);
 
-  const liveSwaps = inProgressResult.data?.workout_plan_day_id
-    ? ((await getSessionSwaps([inProgressResult.data.id], date)).get(
-        inProgressResult.data.id,
-      ) ?? [])
-    : [];
+    const liveSwaps = inProgressResult.data?.workout_plan_day_id
+      ? ((await getSessionSwaps([inProgressResult.data.id], date)).get(
+          inProgressResult.data.id,
+        ) ?? [])
+      : [];
 
-  const doneThisWeek: Record<string, string> = {};
-  const weekSessions: TrainingOverview["weekSessions"] = [];
-  for (const row of weekResult.data ?? []) {
-    const day = localDateOf(row.completed_at!, timezone);
-    if (day >= week.start && day <= week.end && row.workout_plan_day_id) {
-      weekSessions.push({
-        date: day,
-        planDayId: row.workout_plan_day_id,
-        repeated: row.workout_plan_day_id in doneThisWeek,
-      });
-      doneThisWeek[row.workout_plan_day_id] = day;
+    const doneThisWeek: Record<string, string> = {};
+    const weekSessions: TrainingOverview["weekSessions"] = [];
+    for (const row of weekResult.data ?? []) {
+      const day = localDateOf(row.completed_at!, timezone);
+      if (day >= week.start && day <= week.end && row.workout_plan_day_id) {
+        weekSessions.push({
+          date: day,
+          planDayId: row.workout_plan_day_id,
+          repeated: row.workout_plan_day_id in doneThisWeek,
+        });
+        doneThisWeek[row.workout_plan_day_id] = day;
+      }
     }
-  }
 
-  const allSets: LoggedSet[] = (setsResult.data ?? []).map((set) => ({
-    exerciseId: set.exercise_id,
-    exerciseName: set.exercise_catalog?.name ?? "",
-    primaryMuscle: set.exercise_catalog?.primary_muscle ?? "",
-    isWarmup: set.is_warmup,
-    weightKg: set.weight_kg !== null ? Number(set.weight_kg) : null,
-    repetitions: set.repetitions,
-  }));
-  const datedSets: DatedSet[] = (setsResult.data ?? []).map((set, i) => ({
-    ...allSets[i]!,
-    createdAt: set.created_at,
-  }));
-  const recentSets = (setsResult.data ?? [])
-    .filter((set) => set.created_at >= since7)
-    .map((set) => ({
+    const allSets: LoggedSet[] = (setsResult.data ?? []).map((set) => ({
       exerciseId: set.exercise_id,
+      exerciseName: set.exercise_catalog?.name ?? "",
       primaryMuscle: set.exercise_catalog?.primary_muscle ?? "",
       isWarmup: set.is_warmup,
       weightKg: set.weight_kg !== null ? Number(set.weight_kg) : null,
       repetitions: set.repetitions,
     }));
-
-  return {
-    plans: (plansResult.data ?? []).map((plan) => ({
-      id: plan.id,
-      name: plan.name,
-      objective: plan.objective,
-      active: plan.active,
-      origin: plan.origin === "ia" ? "ia" : "coach",
-      dayCount: (plan.workout_plan_days ?? []).length,
-    })),
-    activePlan: activePlanResult.data
-      ? withLiveSwaps(
-          mapPlanDetail(activePlanResult.data as unknown as PlanRow),
-          daySwaps,
-          liveSwaps,
-          inProgressResult.data?.workout_plan_day_id ?? null,
-          date,
-        )
-      : null,
-    sessionInProgress: inProgressResult.data
-      ? {
-          id: inProgressResult.data.id,
-          startedAt: inProgressResult.data.started_at,
-          planDayId: inProgressResult.data.workout_plan_day_id,
-          sets: [...(inProgressResult.data.workout_sets ?? [])]
-            .sort((a, b) => a.created_at.localeCompare(b.created_at))
-            .map((set) => ({
-              id: set.id,
-              exerciseId: set.exercise_id,
-              setNumber: set.set_number,
-              isWarmup: set.is_warmup,
-              weightKg: set.weight_kg !== null ? Number(set.weight_kg) : null,
-              repetitions: set.repetitions,
-            })),
-        }
-      : null,
-    recentSessions: (sessionsResult.data ?? []).map((session) => {
-      const sets: LoggedSet[] = (session.workout_sets ?? []).map((set) => ({
-        exerciseId: "",
+    const datedSets: DatedSet[] = (setsResult.data ?? []).map((set, i) => ({
+      ...allSets[i]!,
+      createdAt: set.created_at,
+    }));
+    const recentSets = (setsResult.data ?? [])
+      .filter((set) => set.created_at >= since7)
+      .map((set) => ({
+        exerciseId: set.exercise_id,
+        primaryMuscle: set.exercise_catalog?.primary_muscle ?? "",
         isWarmup: set.is_warmup,
         weightKg: set.weight_kg !== null ? Number(set.weight_kg) : null,
         repetitions: set.repetitions,
       }));
-      const durationMinutes = session.completed_at
-        ? activeMinutes(
-            session.started_at,
-            session.completed_at,
-            session.paused_seconds,
+
+    return {
+      plans: (plansResult.data ?? []).map((plan) => ({
+        id: plan.id,
+        name: plan.name,
+        objective: plan.objective,
+        active: plan.active,
+        origin: plan.origin === "ia" ? "ia" : "coach",
+        dayCount: (plan.workout_plan_days ?? []).length,
+      })),
+      activePlan: activePlanResult.data
+        ? withLiveSwaps(
+            mapPlanDetail(activePlanResult.data as unknown as PlanRow),
+            daySwaps,
+            liveSwaps,
+            inProgressResult.data?.workout_plan_day_id ?? null,
+            date,
           )
-        : null;
-      return {
-        id: session.id,
-        startedAt: session.started_at,
-        completedAt: session.completed_at,
-        planDayId: session.workout_plan_day_id,
-        planName: session.workout_plans?.name ?? null,
-        setsCount: effectiveSetCount(sets),
-        volume: sessionVolume(sets),
-        durationMinutes,
-      };
-    }),
-    records: personalRecords(allSets).slice(0, 5),
-    muscleSets7d: [...muscleFrequency(recentSets).entries()],
-    history: Object.fromEntries(exerciseHistory(datedSets)),
-    latestRecord: latestRecord(datedSets),
-    doneThisWeek,
-    weekSessions,
-  };
-});
+        : null,
+      sessionInProgress: inProgressResult.data
+        ? {
+            id: inProgressResult.data.id,
+            startedAt: inProgressResult.data.started_at,
+            planDayId: inProgressResult.data.workout_plan_day_id,
+            sets: [...(inProgressResult.data.workout_sets ?? [])]
+              .sort((a, b) => a.created_at.localeCompare(b.created_at))
+              .map((set) => ({
+                id: set.id,
+                exerciseId: set.exercise_id,
+                setNumber: set.set_number,
+                isWarmup: set.is_warmup,
+                weightKg: set.weight_kg !== null ? Number(set.weight_kg) : null,
+                repetitions: set.repetitions,
+              })),
+          }
+        : null,
+      recentSessions: (sessionsResult.data ?? []).map((session) => {
+        const sets: LoggedSet[] = (session.workout_sets ?? []).map((set) => ({
+          exerciseId: "",
+          isWarmup: set.is_warmup,
+          weightKg: set.weight_kg !== null ? Number(set.weight_kg) : null,
+          repetitions: set.repetitions,
+        }));
+        const durationMinutes = session.completed_at
+          ? activeMinutes(
+              session.started_at,
+              session.completed_at,
+              session.paused_seconds,
+            )
+          : null;
+        return {
+          id: session.id,
+          startedAt: session.started_at,
+          completedAt: session.completed_at,
+          planDayId: session.workout_plan_day_id,
+          planName: session.workout_plans?.name ?? null,
+          setsCount: effectiveSetCount(sets),
+          volume: sessionVolume(sets),
+          durationMinutes,
+        };
+      }),
+      records: personalRecords(allSets).slice(0, 5),
+      muscleSets7d: [...muscleFrequency(recentSets).entries()],
+      history: Object.fromEntries(exerciseHistory(datedSets)),
+      latestRecord: latestRecord(datedSets),
+      doneThisWeek,
+      weekSessions,
+    };
+  },
+);
 
 export async function getTrainingOverview(
   userId: string,
@@ -675,7 +678,7 @@ export async function getRoutineAnalysis(
   const { data } = await supabase
     .from("workout_plans")
     .select(
-      "id, workout_plan_days(day_index, name, workout_plan_exercises(position, sets, target_reps_min, target_reps_max, target_rir, exercise_catalog(name, primary_muscle, secondary_muscles, movement_pattern, systemic_fatigue, dsf_function, dsf_secondary, dsf_profile)))",
+      "id, workout_plan_days(day_index, name, workout_plan_exercises(position, sets, target_reps_min, target_reps_max, target_rir, rest_seconds, exercise_catalog(name, primary_muscle, secondary_muscles, movement_pattern, systemic_fatigue, dsf_function, dsf_secondary, dsf_profile)))",
     )
     .eq("id", planId)
     .eq("user_id", userId)
@@ -693,6 +696,7 @@ export async function getRoutineAnalysis(
         target_reps_min: number | null;
         target_reps_max: number | null;
         target_rir: number | null;
+        rest_seconds: number | null;
         exercise_catalog: {
           name: string;
           primary_muscle: string;
@@ -732,7 +736,36 @@ export async function getRoutineAnalysis(
         })),
     }));
 
-  return analyzeRoutine(days);
+  const analysis = analyzeRoutine(days);
+  const rows = (data as unknown as AnalysisRow).workout_plan_days;
+  analysis.methodChecks = checkRoutine(
+    [...rows]
+      .sort((a, b) => a.day_index - b.day_index)
+      .map((day) => ({
+        name: day.name ?? `Día ${day.day_index}`,
+        exercises: day.workout_plan_exercises.flatMap((e) =>
+          e.exercise_catalog
+            ? [
+                {
+                  name: e.exercise_catalog.name,
+                  fn: e.exercise_catalog.dsf_function,
+                  profile: e.exercise_catalog.dsf_profile,
+                  sets: e.sets ?? 2,
+                  restSeconds: e.rest_seconds,
+                },
+              ]
+            : [],
+        ),
+      }))
+      .filter((d) => d.exercises.length > 0),
+  );
+  // Si el método (por función AMS) ve los patrones cubiertos, el aviso viejo
+  // por movement_pattern, que falta en muchos ejercicios, sólo confunde.
+  if (analysis.methodChecks.find((c) => c.id === "RUT-COBERTURA-01")?.ok)
+    analysis.findings = analysis.findings.filter(
+      (f) => f.title !== "Patrones de movimiento sin cubrir",
+    );
+  return analysis;
 }
 
 // ------------------------------------------------------------- catalogo
@@ -797,10 +830,14 @@ export async function getExerciseCatalog(filtros: CatalogoFiltros): Promise<{
       .order("has_image", { ascending: false })
       .order("name")
       .range(desde, desde + CATALOGO_POR_PAGINA - 1),
-    supabase
-      .from("exercise_catalog")
-      .select("primary_muscle, equipment")
-      .is("deleted_at", null),
+    allRows((from, to) =>
+      supabase
+        .from("exercise_catalog")
+        .select("primary_muscle, equipment")
+        .is("deleted_at", null)
+        .order("id")
+        .range(from, to),
+    ).then((data) => ({ data })),
   ]);
 
   const musculos = new Set<string>();
@@ -878,10 +915,14 @@ export async function getExerciseLibrary(
             .order("started_at", { ascending: false })
             .limit(20)
         : Promise.resolve({ data: null }),
-      supabase
-        .from("exercise_catalog")
-        .select("equipment")
-        .is("deleted_at", null),
+      allRows((from, to) =>
+        supabase
+          .from("exercise_catalog")
+          .select("equipment")
+          .is("deleted_at", null)
+          .order("id")
+          .range(from, to),
+      ).then((data) => ({ data })),
     ]);
 
   const enRutinas = new Set(

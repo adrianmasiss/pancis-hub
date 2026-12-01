@@ -8,6 +8,7 @@ import {
   discardProposal,
   editProposal,
   sendPlanChat,
+  setProposalScope,
   startCoachReview,
   undoProposal,
   type PlanChatState,
@@ -61,19 +62,24 @@ export function PlanChat({
       );
       if (applied) {
         router.refresh();
-        toast.success("Plan actualizado", {
-          duration: 10_000,
-          action: {
-            label: "Deshacer",
-            onClick: () =>
-              run(() =>
-                undoProposal({
-                  templateId: r.templateId,
-                  proposalId: applied.id,
-                }),
-              ),
+        toast.success(
+          applied.scope === "hoy"
+            ? "Cambio guardado solo para hoy"
+            : "Plan actualizado",
+          {
+            duration: 10_000,
+            action: {
+              label: "Deshacer",
+              onClick: () =>
+                run(() =>
+                  undoProposal({
+                    templateId: r.templateId,
+                    proposalId: applied.id,
+                  }),
+                ),
+            },
           },
-        });
+        );
       }
     });
 
@@ -131,6 +137,15 @@ export function PlanChat({
                       confirmProposal({
                         templateId: state.templateId,
                         proposalId: m.proposalId!,
+                      }),
+                    )
+                  }
+                  onScope={(scope) =>
+                    run(() =>
+                      setProposalScope({
+                        templateId: state.templateId,
+                        proposalId: m.proposalId!,
+                        scope,
                       }),
                     )
                   }
@@ -228,11 +243,13 @@ function ProposalCard({
   onConfirm,
   onDiscard,
   onEdit,
+  onScope,
 }: {
   p: ProposalView;
   planName: string;
   pending: boolean;
   onConfirm: () => void;
+  onScope: (scope: "base" | "hoy") => void;
   onDiscard: () => void;
   onEdit: (g: { comida: number; foodId: string; grams: number }[]) => void;
 }) {
@@ -262,12 +279,46 @@ function ProposalCard({
     <div className="pc-card" data-level={p.level} data-status={p.status}>
       <p className="pc-card-head">
         {p.status === "confirmada"
-          ? `Aplicado · v${p.versionBefore} → v${p.versionAfter}`
+          ? p.scope === "hoy"
+            ? `Aplicado solo hoy${p.dayDate ? ` · ${new Date(`${p.dayDate}T12:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : ""}`
+            : `Aplicado · v${p.versionBefore} → v${p.versionAfter}`
           : p.status === "descartada"
             ? "Propuesta descartada"
             : `Cambio propuesto · ${planName}`}
       </p>
-      {open && <p className="pc-scope">Alcance: plan base</p>}
+      {open && (
+        <div
+          className="pc-scope"
+          role="radiogroup"
+          aria-label="Alcance del cambio"
+        >
+          {(
+            [
+              ["base", "Plan base"],
+              ["hoy", "Solo hoy"],
+            ] as const
+          ).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={p.scope === v}
+              className="pc-scope-opt"
+              disabled={pending || (v === "hoy" && !p.canToday)}
+              onClick={() => p.scope !== v && onScope(v)}
+            >
+              {label}
+            </button>
+          ))}
+          <span className="pc-scope-note">
+            {p.scope === "hoy"
+              ? "Solo cambia lo de hoy; tu plan sigue igual y no se crea versión."
+              : p.canToday
+                ? "Cambia tu plan de todos los días y guarda una versión."
+                : "Agregar un alimento solo se puede en el plan base."}
+          </span>
+        </div>
+      )}
       <ul className="pc-lines">
         {p.lines.map((l, i) => (
           <li key={i}>

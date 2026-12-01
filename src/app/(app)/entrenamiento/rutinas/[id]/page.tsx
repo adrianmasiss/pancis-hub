@@ -51,7 +51,21 @@ export default async function PlanEditorPage({
     const images = Object.fromEntries(
       (fotos ?? []).flatMap((f) => (f.image_url ? [[f.id, f.image_url]] : [])),
     );
-    return <RoutineEditorMobile plan={base} images={images} />;
+    const [analysisM, { data: planRow }] = await Promise.all([
+      getRoutineAnalysis(user.id, id),
+      supabase.from("workout_plans").select("notes").eq("id", id).maybeSingle(),
+    ]);
+    const week = planRow?.notes
+      ?.split("\n\n")
+      .find((b) => b.startsWith("Tu semana (Método AMS):"));
+    return (
+      <RoutineEditorMobile
+        plan={base}
+        images={images}
+        methodChecks={analysisM?.methodChecks ?? []}
+        week={week ?? null}
+      />
+    );
   }
 
   const [plan, analysis, versions] = await Promise.all([

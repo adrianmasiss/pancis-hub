@@ -4,6 +4,7 @@ import { generateObject } from "ai";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { hasGeminiApiKey, withGeminiFallback } from "@/lib/ai/google";
+import { todayInTimezone } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 import {
@@ -164,6 +165,12 @@ export type ProposalView = {
   errors: string[];
   versionBefore: number | null;
   versionAfter: number | null;
+  /** §16.3: «base» reescribe el plan (con versión); «hoy» solo este día. */
+  scope: "base" | "hoy";
+  /** «Agregar» no cabe en un solo día: no hay alimento del plan que cambiar. */
+  canToday: boolean;
+  /** Ya aplicada solo hoy: la fecha. */
+  dayDate: string | null;
   /** Para que «Editar» mueva gramos: comida, alimento y gramos de cada cambio. */
   editable: { comida: number; foodId: string; name: string; grams: number }[];
 };
@@ -179,16 +186,16 @@ function materialize(
     version_before: number | null;
     version_after: number | null;
     applied?: unknown;
+    scope?: string;
   },
   plan: EditPlan,
   targets: PlanTargets,
 ): ProposalView {
   const ops = z.array(opSchema).catch([]).parse(row.ops);
   // Ya aplicada: se muestra lo que cambió entonces, no se recalcula.
-  const done = row.applied as Pick<
-    ProposalView,
-    "lines" | "before" | "after"
-  > | null;
+  const done = row.applied as
+    | (Pick<ProposalView, "lines" | "before" | "after"> & { date?: string })
+    | null;
   const { plan: after, errors } = applyOps(plan, ops, resolverFor(plan));
   const checks = checkPlan(after, targets);
   const checksBefore = checkPlan(plan, targets);
@@ -223,6 +230,9 @@ function materialize(
     errors: done ? [] : errors,
     versionBefore: row.version_before,
     versionAfter: row.version_after,
+    scope: row.scope === "hoy" ? "hoy" : "base",
+    canToday: ops.every((o) => o.op !== "agregar"),
+    dayDate: done?.date ?? null,
     editable,
   };
 }
@@ -279,7 +289,7 @@ async function buildState(
     supabase
       .from("plan_proposals")
       .select(
-        "id, status, origin, reason, awaiting_confirmation, ops, version_before, version_after, applied, created_at",
+        "id, status, origin, reason, awaiting_confirmation, ops, version_before, version_after, applied, scope, created_at",
       )
       .eq("template_id", templateId)
       .order("created_at", { ascending: false })
@@ -362,7 +372,7 @@ async function applyProposal(
     supabase
       .from("plan_proposals")
       .select(
-        "id, status, origin, reason, awaiting_confirmation, ops, version_before, version_after",
+        "id, status, origin, reason, awaiting_confirmation, ops, version_before, version_after, scope",
       )
       .eq("id", proposalId)
       .eq("template_id", templateId)
@@ -378,6 +388,8 @@ async function applyProposal(
     };
   if (view.errors.length) return { error: view.errors.join(" ") };
   if (view.lines.length === 0) return { error: "La propuesta no cambia nada." };
+  if (view.scope === "hoy")
+    return applyToday(supabase, userId, loaded.plan, view, proposalId);
 
   // La foto de antes (si ya hay una idéntica, no se repite).
   await saveDietVersion({
@@ -442,6 +454,121 @@ async function applyProposal(
     message: `Listo, tu plan ya está actualizado (v${versionBefore} → v${versionAfter}).`,
     versionBefore,
   };
+}
+
+const fechaLarga = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString("es-ES", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+
+/**
+ * «Solo hoy» (§16.5): el cambio va al día, no al plan. Se guarda como
+ * excepción del día en `diet_item_day_swaps` (lo mismo que «Cambiar solo
+ * hoy» y «Hoy no me lo comí»): sin versión nueva, y mañana el plan vuelve.
+ */
+async function applyToday(
+  supabase: Supa,
+  userId: string,
+  plan: EditPlan,
+  view: ProposalView,
+  proposalId: string,
+): Promise<{ error: string } | { message: string; versionBefore: number }> {
+  if (!view.canToday)
+    return {
+      error:
+        "Agregar un alimento no se puede solo para hoy: regístralo en Hoy o cambia el alcance a plan base.",
+    };
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("timezone")
+    .eq("id", userId)
+    .maybeSingle();
+  const date = todayInTimezone(profile?.timezone ?? "America/Costa_Rica");
+  const { plan: after } = applyOps(plan, view.ops, resolverFor(plan));
+  const rows: {
+    user_id: string;
+    template_item_id: string;
+    date: string;
+    food_id: string;
+    quantity_g: number;
+    source: string;
+    omitted: boolean;
+  }[] = [];
+  for (const [mi, meal] of plan.meals.entries()) {
+    const now = after.meals[mi]!;
+    for (const it of meal.items) {
+      if (!it.itemId) continue;
+      const next = now.items.find((x) => x.itemId === it.itemId);
+      if (!next)
+        rows.push({
+          user_id: userId,
+          template_item_id: it.itemId,
+          date,
+          food_id: it.foodId,
+          quantity_g: it.grams,
+          source: "biblioteca",
+          omitted: true,
+        });
+      else if (next.grams !== it.grams || next.foodId !== it.foodId)
+        rows.push({
+          user_id: userId,
+          template_item_id: it.itemId,
+          date,
+          food_id: next.foodId,
+          quantity_g: next.grams,
+          source: "biblioteca",
+          omitted: false,
+        });
+    }
+  }
+  if (!rows.length) return { error: "La propuesta no cambia nada." };
+  const { error } = await supabase
+    .from("diet_item_day_swaps")
+    .upsert(rows, { onConflict: "user_id,template_item_id,date" });
+  if (error) return { error: "No pudimos guardar el cambio de hoy." };
+  await supabase
+    .from("plan_proposals")
+    .update({
+      status: "confirmada",
+      awaiting_confirmation: false,
+      applied: {
+        lines: view.lines,
+        before: view.before,
+        after: view.after,
+        date,
+        items: rows.map((r) => r.template_item_id),
+      } as unknown as Json,
+    })
+    .eq("id", proposalId);
+  revalidatePath("/nutricion");
+  revalidatePath("/");
+  return {
+    message: `Listo, solo para hoy (${fechaLarga(date)}): tu plan base no cambia y mañana vuelve como estaba.`,
+    versionBefore: 0,
+  };
+}
+
+/** «Plan base» o «Solo hoy» en la tarjeta (§16.3). */
+export async function setProposalScope(
+  input: unknown,
+): Promise<PlanChatState | { error: string }> {
+  const parsed = z
+    .object({
+      templateId: z.uuid(),
+      proposalId: z.uuid(),
+      scope: z.enum(["base", "hoy"]),
+    })
+    .safeParse(input);
+  const { supabase, user } = await auth();
+  if (!parsed.success || !user) return { error: FALLO };
+  await supabase
+    .from("plan_proposals")
+    .update({ scope: parsed.data.scope, awaiting_confirmation: false })
+    .eq("id", parsed.data.proposalId)
+    .eq("status", "abierta");
+  return buildState(supabase, user.id, parsed.data.templateId);
 }
 
 /** El botón «Confirmar» (§16.7: solo la app aplica, nunca la IA). */
@@ -531,9 +658,35 @@ export async function undoProposal(
   if (!parsed.success || !user) return { error: FALLO };
   const { data: row } = await supabase
     .from("plan_proposals")
-    .select("version_before")
+    .select("version_before, scope, applied")
     .eq("id", parsed.data.proposalId)
     .maybeSingle();
+  // Solo hoy: deshacer es borrar las excepciones del día que se escribieron.
+  if (row?.scope === "hoy") {
+    const done = row.applied as { date?: string; items?: string[] } | null;
+    if (!done?.date || !done.items?.length)
+      return { error: "No hay nada que deshacer." };
+    await supabase
+      .from("diet_item_day_swaps")
+      .delete()
+      .eq("user_id", user.id)
+      .eq("date", done.date)
+      .in("template_item_id", done.items);
+    await supabase
+      .from("plan_proposals")
+      .update({ status: "descartada" })
+      .eq("id", parsed.data.proposalId);
+    await say(
+      supabase,
+      user.id,
+      parsed.data.templateId,
+      "assistant",
+      "Deshecho: hoy vuelve a ser como dice tu plan.",
+    );
+    revalidatePath("/nutricion");
+    revalidatePath("/");
+    return buildState(supabase, user.id, parsed.data.templateId);
+  }
   if (!row?.version_before) return { error: "No hay versión para volver." };
   const { data: v } = await supabase
     .from("diet_template_versions")
@@ -587,6 +740,12 @@ const replySchema = z.object({
     .max(12)
     .optional(),
   porque: z.string().max(400).optional(),
+  alcance: z
+    .enum(["base", "hoy"])
+    .optional()
+    .describe(
+      "hoy = la persona quiere el cambio solo para hoy; base = cambiar su plan de todos los días",
+    ),
 });
 
 const SYSTEM = `Eres el coach del Método AMS dentro del chat de UN plan de comida (Guía §16). Respondes en español neutro, corto (máx. 4 frases), como en un chat de teléfono.
@@ -599,6 +758,7 @@ Cómo trabajas:
 - Nunca digas que ya aplicaste o cambiaste algo ("he cambiado", "listo"): al proponer, di "Te propongo…". El cambio solo existe cuando la persona confirma con el botón o con un "sí".
 - Para reemplazar, "alimento" es el que SALE (ref del plan) y "por" el que ENTRA (id del método); "gramos" son los del que entra, con una porción que mantenga los carbohidratos o la proteína parecidos.
 - el cambio solo existe cuando la persona confirma. Si la persona pide aplicar ("aplícalo", "listo"), responde intencion "aplicar" y no escribas la pregunta de confirmación (la escribe la app).
+- "alcance": si la persona dice que es solo por hoy ("hoy no tengo arroz", "solo esta noche", "hoy comí afuera"), "hoy"; si quiere cambiar su plan de siempre, "base". Si no queda claro, omítelo. Agregar un alimento nuevo siempre es "base".
 - Si la persona descarta ("olvídalo", "déjalo como estaba"), intencion "descartar".
 - Si pide algo contra la seguridad (menos de su metabolismo basal, menos de 1,6 g/kg de proteína, grasa bajo 15 %), no lo propongas: explica en una frase y ofrece lo más cercano que sí es seguro.
 - Si compara ("¿arroz o papa?"), recomienda una opción clara y ofrécela como propuesta.
@@ -755,6 +915,12 @@ export async function sendPlanChat(
 
   if (reply.intencion === "proponer" && ops.length) {
     let proposalId = open?.id ?? null;
+    const scope =
+      reply.alcance === "hoy" && ops.every((o) => o.op !== "agregar")
+        ? "hoy"
+        : reply.alcance === "base" || ops.some((o) => o.op === "agregar")
+          ? "base"
+          : undefined;
     if (open)
       await supabase
         .from("plan_proposals")
@@ -762,6 +928,7 @@ export async function sendPlanChat(
           ops,
           reason: reply.porque ?? null,
           awaiting_confirmation: false,
+          ...(scope ? { scope } : {}),
         })
         .eq("id", open.id);
     else {
@@ -772,6 +939,7 @@ export async function sendPlanChat(
           template_id: templateId,
           ops,
           reason: reply.porque ?? null,
+          scope: scope ?? "base",
         })
         .select("id")
         .single();
@@ -788,7 +956,11 @@ export async function sendPlanChat(
   } else if (reply.intencion === "aplicar" && open) {
     // La pregunta la escribe la app: qué, dónde y la versión resultante.
     const view = open;
-    const text = `Voy a aplicar ${view.lines.length} ${view.lines.length === 1 ? "cambio" : "cambios"} al plan base y guardar una versión nueva: ${summary(view)}. ¿Confirmas?`;
+    const n = `${view.lines.length} ${view.lines.length === 1 ? "cambio" : "cambios"}`;
+    const text =
+      view.scope === "hoy"
+        ? `Voy a aplicar ${n} solo para hoy (tu plan base no cambia): ${summary(view)}. ¿Confirmas?`
+        : `Voy a aplicar ${n} al plan base y guardar una versión nueva: ${summary(view)}. ¿Confirmas?`;
     if (view.level === "guardarrail")
       await say(
         supabase,

@@ -316,6 +316,62 @@
       "texto": "Señales de alarma que siempre se muestran: pierde fuerza, duerme menos de 7 h, sin energía o libido baja, pierde más de 1 kg por semana sostenido.",
       "fuente": "Guía §8",
       "desde": "2026-12-01"
+    },
+    {
+      "id": "RUT-DIAS-01",
+      "tipo": "metodo",
+      "texto": "3–4 días de pesas por semana (2 solo como semana corta); lo que sobre va a cardio o deporte.",
+      "fuente": "Base §8; Guía §7.4",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "RUT-FREC-01",
+      "tipo": "metodo",
+      "texto": "Cada músculo 2–3 veces por semana.",
+      "fuente": "Base §8; Guía §7.4",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "RUT-REDUND-01",
+      "tipo": "metodo",
+      "texto": "1–2 ejercicios por músculo por día, sin dos con la misma función y perfil.",
+      "fuente": "Base §8; Guía §7.4",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "RUT-DURACION-01",
+      "tipo": "metodo",
+      "texto": "Sesiones de 45–60 minutos.",
+      "fuente": "Guía §7.4",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "RUT-COBERTURA-01",
+      "tipo": "metodo",
+      "texto": "La semana cubre empuje horizontal e inclinado, jalón vertical, remo, deltoide medio y posterior, curl y martillo, tríceps cabeza larga y lateral, sentadilla o prensa, bisagra, curl femoral, extensión de rodilla, glúteo o aductores, pantorrilla y abdomen.",
+      "fuente": "Guía §7.4",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "RUT-FULLBODY-01",
+      "tipo": "metodo",
+      "texto": "Sin full body dos días seguidos.",
+      "fuente": "Guía §7.4",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "RUT-LESION-01",
+      "tipo": "complemento",
+      "texto": "Lesiones: rodilla sin zancadas, búlgaras ni saltos (prensa, sentadilla y extensión en rango sin dolor); hombro sin tras nuca ni fondos; espalda baja sin peso muerto ni remo libre pesado. Regla de dolor 3/10.",
+      "fuente": "Guía §7.2",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "RUT-CARDIO-01",
+      "tipo": "metodo",
+      "texto": "10.000 pasos diarios; caminata inclinada después de pesas si la prioridad es la grasa; 1 sesión de intervalos y 1 de zona 2 por semana (el deporte reemplaza la de calidad); sin comer extra por el cardio.",
+      "fuente": "Guía §7.5",
+      "desde": "2026-12-01"
     }
   ]
 }

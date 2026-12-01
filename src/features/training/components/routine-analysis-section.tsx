@@ -32,6 +32,28 @@ export function RoutineAnalysisSection({
   return (
     <Section title={t.analysisTitle} description={t.analysisDescription}>
       <div className="space-y-4">
+        {analysis.methodChecks && analysis.methodChecks.length > 0 ? (
+          <section className="space-y-1.5">
+            <h3 className="text-sm font-medium">Revisión del Método AMS</h3>
+            <ul className="space-y-1 text-xs">
+              {analysis.methodChecks
+                .filter(
+                  (c) => c.id !== "RUT-FULLBODY-01" || c.detail !== "No aplica",
+                )
+                .map((c) => (
+                  <li key={c.id} className="flex gap-2">
+                    <span aria-hidden="true">{c.ok ? "✓" : "•"}</span>
+                    <span className={c.ok ? "text-muted-foreground" : ""}>
+                      <span className="font-medium">{c.label}</span>
+                      {": "}
+                      {c.detail}
+                      <span className="text-muted-foreground"> · {c.id}</span>
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ) : null}
         <ul className="space-y-2">
           {analysis.findings.map((finding, index) => (
             <li
