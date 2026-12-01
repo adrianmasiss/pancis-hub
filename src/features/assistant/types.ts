@@ -39,6 +39,8 @@ export type AssistantReply = {
   reevaluate: string;
   /** Opciones para agregar a hoy con un toque. La vista movil las muestra. */
   options?: AssistantOption[];
+  /** Botones para seguir (Guia §14.4); los resuelve el servidor. */
+  actions?: { key: string; label: string; href: string }[];
   /**
    * De donde salen las cifras que menciona la respuesta. Se resuelven desde
    * `formula_versions`, no las inventa el modelo: si esta vacio, es que la
@@ -73,6 +75,9 @@ export type AssistantContext = {
    * `method/lib/notes.ts`).
    */
   personalNotes?: ReturnType<typeof notesForPrompt>;
+  /** Contexto diario del Metodo AMS (Guia §14.1): semana, check-in, perfil. */
+  methodDaily?:
+    import("@/features/method/lib/daily-context").DailyContext | null;
   /** Fase del Metodo AMS con la que se calculo el objetivo activo. */
   methodPhase?: {
     phase: string;

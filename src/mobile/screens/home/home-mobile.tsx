@@ -3,6 +3,7 @@ import { consumedTotals } from "@/features/nutrition/lib/day-overview";
 import { getTrainingOverview } from "@/features/training/queries";
 import { createClient } from "@/lib/supabase/server";
 import { addDaysISO, todayInTimezone } from "@/lib/dates";
+import { getProactiveMessage } from "@/features/method/proactive-actions";
 import { getTrainingAdjustment } from "@/mobile/training-adjustment";
 import { streakDays } from "@/mobile/streak";
 import {
@@ -55,7 +56,7 @@ export async function HomeMobile({
     .maybeSingle();
   const timezone = profile?.timezone ?? "America/Costa_Rica";
   const today = todayInTimezone(timezone);
-  const [day, diet, overview, ajuste, meals, sessions, weights] =
+  const [day, diet, overview, ajuste, meals, sessions, weights, proactive] =
     await Promise.all([
       getDayPlan(userId, today),
       getDietPlanForDate(userId, today, "day"),
@@ -81,6 +82,7 @@ export async function HomeMobile({
         .not("weight_kg", "is", null)
         .order("measured_at", { ascending: false })
         .limit(200),
+      getProactiveMessage(userId),
     ]);
 
   // El dia que toca por orden: el primero que falta esta semana.
@@ -165,6 +167,7 @@ export async function HomeMobile({
       streak={streak}
       weight={weight}
       insight={insight}
+      proactive={proactive}
     />
   );
 }

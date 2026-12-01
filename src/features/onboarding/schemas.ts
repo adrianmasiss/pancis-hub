@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { messages } from "@/i18n/es-419";
 import { calculateAge } from "@/features/onboarding/lib/nutrition-targets";
+import { methodProfileSchema } from "@/features/method/lib/profile";
 
 const t = messages.onboarding.errors;
 
@@ -90,6 +91,11 @@ export const baselineSchema = z.object({
 });
 
 /** Último paso: «Notas para la IA», con sus palabras. Ver method/lib/notes. */
+/** Respuestas del cuestionario del Método AMS (Guía §2). */
+export const methodStepSchema = z.object({
+  method: methodProfileSchema.optional(),
+});
+
 export const notesStepSchema = z.object({
   notes: z.string().max(2000).optional(),
 });
@@ -99,6 +105,7 @@ export const onboardingSchema = basicsSchema
   .extend(activitySchema.shape)
   .extend(nutritionPreferencesSchema.shape)
   .extend(baselineSchema.shape)
+  .extend(methodStepSchema.shape)
   .extend(notesStepSchema.shape);
 
 export type BasicsInput = z.infer<typeof basicsSchema>;

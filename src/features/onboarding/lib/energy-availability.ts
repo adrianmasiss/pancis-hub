@@ -78,7 +78,12 @@ export function calculateEnergyAvailability(
   const value = available / fatFreeMassKg;
 
   const kcalFor = (threshold: number) =>
-    Math.max(0, Math.round(threshold * fatFreeMassKg + exerciseKcalPerDay - caloriesTarget));
+    Math.max(
+      0,
+      Math.round(
+        threshold * fatFreeMassKg + exerciseKcalPerDay - caloriesTarget,
+      ),
+    );
 
   return {
     value: round1(value),

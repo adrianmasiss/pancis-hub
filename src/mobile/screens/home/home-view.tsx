@@ -35,6 +35,8 @@ import {
 import { dayTitle } from "@/mobile/screens/training/today";
 import { ESTADO, type WeekDay } from "@/mobile/screens/training/week";
 import type { Insight } from "./insight";
+import { ProactiveCard } from "@/features/method/components/proactive-card";
+import type { ProactiveMessage } from "@/features/method/lib/proactive";
 import type { Tone } from "@/features/progress/lib/trends-view";
 import { fechaCorta } from "@/mobile/screens/progress/format";
 import { Haptic } from "@/mobile/ui/haptic";
@@ -160,6 +162,7 @@ export function HomeView({
   streak,
   weight,
   insight,
+  proactive = null,
 }: {
   /** Kcal sumadas a la meta por el entreno de hoy (0 si no aplica). */
   extraKcal: number;
@@ -176,6 +179,8 @@ export function HomeView({
   streak: number;
   weight: WeightSummary | null;
   insight: Insight | null;
+  /** Aviso del coach del día (Guía §14.5). */
+  proactive?: ProactiveMessage | null;
 }) {
   const { avatarUrl } = useMobile();
   const u = useUnits();
@@ -496,6 +501,8 @@ export function HomeView({
             </Link>
           </section>
         </div>
+
+        {proactive && <ProactiveCard message={proactive} />}
 
         {/* Consejo del copiloto: se oculta si no hay nada relevante */}
         {insight && (

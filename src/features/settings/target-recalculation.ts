@@ -29,6 +29,7 @@ import {
 } from "@/features/onboarding/lib/target-drift";
 import {
   calculateMethodTargets,
+  type MethodTargets,
   type PhaseDecision,
 } from "@/features/method/lib/targets";
 import {
@@ -51,6 +52,8 @@ export type TargetRecalculation = {
   timezone: string;
   /** Fase del Método AMS con la que se calculo la propuesta, y por que. */
   decision: PhaseDecision;
+  /** El cálculo completo: factor, pasos, línea de tiempo y decisiones. */
+  method: MethodTargets;
 };
 
 /**
@@ -102,7 +105,7 @@ export async function getTargetRecalculation(
         supabase
           .from("profiles")
           .select(
-            "birth_date, biological_sex, height_cm, activity_level, primary_goal, timezone, meals_per_day, method_profile",
+            "birth_date, biological_sex, height_cm, activity_level, primary_goal, timezone, meals_per_day, method_profile, daily_steps, training_days_per_week",
           )
           .eq("id", userId)
           .maybeSingle(),
@@ -165,6 +168,8 @@ export async function getTargetRecalculation(
       heightCm: inputs.heightCm,
       ageYears: inputs.ageYears,
       activityLevel: profile.activity_level as ActivityLevel,
+      dailySteps: profile.daily_steps,
+      trainingDaysPerWeek: profile.training_days_per_week,
       primaryGoal: profile.primary_goal as PrimaryGoal,
       bodyFatPercentage: bodyFat == null ? null : Number(bodyFat),
       mealsPerDay: profile.meals_per_day,
@@ -207,6 +212,7 @@ export async function getTargetRecalculation(
       safetyFloorApplied: recalculated.safetyFloorApplied,
       timezone: profile.timezone ?? "UTC",
       decision: recalculated.decision,
+      method: recalculated,
     };
   } catch (error) {
     console.error("[objetivos] no se pudo evaluar el recalculo", error);

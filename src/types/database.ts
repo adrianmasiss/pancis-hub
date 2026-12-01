@@ -34,6 +34,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      _bk_items: {
+        Row: {
+          created_at: string | null
+          food_id: string | null
+          id: string | null
+          quantity_g: number | null
+          serving_equivalence: string | null
+          template_meal_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          food_id?: string | null
+          id?: string | null
+          quantity_g?: number | null
+          serving_equivalence?: string | null
+          template_meal_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          food_id?: string | null
+          id?: string | null
+          quantity_g?: number | null
+          serving_equivalence?: string | null
+          template_meal_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       ai_citations: {
         Row: {
           cited_identifier: string | null
@@ -529,6 +559,7 @@ export type Database = {
           sleep_hours: number | null
           sleep_quality: number | null
           soreness: number | null
+          steps: number | null
           stress: number | null
           training_completed: boolean | null
           updated_at: string
@@ -546,6 +577,7 @@ export type Database = {
           sleep_hours?: number | null
           sleep_quality?: number | null
           soreness?: number | null
+          steps?: number | null
           stress?: number | null
           training_completed?: boolean | null
           updated_at?: string
@@ -563,6 +595,7 @@ export type Database = {
           sleep_hours?: number | null
           sleep_quality?: number | null
           soreness?: number | null
+          steps?: number | null
           stress?: number | null
           training_completed?: boolean | null
           updated_at?: string
@@ -801,6 +834,7 @@ export type Database = {
       diet_templates: {
         Row: {
           created_at: string
+          generation: Json | null
           id: string
           is_active: boolean
           name: string
@@ -814,6 +848,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          generation?: Json | null
           id?: string
           is_active?: boolean
           name: string
@@ -827,6 +862,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          generation?: Json | null
           id?: string
           is_active?: boolean
           name?: string
@@ -1771,6 +1807,110 @@ export type Database = {
             columns: ["food_id"]
             isOneToOne: false
             referencedRelation: "foods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          proposal_id: string | null
+          role: string
+          template_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          proposal_id?: string | null
+          role: string
+          template_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          proposal_id?: string | null
+          role?: string
+          template_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_chat_messages_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "plan_proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_chat_messages_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "diet_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_proposals: {
+        Row: {
+          applied: Json | null
+          awaiting_confirmation: boolean
+          created_at: string
+          id: string
+          ops: Json
+          origin: string
+          reason: string | null
+          scope: string
+          status: string
+          template_id: string
+          updated_at: string
+          user_id: string
+          version_after: number | null
+          version_before: number | null
+        }
+        Insert: {
+          applied?: Json | null
+          awaiting_confirmation?: boolean
+          created_at?: string
+          id?: string
+          ops?: Json
+          origin?: string
+          reason?: string | null
+          scope?: string
+          status?: string
+          template_id: string
+          updated_at?: string
+          user_id: string
+          version_after?: number | null
+          version_before?: number | null
+        }
+        Update: {
+          applied?: Json | null
+          awaiting_confirmation?: boolean
+          created_at?: string
+          id?: string
+          ops?: Json
+          origin?: string
+          reason?: string | null
+          scope?: string
+          status?: string
+          template_id?: string
+          updated_at?: string
+          user_id?: string
+          version_after?: number | null
+          version_before?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_proposals_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "diet_templates"
             referencedColumns: ["id"]
           },
         ]

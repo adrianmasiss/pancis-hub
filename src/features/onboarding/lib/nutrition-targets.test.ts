@@ -233,7 +233,13 @@ describe("formulas inyectables (D-002)", () => {
         activityLevel: "sedentario",
         primaryGoal: "perdida_grasa",
       },
-      { ...DEFAULT_FORMULAS, goalAdjustments: { ...DEFAULT_FORMULAS.goalAdjustments, perdida_grasa: 0.5 } },
+      {
+        ...DEFAULT_FORMULAS,
+        goalAdjustments: {
+          ...DEFAULT_FORMULAS.goalAdjustments,
+          perdida_grasa: 0.5,
+        },
+      },
     );
 
     expect(conPiso.safetyFloorApplied).toBe(true);

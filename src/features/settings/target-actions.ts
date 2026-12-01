@@ -33,8 +33,15 @@ export async function applyRecalculatedTargets(): Promise<ApplyTargetsResult> {
   // objetivos ya coinciden con los datos de hoy.
   if (!recalculation) return { unchanged: true };
 
-  const { proposed, inputs, drift, activeTargetId, timezone, decision } =
-    recalculation;
+  const {
+    proposed,
+    inputs,
+    drift,
+    activeTargetId,
+    timezone,
+    decision,
+    method,
+  } = recalculation;
 
   const { error: archiveError } = await supabase
     .from("nutrition_targets")
@@ -60,6 +67,11 @@ export async function applyRecalculatedTargets(): Promise<ApplyTargetsResult> {
         ...inputs,
         method: "dsf",
         phase: decision.phase,
+        activityFactor: method.activityFactor,
+        bmr: method.bmr,
+        maintenanceKcal: method.maintenanceKcal,
+        rulesVersion: method.rulesVersion,
+        decisions: method.decisions,
       },
       source: "ajuste_recomendado",
       status: "active",

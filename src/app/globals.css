@@ -6462,7 +6462,16 @@ html[data-pc] .login-stage .login-sheet {
      gradiente, porque el gradiente negro que se quiere comparar no necesita
      archivo ninguno. */
   background:
-    var(--login-carga, radial-gradient(120% 90% at 50% 34%, #17171a 0%, #0d0d0f 46%, #050506 100%)) center / cover no-repeat,
+    var(
+        --login-carga,
+        radial-gradient(
+          120% 90% at 50% 34%,
+          #17171a 0%,
+          #0d0d0f 46%,
+          #050506 100%
+        )
+      )
+      center / cover no-repeat,
     #070707;
   animation: login-loading-bg-out 3s linear both;
 }
@@ -6855,7 +6864,16 @@ html[data-carga-envio="pantalla"]
   justify-content: center;
   gap: 18px;
   background:
-    var(--login-carga, radial-gradient(120% 90% at 50% 34%, #17171a 0%, #0d0d0f 46%, #050506 100%)) center / cover no-repeat,
+    var(
+        --login-carga,
+        radial-gradient(
+          120% 90% at 50% 34%,
+          #17171a 0%,
+          #0d0d0f 46%,
+          #050506 100%
+        )
+      )
+      center / cover no-repeat,
     #070707;
   animation: login-sending-in 220ms var(--pc-ease-out, ease-out) both;
 }
@@ -7075,7 +7093,8 @@ html[data-carga-envio="pantalla"]
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--app-fondo, url("/acceso/fondos/imagen-4.webp")) center / cover no-repeat;
+  background: var(--app-fondo, url("/acceso/fondos/imagen-4.webp")) center /
+    cover no-repeat;
 }
 
 /* ==========================================================================
@@ -7261,7 +7280,16 @@ html[data-carga-envio="pantalla"]
   justify-content: center;
   gap: 16px;
   background:
-    var(--login-carga, radial-gradient(120% 90% at 50% 34%, #17171a 0%, #0d0d0f 46%, #050506 100%)) center / cover no-repeat,
+    var(
+        --login-carga,
+        radial-gradient(
+          120% 90% at 50% 34%,
+          #17171a 0%,
+          #0d0d0f 46%,
+          #050506 100%
+        )
+      )
+      center / cover no-repeat,
     #070707;
   animation: app-loading-in 160ms var(--pc-ease-out, ease-out) both;
 }
@@ -7432,4 +7460,585 @@ html[data-carga-envio="pantalla"]
 .method-toc svg {
   flex: none;
   opacity: 0.45;
+}
+
+/* «Cómo se calculó» de los objetivos (method-calculation.tsx). */
+.method-calc {
+  margin-top: 12px;
+}
+.method-calc > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  list-style: none;
+}
+.method-calc > summary::-webkit-details-marker {
+  display: none;
+}
+.method-calc > summary::after {
+  content: " ›";
+}
+.method-calc[open] > summary::after {
+  content: " ⌄";
+}
+.method-calc > .method-doc {
+  margin-top: 10px;
+}
+
+/* Cuestionario del Método AMS (method-questionnaire.tsx). Toma el color del
+   texto que lo rodea y el acento del tema, en el teléfono y la computadora. */
+.mq {
+  --mq-line: color-mix(in oklab, currentColor 14%, transparent);
+  --mq-soft: color-mix(in oklab, currentColor 6%, transparent);
+  --mq-accent: var(--m-accent, var(--primary, #ff5a1f));
+  --mq-on-accent: var(--m-on-accent, var(--primary-foreground, #fff));
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.mq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mq-section-title {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.mq-q {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mq-label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mq-optional {
+  font-weight: 400;
+  opacity: 0.55;
+}
+.mq-hint {
+  font-size: 12.5px;
+  line-height: 1.45;
+  opacity: 0.65;
+}
+.mq-error {
+  font-size: 12.5px;
+  color: var(--m-warn, #f5a524);
+}
+.mq-q[data-missing] .mq-label {
+  color: var(--m-warn, #f5a524);
+}
+.mq-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+.mq .mq-chip {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 19px;
+  border: 1px solid var(--mq-line);
+  background: var(--mq-soft);
+  font-size: 14px;
+  color: inherit;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.mq .mq-chip[aria-checked="true"] {
+  background: var(--mq-accent);
+  border-color: var(--mq-accent);
+  color: var(--mq-on-accent);
+}
+.mq-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mq-input {
+  height: 44px;
+  width: 100%;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--mq-line);
+  background: var(--mq-soft);
+  color: inherit;
+  font-size: 15px;
+}
+.mq-input-row .mq-input {
+  max-width: 120px;
+}
+.mq-unit {
+  font-size: 14px;
+  opacity: 0.65;
+}
+.mq-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+.mq-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.mq-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--mq-accent);
+  flex: none;
+}
+.mq-save.mq-save {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 22px;
+  background: var(--primary, #ff5a1f);
+  color: var(--primary-foreground, #fff);
+  font-weight: 600;
+  font-size: 15px;
+}
+.mq-save:disabled {
+  opacity: 0.6;
+}
+
+/* Generador de plan de comida del Método AMS (method-diet-generator.tsx). */
+.mdg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mdg-lead {
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+.mdg-label {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.mdg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.m-form .mdg-actions {
+  flex-direction: column;
+}
+.mdg-secondary.mdg-secondary {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  font-weight: 600;
+  font-size: 15px;
+}
+.mdg-checks {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mdg-checks li > span {
+  display: inline-block;
+  width: 1.2em;
+  color: var(--m-warn, #f5a524);
+  font-weight: 700;
+}
+.mdg-checks li[data-ok] > span {
+  color: inherit;
+  opacity: 0.7;
+}
+@media print {
+  .mdg-noprint,
+  nav,
+  header,
+  aside {
+    display: none !important;
+  }
+}
+.mdg .mdg-checks.mdg-checks {
+  list-style: none;
+  padding-left: 0;
+}
+.mdg .mdg-checks.mdg-checks > li::before,
+.mdg .mdg-meals.mdg-meals > li::before {
+  content: none;
+}
+.mdg .mdg-meals.mdg-meals {
+  list-style: none;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mdg .mdg-meals > li {
+  padding: 12px 0;
+  border-bottom: 1px solid color-mix(in oklab, currentColor 12%, transparent);
+}
+.mdg .mdg-meals > li:last-child {
+  border-bottom: 0;
+}
+.mdg .mdg-meal-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 4px;
+}
+.mdg .mdg-meals ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.mdg .mdg-macros {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  opacity: 0.7;
+}
+
+/* Check-in semanal del Método AMS (weekly-checkin-card.tsx). */
+.wk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wk-eyebrow {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.wk-title {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.wk-text {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wk-muted,
+.wk-rule {
+  opacity: 0.65;
+}
+.wk-rule {
+  font-size: 12px;
+}
+.wk .wk-facts,
+.wk .wk-alarms {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+}
+.wk .wk-facts li {
+  opacity: 0.85;
+}
+.wk .wk-alarms li {
+  color: var(--m-warn, #f5a524);
+}
+.wk .wk-alarms li::before {
+  content: "! ";
+  font-weight: 700;
+}
+.wk-apply.wk-apply,
+.wk-save.wk-save {
+  align-self: flex-start;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 21px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.wk-apply.wk-apply {
+  background: var(--m-accent, var(--primary, #ff5a1f));
+  color: var(--m-on-accent, var(--primary-foreground, #fff));
+}
+.wk-save.wk-save {
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+}
+.wk-apply:disabled,
+.wk-save:disabled {
+  opacity: 0.6;
+}
+.wk .wk-today {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in oklab, currentColor 12%, transparent);
+  gap: 14px;
+}
+.wk-today-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.wk-today-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.progress-checkin-card {
+  padding: 24px;
+}
+.mq-input::placeholder {
+  color: currentColor;
+  opacity: 0.35;
+}
+
+/* Chat del plan (plan-chat.tsx, Guía §16). */
+.pc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pc-anchor {
+  font-size: 12.5px;
+  opacity: 0.7;
+}
+.pc-empty p {
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+.pc .pc-messages {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pc-messages > li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pc-messages > li[data-role="user"] {
+  align-items: flex-end;
+}
+.pc-bubble {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  background: color-mix(in oklab, currentColor 7%, transparent);
+}
+.pc-messages > li[data-role="user"] .pc-bubble {
+  background: var(--m-accent, var(--primary, #ff5a1f));
+  color: var(--m-on-accent, var(--primary-foreground, #fff));
+}
+.pc-typing {
+  opacity: 0.6;
+}
+.pc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+  font-size: 13.5px;
+}
+.pc-card[data-status="descartada"] {
+  opacity: 0.55;
+}
+.pc-card-head {
+  font-weight: 650;
+  font-size: 14px;
+}
+.pc-scope,
+.pc-why {
+  opacity: 0.75;
+}
+.pc-card .pc-lines,
+.pc-card .pc-fails {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pc-meal {
+  display: block;
+  font-size: 12px;
+  opacity: 0.6;
+}
+.pc-table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.pc-table th,
+.pc-table td {
+  padding: 3px 16px 3px 0;
+  text-align: right;
+}
+.pc-table th:first-child,
+.pc-table td:first-child {
+  text-align: left;
+}
+.pc-table th {
+  font-weight: 600;
+  opacity: 0.7;
+}
+.pc-ok {
+  opacity: 0.8;
+}
+.pc-fails li,
+.pc-warn {
+  color: var(--m-warn, #f5a524);
+}
+.pc-danger {
+  color: #ff6b6b;
+  font-weight: 600;
+}
+.pc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pc-btn.pc-btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 19px;
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  font-weight: 600;
+  font-size: 14px;
+}
+.pc-btn.pc-btn[data-primary] {
+  border-color: transparent;
+  background: var(--m-accent, var(--primary, #ff5a1f));
+  color: var(--m-on-accent, var(--primary-foreground, #fff));
+}
+.pc-btn:disabled {
+  opacity: 0.5;
+}
+.pc-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pc-edit label {
+  display: grid;
+  grid-template-columns: 1fr 90px auto;
+  align-items: center;
+  gap: 8px;
+}
+.pc-edit .mq-input {
+  height: 36px;
+}
+.pc-composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  width: 100%;
+}
+.pc-input.mq-input {
+  height: auto;
+  min-height: 44px;
+  padding: 11px 14px;
+  resize: none;
+  font: inherit;
+  font-size: 15px;
+}
+.pc-send.pc-send {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font-weight: 600;
+  background: var(--m-accent, var(--primary, #ff5a1f));
+  color: var(--m-on-accent, var(--primary-foreground, #fff));
+}
+.pc-send:disabled {
+  opacity: 0.5;
+}
+.pc-desktop {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Aviso del coach (proactive-card.tsx, Guía §14.5). */
+.pa {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, currentColor 14%, transparent);
+  background: color-mix(in oklab, currentColor 4%, transparent);
+}
+.pa-eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.pa-title {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.pa-text {
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.pa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pa .pa-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+}
+.pa .pa-btn[data-primary] {
+  border-color: transparent;
+  background: var(--m-accent, var(--primary, #ff5a1f));
+  color: var(--m-on-accent, var(--primary-foreground, #fff));
+}
+.pa .pa-link {
+  font-size: 13px;
+  opacity: 0.6;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  height: auto;
 }

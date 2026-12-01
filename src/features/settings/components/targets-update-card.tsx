@@ -9,6 +9,7 @@ import { applyRecalculatedTargets } from "@/features/settings/target-actions";
 import type { TargetChange } from "@/features/onboarding/lib/target-drift";
 import type { TargetRecalculation } from "@/features/settings/target-recalculation";
 import { messages } from "@/i18n/es-419";
+import { MethodCalculation } from "@/features/method/components/method-calculation";
 
 const t = messages.settings.targets;
 const s = messages.onboarding.summary;
@@ -122,6 +123,7 @@ export function TargetsUpdateCard({
     weightMeasuredAt,
     safetyFloorApplied,
     decision,
+    method,
   } = recalculation;
 
   const onApply = () => {
@@ -174,6 +176,7 @@ export function TargetsUpdateCard({
           <ComparisonRow label={s.fiber} change={drift.fiberG} unit="g" />
           <ComparisonRow label={s.water} change={drift.waterMl} unit="ml" />
         </dl>
+        <MethodCalculation targets={method} />
 
         {safetyFloorApplied ? (
           <p className="text-caution text-xs text-balance">{t.safetyFloor}</p>

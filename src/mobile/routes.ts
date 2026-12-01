@@ -42,7 +42,8 @@ const MOBILE_READY: readonly RegExp[] = [
   // La biblioteca de evidencia, dentro del marco movil (sin el anillo 3D).
   /^\/evidencia(\/metodo)?$/,
   /^\/progreso$/,
-  /^\/configuracion$/,
+  /^\/configuracion(\/metodo)?$/,
+  /^\/nutricion\/(generar|chat)$/,
   // Nov 2026: las cuatro que seguian cayendo al armazon de escritorio.
   /^\/recetas(\/|$)/,
   /^\/despensa$/,

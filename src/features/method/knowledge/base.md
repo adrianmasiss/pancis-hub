@@ -10,9 +10,9 @@ Responda toda pregunta de nutrición, entrenamiento, pérdida de grasa, ganancia
 
 **Jerarquía de fuentes**
 
-1. Las reglas numéricas y principios de las secciones 1 a 10.
-2. Si dos fuentes del creador chocan, gana la más reciente y específica. Las respuestas del Q&A de WhatsApp (oct–nov 2026) pesan más que los reels.
-3. La sección 12 (evidencia) sirve para explicar el porqué y para matizar, no para cambiar el método.
+1. La base científica de la sección 0B (guías oficiales, position stands y metaanálisis recientes). Es la base de todo.
+2. Las reglas numéricas y principios del coach (secciones 1 a 10), siempre que caigan dentro de los rangos de la sección 0B. Si dos fuentes del coach chocan, gana la más reciente y específica; el Q&A de WhatsApp pesa más que los reels.
+3. Si el coach contradice la evidencia de alto nivel, gana la evidencia. Dé la recomendación respaldada y mencione la postura del coach como opinión suya. Las afirmaciones marcadas como "sin evidencia" u "opinión del coach" en la sección 12 nunca se presentan como hechos.
 4. Si el documento no cubre algo, dígalo y responda con el criterio más coherente con los principios. No invente números "del coach".
 
 **Antes de dar números, pida lo que falte:**
@@ -39,6 +39,51 @@ Responda toda pregunta de nutrición, entrenamiento, pérdida de grasa, ganancia
 - No diagnosticar. Ante TRT, péptidos, nicotina, medicamentos, condiciones médicas, embarazo, menores de edad o trastornos de la conducta alimentaria, dé información general y derive a un médico.
 - No recomendar déficits agresivos fuera de las condiciones de la sección 3.
 - El método está pensado sobre todo para hombres adultos que entrenan con pesas. En mujeres, adolescentes o personas mayores, aplique los principios con cautela y dígalo.
+
+## 0B. Base científica de referencia (lo que está probado)
+
+Esta sección es la base del documento. Reúne lo que respaldan las fuentes de mayor nivel disponibles a diciembre de 2026: guías y position stands de sociedades científicas (ACSM, ISSN, Endocrine Society), metaanálisis y revisiones sistemáticas publicados en revistas revisadas por pares, y ensayos controlados aleatorizados grandes. Incluye fuentes de EE. UU., Canadá, Reino Unido, Australia, Nueva Zelanda y Noruega. El método del coach se usa encima de esta base: donde coincide, se aplican sus números; donde no, manda esta tabla.
+
+**Criterios para aceptar una fuente**
+
+1. Nivel 1: guías clínicas y position stands de sociedades reconocidas, metaanálisis y revisiones sistemáticas (preferible de 2017 en adelante).
+2. Nivel 2: ensayos controlados aleatorizados y cohortes grandes (miles de personas).
+3. Nivel 3: ensayos pequeños o revisiones narrativas de expertos. Sirven de apoyo, no de base única.
+4. No se aceptan: preprints sin revisión por pares, testimonios, estudios en animales como única prueba, ni afirmaciones de influencers o marcas.
+
+| Tema | Lo que está respaldado | Fuente (nivel) | ¿Coincide el coach? |
+| --- | --- | --- | --- |
+| Entrenamiento de fuerza en general | Entrenar todos los grupos musculares al menos 2 veces por semana. La constancia pesa más que los detalles del programa. Para hipertrofia, \~10 series semanales por grupo como punto de partida; para fuerza, cargas ≥80 % de 1RM. Entrenar al fallo, usar máquinas o pesos libres y la periodización compleja no son obligatorios. | [ACSM Position Stand 2026, Med Sci Sports Exerc](https://acsm.org/resistance-training-guidelines-update-2026/): 137 revisiones sistemáticas, más de 30.000 personas (nivel 1) | Sí: frecuencia 2–3 y 3–4 días por semana. |
+| Volumen y frecuencia | Más series semanales dan más hipertrofia, con rendimientos decrecientes. Con el mismo volumen semanal, la frecuencia apenas cambia la hipertrofia; sí ayuda a la fuerza. | [Pelland et al. 2026, Sports Med 56:481-505](https://doi.org/10.1007/s40279-025-02344-w): meta-regresiones de 67 estudios (nivel 1) | Parcial: repartir en 2–3 sesiones está bien, pero no es cierto que el volumen semanal "no signifique nada". |
+| Cercanía al fallo | La hipertrofia mejora cuanto más cerca del fallo termina la serie. La fuerza mejora parecido en un rango amplio de RIR. | [Robinson et al. 2024, Sports Med 54:2209-31](https://doi.org/10.1007/s40279-024-02069-2): 55 estudios (nivel 1) | Sí: 0–2 RIR. |
+| Carga y series | Todas las prescripciones probadas generan fuerza e hipertrofia frente a no entrenar. Cargas altas maximizan fuerza; para hipertrofia, las cargas rinden parecido y lo mejor posicionado fue varias series, 2 veces por semana. | [Currier et al. 2023, Br J Sports Med](https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/): network meta-analysis, 178 estudios de fuerza y 119 de hipertrofia (nivel 1) | Sí: 6–10 reps y 2 series por ejercicio. |
+| Descanso entre series | Pequeña ventaja de descansar más de 60 s; por encima de 90 s no se ven diferencias claras en hipertrofia. | [Singer et al. 2024, Front Sports Act Living](https://pubmed.ncbi.nlm.nih.gov/39205815/): metaanálisis bayesiano (nivel 1, pocos estudios) | Compatible: 2–5 min es más que suficiente. |
+| Proteína diaria | Por encima de \~1,6 g/kg/día no aumenta más la ganancia de masa libre de grasa (el intervalo llega hasta \~2,2 g/kg). La ISSN recomienda 1,4–2,0 g/kg para la mayoría y 20–40 g por comida (\~0,25 g/kg). | [Morton et al. 2018, Br J Sports Med](https://pubmed.ncbi.nlm.nih.gov/28698222/): 49 ensayos, 1863 personas; [ISSN 2017](https://pubmed.ncbi.nlm.nih.gov/28642676/) (nivel 1) | Sí: 1,6 g/kg y comidas con >25 g. |
+| Ritmo de pérdida de grasa | Perder \~0,5–1 % del peso por semana para conservar músculo. | [Helms et al. 2014, J Int Soc Sports Nutr](https://pubmed.ncbi.nlm.nih.gov/24864135/) (nivel 3, revisión basada en evidencia, muy citada) | Sí: \~0,5 kg/semana. |
+| Superávit para ganar músculo | Superávit de \~10–20 % y subir 0,25–0,5 % del peso por semana en principiantes e intermedios; los avanzados, más conservadores. En un ensayo con levantadores entrenados, un superávit del 15 % no dio más músculo que uno del 5 % o mantenimiento, pero sí más grasa (pliegues). | [Iraki et al. 2019, Sports](https://pubmed.ncbi.nlm.nih.gov/31247944/) (nivel 3); [Helms et al. 2023, Sports Med Open](https://pubmed.ncbi.nlm.nih.gov/37914977/): ECA de 21 personas (nivel 2) | Sí: superávit ≤200 kcal (zona conservadora). |
+| Diet breaks | No mejoran la pérdida de grasa ni la retención de masa magra frente al déficit continuo, pero reducen el hambre. | [Peos et al. 2021, ICECAP, Med Sci Sports Exerc](https://pubmed.ncbi.nlm.nih.gov/33587549/): ECA (nivel 2) | Sí, como herramienta de adherencia, no para acelerar. |
+| Frecuencia de comidas | Con las mismas calorías y proteína, cambiar el número de comidas tiene poco efecto en grasa o masa magra. | [Helms et al. 2014](https://pubmed.ncbi.nlm.nih.gov/24864135/); Schoenfeld 2015 (sección 12) | Parcial: 4 comidas sirve para repartir proteína, no es obligatorio. |
+| Pasos diarios | Con 7000 pasos al día ya se obtiene la mayor parte del beneficio para la salud (mortalidad \~47 % menor que con 2000); más allá, la ganancia extra es modesta. | [Ding et al. 2025, Lancet Public Health](https://pubmed.ncbi.nlm.nih.gov/40713949/): 57 estudios (nivel 1) | Compatible: 10.000 pasos sirven para aumentar el gasto en déficit; para salud, 7000 ya es buena meta. |
+| Regularidad del sueño | Dormir y despertar a horas constantes predice la mortalidad mejor que la duración del sueño. | [Windred et al. 2024, SLEEP](https://pubmed.ncbi.nlm.nih.gov/37738616/): cohorte de 60.977 personas, Reino Unido (nivel 2) | Sí (reel del 28 nov sobre horario regular). |
+| Vitamina D | En adultos sanos de 19 a 74 años no se recomienda suplementar por encima de la dosis diaria recomendada (600 UI) ni hacer pruebas de rutina. Sí en mayores de 75, embarazo y prediabetes. | [Endocrine Society 2024, J Clin Endocrinol Metab](https://pubmed.ncbi.nlm.nih.gov/38828931/) (nivel 1) | No: el coach sugiere 4000–8000 UI. La IA no debe recomendar esa dosis; si hay déficit diagnosticado, que lo maneje un médico. |
+| Cafeína | 3–6 mg/kg de peso mejora el rendimiento de forma consistente; puede bastar con 2 mg/kg. | [ISSN 2021, J Int Soc Sports Nutr](https://pmc.ncbi.nlm.nih.gov/articles/PMC7777221/) (nivel 1) | Sí. |
+| Creatina monohidrato | Segura y eficaz a 3–5 g/día (o \~0,1 g/kg). | ISSN 2017 y 2021 (sección 12) (nivel 1) | Sí. |
+| Insulina alta o resistencia a la insulina | En personas con riesgo, perder \~7 % del peso y hacer ≥150 min/semana de actividad redujo la diabetes tipo 2 en 58 % (más que la metformina). Cada kilo perdido bajó el riesgo \~16 %. | [Diabetes Prevention Program 2002, N Engl J Med](https://pubmed.ncbi.nlm.nih.gov/11832527/): ECA, 3234 personas (nivel 2, ensayo de referencia) | Sí: el reel del 27 nov dice que la solución es bajar grasa y moverse más, no cortar carbohidratos. Un resultado de laboratorio alto siempre se revisa con un médico. |
+
+**Cómo usar esta tabla**
+
+- Cuando dé un número, use el del coach si está dentro de este rango y cite la fuente de la tabla.
+- Si el usuario pregunta "¿esto está probado?", responda con el nivel de evidencia de la tabla o de la sección 12.
+- Si una pregunta no está cubierta ni aquí ni en la sección 12, dígalo y no invente un respaldo.
+- Temas médicos (análisis de sangre, hormonas, medicamentos, condiciones de salud): dé el contexto general y remita a un médico.
+
+**Correcciones de seguridad (de la revisión completa de YouTube, dic 2026)**
+
+- **Magnesio:** el coach toma y recomienda 400–600 mg de magnesio glicinato. El límite superior oficial del magnesio **en suplemento** es 350 mg/día en adultos (NIH Office of Dietary Supplements); el de los alimentos no cuenta. La IA no recomienda más de 350 mg suplementarios sin indicación médica.
+- **Vitamina D:** el coach recomienda 4000–6000 UI a casi todos los hombres; el límite superior oficial es 4000 UI/día y la Endocrine Society 2024 no recomienda pasar de la dosis diaria (600 UI) en adultos sanos de 19 a 74 años. Dosis mayores, solo con análisis y un médico.
+- **Sol y protector solar:** el coach critica el bloqueador. La IA no recomienda dejar el protector: la exposición solar sin protección aumenta el riesgo de cáncer de piel; si se busca vitamina D, que sea con exposición breve y sin quemarse.
+- **Testosterona, péptidos y anabólicos:** algunos clientes de los videos los usan (por ejemplo Pablo, −40 kg). La IA no recomienda ninguno; cualquier tratamiento hormonal es decisión de un médico, y esos resultados no sirven como referencia para personas naturales.
+- **Hidratación con sal:** los protocolos del coach (0,5–1 l de agua con una pizca de sal antes de entrenar) son razonables en personas sanas, pero quien tenga presión alta o problemas renales debe consultarlo con su médico.
 
 ## 1. Principios no negociables
 
@@ -306,6 +351,35 @@ Responda toda pregunta de nutrición, entrenamiento, pérdida de grasa, ganancia
 | Hemograma | Examen de sangre que mide glóbulos rojos, blancos y plaquetas |
 | Dieta flexible | Cumplir calorías y macros dejando espacio para comidas que gustan, sin prohibir alimentos |
 
+**Términos de los reels nuevos**
+
+| Término | Definición simple |
+| --- | --- |
+| Creatina | Suplemento que aumenta la energía rápida del músculo; mejora fuerza y rendimiento |
+| Omega 3 (EPA y DHA) | Grasas saludables de pescado o aceite de pescado; EPA y DHA son sus dos formas activas |
+| UI | Unidades internacionales; medida de la vitamina D (40 UI = 1 microgramo) |
+| 25(OH)D | Examen de sangre que mide los niveles de vitamina D |
+| Adenosina | Sustancia que da sensación de cansancio; la cafeína bloquea sus receptores |
+| Aducción horizontal | Llevar el brazo hacia el centro del cuerpo, como en un press o un fly; es la función principal del pecho |
+| Fly | Aperturas de pecho con mancuernas o poleas, con los brazos casi extendidos |
+| Safety guard | Margen de seguridad; aquí, subir un poco la proteína al inicio de un déficit agresivo |
+
+**Términos de los reels del 26–30 nov 2026**
+
+| Término | Qué significa |
+| --- | --- |
+| Etapa de crecimiento | Fase para ganar músculo con calorías en mantenimiento o un superávit pequeño. |
+| Techo metabólico | Término del coach: qué tan alto puede llegar el mantenimiento calórico de una persona subiendo calorías poco a poco sin ganar grasa. No es un término científico. |
+| Hiperinsulinemia | Insulina en sangre más alta de lo normal; suele acompañar a la resistencia a la insulina. |
+| Resistencia a la insulina | Cuando las células responden menos a la insulina y el cuerpo necesita más para controlar la glucosa. Mejora al bajar grasa y moverse más. |
+| Sensibilidad a la insulina | Lo contrario: qué tan bien responden las células a la insulina. |
+| Ciclo circadiano | Reloj interno de \~24 horas que regula el sueño, la energía y varias hormonas. |
+| Intensificadores | Técnicas para hacer una serie más dura: drop sets, super sets, giant sets, rest-pause. |
+| Giant set | Tres o más ejercicios seguidos sin descanso. |
+| Daño muscular | Microlesiones del entrenamiento que dan dolor (agujetas). No es lo mismo que estímulo para crecer. |
+| TRT | Terapia de reemplazo de testosterona; tratamiento médico recetado. |
+| Check-in | Revisión periódica con el coach: peso, fotos, medidas y sensaciones. |
+
 ## 3. Qué fase toca: decisión por % de grasa
 
 La fase se decide por el % de grasa actual (hombres) y por el historial reciente. Se evalúa en este orden:
@@ -323,6 +397,18 @@ La fase se decide por el % de grasa actual (hombres) y por el historial reciente
 - Hombre de 32 años, skinny fat, empezando en el gimnasio → déficit moderado ya, no volumen. Con más grasa hay peor sensibilidad a la insulina y menos testosterona, y es más difícil ganar músculo.
 - Hombre en \~30 % que pide un déficit agresivo → no. En 2 meses quedaría en \~22 %, todavía lejos de la meta, con riesgo hormonal y de perder músculo. Le toca un déficit moderado largo: de 30 a 12 % toma bastante más de 3 meses.
 - Hombre que pasó de 83 a 66 kg y quiere músculo → según su %: si está arriba de 14 %, mantenimiento con recomposición; si está abajo, crecimiento limpio subiendo calorías poco a poco.
+
+**\[Coach\] Cuándo entrar a una etapa de crecimiento** (reels [DgYgiySxo0P](https://www.instagram.com/reel/DgYgiySxo0P/), [DgTbkdBRiVC](https://www.instagram.com/reel/DgTbkdBRiVC/), [DgQ-7c8RaJb](https://www.instagram.com/reel/DgQ-7c8RaJb/), 26–30 nov 2026)
+
+- Primero se define hasta 10–12 % de grasa (hombres). Con más de 15 % no recomienda empezar a crecer.
+- "Ni las calorías, ni los carbohidratos, ni la proteína son anabólicos por sí solos": lo que hace crecer es el estímulo del entrenamiento.
+- Superávit máximo \~200 kcal, solo si ya está definido, y se ajusta cada 2 semanas aproximadamente (2–3 veces al mes) según el peso.
+- Si está por encima de 15 % y no quiere seguir en déficit: subir primero a mantenimiento y luego agregar menos de 100 kcal en cada ajuste, según el peso semanal. Él lo llama "empujar el techo metabólico": llegar a un mantenimiento alto (3000–4000 kcal en personas grandes) para que el siguiente déficit sea con más comida (por ejemplo 2500 en vez de 1700).
+- Su experiencia personal: hacía superávits de +700 kcal (más de 4000 kcal), ganaba \~4 lb al mes y calcula que solo \~0,5 lb era músculo. Terminó con más grasa y pasó 2 años en déficit para quitarla.
+- Si al crecer se pasa (por ejemplo, termina en 16 %), volver a 10–12 % le toma unas 8 semanas, no 9 meses.
+- Estima que el crecimiento muscular necesita muy pocas calorías extra: \~60 kcal/día en principiantes, \~45 en intermedios y \~20 en avanzados.
+
+**Evidencia:** que un superávit grande no da más músculo pero sí más grasa está respaldado (Helms 2023, sección 0B). Las cifras de 60/45/20 kcal y lo del "techo metabólico" son estimaciones del coach, sin estudio directo que las confirme. La idea de que con menos grasa el cuerpo usa mejor el excedente es plausible, pero en personas entrenadas no está demostrada con ensayos; presentarla como opinión del coach.
 
 ## 4. Cálculos: calorías, macros y fibra
 
@@ -368,6 +454,8 @@ En esta sección, **\[Coach\]** marca reglas dichas por el creador y **\[Complem
 - 100 g de arroz no son 100 g de carbohidratos: contar el macro, no el peso del alimento.
 - Al llegar al % ideal, el mantenimiento sube mucho. Ejemplo típico de sus clientes: de \~2300 kcal en déficit a \~3300 en mantenimiento.
 
+**\[Coach\] Proteína en déficit agresivo** ([DgLoUZMRu7Z](https://www.instagram.com/reel/DgLoUZMRu7Z/)): en las primeras semanas de un déficit agresivo sube la proteína "un poco" por encima de 1,6 g/kg, como "safety guard", porque la síntesis de proteína muscular se ve muy afectada. Después la vuelve a bajar. No da un número exacto. Aclara que en un déficit agresivo no se espera ganar músculo: la mentalidad es "get in, get out", sacar la grasa lo más rápido posible. Para recomposición corporal conviene un déficit prolongado y moderado, que deja la puerta abierta a crecer músculo.
+
 ## 5. Nutrición
 
 **Las 4 bases de la nutrición** (publicación [Nutrición 101](https://www.instagram.com/p/Ddt60cSCJuu/)). Según el coach, la nutrición determina el \~80 % de cómo se ve y se siente una persona:
@@ -385,6 +473,8 @@ En esta sección, **\[Coach\]** marca reglas dichas por el creador y **\[Complem
 - Carbos que cuentan: papa, arroz, frijoles y legumbres, pan natural, avena, fruta y vegetales. No chips, galletas ni pan ultraprocesado.
 - Por qué a muchos "les engorda" una dieta alta en carbos: eligen carbos incorrectos, los estructuran mal o no conocen los números. Los carbos tienen que caber dentro del déficit.
 - Si viene de low carb y sube carbos, el peso sube por agua y glucógeno. Es normal, siempre que las calorías totales estén controladas.
+
+Regla práctica del coach ([Df5gu0fptci](https://www.instagram.com/reel/Df5gu0fptci/)): en su dieta de déficit y la de todos sus clientes, los carbohidratos están más altos que la proteína (en gramos). Su desayuno en déficit antes de entrenar es alto en carbos para tener energía, pump y fuerza. Bajar mucho los carbos en déficit es "el error clásico".
 
 **Proteína**
 
@@ -436,6 +526,8 @@ Combinaciones que recomienda por sabor: carne molida con banano y un poco de mie
 2. "Tengo que comer X superfood": ninguna comida es indispensable.
 3. "Tengo que eliminar el azúcar, el pan o el alcohol": se puede incluir con estrategia, y eso evita los atracones del fin de semana.
 4. "Low carb para no inflamarme": cuesta músculo, energía, libido y adherencia.
+
+**\[Coach\] Cómase todas las calorías del plan** ([DgNkyxSxmJ1](https://www.instagram.com/reel/DgNkyxSxmJ1/), 26 nov 2026): si al final del día le quedan calorías (por ejemplo 400) y no tiene hambre, cómaselas, siempre que la pérdida semanal vaya bien, se vea mejor en las fotos y progrese en el gym. Comer menos de lo programado acelera al principio, pero en 1–2 semanas aparecen hambre fuerte, atracones de fin de semana y peor rendimiento, y se gastan antes las herramientas para el resto del déficit. Su método: "comer la mayor cantidad de calorías posible mientras se mantiene una tasa de pérdida de grasa ideal". **Evidencia:** coherente con el ritmo de pérdida de 0,5–1 % por semana (sección 0B); déficits mayores aumentan la pérdida de masa magra.
 
 ## 6. Vida social: comer afuera, alcohol, diciembre
 
@@ -562,6 +654,18 @@ Ejemplo: 90×6 → 90×8 → 90×10 → 95×6. Registrar peso, reps y RIR de cad
 | Hombros | Press (prefiere behind-the-neck) para el anterior; una elevación lateral estable que permita progresar para el medio; reverse fly en cable cruzado para el posterior. Solo 1–2 por día, 2–3 veces por semana |
 | Pierna | Repartir en Lower A/B/C. Combinar compuesto y aislado con perfiles distintos (por ejemplo sentadilla + extensión de cuádriceps) para cubrir cada músculo y subdivisión |
 
+**Receta de pecho** ([DgIU1EcRkWc](https://www.instagram.com/reel/DgIU1EcRkWc/)): el pecho tiene 3 subdivisiones y todas comparten la misma función principal, llevar el brazo hacia el centro del cuerpo (aducción horizontal). La parte clavicular además eleva el brazo hacia adelante. Por eso basta 1 ejercicio de pecho por día, de 2 a 3 series, 2–3 veces por semana, con distintos perfiles de resistencia:
+
+| Día de pecho | Ejercicio |
+| --- | --- |
+| 1 | Press plano |
+| 2 | Press inclinado (enfoca la parte clavicular) |
+| 3 | Fly (aislado) |
+
+Al fallo o cerca. "Así fue exactamente como desarrollé mi pecho."
+
+**Días de descanso** ([DgIUL4ARnyq](https://www.instagram.com/reel/DgIUL4ARnyq/)): "No nos hacemos más fuertes levantando pesas, nos hacemos más fuertes recuperándonos del estímulo." La meta es la máxima tensión mecánica con la mínima fatiga, como un negocio que maximiza ingresos y minimiza gastos. Entrenar 6–7 días por semana da peores resultados, no mejores. Cuántos días de descanso hacen falta depende de qué tan demandante sea el entrenamiento, de la carga del trabajo y la vida personal y de la capacidad de recuperación de cada persona.
+
 **Cardio y deporte (atleta híbrido)**
 
 - El cardio no mata las ganancias y mejora el físico. Elegir la modalidad que disfrute y balancearla con la hipertrofia.
@@ -575,6 +679,10 @@ Ejemplo: 90×6 → 90×8 → 90×10 → 95×6. Registrar peso, reps y RIR de cad
 - Cinturón y straps: valen la pena para lifters más avanzados. El cinturón da estabilidad en sentadilla y RDL; hay que aprender bracing. No achica la cintura.
 - Pausa de 2 semanas sin gimnasio: bajar calorías según el gasto perdido. Más proteína no evita la atrofia; si puede, hacer algunas sesiones.
 - Trabajo de 8 a 5 y familia: entrenar temprano, 3–4 veces por semana, calendarizado "como una reunión". El resto del día solo comidas, pasos y dormir temprano.
+
+**\[Coach\] Menos basura, más esfuerzo** ([DgTaaj6R1fT](https://www.instagram.com/reel/DgTaaj6R1fT/), 28 nov 2026): critica los drop sets, super sets, giant sets e "intensificadores", hacer 20 series por sesión y más de 10 series por músculo a la semana solo "para sentir que se hizo algo". Propone pocas series al fallo o muy cerca, buenos ejercicios, sobrecarga progresiva con doble progresión y periodizar las etapas (déficit, crecimiento, mantenimiento) con número de semanas definido.
+
+**Evidencia:** la parte de entrenar cerca del fallo y la sobrecarga progresiva está respaldada. El tope de 10 series por músculo a la semana **no**: la ACSM 2026 usa \~10 series semanales como punto de partida y el metaanálisis de Pelland 2026 encontró que más series dan más hipertrofia, con rendimientos decrecientes. La IA puede usar 2 series por ejercicio a 0–2 RIR, pero no debe decir que pasar de 10 series semanales es inútil.
 
 ## 9. Métricas y protocolo de estancamiento
 
@@ -603,6 +711,8 @@ El físico se maneja como un negocio con KPIs en cinco áreas: entrenamiento, nu
 5. **Último recurso:** bajar calorías.
 
 **Señales de alarma:** pierde fuerza en déficit, no duerme 7 h, está sin energía o con la libido baja, o pierde más de \~1 kg por semana sostenido. Revisar el tamaño del déficit, los carbohidratos y el sueño.
+
+**\[Coach\] La báscula no es la única métrica** ([DgWHp1wRAi-](https://www.instagram.com/reel/DgWHp1wRAi-/), [DgNlw\_tRl90](https://www.instagram.com/reel/DgNlw_tRl90/)): el peso se usa para controlar que la pérdida vaya al ritmo con el que se calculó el déficit, pero el estrés, dormir mal, comer más carbohidratos o cambios mínimos hacen retener líquido. Si en 4 semanas bajó solo 2 lb pero en las fotos se ve claramente más definido, va bien. Si la báscula no se movió entre dos check-ins, no quite calorías todavía: revise fotos, medidas, cómo le queda la ropa, la cara y el abdomen. Quitar calorías "a lo loco" sale caro más adelante. Puede estar ganando músculo a la vez (más en principiantes o si empezó un tratamiento médico de testosterona). **Evidencia:** respaldado; el peso diario fluctúa por agua y glucógeno (sección 12).
 
 ## 10. Recuperación, sueño, suplementos y hormonas
 
@@ -634,7 +744,21 @@ La IA debe presentar esto como la postura del coach y recomendar validar con un 
 - **Cómo optimizarla de forma natural:** pesas 3–4 veces por semana, cardio 2–3 veces, 7–9 h de sueño de calidad, dieta nutritiva, manejo del estrés y algunos suplementos naturales.
 - **Nota para la IA:** el coach afirma que con estilo de vida se pueden tener niveles "más altos que en la pubertad". Esa frase es suya y no está verificada aquí. Interpretar los exámenes de laboratorio le corresponde a un médico.
 
+**Suplementos esenciales para hombres** ([DgITLfkR4sR](https://www.instagram.com/reel/DgITLfkR4sR/))
+
+| Suplemento | Dosis que da el coach | Para qué, según él | Nota para la IA |
+| --- | --- | --- | --- |
+| Creatina | 1 g por cada 10 kg de peso al día | Beneficios físicos y cognitivos; suplemento esencial | Uno de los suplementos con más evidencia |
+| Cafeína | 3–6 mg/kg antes de entrenar (pre-entreno o café) | Mayor potenciador de rendimiento: más fuerza y resistencia, menos esfuerzo percibido | Dosis respaldada por la ISSN (sección 12); evitarla cerca de dormir |
+| Vitamina D | 4000–8000 UI al día según cuánto sol recibe | Salud hormonal y producción de testosterona; dice que el 40 % de los hombres tiene deficiencia | Por encima de 4000 UI/día supera el límite superior oficial: medir niveles en sangre y consultar al médico |
+| Magnesio glicinato o treonato | 400–600 mg antes de dormir | Antiinflamatorio, huesos, músculos, sueño | Las otras formas no valen la pena, según él |
+| Omega 3 | 3–4 g de EPA + DHA al día, después de una comida con grasa | Esencial para todo hombre, sobre todo en terapia hormonal (TRT) | Consultar si toma anticoagulantes |
+
 **Hormonas y estilo de vida (según el coach):** dormir poco, el estrés crónico, el exceso de grasa, el low carb y los déficits agresivos largos bajan la testosterona y suben el cortisol. Se protegen con sueño, déficit moderado, carbos altos, diet breaks y un % de grasa bajo.
+
+**\[Coach\] Horario de sueño regular** ([DgTbAIvRoJ6](https://www.instagram.com/reel/DgTbAIvRoJ6/), 28 nov 2026): acostarse y levantarse a la misma hora, con un margen de 30–60 minutos, la mayor cantidad de días posible. Esto ancla el ciclo circadiano: energía de día, sueño de noche, testosterona y cortisol más altos en la mañana y melatonina en la noche. **Evidencia:** respaldado; la regularidad del sueño predice la mortalidad mejor que la duración (Windred 2024, sección 0B). Lo de las hormonas es fisiología conocida del ritmo circadiano.
+
+**\[Coach\] Insulina alta en un examen** ([DgQ\_hxKxmOS](https://www.instagram.com/reel/DgQ_hxKxmOS/), 27 nov 2026): la respuesta no es cortar los carbohidratos. Que la insulina suba al comer carbohidratos (y algo con proteína) es normal. Las dos causas principales que él señala: el porcentaje de grasa (a más grasa, más resistencia a la insulina) y moverse poco durante el día. La solución: bajar grasa y aumentar los pasos diarios, además del ejercicio. **Evidencia:** respaldado en lo central. En el Diabetes Prevention Program, perder \~7 % del peso y hacer 150 min/semana de actividad redujo la diabetes tipo 2 en 58 % (sección 0B). Cortar carbohidratos no es necesario, aunque algunas personas lo usan como herramienta. Un resultado alto se revisa con un médico.
 
 ## 11. Ejemplos de preguntas y respuestas modelo
 
@@ -672,6 +796,313 @@ Estas respuestas muestran el tono y la lógica esperados. La IA debe adaptarlas 
 
 **P: "¿Cuánta fibra necesito? Como 2500 kcal."** R: 15–20 g por cada 1000 kcal: 38–50 g al día. Vienen de legumbres, avena, papa con cáscara, frutas como berries y vegetales en cada comida.
 
+## 11B. Lo que agregan los videos de YouTube
+
+Resumen de los 40 videos del [canal de YouTube](https://www.youtube.com/@dansolfou/videos) (mayo–noviembre 2026, unas 12 horas). Solo se incluye lo que es nuevo o más detallado que en los reels. Cada punto lleva entre paréntesis qué tanto lo respalda la evidencia (secciones 0B y 12). Las transcripciones completas están en la carpeta `youtube_texto`.
+
+**Entrenamiento**
+
+- **Sobrecarga progresiva, definición estricta** ([guía de estancamiento](https://www.youtube.com/watch?v=tjGNux1whEc)): solo cuenta como progreso más repeticiones o más peso con todo lo demás igual (mismo ejercicio, rango de movimiento, orden y técnica). Agregar series o mejorar la técnica no es sobrecarga progresiva. Ejemplo: semana 1, 100 lb × 5 a 1 RIR; semana 2, 100 lb × 6 a 1 RIR. (Respaldado: es la forma estándar de medir progreso.)
+- **Rangos de repeticiones** ([lo único para crecer](https://www.youtube.com/watch?v=-3_lVgtouVo)): 6–10 para quien es más nuevo, 5–8 para avanzados, con doble progresión. Entre 12 y 20 series efectivas por sesión como máximo, porque la fatiga se acumula. (Compatible con ACSM 2026 y Currier 2023: todas las cargas sirven para hipertrofia.)
+- **Al fallo** ([por qué se ve igual](https://www.youtube.com/watch?v=EhVnlYg-S34)): los principiantes (primeros \~2 años) deberían ir al fallo porque calculan mal el RIR; no más de 10 repeticiones por serie. (Parcial: cerca del fallo mejora la hipertrofia (Robinson 2024), pero el fallo total no es obligatorio (ACSM 2026).)
+- **Volumen semanal**: propone 3–10 series por músculo a la semana y dice que con 20 series progresó menos ([9 cambios](https://www.youtube.com/watch?v=clKaF4gM7X0)). (**No respaldado como tope**: Pelland 2026 encontró más hipertrofia con más series, con rendimientos decrecientes. Su experiencia personal no reemplaza la evidencia.)
+- **Frecuencia**: pasó de entrenar cada músculo 1 vez a 2–3 veces por semana y ganó \~3 kg de músculo en un año; reconoce que la literatura no muestra claramente que 3 sea mejor que 2 ([entrenamiento que dejó de funcionar](https://www.youtube.com/watch?v=YdeUwVzo9U4)). (Respaldado: ACSM recomienda al menos 2 por semana.)
+- **Días y duración** ([mini curso](https://www.youtube.com/watch?v=3yvr8PzibSw)): 3–4 sesiones de pesas por semana, \~60 minutos, son suficientes; 5 es su máximo. (Compatible.)
+- **Descanso** ([no sabe entrenar](https://www.youtube.com/watch?v=dsd2BaKDuvw)): 30–60 s no alcanzan si se entrena cerca del fallo. (Respaldado: Singer 2024 encontró ventaja con más de 60–90 s.)
+- **Estabilidad**: prefiere ejercicios estables (máquinas, apoyos) porque en ejercicios inestables parte del esfuerzo se va a estabilizar. (Plausible; la ACSM no encuentra diferencias importantes entre máquinas y peso libre.)
+- **Calentamiento** ([error antes de cada set](https://www.youtube.com/watch?v=w9R5Iz2zw5I)), para quien lleva 1–4 años: serie 1 con 45 % de la carga de trabajo × 6–10 reps lejos del fallo, 1 min de descanso; serie 2 con 60 % × 4–5; 1 min; serie 3 con 75 % × 1–2; \~2 min y empezar las series efectivas. Nada de cardio intenso ni estiramientos largos justo antes de las pesas; si hace cardio antes, \~20 minutos suaves. (Práctica estándar; sin estudio específico de esos porcentajes.)
+- **Duración de la serie**: da igual si dura 15 o 45 segundos; importa que las fibras tipo 2 reciban tensión cerca del fallo ([5 mitos](https://www.youtube.com/watch?v=b-srW2VZPko)). Dice que el estrés metabólico no causa hipertrofia por sí solo. (Debate abierto; la tensión mecánica es el mecanismo mejor establecido.)
+
+**Nutrición**
+
+- **Comida pre entreno** ([entrenar en ayunas](https://www.youtube.com/watch?v=uLd4uvFmogI), [lo que como antes de entrenar](https://www.youtube.com/watch?v=-3kvYvJvgZ0)): 20–30 g de proteína fácil de digerir + carbohidratos simples (glucosa y fructosa: fruta, miel), poca grasa. Opciones: batido de proteína con 300–500 ml de leche; rice cakes con jamón de pavo; su receta de tostadas francesas con pan light, 3 huevos, canela, cacao, vainilla y miel (\~540 kcal) más un banano. (Parcial: comer antes ayuda a rendir en sesiones largas (King 2022); no está probado que entrenar en ayunas reduzca el músculo a largo plazo.)
+- **Alta en carbohidratos** ([high carb sin engordar](https://www.youtube.com/watch?v=tESa-QPsMls)): más gramos de carbohidratos que de proteína al día; fruta unas 3 veces al día; las pesas gastan poco glucógeno ("12–20 %", dato que él mismo no recuerda con certeza). (Compatible con la ISSN; el porcentaje de glucógeno no está verificado.)
+- **Cierre de un déficit** ([cómo comer para llegar a 12 %](https://www.youtube.com/watch?v=jCBqkynLxA4)): en su cliente de ejemplo, \~1900 kcal al final con proteína en \~40 % de las calorías (algo más que 1,6 g/kg). Mantenimiento esperado después de llegar al 12 %: 2800–3400 kcal según tamaño y actividad. Llegar de 30 % a 12 % no toma 3 meses ([solo toma hacer dieta una vez](https://www.youtube.com/watch?v=APuoBSAIryE)). (Compatible: subir la proteína en déficit está respaldado por la ISSN.)
+- **Superávit** ([si no está progresando](https://www.youtube.com/watch?v=jvwPvxo41dA)): si quiere ir a la segura, 50–80 kcal sobre mantenimiento para subir \~0,25 lb por semana (\~1 lb al mes como máximo). (Muy conservador; dentro de lo que sugiere la evidencia para avanzados.)
+- **Reverse diet** ([por qué recupera la grasa](https://www.youtube.com/watch?v=IoXzB42wlu8)): al terminar el déficit no saltar directo al mantenimiento calculado; subir poco a poco mientras se pesa a diario en ayunas, después del baño y sin ropa. (Sin evidencia sólida, ver sección 12; el pesaje diario sí es buena práctica.)
+- **Insulina** ([si no entiende la insulina](https://www.youtube.com/watch?v=erYSbCsTYNE)): cada gramo de carbohidrato se guarda con 3–4 g de agua; caminar \~20 minutos después de cada comida grande; 3–4 días de pesas, un par de sesiones de cardio y meta de pasos; mejor moverse más que bajar a 1800 kcal; el carb cycling "no tiene evidencia". (Respaldado en lo central; caminar después de comer baja la glucosa posprandial según varios ensayos.)
+
+**Suplementos** ([Q&A #1](https://www.youtube.com/watch?v=ESWxjZ8bSRU)): proteína en polvo (comodidad, no magia), creatina monohidrato 1 g por cada 10 kg (no HCL ni otras formas más caras), omega-3 y cafeína sin abusar ni tomarla tarde. (Respaldado: ISSN para creatina y cafeína; omega-3 para testosterona no está demostrado.)
+
+**Métricas y cardio** ([entrena duro pero no mejora](https://www.youtube.com/watch?v=i479TmfQ_JQ), [atleta híbrido](https://www.youtube.com/watch?v=6eXNskIIz3k), [protocolo híbrido](https://www.youtube.com/watch?v=dk78AVmSNso)):
+
+- Medir tres cosas: rendimiento en el gym (reps y peso), VO2 máx y pasos diarios con un reloj o el celular. Los pasos son actividad no relacionada con el ejercicio (NEAT) y se mantienen en cualquier fase.
+- Atleta híbrido: fuerza e hipertrofia, capacidad cardiovascular y la técnica del deporte, programadas para no chocar. Dice que la vieja idea de que el cardio "mata" las ganancias (mTOR contra AMPK) está superada si se programa bien. El cardio dedicado se planifica aparte del deporte, con metas medibles (VO2 máx, tolerancia al CO2). (Respaldado en lo general: la interferencia existe pero es pequeña si se programa bien; los detalles de tolerancia al CO2 son práctica de entrenadores, con poca evidencia.)
+
+**Casos de clientes** ([Pablo, −40 kg en 9 meses](https://www.youtube.com/watch?v=XOh5UiHTslQ); [Alejandro, −5 kg de grasa y +4 kg de músculo en 3 meses](https://www.youtube.com/watch?v=DjMIXrl-CFI)): útiles como ejemplos del método (déficit sostenible, pesas 3–4 veces por semana, comer afuera dentro del plan), no como prueba. Antes del coaching, Pablo hacía CrossFit en la mañana y corría 12 km en la tarde, y recuperaba el peso tras dejarlo: ejemplo del enfoque extremo que el coach critica.
+
+### Detalle por video (lectura completa)
+
+**Mini curso "El método sostenible"** ([video, 54 min](https://www.youtube.com/watch?v=3yvr8PzibSw))
+
+- **Filosofía:** "adaptar el fitness a su vida, no su vida al fitness". El plan nutricional se arma con las comidas que le gustan a la persona y cambia con el tiempo; si cumplirlo cuesta demasiado, no va a durar. No usa la palabra "dieta" sino "plan nutricional".
+- **Las calorías deciden si sube o baja de peso; los macronutrientes, qué parte es grasa y qué parte músculo; los micronutrientes, cómo se siente.**
+- **Calorie banking (ejemplo exacto):** objetivo de 2000 kcal/día = 14.000 a la semana. Lunes a viernes 1800 y sábado y domingo 2500 (5 × 1800 + 2 × 2500 = 14.000). También puede concentrarse en un solo día.
+- **Regla 80/20:** 80 % comida nutritiva y 20 % flexible. Diaria (un antojo pequeño cada día, por ejemplo galletas o una dona antes de entrenar) o semanal (5 días ordenados y el fin de semana con más libertad), siempre dentro de las calorías.
+- **Gasto diario y pasos:** aumentar la actividad diaria (NEAT) es la palanca más fácil del déficit: caminadora bajo el escritorio (walking pad), caminar en la oficina o entre series. Meta de 10.000 pasos, y 13.000 es su "punto ideal". No sumar las calorías que marca el reloj. El cardio de alta intensidad se mantiene aparte, por salud cardiovascular.
+- **Corrección importante:** en el video da este reparto del gasto diario: metabolismo basal 5–10 %, NEAT 60–75 % y ejercicio 20–30 %. **Es incorrecto.** En la mayoría de las personas el metabolismo basal es \~60–70 % del gasto, el efecto térmico de los alimentos \~10 %, el ejercicio \~5–10 % y el NEAT es la parte más variable (\~15–30 %, más en personas muy activas). La conclusión práctica (moverse más en el día) sigue siendo válida.
+- **Volumen "óptimo":** analogía del vaso de 400 ml: pasado cierto punto, más series solo suman daño y fatiga. La síntesis de proteína dura 24–72 h y primero repara el daño; si sobra, agrega músculo. Propone 3–4 días, sesiones de \~60 minutos, \~4–5 series por músculo por sesión y 2–5 por ejercicio. (Ver la nota sobre volumen en la sección 0B.)
+- **Recomposición:** déficit de 400–500 kcal, proteína 1,6 g/kg, carbohidratos altos (con poco glucógeno sube el esfuerzo percibido y se reclutan menos fibras) y grasas 20 % en hombres y 30 % en mujeres. Estima que el músculo nuevo necesita \~40 kcal/día en promedio (60 en principiantes, 20 en avanzados), que el cuerpo puede sacar de la grasa guardada.
+- **Su historia:** antes entrenaba 6 días, más de 2 horas, sin cardio, con dieta muy restrictiva y atracones, y testosterona de 290 ng/dl. Hoy entrena 3–4 días de \~1 hora, más boxeo, jiu-jitsu y MMA.
+- **Promedios de su coaching** (según él): −8 kg de grasa y +3 kg de músculo en 90 días, con cambio de rutina cada \~2,5 meses y registro diario de peso, sobrecarga y horas de sueño. Son datos de marketing, sin verificación independiente; +3 kg de músculo en 90 días es muy alto para alguien entrenado.
+
+**Q&A #1** ([video, 30 min](https://www.youtube.com/watch?v=ESWxjZ8bSRU))
+
+- **Suplementos para casi todos:** whey (comodidad; no hace falta si llega a la proteína con comida), creatina monohidrato 1 g por cada 10 kg, omega-3 y cafeína 3–6 mg/kg antes de entrenar. Los demás, solo según una necesidad concreta.
+- **Días de pesas:** 3–4 es lo óptimo; 2 es el mínimo; 5 sirve si está bien programado; 6–7 es excesivo. Splits válidos: anterior/posterior, upper/lower, torso/piernas o full body 2–3 veces, siempre con frecuencia 2–3 por músculo.
+- **Duración:** 45–60 minutos por sesión. Más tiempo suele significar quemarse o haber comido pocos carbohidratos antes. Más 2 sesiones de cardio intenso por semana para el déficit y la salud cardiovascular.
+- **Alcohol:** ninguna cantidad es beneficiosa (ni vino ni whisky). Si toma, mejor destilados claros (vodka, tequila, ron blanco) con refresco cero; evitar cerveza y cócteles azucarados; incluirlo en el calorie banking. 3–4 tragos el fin de semana no cambian mucho si caben en las calorías. (Respaldado: la OMS afirma que no hay nivel de consumo seguro, y el alcohol reduce la síntesis de proteína, Parr 2014.)
+- **Contar calorías:** hay que aprender primero (cuánto, qué macros, cómo se ve en comida real); después se puede mantener de forma intuitiva.
+- **Cuánto tarda en ver abdominales:** de 25 % a 12 % unos 6 meses; de 20 % a 12 % unos 3 meses; desde más arriba, 9–12 meses. La mayoría de sus clientes empiezan en 25–30 %. (Coherente con perder 0,5–1 % del peso por semana.)
+- **Trabajo desde casa:** walking pad y 10.000–15.000 pasos, cocinar en casa, entrenar en la mañana o a mediodía, luz solar en la mañana, apagar pantallas temprano.
+- **Principiantes:** cuidar calorías y macros desde el inicio y entrenar con intensidad desde el primer día.
+
+**Cómo comer para llegar a 12 %** ([video, 28 min](https://www.youtube.com/watch?v=jCBqkynLxA4)), con el plan real de un cliente:
+
+- **Macros al cierre del déficit:** \~1900 kcal tras 3 meses de déficit; proteína subida al 40 % de las calorías (normalmente \~30 %, equivalente a 1,6 g/kg), grasas al 20 % (mínimo en déficit) y el resto carbohidratos, lo más altos posible. Después subir a mantenimiento (\~2800 kcal en ese cliente; 2800–3400 según tamaño y actividad).
+- **"El déficit no es el momento de optimizar la testosterona":** con el cortisol más alto y grasas al mínimo, bajará un poco y se recupera en mantenimiento. A clientes mayores de 35 les pide un panel hormonal (testosterona total, biodisponible y libre, estradiol, LH, FSH, SHBG). Su meta personal: 700–1000 ng/dl de forma natural. (Lo del panel es razonable con un médico; 700–1000 ng/dl es su preferencia, no un rango clínico.)
+- **Reglas de cocina:** aceite en spray (una cucharada de aceite tres veces al día son \~200–360 kcal), salsas bajas en calorías, pesar todo cocido.
+- **Comida libre:** una comida libre el fin de semana que reemplaza una comida (no un día completo). Se la quitó al cliente cuando se estancó entre 15 % y 13 % y se la devolvió al llegar al 12 %.
+- **Día tipo** (entrenando a mediodía, comidas concentradas cuando la persona tiene más hambre):
+  1. Al despertar: 30–40 minutos de caminata en ayunas en el walking pad.
+  2. Desayuno (\~9 a. m.): 2 huevos, gallo pinto, 2 lonjas de jamón de pavo o serrano, queso sin grasa y café; o sus tostadas francesas de proteína. "No hacen falta más de 2–3 huevos al día".
+  3. 30 minutos antes de entrenar: fruta (\~100 kcal), 0,5–1 l de agua con una pizca de sal y el último café del día.
+  4. Almuerzo después de entrenar: 110 g de proteína magra cocida (pollo, pavo, lomo de res, pescado; también cerdo magro o mariscos en ese cliente) + 200 g de arroz, 300 g de papa o camote, o 75 g de pasta + vegetales congelados y ensalada.
+  5. Merienda: whey con leche alta en proteína, canela y cacao, o yogur griego.
+  6. Cena: igual que el almuerzo, variando la proteína. 4 comidas con proteína al día; vegetales y ensalada en las comidas grandes porque "la mitad de la batalla del déficit es mantenerse lleno".
+- **Cafeína:** nada después de mediodía. Su cliente tomaba café a las 5 p. m. y dormía 6 h; al cortarlo y mover el entrenamiento de la noche al mediodía pasó a dormir 8,5 h. Entrenar de noche activa el sistema simpático; usa magnesio para relajarse. (Respaldado: la cafeína tiene una vida media de \~5 h y afecta el sueño aun tomada 6 h antes de dormir.)
+- **Sueño en déficit:** dormir menos de 6 h desordena la grelina y la leptina y hace perder más músculo con el mismo peso perdido. Las cifras que da de memoria ("40 % músculo contra 10 %") no coinciden exactamente con el estudio; usar las de Nedeltcheva 2010 (sección 12).
+- **Fruta y almidón juntos:** dice que la fructosa y la glucosa se absorben por vías distintas (las llama GLUT3 y GLUT4; en realidad la fructosa usa GLUT5 y la glucosa SGLT1 en el intestino). La idea de combinarlas para absorber más rápido es real, aunque está probada sobre todo en deportes de resistencia.
+
+**Nunca se estanque de nuevo: sobrecarga progresiva y doble progresión** ([video, 27 min](https://www.youtube.com/watch?v=tjGNux1whEc))
+
+- **La sobrecarga progresiva es el resultado de crecer, no la causa:** "un regalo que deja la sesión pasada". Si se entrena con buena intensidad, aparece sola; se usa como termómetro de cuánto músculo se gana y de si la recuperación alcanza.
+- **Solo cuenta con condiciones iguales:** mismo ejercicio, máquina, orden, rango de movimiento y **mismo RIR**. Ejemplo: 100 lb × 5 a 1 RIR → 100 × 6 a 0 RIR **no** es progreso (esa repetición ya estaba disponible); 100 × 5 a 1 RIR → 100 × 6 a 1 RIR **sí**. La técnica se fija al inicio del mesociclo; cambiarla a mitad de camino es receta para lesionarse (así se desgarró un isquiotibial).
+- **Subir peso y perder repeticiones:** cada repetición perdida equivale a \~2,5 % de la carga. 100 × 5 → 105 × 4 sí es progreso; 100 × 5 → 105 × 3 no. (Regla práctica coherente con las tablas de repeticiones según el % de 1RM.)
+- **Registrar cada serie** (peso, repeticiones, notas) en una app o en notas del celular. Dice que es lo que más le cambió el físico; empezó a registrar en 2022 y desde entonces no se estancó.
+- **Programación que impide progresar:** ejercicios redundantes el mismo día (press y aperturas de pecho, prensa y sentadilla, 2–3 ejercicios de bíceps o tríceps), drop sets, super sets, giant sets, series de más de 15 repeticiones y descansos de 30 segundos.
+- **Ritmo esperado:** las primeras 2–3 semanas con un ejercicio nuevo se progresa rápido por adaptación neuromuscular; luego se frena, y eso ya es músculo. Principiante (0–12 meses): progreso en casi todo, cada semana. Intermedio (\~2–4 años): en la mayoría, +1–2 repeticiones por semana. Avanzado (5+ años): en pocos ejercicios; varias sesiones para sumar una repetición. Cuenta más "cuánto tiempo lleva haciendo las cosas bien" que los años.
+- **Estancamiento:** 3–4 rotaciones sin progreso, o perdiendo repeticiones → cambiar el ejercicio por otro con una acción muscular parecida. En déficit, si la sobrecarga se frena o retrocede, el déficit o los macros están mal.
+- **Doble progresión paso a paso:** (1) fijar el rango, por ejemplo 2 series de 6–10; (2) elegir un peso con el que haga 6 con técnica perfecta dejando \~2 en reserva (las primeras \~2 semanas del mesociclo son a 2 RIR para fijar técnica y pesos); (3) sumar repeticiones sesión a sesión hasta 2 × 10; (4) solo entonces subir el incremento mínimo y volver a 6. Ejemplo con press con mancuernas de 90 lb: 6/6 → 7/6 → 8/7 → … → 10/9 → 10/10 → subir a 95 lb × 6.
+- **Incrementos mínimos siempre:** barra, 2,5 lb por lado; mancuernas, el siguiente par (\~5 lb); máquinas, la placa más pequeña. Saltar 10–20 lb de golpe estanca o lesiona.
+
+**Cómo ser atleta híbrido** ([video, 31 min](https://www.youtube.com/watch?v=6eXNskIIz3k)), con el plan de un futbolista semiprofesional:
+
+- **Semana tipo:** full body A (lunes), B (miércoles) y C (viernes), frecuencia 3, cada día con otro énfasis (por ejemplo A tren superior, B cuádriceps, glúteos e isquios). Más 2 días de cardio dedicado, aparte de los entrenamientos técnicos y los partidos.
+- **Cardio con objetivo:** día A, base aeróbica y umbral (subir el VO2 máx); día B, capacidad de repetir sprints y potencia. El cardio imita las exigencias del deporte: el fútbol son 90 minutos con picos máximos, y en artes marciales trabaja rounds de \~3 min con 30 s de pausa (o 5 min con 3 min, según la disciplina). Salir a correr sin estructura no basta.
+- **Interferencia cardio-pesas (mTOR contra AMPK):** dice que es un mito si se programa bien. (Respaldado en lo esencial: un metaanálisis de Schumann et al. 2022 en *Sports Medicine* encontró que combinar cardio y pesas no reduce la hipertrofia ni la fuerza máxima, aunque puede afectar la potencia explosiva.)
+- **Nutrición del atleta:** carbohidratos lo más altos posible y grasas más bajas; el timing de los carbohidratos sí importa en atletas. Las pesas gastan poco glucógeno; el cardio, mucho, así que hay que reponer entre sesiones.
+  - Día normal: desayuno de avena o crema de arroz con yogur griego, fruta, miel y canela; snack (sándwich); almuerzo grande a las 12:30 (proteína, muchos carbohidratos, vegetales); pre entreno \~2 h después (2 rebanadas de pan con fruta y miel); 60 min antes, 0,5–1 l de agua con una pizca de sal; durante, bebida deportiva sin calorías en déficit (con calorías fuera del déficit); cena para reponer glucógeno.
+  - Día de partido: desayuno muy alto en carbohidratos con algo de proteína; 45 min antes, comida simple, al menos 1 l de agua con 2 pizcas de sal y cafeína 3–6 mg/kg; durante, bebida deportiva más 1 l de agua repartido en los 90 min; después, 1 l de agua en la primera hora.
+- **Recuperación:** dormir 6–6,5 h es "inaceptable" para un atleta. Usa dos alarmas: una 1 hora antes de dormir (apagar pantallas y bajar luces) y otra a la hora de acostarse. Registra el peso diario y compara el promedio semanal con el % de pérdida calculado; si va muy rápido, suma calorías, y si va lento, quita o aumenta el gasto.
+- **Panel hormonal** a clientes mayores de 30 (en otro video dice 35): testosterona total y libre, LH, FSH, SHBG. Dice que tiene clientes en TRT o con anabólicos, pero que no lo recomienda; su enfoque es natural. (Cualquier análisis o tratamiento hormonal se maneja con un médico.)
+
+**Protocolo atleta híbrido: fuerte y en forma** ([video, 20 min](https://www.youtube.com/watch?v=dk78AVmSNso))
+
+- **Tres pilares que se entrenan por separado:** (1) capacidad cardiovascular: VO2 máx medido con reloj (Whoop, Apple Watch, Garmin), tolerancia al CO2, los tres sistemas de energía (aláctico, láctico y aeróbico) y respirar por la nariz para controlar el pulso; (2) hipertrofia y fuerza con pesas; (3) el deporte: técnica, fogueos (sparring, partidos, fondos largos), ejercicios de reacción y ejercicios cognitivos. Error común: mezclar los tres en la misma sesión.
+- **Semana:** pesas unas 3 veces (full body), cardio dedicado 2–3 veces repartido en los tres sistemas, más el deporte.
+- **Pesas para atletas:** el músculo no distingue máquina de peso libre; las pesas con rango completo y buen peso fortalecen los tendones y bajan el riesgo de lesión. Ser más grande no hace más lento; un atleta con más de 15 % de grasa sí. (Respaldado: el entrenamiento de fuerza reduce lesiones deportivas según metaanálisis; las adaptaciones del tendón a la carga están documentadas.)
+- **La fatiga es el enemigo:** critica los bloques de 8 semanas de volumen alto seguidos de 2 semanas de descarga; prefiere ajustar la carga semana a semana para que la fatiga nunca se acumule. (Opinión: las descargas siguen siendo una práctica común y la evidencia es limitada en ambos sentidos.)
+- **Temporada baja contra preparación:** en temporada baja, mantenimiento o superávit ligero, construyendo base en los tres pilares, sin pasar de \~15 % de grasa. En preparación, mantenimiento o déficit, con trabajo específico de la competencia y llegando a 10–12 %. Antes de competir, una fase de puesta a punto (taper): bajar al mínimo eficaz para llegar sin fatiga.
+- **Día de competencia:** carga de carbohidratos los días previos (varios cientos de gramos al día, mezcla de simples y complejos, con proteína, grasa y fibra al mínimo); durante la prueba, carbohidratos simples (geles o bebida) cada 30–60 minutos y cafeína; sodio y potasio los días previos y el día mismo para evitar calambres y mantener la hidratación. (Respaldado: la posición conjunta ACSM/Academy of Nutrition and Dietetics/Dietitians of Canada 2016 recomienda 10–12 g/kg/día de carbohidratos las 36–48 h previas a pruebas de más de 90 min y 30–60 g/h durante el esfuerzo.)
+
+**Si tuviera que empezar de 0** ([video, 22 min](https://www.youtube.com/watch?v=EtuyNKwVa1Q))
+
+- **Nutrición:** contar calorías y macros desde el inicio ("comer sano" no basta). Si no ve sus abdominales, primero va un déficit (en su caso hubieran sido \~9 meses hasta el 12 %) y después una etapa de crecimiento limpia, ajustando cada 2 semanas; al terminar el crecimiento todavía deberían verse los abdominales (como máximo 15–16 %), y luego un mini déficit de ≤3 meses para volver a 10–12 %. Él hizo lo contrario: 3 años de superávit de +500–700 kcal y después más de un año de déficit.
+- **Proteína:** 1,6–2 g/kg (antes comía 250 g al día sin necesidad). Carbohidratos altos con mezcla de simples y complejos; grasas suficientes para las hormonas; cuidar los micronutrientes. Nada de copiar dietas de fisicoculturistas, keto ni carnívora.
+- **Suplementos:** primero análisis médicos, después solo lo necesario. Muchas marcas venden formas menos eficaces o dosis bajas (por ejemplo magnesio que no sea glicinato o treonato, o preentrenos con dosis mínimas). Ashwagandha: solo extractos estandarizados como KSM-66, para que los mg sean del compuesto activo. (La calidad variable de los suplementos está documentada; la eficacia de la ashwagandha sigue sin evidencia sólida, ver sección 12.)
+- **Entrenamiento:** 3–4 días (5 como máximo), split según el tiempo disponible, sin ejercicios redundantes; RIR 0–1; rangos de 5–8 o 6–10; el rango no sirve para "trabajar fibras distintas". Dice que solo cuentan las \~5 últimas repeticiones antes del fallo ("repeticiones estimulantes"). Días de descanso obligatorios; registrar cada entrenamiento; cardio intenso nunca antes de las pesas (mejor en días separados).
+- **Pasos:** 10.000 al día repartidos en la mañana, la tarde y la noche; los mantiene también en crecimiento. "Es lo más parecido a un truco en un déficit".
+- **Recuperación:** 7–9 h de sueño con la misma prioridad que la dieta y el gym. Manejar el estrés (estoicismo, meditación u oración, familia, ejercicio); el cortisol crónicamente alto baja la testosterona.
+- **Chequeo médico anual:** insulina, perfil de lípidos y panel completo de testosterona (total, libre, biodisponible, SHBG, LH, FSH, estradiol) desde joven, porque ha visto hipogonadismo a los 21 años. Si hace falta, tratamiento médico (TRT/HRT) con un especialista.
+- (Nota: la idea de las "repeticiones estimulantes" es una hipótesis popular sin demostración directa. Que el rango de repeticiones no cambie qué fibras crecen sí está respaldado: con series cerca del fallo, cargas altas y bajas dan hipertrofia parecida.)
+
+**Entrenar en ayunas** ([video, 17 min](https://www.youtube.com/watch?v=uLd4uvFmogI)), protocolo completo para quien entrena temprano:
+
+1. Al despertar: 0,5–1 l de agua con electrolitos (sodio y potasio) o una pizca de sal.
+2. Cafeína 45–60 min antes de entrenar (es el tiempo hasta su pico en sangre); tomarla al llegar al gym es tarde.
+3. Lo antes posible: comida pre entreno con carbohidratos simples (glucosa más fructosa: fruta o miel) y proteína rápida (whey); unos 30 min de digestión.
+4. Durante: bebida deportiva con azúcar (usa Gatorade en polvo) y 0,5–1 l de agua. Los aminoácidos esenciales no hacen falta si ya tomó proteína antes.
+5. Después: si comió proteína antes, puede esperar 1–2 h para la siguiente comida sin problema.
+
+- **Su razonamiento:** más carbohidratos → más energía → mejor rendimiento → más tensión mecánica → más hipertrofia. El cerebro detecta la glucosa baja y sube el esfuerzo percibido. El glucógeno muscular viene sobre todo de lo que comió el día anterior; antes de entrenar, lo que importa es la glucosa en sangre.
+- **Correcciones:** dice que deshidratarse un 2 % reduce la fuerza "como un 20 %"; los estudios muestran pérdidas de fuerza mucho menores (pocos puntos porcentuales) y un efecto mayor en el rendimiento aeróbico. Dice que glucosa más fructosa duplican la absorción (de 1 a 2 g/min); los estudios en resistencia muestran hasta \~1,5–1,75 g/min. El enjuague bucal con carbohidratos está probado en ejercicio aeróbico, no en pesas.
+- En este video (agosto 2026) cuenta que iba "camino a 8 % de grasa".
+
+**Quiere ganar músculo pero no sabe entrenar: 6 principios** ([video, 16 min](https://www.youtube.com/watch?v=dsd2BaKDuvw))
+
+1. **Ejercicios estables:** en uno inestable, parte del reclutamiento se va a estabilizar (ejemplo: press de hombro en máquina sentado mejor que de pie; evitar desplantes caminando). No es "solo máquinas": barra y mancuernas sirven en versiones estables.
+2. **Descansar lo suficiente:** 2–3 min en aislamiento y 3–5 min en compuestos (él descansa \~5 min en hack squat). Se vuelve a empezar cuando se recuperó el sistema nervioso, pasó la falta de aire y se fue el ardor. Descansar de más no es problema; de menos sí.
+3. **Al fallo o muy cerca**, sobre todo con menos de 5 años entrenando o sin coach: quien nunca va al fallo no sabe calcular el RIR ("dicen 1 y se ve como 4"). Usa el modelo de "repeticiones efectivas" (las \~5 últimas antes del fallo).
+4. **Volumen moderado o bajo con alta intensidad:** dice que cada serie siguiente rinde menos estímulo; como referencia, 4–6 series por músculo por sesión, 5–10 por semana y 10–20 por sesión en total. El volumen correcto es el que da más sobrecarga progresiva: si al subir series la progresión se frena, se recortan.
+5. **Ejercicios según la función del músculo:** el bíceps solo flexiona el codo, así que un ejercicio por día basta; dorsales y hombros tienen varias funciones. Combinar perfiles de resistencia (unos más duros en posición corta y otros en posición estirada). El mejor ejercicio es el que carga al músculo donde tiene mejor palanca, por ejemplo la pendulum squat para cuádriceps en posición estirada.
+6. **Técnica y control:** concéntrico tan fuerte como se pueda (se frena solo cerca del fallo) y excéntrico de 2–4 segundos; más de 4 solo suma fatiga.
+
+(Evidencia: el descanso de 2–5 min está respaldado (Singer 2024). Entrenar en posiciones estiradas tiene apoyo creciente. La duración de la repetición entre \~0,5 y 8 s da hipertrofia parecida (Schoenfeld 2015), así que 2–4 s de excéntrico es razonable, no obligatorio. La idea de que "una segunda serie necesita 6 series más para igualar el estímulo de la primera" no tiene respaldo. Sobre volumen semanal, ver 0B.)
+
+**Si no está progresando, revise esto: 5 errores que lo estancaron** ([video, 18 min](https://www.youtube.com/watch?v=jvwPvxo41dA))
+
+1. **Hacer bulk:** si está skinny fat, la respuesta "el 100 % de las veces es un déficit". Si quiere crecer "a la segura": +50–80 kcal sobre mantenimiento, \~0,25 lb por semana y como máximo 1 lb al mes (menos en avanzados). Cuenta que llegó a +700–800 kcal (casi 4000 al día), estuvo 4 años sin ver sus abdominales y luego casi un año en déficit.
+2. **No tener meta de pasos:** hoy camina 16.000–18.000 pasos al día (13.000 en el peor caso) y su mantenimiento subió de \~2500–2600 a 3000–3200 kcal. Caminar no cansa: da más energía y mejora la sensibilidad a la insulina. Ideas: walking pad, pasear al perro, caminar entre series, llegar antes o irse después del gym.
+3. **Entrenar 6 días y con músculos todavía adoloridos:** dice que entrenar un músculo que no se recuperó "corta" el estímulo anterior. Aquí afirma que 4–6 series semanales por músculo al fallo superan a 10–20 lejos del fallo. (Ojo: en otro video habla de 4–6 por **sesión**; sus cifras de volumen no son consistentes.)
+4. **Descuidar el sueño:** 7–9 h como no negociable. Quitar lo que lo altera: THC, alcohol, nicotina y cafeína en las 6–8 h previas a dormir. Aclara que el músculo no crece "solo dormido": la síntesis de proteína funciona siempre, pero el sueño la regula.
+5. **Testosterona:** lo más importante es dormir 7–9 h (\~8), pesas, cardio y manejar el estrés (el cortisol crónicamente alto la baja). Grasas 20–30 % de buena calidad (huevo, carne roja, salmón); omega-3 con 3 g de EPA+DHA; ashwagandha KSM-66 para el cortisol.
+
+(Evidencia: dormir poco baja la testosterona (Leproult 2011, sección 12). Que entrenar un músculo adolorido "anula" la sesión anterior no está demostrado; el dolor muscular tardío no indica crecimiento ni impide entrenar. La ashwagandha tiene ensayos pequeños que muestran algo menos de cortisol y estrés percibido; la evidencia es limitada.)
+
+**Entrena duro pero no mejora: cómo garantizar progreso** ([video, 16 min](https://www.youtube.com/watch?v=i479TmfQ_JQ)). Trata el físico como un negocio con sus KPI, en 5 áreas:
+
+1. **Entrenamiento:** peso, repeticiones y RIR de cada serie (al menos +1 repetición por semana con doble progresión); frecuencia cardíaca en reposo y VO2 máx en atletas; pasos diarios con reloj o celular (mínimo 10.000; más de 20.000 ya es mucho).
+2. **Nutrición:** calorías y macros exactos ("de 35 a 30 % basta comer sano; de 20 a 12 % no"); micronutrientes con alimentos ricos en vitaminas, minerales, fermentados y fibra. Suplementos con verificación: si la vitamina D salió baja, tomarla y repetir el análisis; si agrega magnesio glicinato por el sueño, comprobar si mejora el sueño profundo. Si no funciona, se quita.
+3. **Sueño:** horas dormido, no horas en cama (Whoop, Apple Watch, Oura, Fitbit, Polar); 7–9 h no negociables; sueño reparador (profundo más REM) de al menos 3 h, idealmente 3–5.
+4. **Análisis de sangre** al menos una vez al año, a cualquier edad: panel hormonal (testosterona, estrógeno, SHBG, LH, FSH) y general (lípidos, colesterol). Él lo hace desde hace \~2 años; dice tener 26.
+5. **Composición corporal:** peso diario en ayunas y promedios semanales. El déficit se define con una tasa de pérdida objetivo y se ajusta cada semana, cada dos o cada mes (no "comer 500 menos" a ciegas). Medidas con cinta opcionales (útiles para asimetrías o sobrepeso). Fotos obligatorias: él se las toma cada semana, en ayunas, con la misma luz y lugar, de frente, lado y espalda; mínimo una vez al mes.
+
+(Evidencia: pesarse a diario se asocia a mejor control del peso en ensayos. Los relojes estiman bien las horas de sueño pero son imprecisos para separar las fases, así que la cifra de "3 h de sueño reparador" es orientativa. Un InBody mensual no reemplaza el peso diario y las fotos, como dice él.)
+
+**Por qué su entrenamiento dejó de funcionar: 4 cambios que le dieron \~3 kg de músculo en un año** ([video, 13 min](https://www.youtube.com/watch?v=YdeUwVzo9U4))
+
+1. **De frecuencia 1 a frecuencia 2–3:** la síntesis de proteína dura 24–72 h ("un reloj de arena"); si el músculo se entrena una vez por semana pasa varios días sin estímulo. No está claro que 3 supere a 2; cualquiera de las dos es mejor que 1.
+2. **Entrenar de verdad cerca del fallo:** entre 1 RIR y el fallo casi no hay diferencia en ganancia; los avanzados pueden usar 1 RIR, pero los demás deben aprender primero qué es el fallo, porque suelen dejar 2–3 cuando creen que dejan 1.
+3. **Quitar todos los intensificadores** (drop sets, super sets, myo-reps, giant sets): según él no suman estímulo, solo daño y fatiga, y obligan a esperar más para volver a entrenar el músculo. Ninguno de sus clientes los tiene programados.
+4. **Doble progresión** (ver arriba).
+
+(Evidencia: frecuencia 2 o más respaldada (ACSM 2026). Sobre intensificadores, los metaanálisis encuentran que drop sets y super sets dan hipertrofia **parecida** a las series normales en menos tiempo; no hay prueba de que "resten". Son opcionales, no prohibidos. Su frase de que "mantener músculo es fisiológicamente imposible" es una simplificación: el músculo sí se mantiene estable cuando síntesis y degradación se equilibran.)
+
+**Calentamiento: el error antes de cada serie** ([video, 10 min](https://www.youtube.com/watch?v=w9R5Iz2zw5I))
+
+- **Sí:** cardio suave (zona 1–2) unos 20 minutos, nunca más de una hora, y **series de aproximación antes de cada ejercicio** (aunque el músculo ya se haya trabajado). Sirven para subir la temperatura, elegir la carga del día, "cargar" el patrón del movimiento y potenciar el músculo (potenciación posactivación).
+- **No:** cardio intenso antes de las pesas (gasta glucógeno y suma fatiga; mejor después o en otro día); foam roller o pistola de masaje ("no hacen nada"); estiramientos largos antes de entrenar (mejor después o en otro día); estirar entre series (FST-7).
+- **Protocolo para quien lleva 1–4 años:** 45 % × 6–10 reps → 1 min → 60 % × 4–5 → 1 min → 75 % × 1–2 → \~2 min → series efectivas.
+- **Protocolo avanzado (4+ años):** 50 % × 3–4 → 30 s → 80 % × 2–3 → 1 min → series efectivas (unos 2 minutos en total).
+- Misma técnica, tempo y rango que la serie efectiva; sin saltos de carga demasiado grandes.
+- **Cómo saber si calentó bien:** con 2 series al fallo, la segunda debería salir igual o con 1 repetición menos. Si sale con **más** repeticiones o más fácil, la primera funcionó como calentamiento: hizo falta calentar más.
+- (Evidencia: los estiramientos estáticos largos, de más de \~60 s por músculo, reducen un poco la fuerza; los cortos casi no (Behm 2016). Del foam roller, los metaanálisis muestran efectos pequeños y de corta duración en movilidad y dolor, así que "no hace nada" exagera, aunque tampoco es necesario. Las series de aproximación son práctica estándar.)
+
+**Por qué lleva años entrenando y se ve igual: la intensidad** ([video, 13 min](https://www.youtube.com/watch?v=EhVnlYg-S34))
+
+- **Qué es el fallo:** el punto en que no sale otra repetición con la misma técnica y el mismo rango. No es cuando arde, duele o incomoda. Sin repeticiones parciales al final ni impulso ("momentum").
+- **RIR:** entre 0 y 2 RIR la hipertrofia es parecida. Principiantes (primeros \~2 años): al fallo para aprender a reconocerlo. Avanzados: casi todo a 1 RIR, porque la última repetición es la que más fatiga genera. Más de 2 RIR no le gusta. Máximo \~10 repeticiones por serie.
+- **Mesociclo:** 1–2 semanas de aclimatación a 2–3 RIR con ejercicios nuevos (el músculo genera más daño hasta que se adapta, el llamado efecto de la serie repetida); después, fases de intensificación a 0–1 RIR.
+- **Concentración:** nada de celular ni conversación durante la serie; si puede pensar en otra cosa, no está entrenando lo suficientemente duro. Antes de cada serie pesada debería dar "hasta un poco de miedo".
+- Cita el modelo de "repeticiones efectivas" del divulgador Chris Beardsley. (Las cifras de RIR están respaldadas (Robinson 2024; Refalo 2023). Las "repeticiones efectivas" son un modelo teórico, no un hallazgo medido.)
+
+**9 cambios que van a duplicar su progreso** ([video, 13 min](https://www.youtube.com/watch?v=clKaF4gM7X0)) y **Lo único que necesita para crecer músculo** ([video, 11 min](https://www.youtube.com/watch?v=-3_lVgtouVo)). Repiten lo anterior y agregan:
+
+- **Volumen:** 3–10 series por músculo a la semana, todas cerca del fallo, cubriendo cada función y subdivisión del músculo (por ejemplo, dorsales en plano sagital y frontal). Entre 12 y 20 series efectivas por sesión como máximo. (No respaldado como tope; ver 0B.)
+- **Rango de repeticiones:** 6–10 para principiantes; 4–8 o 5–8 para avanzados. Dice que "nunca necesitará más de 5 repeticiones" efectivas y que una serie de 30 al fallo causa más fatiga para el mismo estímulo. (Respaldado en parte: con series cerca del fallo, cargas altas y bajas dan hipertrofia parecida (Schoenfeld 2017); que las series largas fatiguen más es plausible.)
+- **Selección sin redundancia con full body A/B/C:** por ejemplo, press plano el día A, inclinado el B y aperturas el C; mismo músculo con frecuencia 3, pero con otra función o perfil de resistencia cada día.
+- **Nada de intensificadores, incluidos los cluster sets, ni repeticiones parciales al final de la serie.** "El daño muscular no es un mecanismo de hipertrofia; solo la tensión mecánica." (Las parciales en posición estirada tienen algo de evidencia favorable; las parciales al final de la serie no están bien estudiadas. Que el daño no cause hipertrofia está respaldado.)
+- **Sesión:** 1 hora efectiva; 1,5 h como tope incluso en avanzados.
+- **No existe "tonificar":** el músculo crece o se encoge; no hay repeticiones altas para tonificar ni bajas para crecer. Cualquier físico ("Henry Cavill" o "Tyler Durden") sigue el mismo mecanismo; cambian los años, las fases y, en algunos físicos, el uso de anabólicos.
+- **Proteína:** "pare de comer tanta". 1,6 g/kg basta incluso en déficit agresivo, con \~20 % de grasa (30 % en mujeres) y el resto en carbohidratos. Dice que las dietas muy altas en proteína o grasa hacen ver "hinchado" y las altas en carbohidratos "más lleno y seco". (La cifra de 1,6 g/kg está respaldada como punto de partida; en déficit con poca grasa corporal la ISSN y Helms 2014 sugieren algo más, hasta 2,3–3,1 g/kg de masa magra. Lo de verse hinchado por la proteína no tiene respaldo.)
+- **Plan de fases que aplica a sus clientes:** déficit moderado de recomposición hasta \~12 % → reverse diet para encontrar el nuevo mantenimiento → crecimiento con superávit mínimo ajustado cada \~15 días → tras 6–9 meses, si se ganaron \~4 lb de grasa, un déficit agresivo de \~8 semanas. Cada fase con un número de semanas definido de antemano.
+
+**Coma más en déficit y pierda más grasa** ([video, 10 min](https://www.youtube.com/watch?v=j_hA-RmSJBk))
+
+- **El caso:** cliente en \~18 % de grasa, con pesas 5 días, running 3 días y 10.000 pasos, a 1800 kcal, estancado por meses y con atracones los sábados. Le subió a 2300 kcal.
+- **Por qué "comer más" ayuda:** más carbohidratos y energía → mejores entrenamientos (pesas y running) → vuelve la recomposición; el NEAT, que baja solo en déficits extremos, se recupera; mejoran el hambre y la saciedad (grelina y leptina) y desaparecen los atracones del fin de semana.
+- **Margen para ajustar:** si empieza en 1800, "¿de dónde ajusta después, 1500?". Prefiere empezar el déficit con calorías algo más altas e ir bajando. Empezar muy bajo y subir (reverse) solo lo usa con quien ya estuvo antes en ese porcentaje de grasa.
+- **De 30 % a 20 % y de 20 % a 12 % son estrategias distintas:** en la segunda hay que contar todo con precisión.
+- **Refeeds y comida libre:** él mismo, en déficit "camino a 8 %", usa refeeds cada fin de semana para el glucógeno, la energía y la vida social; con sus clientes, una comida afuera estructurada el fin de semana, dentro del plan.
+- (Evidencia: el déficit sigue mandando; comer más no hace perder más grasa por sí solo. Lo respaldado es que un déficit extremo baja el NEAT y el gasto (adaptación metabólica), empeora el rendimiento y favorece los atracones, así que un déficit moderado y sostenible suele rendir más en la práctica. El estudio que cita (ensayo de Coastal Carolina) encontró la misma pérdida de grasa con o sin descansos; ver tabla de fuentes de YouTube.)
+
+**Por qué dormir 8 horas no es suficiente: la calidad del sueño** ([video, 13 min](https://www.youtube.com/watch?v=rlr5tJLy0Ng))
+
+- **Última comida grande** 1–3 h antes de dormir (él sugiere \~2 h), balanceada y ligera: sin mucha grasa ni demasiada proteína; carbohidratos sí.
+- **Sin pantallas la última hora;** bajar las luces LED; lentes que bloquean la luz azul si todavía usa pantallas. Alarma 1 hora antes para empezar a relajarse (leer, jugar con el perro, hablar con la pareja, meditar o rezar).
+- **Cafeína:** vida media de 5–6 h. Ejemplo: 200 mg a las 5 p. m. dejan \~100 mg a las 10 p. m. Cortarla al menos 8 h antes de dormir; usarla en las primeras horas del día.
+- **Cuarto oscuro, fresco y silencioso:** cortinas blackout o antifaz; aire acondicionado o abanico como ruido blanco. Ducha o baño caliente antes de dormir.
+- **Horario regular** con 30–60 min de margen (ver reel del 28 nov).
+- **Suplementos:** melatonina 0,5–3 mg unas 2 h antes de dormir (él toma 2 mg); magnesio glicinato o treonato 400–600 mg (él toma 600 mg).
+- (Evidencia: la cafeína 6 h antes de dormir todavía reduce el sueño, así que el corte de 8 h es razonable. El baño caliente está respaldado (Haghayegh 2019). La melatonina en dosis bajas ayuda a dormirse más rápido. Los lentes de luz azul **no** muestran beneficio claro en las revisiones. **Importante:** el límite superior oficial del magnesio **en suplemento** es 350 mg/día en adultos (NIH Office of Dietary Supplements); 400–600 mg lo supera. La IA no debe recomendar más de 350 mg de magnesio suplementario sin un médico. Lo de los carbohidratos nocturnos por la serotonina está cuestionado; ver tabla de fuentes.)
+
+**Cómo comer high carb sin engordar** ([video, 12 min](https://www.youtube.com/watch?v=tESa-QPsMls))
+
+- **Carbohidratos altos todos los días,** sin carb cycling, incluso en déficit (donde dice que importan aún más). Más gramos de carbohidratos que de proteína al día.
+- **Cuáles:** papa y camote (los más saciantes, con potasio), arroz, frijoles y legumbres, pan natural, fruta (al menos 3 veces al día, y antes de entrenar) y vegetales. Las papas tostadas, galletas, pizza, hamburguesas y burritos no cuentan como "carbohidratos": son ultraprocesados altos en grasa saturada.
+- **Por qué la gente engorda al subir carbohidratos:** los agrega encima de lo que ya come sin contar calorías. Hay que contar gramos de carbohidrato, no gramos de arroz (100 g de arroz no son 100 g de carbohidratos).
+- **Efecto visual:** con el glucógeno lleno el músculo se ve más lleno y denso; el agua que acompaña al glucógeno queda dentro de la célula.
+- (Evidencia: que la papa sea de los alimentos más saciantes viene del índice de saciedad de Holt 1995. Su explicación de que en déficit "se pierde músculo por falta de carbohidratos y no de calorías" simplifica de más: el propio déficit reduce la síntesis de proteína, y déficits de más de \~500 kcal frenan la ganancia de masa magra (Murphy y Koehler 2022). Mantener carbohidratos suficientes sí ayuda al rendimiento.)
+
+**Por qué recupera la grasa después de la dieta: el reverse diet** ([video, 11 min](https://www.youtube.com/watch?v=IoXzB42wlu8))
+
+- **"La parte más difícil del déficit es cuando termina":** hambre alta, cansancio mental y tentación de "ya puedo comer de todo".
+- **Protocolo:** al terminar el déficit, subir 100–200 kcal cada \~1–1,5 semanas, pesándose a diario en ayunas (después del baño, sin ropa, sin comer ni beber), hasta que el peso se estabilice: ese es el nuevo mantenimiento. Suele durar 3–4 semanas. Esperar \~2 kg de subida al inicio por comida en el estómago y glucógeno con agua (3–4 g de agua por gramo de carbohidrato); no es grasa.
+- **Después:** mantenimiento o superávit de máximo 80–100 kcal. Dice que ningún cliente suyo pasa directo de déficit a mantenimiento.
+- **Fundamento que da:** la leptina baja al perder grasa y tarda meses en normalizarse; ir de a poco ayuda a las hormonas del hambre y evita atracones. Los efectos negativos (menos testosterona y energía) vienen del déficit prolongado, no de estar en 10–14 %.
+- (Evidencia: la caída de leptina con la pérdida de grasa y el aumento del hambre están bien documentados, y el aumento de peso por glucógeno y agua es real. Pero no hay ensayos que muestren que subir de a poco evite más grasa que pasar directo a un mantenimiento bien calculado; ver la sección 12. Útil como estructura para no descontrolarse, no como necesidad fisiológica.)
+
+**Cómo como esto y sigo en forma: dieta flexible** ([video, 11 min](https://www.youtube.com/watch?v=7lTbVSFvGoU))
+
+- **Su desayuno diario desde hace 6 años (tostadas francesas de chocolate):** pan light (\~54 kcal por rebanada), 3 huevos, canela, cacao en polvo y vainilla; se cocinan a fuego lento y se sirven con miel y sirope de maple bajo en calorías. \~540 kcal. Es su pre entreno, más un banano un par de horas después.
+- **Las dietas restrictivas "lo vuelven antisocial":** hay que poder cumplir el plan igual en casa, donde los papás, donde amigos o en un restaurante. En déficit es normal un poco de hambre, pero no debería costar tanto.
+- **Cómo armar la dieta flexible:** (1) calorías según la tasa de pérdida semanal; (2) proteína 1,6 g/kg (algo más solo en déficits agresivos); grasas 20 % en hombres y 30 % en mujeres; el resto en carbohidratos; (3) acomodar las comidas que a la persona le gustan; (4) 3–4 comidas con proteína y carbohidratos simples antes de entrenar; (5) cubrir huecos de micronutrientes (él come poco pescado y toma 3 g de omega-3 EPA+DHA). Para la vida social, calorie banking.
+
+**Lo que como antes de entrenar: opciones de 5 minutos** ([video, 7 min](https://www.youtube.com/watch?v=-3kvYvJvgZ0))
+
+- **Regla:** 20–30 g de proteína fácil de digerir + 30–60 g de carbohidratos simples (glucosa más fructosa), poca grasa, 20–30 min antes. Si es una comida grande (almuerzo o desayuno completo), 1–2 h antes.
+- **Opciones:** batido de whey con 300–500 ml de leche (o proteína "clear isolate" si cae mal la lactosa) con Gatorade en polvo o dextrosa; yogur griego o bajo en grasa con proteína, fruta y miel; avena o crema de arroz con miel o sirope y fruta; 2 tostadas de pan light o rice cakes con jamón de pavo u otra proteína baja en grasa.
+- (Evidencia: la ISSN respalda 20–40 g de proteína por comida y que la proteína antes o después de entrenar funciona igual; los carbohidratos antes de entrenar ayudan sobre todo en sesiones largas (King 2022). Para quien tolera mal comer antes, no es obligatorio.)
+
+**5 mitos que frenan el crecimiento muscular** ([video, 13 min](https://www.youtube.com/watch?v=b-srW2VZPko)). Según él, ninguno de estos indica una buena sesión:
+
+1. **El pump:** es flujo sanguíneo y metabolitos; aparece solo con buen entrenamiento, comida pre entreno e hidratación. Buscarlo con muchas repeticiones suma daño y fatiga.
+2. **El tiempo bajo tensión:** una serie de 5 repeticiones en 15 s puede estimular más que una de 2 min. Lo que importa es la tensión en las fibras tipo 2 cerca del fallo; las repeticiones se frenan solas al acercarse al fallo.
+3. **Sudar:** depende del clima, la genética y el tipo de ejercicio. Él suda poco en las pesas.
+4. **Quedar adolorido:** el daño muscular es inflamación, no un mecanismo de crecimiento; si duele 4 días, hubo daño de más. Es normal algo de dolor con ejercicios nuevos.
+5. **"Sentir" el músculo (conexión mente-músculo):** si el ejercicio carga al músculo en su función y con buena palanca, lo estimula aunque no se sienta. Sentir un músculo tampoco prueba que trabaje (por ejemplo, en las elevaciones de piernas colgado trabaja sobre todo el flexor de cadera; el abdomen solo estabiliza).
+
+(Evidencia: el dolor y el sudor no predicen hipertrofia; el tiempo bajo tensión entre \~0,5 y 8 s por repetición da resultados parecidos. **Matices:** el entrenamiento con restricción de flujo (BFR) con cargas livianas sí produce hipertrofia parecida a la de cargas altas, así que decir que "no sirve" es incorrecto; lo correcto es que no supera al entrenamiento normal cerca del fallo. La conexión mente-músculo tiene un estudio a favor en bíceps y tríceps (Schoenfeld 2018), ver sección 12.)
+
+**La vitamina que en realidad es una hormona (vitamina D)** ([video, 8 min](https://www.youtube.com/watch?v=nDhPCLPgKZQ))
+
+- Más del 40 % de los hombres tiene déficit; el sol es la fuente principal. Recomienda 10–20 minutos de sol con la mayor cantidad de piel posible, 2–3 veces por semana, sin quemarse; dice que 20 minutos pueden producir más de 10.000 UI. Critica usar bloqueador "cuando el sol ni pega".
+- Suplemento: recomienda 4000–6000 UI de D3 a casi todos los hombres, con una comida con grasa (desayuno), en la mañana, idealmente con vitamina K2. Pide el análisis de vitamina D a todos sus clientes junto con el panel hormonal; él mismo salió bajo hace años.
+- Describe el estudio de Pilz 2011 (54 hombres con déficit y sobrepeso, 3332 UI/día por un año: +25 % testosterona total y +20 % libre; sin cambios con placebo).
+- (Evidencia: la cifra del 40 % coincide con Forrest 2011; tomarla con grasa mejora la absorción. **Lo que la IA no debe repetir:** la Endocrine Society 2024 no recomienda suplementar por encima de 600 UI ni hacer análisis de rutina en adultos sanos de 19–74 años; 4000–6000 UI para todos no está respaldado (4000 UI es el límite superior oficial). El estudio de Pilz es pequeño, solo en hombres con déficit, y ensayos posteriores en hombres sin déficit no encontraron efecto. La K2 junto con la D tiene poca evidencia en personas sanas. **El sol:** la exposición sin protección aumenta el riesgo de cáncer de piel; las organizaciones de dermatología recomiendan protector cuando el índice UV es moderado o alto. La IA no debe recomendar dejar el protector.)
+
+**La única guía de proteína que va a necesitar** ([video, 10 min](https://www.youtube.com/watch?v=cn823HLlepk))
+
+- **Qué es:** 4 kcal/g; 20 aminoácidos, de los cuales 9 son esenciales; los de cadena ramificada (leucina, isoleucina y valina), con la leucina como la que activa mTOR y dispara la síntesis de proteína. Es el macronutriente más saciante y el que más calorías cuesta digerir.
+- **Calidad:** usar la tabla DIAAS (puntuación de aminoácidos indispensables digeribles). Arriba: whey, huevo y carne de res; en medio: garbanzos, trigo y legumbres; abajo: almendras y mantequilla de maní. Las fuentes animales (whey, leche, huevo, res, pollo, salmón, atún) son las más ricas en aminoácidos de cadena ramificada.
+- **Cuánta:** 1,6 g/kg (él dice "0,8 g por libra"; en realidad 1,6 g/kg son \~0,73 g/lb). Hasta 2 g/kg no hace daño, pero no suma. Más solo en déficits de más del 40 % de las calorías. Comer 200–300 g diarios le resultaba pesado de digerir.
+- **Reparto:** lo más importante es el total diario; luego, 3–6 comidas con proteína (él hace 5 y a sus clientes les pone 4–5).
+- **Mito de "solo se absorben 20–40 g por comida":** se absorbe todo, solo tarda más (80 g pueden tardar \~3 h). Señala a Stuart Phillips como su referencia.
+- (Evidencia: respaldado por Morton 2018 y Nunes 2022. Un ensayo de 2023 (Trommelen, *Cell Reports Medicine*) mostró que 100 g de proteína en una comida producen una respuesta anabólica mayor y más prolongada que 25 g, lo que confirma que no hay un "tope" de absorción. **Corrección:** dice que el exceso de proteína "se convierte en grasa"; en realidad casi no se convierte en grasa: el exceso se usa sobre todo como energía (se oxida). Que sea el macronutriente más saciante y de mayor efecto térmico está respaldado.)
+
+**Cómo perder grasa sin perder músculo (recomposición)** ([video, 12 min](https://www.youtube.com/watch?v=0oP_zbRavRA)) y **Solo toma hacer dieta una vez** ([video, 12 min](https://www.youtube.com/watch?v=APuoBSAIryE))
+
+- **Recomposición para todos los niveles,** no solo principiantes. Calcula que el músculo nuevo cuesta \~40–63 kcal/día en un principiante y \~15–20 en un avanzado (por la energía de formar enlaces peptídicos); esas calorías salen de la grasa guardada.
+- **Si duda entre déficit o superávit, es déficit:** primero bajar a 12–15 %. Déficit de no más de \~700 kcal; proteína 1,6 g/kg (igual que en mantenimiento, salvo déficits agresivos); grasas 20 %; el resto carbohidratos (la papa es la mejor opción en déficit); suplementar huecos (omega-3, vitaminas D, C, E o K si hace falta).
+- **"La dieta difícil se hace una sola vez":** de \~30 % a 12 % lleva más de 3 meses; después el mantenimiento sube mucho (en sus clientes, de \~2300 kcal en déficit a \~3300 en mantenimiento). Mentalidad de "entrar y salir" (get in, get out): el déficit es temporal.
+- **Crecimiento limpio después:** se fija una tasa de subida de peso y se ajustan las calorías cada 15 días a 3 semanas. En \~9 meses se puede subir de 12 % a \~15 % como máximo; volver a 10–12 % lleva \~8 semanas. Con menos grasa hay menos aromatasa (menos conversión de testosterona en estrógeno) y más sensibilidad a la insulina.
+- (Evidencia: la recomposición en entrenados está respaldada (Barakat 2020), pero los déficits mayores de \~500 kcal frenan la ganancia de masa magra (Murphy y Koehler 2022), así que **700 kcal es el límite alto**; para recomposición conviene quedarse en 300–500. Las cifras de 15–63 kcal para el músculo son estimaciones teóricas. Que la obesidad baje la testosterona en parte por la aromatasa está respaldado.)
+
+**Si no entiende la insulina nunca se va a definir** ([video, 11 min](https://www.youtube.com/watch?v=erYSbCsTYNE), 30 nov 2026)
+
+- Explica la insulina (saca la glucosa de la sangre hacia músculo, hígado y grasa; también sube con la proteína) y el glucógeno (3–4 g de agua por gramo). Señales de mala sensibilidad: bajón de energía a las 3 p. m., depender del café, niebla mental, grasa abdominal.
+- **Solución:** moverse (pesas 3–4 veces, cardio un par de veces, pasos repartidos en el día, **caminar \~20 minutos después de cada comida grande**, caminar entre series) y bajar el porcentaje de grasa. Los carbohidratos no son el enemigo, ni siquiera con familiares prediabéticos, si se está en 12–13 %.
+- **En déficit se ve "plano":** es glucógeno, no necesariamente músculo perdido. Keto baja rápido la báscula sobre todo por glucógeno y agua.
+- **El peso es un zigzag:** mirar el promedio semanal; el déficit se define con un porcentaje de pérdida.
+- **Carb cycling:** "no tiene evidencia" y lo desaconseja: el glucógeno tarda más de 24 h en reponerse, así que bajar carbohidratos en los días de descanso perjudica el entrenamiento siguiente. Mismas calorías y carbohidratos todos los días, salvo el calorie banking por vida social.
+- (Evidencia: caminar después de comer reduce la glucosa posprandial según un metaanálisis de 2022 en *Sports Medicine*; bajar grasa y moverse más mejora la sensibilidad a la insulina (DPP, sección 0B). **Matiz:** perder fuerza en déficit no siempre significa perder músculo; puede ser fatiga o glucógeno bajo.)
+
+**Casos de clientes, en detalle**
+
+- **Pablo, 36 años, empresario** ([video, 33 min](https://www.youtube.com/watch?v=XOh5UiHTslQ)), "−40 kg en 9 meses y +10 kg de músculo". Antes: CrossFit a las 6 a. m. y 12 km corriendo en la tarde, sin carbohidratos, con rodillas lesionadas, atracones y rebote cada pocos meses. Con el coach: pesas \~45 min con 3 min de descanso cronometrados, cardio de 45–60 min, pasos entre llamadas, desayuno de 250 g de gallo pinto con 2 huevos enteros y 3 claras, pesa la comida y planifica salidas (por ejemplo, guarda \~1500 kcal para un rodizio sin salirse del déficit). Sueño medido y mejorado. **Dato clave:** cuenta que además usa **testosterona y péptidos** con supervisión médica tras salir bajo en los análisis, y que pasó de 43 a 50 kg de músculo en 4 meses (medido con InBody). **Su resultado no es representativo de alguien natural** y la IA no debe usarlo como referencia de lo esperable.
+- **Alejandro, 32 años, empleado de transnacional** ([video, 32 min](https://www.youtube.com/watch?v=DjMIXrl-CFI)), "−5 kg de grasa y +\~4 kg de músculo en 3 meses". Ya entrenaba 3 veces por semana con rutinas de ChatGPT muy extenuantes y semanas de descarga frecuentes; medía el éxito por el cansancio y el pump. Con el coach: primer déficit de su vida, sin pasar hambre, comida afuera el fin de semana, plan adaptado a un viaje de trabajo a Seattle, pesaje semanal constante, panel hormonal (testosterona en rango medio). Trabaja 6–10 horas al día y entrena en la mañana.
+- **Videos de venta del coaching** ([por qué nunca ha logrado el físico](https://www.youtube.com/watch?v=zZtNYXRMf9w), [el error de ponerse en forma cada año](https://www.youtube.com/watch?v=kBAKFa8MTk4)): repiten el método (pesas 3–4 días, cardio, pasos, déficit moderado, 80/20, sueño, panel hormonal). Datos de marketing que menciona: más de 100 clientes en 5 países con "98 % de éxito", un cliente que pasó de 400 a más de 800 ng/dl de testosterona con hábitos, y "4 meses de enfoque" para transformarse. Son afirmaciones sin verificación independiente.
+- (Las cifras de músculo ganado vienen de InBody, que estima la masa muscular con bioimpedancia y puede variar varios kilos según la hidratación y el glucógeno; ver sección 12 sobre resultados de clientes.)
+
+**Videos de mentalidad, estilo de vida y vlog** (leídos en lo que tocan de entrenamiento y nutrición; el resto es motivación o ventas)
+
+- **[Deje de depender de la disciplina](https://www.youtube.com/watch?v=8ADLcqq44hg):** la disciplina llega hasta cierto punto; lo que funciona es un **sistema de "no negociables"** fáciles de cumplir aun en semanas malas. Con un cliente: (1) 3 sesiones de pesas de 60 min, sin ejercicios redundantes, frecuencia 3; (2) 2 sesiones de cardio (corrió 45 min afuera del hotel en un viaje) y 2 días de descanso; (3) cumplir calorías y macros del plan ("la comida es gasolina, no premio ni consuelo"); (4) dormir 7–9 h con 3–4 h de sueño reparador; (5) 12.000 pasos (10.000–13.000 en general, repartidos en el día). Ese cliente perdió más de 10 kg de grasa y ganó \~5 kg de músculo en \~7 meses (según el coach); el plan se ajustó un par de veces porque el gasto baja al perder peso. Meta de testosterona del coach para ese cliente: 800–900 ng/dl natural.
+- **[El hombre del 1 %](https://www.youtube.com/watch?v=M2yVydxXnnw), [nadie compite con el hombre disciplinado](https://www.youtube.com/watch?v=aktMpjsCvEo), [por qué el 99 % nunca logra el físico](https://www.youtube.com/watch?v=R4wD8IKYTXA), [el error de los hombres exitosos](https://www.youtube.com/watch?v=K5ooEFk3d_s), [su físico le está costando éxito](https://www.youtube.com/watch?v=waUExlWcxqs):** el físico como parte del "hombre completo"; la "antivisión" (pensar en el hombre en el que no quiere convertirse) como motivación; la cita estoica "la excelencia es un hábito"; urgencia por la edad (después de los 30 cuesta más). Su "protocolo del hombre del 1 %": diagnóstico (estado físico y paneles médicos y hormonales) → plan a la medida de la agenda → seguimiento de métricas (peso, sueño, hormonas, sobrecarga, comida). No agregan reglas nuevas.
+- **[Lo que escribí antes de cambiar mi vida](https://www.youtube.com/watch?v=EEE-sVp4sV0):** historia personal y de negocio; sin contenido de entrenamiento ni nutrición.
+- **[Miami vlog](https://www.youtube.com/watch?v=FgG7q-FFxMQ):** de viaje en un "déficit agresivo" cumplió entrenamientos y pasos; algunos días comió un poco más y el peso se mantuvo. Sin reglas nuevas.
+- **Para la IA:** el tono de estos videos es motivacional y a veces duro ("no trabajo con hombres débiles"); al responder, se toma la idea útil (un sistema simple de no negociables) sin copiar ese tono ni hacer juicios sobre la persona.
+
 ## 12. Evidencia científica detrás del método
 
 La mayoría de las reglas del coach tienen respaldo en estudios publicados. En dos temas la evidencia lo matiza o lo contradice en parte. La IA puede citar estas fuentes para explicar el porqué, sin cambiar el método salvo donde se indica.
@@ -696,6 +1127,72 @@ La mayoría de las reglas del coach tienen respaldo en estudios publicados. En d
 | Mínimo \~10.000 pasos | Menor mortalidad con más pasos hasta \~8.000–10.000 (menores de 60) y \~6.000–8.000 (mayores de 60) | Respaldada | [Paluch et al. 2022, Lancet Public Health](https://pubmed.ncbi.nlm.nih.gov/35247352/) |
 | "La conexión mente-músculo no existe" | En principiantes, enfocarse en el músculo casi duplicó el crecimiento del bíceps (12,4 % vs 6,9 %); no hubo diferencia en cuádriceps | En disputa | [Schoenfeld et al. 2018, EJSS](https://pubmed.ncbi.nlm.nih.gov/29533715/) |
 
+**Verificación ampliada (30 nov 2026)**
+
+Se revisaron más afirmaciones del coach contra metaanálisis, ensayos aleatorizados y posturas oficiales de EE. UU. (NIH, IOM, Academy of Nutrition and Dietetics, ISSN), Europa (EFSA), Noruega, Australia y Canadá.
+
+| Regla del coach | Qué dice la evidencia | Veredicto | Fuente |
+| --- | --- | --- | --- |
+| Dormir menos de 7 h en déficit hace perder más músculo | Con el mismo déficit, dormir 5,5 h en vez de 8,5 h redujo la grasa perdida en 55 % y aumentó la pérdida de masa libre de grasa en 60 % | Respaldada (ensayo pequeño, 10 personas, 2 semanas) | [Nedeltcheva et al. 2010, Ann Intern Med](https://pubmed.ncbi.nlm.nih.gov/20921542/) |
+| Dormir poco baja la testosterona | Una semana durmiendo \~5 h bajó la testosterona diurna 10–15 % en hombres jóvenes | Respaldada | [Leproult y Van Cauter 2011, JAMA](https://pubmed.ncbi.nlm.nih.gov/21632481/) |
+| Déficit moderado mejor que agresivo para el músculo | En atletas de élite, perder 0,7 % del peso por semana aumentó la masa magra (+2,1 %); perder 1,4 % por semana no la aumentó | Respaldada | [Garthe et al. 2011, Noruega](https://www.pubmed.gov/21896944/) |
+| El cuerpo se adapta y gasta menos en déficit | Revisiones confirman cambios hormonales, de eficiencia mitocondrial y de gasto que reducen el déficit real y favorecen recuperar peso | Respaldada | [Trexler et al. 2014, JISSN](https://jissn.biomedcentral.com/articles/10.1186/1550-2783-11-7) |
+| Reverse diet evita recuperar la grasa | Hay reportes anecdóticos, pero falta investigación que confirme su eficacia | Sin evidencia sólida (práctica razonable, no demostrada) | [Ensayo registrado NCT03434431](https://clinicaltrials.gov/study/NCT03434431) |
+| Recomposición: perder grasa y ganar músculo a la vez | Hay bastante literatura que muestra recomposición incluso en personas entrenadas, no solo en principiantes u obesos | Respaldada | [Barakat et al. 2020, Strength Cond J](https://lida.sport-iat.de/ta/Record/4066252?lng=en) |
+| Mínimo 4 comidas al día | Con las mismas calorías y macros, comer más veces no mostró un beneficio claro en la composición corporal | En disputa para composición corporal; repartir la proteína (20–40 g por toma) sí tiene apoyo | [Schoenfeld et al. 2015, Nutr Rev](https://pubmed.ncbi.nlm.nih.gov/26024494/) |
+| Low carb / keto quita músculo | Metaanálisis en entrenados: con keto hubo una ligera reducción de masa magra, en parte por agua; la fuerza máxima no se afectó | Parcialmente respaldada | [Vargas-Molina et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9564904) · [Nutrients 2024](https://pubmed.ncbi.nlm.nih.gov/39064644/) |
+| Carb cycling es contraproducente | No se encontró evidencia directa a favor ni en contra | Opinión del coach | — |
+| Cada g de carbohidrato guarda 3–4 g de agua | Cada gramo de glucógeno se guarda con al menos 3 g de agua | Respaldada | [Fernández-Elías et al. 2015, España](https://www.pubmed.gov/25911631/) |
+| Fibra: 15–20 g por 1000 kcal | La recomendación oficial de EE. UU. es 14 g por 1000 kcal (25 g mujeres, 38 g hombres) | Respaldada; el coach pide un poco más que el mínimo oficial | [Academy of Nutrition and Dietetics](https://pubmed.ncbi.nlm.nih.gov/26514720/) |
+| Solo \~5 % de la población come suficiente fibra | Encuestas nacionales de EE. UU.: solo \~5 % cumple la recomendación | Respaldada | [Quagliani 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC6124841) |
+| 40 % de los hombres tiene deficiencia de vitamina D | En adultos de EE. UU. la prevalencia de deficiencia fue 41,6 % | Respaldada (dato de EE. UU., varía por país y etnia) | [Forrest y Stuhldreher 2011](https://pubmed.ncbi.nlm.nih.gov/21310306/) |
+| Creatina: 1 g por cada 10 kg | La ISSN recomienda 3–5 g/día o 0,1 g/kg; es segura en uso prolongado | Respaldada (es la misma dosis) | [ISSN 2017](https://pubmed.ncbi.nlm.nih.gov/28615996/) · [ISSN 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7871530) |
+| Omega 3: 3–4 g de EPA+DHA | La EFSA considera seguros hasta 5 g/día en adultos; 2–4 g se usan para efectos sobre triglicéridos y presión | Segura; beneficio para el físico no demostrado | [EFSA 2012](https://www.efsa.europa.eu/en/press/news/120727) |
+| Melatonina 0,5–3 mg, 2–3 h antes | Metaanálisis de 26 ensayos: el momento de la toma (horas antes) predice la eficacia | Respaldada en el horario; dosis razonable | [Cruz-Sanabria et al. 2024, J Pineal Res](https://pubmed.ncbi.nlm.nih.gov/38888087/) |
+| Alcohol y músculo | Tomar alcohol después de entrenar redujo la síntesis de proteína muscular 24–37 %, aun con proteína | Respaldada ("no aporta nada") | [Parr et al. 2014, Australia](https://pubmed.ncbi.nlm.nih.gov/24533082/) |
+| No estirar antes de pesas | El estiramiento estático baja el rendimiento \~3,7 % justo después; con calentamiento dinámico posterior el efecto es mínimo | Parcialmente respaldada: el efecto es pequeño | [Behm et al. 2016, Canadá](https://pubmed.ncbi.nlm.nih.gov/26642915/) |
+
+**Sobre los resultados de clientes que muestra el coach**
+
+Los estudios no pueden confirmar casos individuales, como "−10 kg de grasa en 6 semanas" o "−40 kg de grasa y +10 kg de músculo en 9 meses". Los ensayos reportan promedios de grupos y los testimonios no tienen control. La IA debe presentarlos como casos del coach, no como resultados esperables. La referencia realista es una pérdida de 0,5–1 % del peso por semana (Helms 2014, Garthe 2011) y la recomposición posible pero gradual (Barakat 2020).
+
+**Fuentes que el coach cita en sus videos de YouTube (revisadas el 1 dic 2026)**
+
+Se revisaron las transcripciones de los 40 videos del canal y se buscaron los estudios que menciona o muestra en pantalla. Investigador que nombra: Stuart Phillips (McMaster University, Canadá). En sus videos aparecen 14 estudios identificables; se verificó cada uno en PubMed o en la revista.
+
+| Video (tema) | Estudio que cita | Qué encontró el estudio | ¿Lo usa bien? |
+| --- | --- | --- | --- |
+| [Guía de proteína](https://www.youtube.com/watch?v=cn823HLlepk) | [Nunes et al. 2022, J Cachexia Sarcopenia Muscle](https://pubmed.ncbi.nlm.nih.gov/35187864/) (grupo de Stuart Phillips) | Metaanálisis de 74 ensayos: más proteína aumenta la masa magra cuando se entrena fuerza; efecto pequeño en fuerza. | Sí. Ojo: en otro video dice "1,6 g por kilo de masa muscular"; la cifra de los estudios es por kilo de **peso corporal**. |
+| [Guía de proteína](https://www.youtube.com/watch?v=cn823HLlepk) | [Leidy et al. 2011, J Nutr](https://pubmed.ncbi.nlm.nih.gov/21123467/) | Revisión de estudios de alimentación controlada: comer más veces da picos más bajos de apetito, glucosa e insulina, pero no mejora claramente el control del apetito ni la ingesta. | Parcial: lo usa para recomendar 3–6 comidas con proteína; la ventaja real es repartir proteína, no el apetito. |
+| [Perder grasa sin perder músculo](https://www.youtube.com/watch?v=0oP_zbRavRA) | Estudio del *Strength and Conditioning Journal* sobre ganar músculo en déficit (muy probablemente [Barakat et al. 2020](https://journals.lww.com/nsca-scj/fulltext/2020/10000/body_recomposition__can_trained_individuals_build.2.aspx), ya en la tabla anterior) | Recomposición posible también en personas entrenadas. | Sí. |
+| [Perder grasa sin perder músculo](https://www.youtube.com/watch?v=0oP_zbRavRA) | "Metaanálisis de 52 estudios" (coincide con [Murphy y Koehler 2022, Scand J Med Sci Sports](https://pubmed.ncbi.nlm.nih.gov/34623696/)) | Entrenar en déficit reduce la ganancia de masa magra pero no la de fuerza; un déficit de \~500 kcal/día anula la ganancia de masa magra. | Sí. Respalda su déficit moderado; la IA debe advertir que déficits mayores de \~500 kcal frenan el músculo. |
+| [Cómo comer para llegar a 12 %](https://www.youtube.com/watch?v=jCBqkynLxA4) | [Nedeltcheva et al. 2010, Ann Intern Med](https://pubmed.ncbi.nlm.nih.gov/20921542/) | Con el mismo déficit, dormir 5,5 h en vez de 8,5 h bajó 55 % la proporción de peso perdido como grasa. | Sí. |
+| [Cómo comer para llegar a 12 %](https://www.youtube.com/watch?v=jCBqkynLxA4) | [Wang et al. 2018, Sleep](https://pubmed.ncbi.nlm.nih.gov/29438540/) | 8 semanas de déficit: dormir \~1 h menos 5 noches por semana hizo que se perdiera menos grasa con el mismo peso perdido; dormir más el fin de semana no lo compensó. | Sí. Dato extra útil: "recuperar sueño" el fin de semana no arregla el problema. |
+| [Coma más en déficit](https://www.youtube.com/watch?v=j_hA-RmSJBk) | Ensayo "Continuous vs. Intermittent Caloric Restriction on Fat Loss" (Coastal Carolina University, [NCT06079658](https://clinicaltrials.gov/study/NCT06079658)) | 12 semanas, déficit del 25 %: un día de recarga por semana más una semana en mantenimiento no cambió la pérdida de grasa. | Sí. Dice correctamente que la grasa perdida fue igual; lo usa para la adherencia, no para perder más rápido. |
+| [Entrenar en ayunas](https://www.youtube.com/watch?v=uLd4uvFmogI) | [King et al. 2022, Sports Med](https://pubmed.ncbi.nlm.nih.gov/35809162/) | Comer carbohidratos antes y durante el entrenamiento permite hacer más volumen, sobre todo en sesiones de más de 45 min y tras ≥8 h de ayuno. No mejora la fuerza máxima. Son pruebas de una sola sesión. | Parcial: el estudio respalda comer antes de entrenar para rendir, pero **no** mide hipertrofia a 8 semanas como dice el video. |
+| [Entrenar en ayunas](https://www.youtube.com/watch?v=uLd4uvFmogI) | [Dai et al. 2024, Adv Nutr](https://pubmed.ncbi.nlm.nih.gov/38897385/) | Ayuno intermitente (horario restringido) más ejercicio redujo peso y grasa frente a dieta normal con ejercicio, en 19 ensayos. | No: lo muestra al hablar de que el glucógeno limita las repeticiones, pero el estudio no trata eso y su resultado no apoya que el ayuno "destruya el progreso". |
+| [Entrenar en ayunas](https://www.youtube.com/watch?v=uLd4uvFmogI) | Miliotis et al. (carbohidratos en fútbol adolescente) | Mejor rendimiento en partido simulado con carbohidratos, en adolescentes futbolistas. | Débil: población y deporte distintos a la musculación. |
+| [Entrenar en ayunas](https://www.youtube.com/watch?v=uLd4uvFmogI) | [de Ataide e Silva et al. 2013, Nutrients](https://pmc.ncbi.nlm.nih.gov/articles/PMC3916844/) | Enjuagarse la boca con carbohidratos mejoró el rendimiento 1,5–11,6 % en 9 de 11 estudios de ejercicio de resistencia de \~1 h. | Parcial: real, pero probado en ejercicio aeróbico, no en pesas. |
+| [Dormir 8 horas no basta](https://www.youtube.com/watch?v=rlr5tJLy0Ng) | [Benton et al. 2022, Front Nutr](https://pmc.ncbi.nlm.nih.gov/articles/PMC9532617/) | Revisión: los mecanismos usuales (los carbohidratos suben triptofano, serotonina y melatonina) resultaron poco convincentes; propone otro mecanismo ligado a la glucosa. | **No**: el coach dice que los carbohidratos en la noche ayudan a dormir "porque suben la serotonina", y su propia fuente cuestiona ese mecanismo. |
+| [Dormir 8 horas no basta](https://www.youtube.com/watch?v=rlr5tJLy0Ng) | Estudio de baño caliente antes de dormir (y [Haghayegh et al. 2019, Sleep Med Rev](https://pubmed.ncbi.nlm.nih.gov/31102877/)) | Metaanálisis: ducha o baño a 40–42,5 °C, 1–2 h antes de dormir, mejora la calidad del sueño y acorta el tiempo para dormirse. | Sí. |
+| [La vitamina que es hormona](https://www.youtube.com/watch?v=nDhPCLPgKZQ) | [Pilz et al. 2011, Horm Metab Res](https://pubmed.ncbi.nlm.nih.gov/21154195/) | 54 hombres con sobrepeso y déficit de vitamina D: 3332 UI/día por 1 año subieron la testosterona total de 10,7 a 13,4 nmol/l; con placebo no hubo cambio. | Parcial: el estudio es real y lo describe bien, pero es pequeño, solo en hombres con déficit, y los autores piden confirmarlo. Ensayos posteriores en hombres sin déficit no encontraron efecto. No justifica 4000–8000 UI para todos (ver Endocrine Society, sección 0B). |
+
+**Afirmaciones de los videos sin fuente o contradichas:**
+
+- "Digerir la lechuga y la fibra insoluble gasta 50–70 % de sus calorías" (mini curso): no se encontró estudio que lo respalde. El efecto térmico total de los alimentos ronda el 10 % de las calorías; la idea de "alimentos de calorías negativas" no está demostrada.
+- "Los carbohidratos en la noche ayudan a dormir por la serotonina": la revisión que él mismo muestra lo pone en duda.
+- "Entrenar en ayunas destruye su progreso": los estudios que muestra miden rendimiento en una sesión; no prueban menos músculo a largo plazo. Comer antes de entrenar sí ayuda a rendir en sesiones largas.
+
+**Regla para la IA:** cuando cite uno de estos estudios, use lo que el estudio encontró (columna 3), no la interpretación del video.
+
+**Conclusión general de la verificación (dic 2026)**
+
+1. El núcleo del método está bien respaldado: déficit moderado (no más de \~500 kcal), \~1,6 g/kg de proteína, pesas 3–4 días con cada músculo 2–3 veces por semana cerca del fallo, sobrecarga progresiva, superávit pequeño, sueño suficiente y regular, pasos diarios, creatina y cafeína.
+2. El coach se apoya en buenas fuentes (Stuart Phillips, revistas como Sports Medicine, Sleep o Annals of Internal Medicine) y casi siempre describe bien los estudios de nutrición y sueño.
+3. Donde exagera: tope de 10 series semanales, entrenar en ayunas "destruye el progreso", carbohidratos nocturnos por serotonina, vitamina D en dosis altas para todos, reverse diet, "techo metabólico" y calorías para digerir la lechuga. En esos puntos la IA usa la evidencia.
+4. Los resultados de clientes y su experiencia personal son ejemplos, no pruebas.
+5. Lo más valioso de su método no es un dato secreto sino la combinación aplicada con constancia, que es justamente lo que concluye la ACSM 2026.
+
 **Instrucción para la IA sobre los temas en disputa**
 
 - **Mente-músculo:** mantener lo central del método (elegir bien el ejercicio y medir la progresión). No afirmar que la conexión "no existe". Decir que no hace falta "sentir" un ejercicio para que funcione, y que enfocarse en el músculo puede ayudar en ejercicios aislados.
@@ -703,7 +1200,12 @@ La mayoría de las reglas del coach tienen respaldo en estudios publicados. En d
 
 * **Volumen semanal:** en Hipertrofia 101 el coach dice que el volumen semanal "no significa nada" y que lo que importa es el volumen por sesión. Un metaanálisis de 15 estudios encontró lo contrario: más series semanales se asocian con más hipertrofia, en una relación dosis-respuesta ([Schoenfeld et al. 2017, J Sports Sci](https://pubmed.ncbi.nlm.nih.gov/27433992/)). La IA puede mantener la idea del coach de repartir el volumen en más sesiones (frecuencia 2–3), pero no debe afirmar que el total semanal no importa.
 
-**Afirmaciones del coach que no están verificadas en este documento:** carb cycling contraproducente, dosis de melatonina, magnesio, nicotina, péptidos, "turkesterona" en la espinaca, 3–4 g de agua por gramo de carbohidrato y estirar antes de entrenar. Presentarlas como opinión del coach.
+- **Cafeína:** la dosis del coach coincide con la ISSN, que concluye que la cafeína mejora el rendimiento de forma consistente en dosis de 3–6 mg/kg ([ISSN 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7777221)).
+- **Vitamina D:** el límite superior tolerable para adultos es 4000 UI/día, tanto para el IOM (EE. UU.) como para la EFSA (Europa) ([tabla de límites](https://pmc.ncbi.nlm.nih.gov/articles/PMC6365669/table/tbl3)). Las 8000 UI que menciona el coach lo duplican: la IA debe recomendar medir 25(OH)D y decidir la dosis con un médico.
+
+* **Frecuencia de comidas:** mantener las 4 comidas o más como forma práctica de repartir la proteína, sin afirmar que comer más veces mejora por sí solo la composición corporal.
+
+**Afirmaciones del coach que no están verificadas en este documento:** carb cycling contraproducente, magnesio y ashwagandha para el sueño, nicotina, péptidos, "turkesterona" en la espinaca, niveles de testosterona "más altos que en la pubertad" y los resultados individuales de clientes. Presentarlas como opinión del coach.
 
 **Dónde seguir investigando**
 
@@ -720,6 +1222,12 @@ Las rutinas listas para usar (8 variantes) y los planes de comida de un día (6 
 
 También incluye tres publicaciones de texto del perfil: [Hipertrofia 101](https://www.instagram.com/p/Ddmho9Cn3fR/), [Nutrición 101](https://www.instagram.com/p/Ddt60cSCJuu/) y [Testosterona 101](https://www.instagram.com/p/DdwmAVXCPXm/). Las otras publicaciones de fotos del perfil son personales (viajes, boxeo, entrenamiento) y no traen información.
 
+**Reels agregados el 25 nov 2026:** [DgLoUZMRu7Z](https://www.instagram.com/reel/DgLoUZMRu7Z/) (proteína en déficit agresivo), [DgLpdmNxSWf](https://www.instagram.com/reel/DgLpdmNxSWf/) ("Cuerpo definido y grande", misma rutina y plan que el Protocolo 2027), [DgIU1EcRkWc](https://www.instagram.com/reel/DgIU1EcRkWc/) (pecho), [DgIUL4ARnyq](https://www.instagram.com/reel/DgIUL4ARnyq/) (días de descanso), [DgITLfkR4sR](https://www.instagram.com/reel/DgITLfkR4sR/) (suplementos esenciales) y [Df5gu0fptci](https://www.instagram.com/reel/Df5gu0fptci/) (carbohidratos más altos que la proteína).
+
+**Reels agregados el 1 dic 2026 (publicados 26–30 nov):** [DgYgiySxo0P](https://www.instagram.com/reel/DgYgiySxo0P/) (crecer desde grasa baja), [DgYekoixgVx](https://www.instagram.com/reel/DgYekoixgVx/) (músculo + grasa baja como estándar), [DgWK8D0Rumr](https://www.instagram.com/reel/DgWK8D0Rumr/) (su semana, 14 → 13 %), [DgWHp1wRAi-](https://www.instagram.com/reel/DgWHp1wRAi-/) (métricas además del peso), [DgTbkdBRiVC](https://www.instagram.com/reel/DgTbkdBRiVC/) (superávits enormes), [DgTbAIvRoJ6](https://www.instagram.com/reel/DgTbAIvRoJ6/) (horario de sueño), [DgTaaj6R1fT](https://www.instagram.com/reel/DgTaaj6R1fT/) (fallo y volumen), [DgRAJf4xQ7v](https://www.instagram.com/reel/DgRAJf4xQ7v/) (mentalidad: "sea más extremo"), [DgQ\_hxKxmOS](https://www.instagram.com/reel/DgQ_hxKxmOS/) (insulina alta), [DgQ-7c8RaJb](https://www.instagram.com/reel/DgQ-7c8RaJb/) (superávit ≤200 kcal), [DgNlw\_tRl90](https://www.instagram.com/reel/DgNlw_tRl90/) (báscula estancada), [DgNkyxSxmJ1](https://www.instagram.com/reel/DgNkyxSxmJ1/) (comerse todas las calorías).
+
+Otras ideas de estos reels: el coach dice que el InBody subestima la grasa "como 8 %" y que si no se ven bien los abdominales no se está en 10–12 % (opinión suya: la bioimpedancia sí tiene márgenes de error amplios, pero no un sesgo fijo de 8 %). En su propia fase reporta energía baja con calorías bajas en el cierre, y está armando con sus clientes un diet break para Navidad y fin de año. El reel de mentalidad no trae reglas de nutrición ni entrenamiento.
+
 **Reels por tema** (código = instagram.com/reel/CÓDIGO)
 
 | Tema | Reels |
@@ -735,3 +1243,69 @@ También incluye tres publicaciones de texto del perfil: [Hipertrofia 101](https
 **Videos de YouTube del coach** (todavía no transcritos; ampliarían este documento): [carbohidratos](https://youtu.be/tESa-QPsMls), [5 áreas y métricas](https://youtu.be/i479TmfQ_JQ), [déficit una sola vez](https://youtu.be/APuoBSAIryE), [9 cambios](https://youtu.be/clKaF4gM7X0), [crecer músculo es simple](https://youtu.be/-3_lVgtouVo), [deporte + físico](https://youtu.be/dk78AVmSNso), [empezar de cero](https://youtu.be/EtuyNKwVa1Q), [sistema sostenible](https://youtu.be/zZtNYXRMf9w), [caso de cliente](https://youtu.be/XOh5UiHTslQ).
 
 **Cuándo actualizar este documento:** al transcribir los videos de YouTube, al terminar nuevas sesiones de Q&A o si el coach cambia una regla. En ese caso se edita la sección correspondiente y la regla vieja se borra; no se dejan las dos versiones.
+
+## 14. Directorio de fuentes y autores para investigar
+
+Todas las fuentes de las que sale la información de este documento, más las organizaciones, bases de datos e investigadores de referencia para profundizar. Los estudios individuales con su enlace están en las tablas de las secciones 0B y 12.
+
+**1. El creador (origen del método)**
+
+| Fuente | Qué contiene |
+| --- | --- |
+| [Instagram @dansolfou](https://www.instagram.com/dansolfou/) | 68 reels transcritos y las publicaciones "101" (Hipertrofia, Nutrición, Testosterona, Déficit calórico). |
+| [YouTube @dansolfou](https://www.youtube.com/@dansolfou/videos) | 40 videos largos (mini curso, guías, Q&A, casos de clientes). |
+| Grupo de WhatsApp "Fit Room" | Preguntas y respuestas de oct–nov 2026 (sección 11). |
+| [dsfcoaching.com](https://dsfcoaching.com) | Página de su coaching. |
+
+**2. Organizaciones con guías oficiales (nivel más alto)**
+
+| Organización | País | Para qué sirve |
+| --- | --- | --- |
+| [American College of Sports Medicine (ACSM)](https://acsm.org) | EE. UU. | Guías de entrenamiento de fuerza (position stand 2026) y actividad física. |
+| [International Society of Sports Nutrition (ISSN)](https://jissn.biomedcentral.com) | Internacional | Position stands gratuitos de proteína, creatina, cafeína, timing de nutrientes, dietas y composición corporal. |
+| [Endocrine Society](https://www.endocrine.org/clinical-practice-guidelines) | EE. UU. | Guías clínicas de vitamina D, testosterona y hormonas. |
+| [NIH Office of Dietary Supplements](https://ods.od.nih.gov) | EE. UU. | Fichas de cada vitamina, mineral y suplemento con dosis y límites seguros. |
+| [National Academies (ingestas de referencia)](https://www.nationalacademies.org) | EE. UU. | Valores oficiales de nutrientes (dosis diaria recomendada y límites máximos). |
+| [Academy of Nutrition and Dietetics](https://www.eatright.org) | EE. UU. | Posiciones sobre fibra, dietas y nutrición deportiva (junto con ACSM y Dietitians of Canada). |
+| [Autoridad Europea de Seguridad Alimentaria (EFSA)](https://www.efsa.europa.eu) | Unión Europea | Límites seguros de nutrientes y evaluación de suplementos. |
+| [National Strength and Conditioning Association (NSCA)](https://www.nsca.com) | EE. UU. | Artículos y revistas de fuerza y acondicionamiento (*Strength and Conditioning Journal*). |
+| [Organización Mundial de la Salud (OMS)](https://www.who.int/es/news-room/fact-sheets/detail/physical-activity) | Internacional | Recomendaciones de actividad física para la salud. |
+| [American Academy of Sleep Medicine](https://aasm.org) | EE. UU. | Recomendaciones de sueño (7 h o más en adultos). |
+
+**3. Dónde buscar estudios**
+
+| Base de datos | Uso |
+| --- | --- |
+| [PubMed](https://pubmed.ncbi.nlm.nih.gov) | Buscador principal de estudios médicos y de nutrición (gratuito). Filtrar por "Meta-Analysis" o "Systematic Review". |
+| [PubMed Central](https://www.ncbi.nlm.nih.gov/pmc/) | Artículos completos gratis. |
+| [Cochrane Library](https://www.cochranelibrary.com) | Revisiones sistemáticas de muy alta calidad. |
+| [Google Scholar](https://scholar.google.com) | Búsqueda amplia; muestra cuántas veces se citó un estudio. |
+| [ClinicalTrials.gov](https://clinicaltrials.gov) | Ensayos registrados, incluso los que aún no se publican. |
+| [SportRxiv](https://sportrxiv.org) | Preprints de ciencias del deporte: útiles para ver lo más nuevo, pero sin revisión por pares (no usar como base). |
+| [USDA FoodData Central](https://fdc.nal.usda.gov) | Calorías y nutrientes de alimentos. |
+
+**4. Investigadores de referencia** (los más citados en este documento)
+
+| Investigador | Institución | Tema |
+| --- | --- | --- |
+| Stuart M. Phillips | McMaster University, Canadá | Proteína, síntesis muscular, entrenamiento (fuente que cita el coach; coautor ACSM 2026). |
+| Brad J. Schoenfeld | Lehman College (CUNY), EE. UU. | Hipertrofia: volumen, frecuencia, descanso, rangos de repeticiones. |
+| Eric R. Helms | Auckland University of Technology, Nueva Zelanda | Nutrición para culturismo natural, déficit, superávit, diet breaks. |
+| Michael C. Zourdos, Zac P. Robinson y Joshua C. Pelland | Florida Atlantic University, EE. UU. | RIR, cercanía al fallo, dosis de volumen y frecuencia. |
+| Alan A. Aragon y James W. Krieger | EE. UU. | Nutrición aplicada y metaanálisis (proteína, frecuencia de comidas). |
+| Jose Antonio y Richard B. Kreider | Nova Southeastern University y Texas A&M, EE. UU. | ISSN; creatina y suplementos. |
+| Jozo Grgic | Victoria University, Australia | Cafeína y rendimiento. |
+| Karsten Koehler | Universidad Técnica de Múnich, Alemania | Entrenamiento en déficit y baja disponibilidad energética. |
+| Melody Ding | University of Sydney, Australia | Pasos diarios y salud. |
+| Andrew J. K. Phillips | Flinders University, Australia | Regularidad del sueño. |
+| Martin C. Refalo y Milo Wolf | Australia / EE. UU. | Entrenamiento al fallo y descanso entre series. |
+
+**5. Divulgación basada en evidencia** (sirven para entender estudios; verificar siempre contra la fuente original)
+
+| Sitio | Qué ofrece |
+| --- | --- |
+| [Stronger By Science](https://www.strongerbyscience.com) | Artículos largos y resúmenes de estudios de fuerza e hipertrofia (Greg Nuckols, Eric Trexler). |
+| [Examine.com](https://examine.com) | Resumen independiente de la evidencia de cada suplemento, sin vender suplementos. |
+| [mysportscience](https://www.mysportscience.com) | Infografías y explicaciones de nutrición deportiva (Asker Jeukendrup). |
+
+**Cómo saber si una fuente es confiable:** que esté publicada en una revista revisada por pares (aparece en PubMed); que sea metaanálisis, revisión sistemática o ensayo aleatorizado; que tenga un tamaño de muestra razonable; que sea reciente (idealmente de 2017 en adelante) o siga vigente; que los autores declaren conflictos de interés; y que no la publique una marca que vende el producto. Un estudio aislado y pequeño es una pista, no una conclusión.

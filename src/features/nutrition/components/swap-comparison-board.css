@@ -1490,7 +1490,8 @@ dd:is([data-change="same"], [data-change="none"]) .swap-diff-bar > span {
   font-weight: 600;
   line-height: 1;
 }
-.swap-workbench :is(
+.swap-workbench
+  :is(
     .swap-role-label,
     .swap-card-category,
     .swap-card-energy > span,
@@ -1520,7 +1521,12 @@ dd:is([data-change="same"], [data-change="none"]) .swap-diff-bar > span {
   font-weight: 400;
   letter-spacing: normal;
 }
-.swap-workbench :is(.swap-card-portion small, .macro-skill-value small, .swap-diff-value small) {
+.swap-workbench
+  :is(
+    .swap-card-portion small,
+    .macro-skill-value small,
+    .swap-diff-value small
+  ) {
   font-size: 0.7em;
 }
 /* One line: at 21px a "Comida completa · 3 alimentos" wrapped three times in
@@ -1634,7 +1640,9 @@ dd:is([data-change="same"], [data-change="none"]) .swap-diff-bar > span {
   --card: #000;
 }
 .swap-workbench .comparison-picker .alternative-option.v11-card,
-.swap-workbench .comparison-picker .alternative-option.v11-card[data-featured="true"] {
+.swap-workbench
+  .comparison-picker
+  .alternative-option.v11-card[data-featured="true"] {
   border-radius: 22px;
   background: #141416;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
@@ -1669,11 +1677,7 @@ dd:is([data-change="same"], [data-change="none"]) .swap-diff-bar > span {
 .dark .focus-card.swap-workbench-focus.v11-card {
   border-radius: 40px;
   background:
-    radial-gradient(
-      120% 60% at 50% 0%,
-      rgb(255 255 255 / 5%),
-      transparent 70%
-    ),
+    radial-gradient(120% 60% at 50% 0%, rgb(255 255 255 / 5%), transparent 70%),
     linear-gradient(180deg, #17171a 0%, #0e0e10 100%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 9%),
@@ -1802,14 +1806,26 @@ div.compact-comparison-standalone {
 }
 /* 4. Press: the control gives under the finger. `scale` is its own
    property, so the + keeps its hover turn while pressed. */
-.swap-workbench :is(.comparison-mode-button, .comparison-icon-button, .back-arrow-button, .alternative-option) {
+.swap-workbench
+  :is(
+    .comparison-mode-button,
+    .comparison-icon-button,
+    .back-arrow-button,
+    .alternative-option
+  ) {
   transition:
     scale 160ms cubic-bezier(0.23, 1, 0.32, 1),
     color 200ms,
     background-color 200ms,
     transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.swap-workbench :is(.comparison-mode-button, .comparison-icon-button, .back-arrow-button, .alternative-option):active:not(:disabled) {
+.swap-workbench
+  :is(
+    .comparison-mode-button,
+    .comparison-icon-button,
+    .back-arrow-button,
+    .alternative-option
+  ):active:not(:disabled) {
   scale: 0.96;
 }
 /* 5. The copilot's answer fades up into place instead of appearing. */
@@ -1817,7 +1833,8 @@ div.compact-comparison-standalone {
   animation: cmp-rise 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .swap-workbench :is(
+  .swap-workbench
+    :is(
       .swap-food-card,
       .swap-live-differences,
       .comparison-picker,
@@ -1827,7 +1844,13 @@ div.compact-comparison-standalone {
     animation-name: cmp-fade;
     animation-delay: 0ms;
   }
-  .swap-workbench :is(.comparison-mode-button, .comparison-icon-button, .back-arrow-button, .alternative-option):active:not(:disabled) {
+  .swap-workbench
+    :is(
+      .comparison-mode-button,
+      .comparison-icon-button,
+      .back-arrow-button,
+      .alternative-option
+    ):active:not(:disabled) {
     scale: none;
   }
 }
@@ -1994,7 +2017,10 @@ div.compact-comparison-standalone {
   height: 16px;
   margin: 14px 10px 0 14px;
 }
-.swap-workbench .cmp-toolbar .back-arrow-button:is(:hover, :focus-visible) .back-arrow-box {
+.swap-workbench
+  .cmp-toolbar
+  .back-arrow-button:is(:hover, :focus-visible)
+  .back-arrow-box {
   transform: translateX(-40px);
 }
 @media (max-width: 600px) {
@@ -2024,7 +2050,10 @@ div.compact-comparison-standalone {
     height: 13px;
     margin: 11.5px 8px 0 11.5px;
   }
-  .swap-workbench .cmp-toolbar .back-arrow-button:is(:hover, :focus-visible) .back-arrow-box {
+  .swap-workbench
+    .cmp-toolbar
+    .back-arrow-button:is(:hover, :focus-visible)
+    .back-arrow-box {
     transform: translateX(-32.5px);
   }
 }
@@ -2144,7 +2173,10 @@ div.compact-comparison-standalone {
     font-size: 14px;
     outline: none;
   }
-  .swap-workbench .comparison-picker .compact-filter input[type="search"]::-webkit-search-cancel-button {
+  .swap-workbench
+    .comparison-picker
+    .compact-filter
+    input[type="search"]::-webkit-search-cancel-button {
     appearance: none;
     width: 16px;
     height: 16px;
@@ -2162,7 +2194,10 @@ div.compact-comparison-standalone {
 
 /* The filter pill already shows focus with its own hairline; the app-wide
    orange ring on the select inside it doubled it as an orange border. */
-.swap-workbench .comparison-picker .compact-filter :is(select, input):focus-visible {
+.swap-workbench
+  .comparison-picker
+  .compact-filter
+  :is(select, input):focus-visible {
   outline: none;
 }
 
@@ -2273,10 +2308,13 @@ div.compact-comparison-standalone {
     scale: 1.12;
   }
 }
-.swap-workbench .swap-live-differences .swap-diff-energy:is([data-change="same"], [data-change="none"]) {
+.swap-workbench
+  .swap-live-differences
+  .swap-diff-energy:is([data-change="same"], [data-change="none"]) {
   color: #8e8e94;
 }
-.swap-diff-energy:is([data-change="same"], [data-change="none"]) .swap-diff-halo {
+.swap-diff-energy:is([data-change="same"], [data-change="none"])
+  .swap-diff-halo {
   display: none;
 }
 
@@ -2292,7 +2330,10 @@ div.compact-comparison-standalone {
   font-weight: 500;
   opacity: 0.75;
 }
-.swap-workbench .swap-live-differences .swap-diff-nutrients dd:is([data-change="same"], [data-change="none"]) {
+.swap-workbench
+  .swap-live-differences
+  .swap-diff-nutrients
+  dd:is([data-change="same"], [data-change="none"]) {
   color: #8e8e94;
 }
 .swap-workbench .swap-diff-bar {
@@ -2401,7 +2442,9 @@ div.compact-comparison-standalone {
     scale: 1.03;
   }
 }
-.swap-workbench .swap-live-differences .swap-diff-energy:is([data-change="same"], [data-change="none"]) {
+.swap-workbench
+  .swap-live-differences
+  .swap-diff-energy:is([data-change="same"], [data-change="none"]) {
   background: #111113;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 8%),
@@ -2427,7 +2470,9 @@ div.compact-comparison-standalone {
 /* No box: the number stands on the spine by itself. A new pick still
    replays a small settle, scale only. */
 .swap-workbench .swap-live-differences .swap-diff-energy,
-.swap-workbench .swap-live-differences .swap-diff-energy:is([data-change="same"], [data-change="none"]) {
+.swap-workbench
+  .swap-live-differences
+  .swap-diff-energy:is([data-change="same"], [data-change="none"]) {
   padding: 0;
   background: none;
   box-shadow: none;
@@ -2441,7 +2486,9 @@ div.compact-comparison-standalone {
 }
 @media (prefers-reduced-motion: reduce) {
   .swap-workbench .swap-live-differences .swap-diff-energy,
-  .swap-workbench .swap-live-differences .swap-diff-energy:is([data-change="same"], [data-change="none"]) {
+  .swap-workbench
+    .swap-live-differences
+    .swap-diff-energy:is([data-change="same"], [data-change="none"]) {
     animation: none;
   }
 }

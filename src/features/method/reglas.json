@@ -1,0 +1,321 @@
+{
+  "version": "2026.11.30",
+  "valores": {
+    "proteina_g_kg": 1.6,
+    "proteina_max_g_kg": 2.0,
+    "grasa_pct": 0.2,
+    "grasa_rango_pct": [0.15, 0.25],
+    "fibra_g_por_1000kcal": [15, 20],
+    "deficit_moderado_kcal": -500,
+    "deficit_agresivo_kcal": -750,
+    "crecimiento_limpio_kcal": 150,
+    "ritmo_max_pct_peso_semana": 1.0,
+    "ritmo_plan_pct_peso_semana": [0.45, 0.6],
+    "fase_grasa_pct": {
+      "deficit_sobre": 16,
+      "agresivo_desde": 14,
+      "crecimiento_bajo": 14,
+      "ideal": [10, 12]
+    },
+    "agresivo": {
+      "requiere_contar_macros": true,
+      "sueno_min_h": 7,
+      "estres_que_bloquea": "alto",
+      "semanas": 8
+    },
+    "factor_actividad": {
+      "base": 1.4,
+      "pasos_y_pesas": 1.55,
+      "hibrido": 1.7
+    },
+    "pasos_minimos": 10000,
+    "dias_pesas_para_factor": 3,
+    "redondeo_mantenimiento_kcal": 50,
+    "diet_break_diciembre": {
+      "inicio": "12-18",
+      "fin": "01-04",
+      "no_empezar_deficit_si_faltan_dias": 14
+    },
+    "comidas_minimas": 4,
+    "proteina_min_por_comida_g": 25,
+    "agua_ml_kg": 35,
+    "ajustes": {
+      "ritmo_min_kg_semana": 0.25,
+      "kcal_paso": 150,
+      "pasos_extra": 2500,
+      "adherencia_min": 0.85,
+      "crecimiento_ritmo_pct": [0.1, 0.5],
+      "crecimiento_tope_grasa": 15,
+      "sueno_alarma_h": 7,
+      "perdida_alarma_kg": 1
+    }
+  },
+  "reglas": [
+    {
+      "id": "FASE-DIC-01",
+      "tipo": "metodo",
+      "texto": "Últimas 2 semanas del año (18 dic – 4 ene): diet break en mantenimiento; si faltan menos de 14 días, no se empieza un déficit.",
+      "fuente": "Base §3.1; Guía §3",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "FASE-REV-01",
+      "tipo": "metodo",
+      "texto": "Al terminar un déficit: reverse diet hasta el nuevo mantenimiento.",
+      "fuente": "Base §3.2, §7",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "FASE-DEF-01",
+      "tipo": "metodo",
+      "texto": "Más de ~16 % de grasa: déficit moderado y largo; nunca superávit.",
+      "fuente": "Base §3.3",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "FASE-AGR-01",
+      "tipo": "metodo",
+      "texto": "Déficit agresivo de 8 semanas solo con 14–16 % de grasa, contando macros, 7 h de sueño o más y sin estrés alto.",
+      "fuente": "Base §3.4; Guía §3, §9",
+      "desde": "2026-11-30"
+    },
+    {
+      "id": "FASE-REC-01",
+      "tipo": "metodo",
+      "texto": "Arriba de ~14 % queriendo músculo: mantenimiento con recomposición; no subir calorías.",
+      "fuente": "Base §3.5",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "FASE-CREC-01",
+      "tipo": "metodo",
+      "texto": "10–14 %: mantenimiento del % o crecimiento limpio (+150 kcal, ajustes cada ~15 días).",
+      "fuente": "Base §3.6; Guía §3–4",
+      "desde": "2026-11-30"
+    },
+    {
+      "id": "CALC-BMR-01",
+      "tipo": "complemento",
+      "texto": "Metabolismo basal con Mifflin-St Jeor.",
+      "fuente": "Base §4",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "CALC-FACTOR-01",
+      "tipo": "complemento",
+      "texto": "Factor de actividad: 1,7 atleta híbrido; 1,55 con compromiso de 10.000 pasos y 3+ días de pesas; si no, 1,4 y los pasos pasan a ser meta. Mantenimiento redondeado a 50.",
+      "fuente": "Guía §2.3, §4",
+      "desde": "2026-11-30"
+    },
+    {
+      "id": "NUT-DEF-01",
+      "tipo": "metodo",
+      "texto": "Déficit moderado: mantenimiento − 500 kcal.",
+      "fuente": "Base §4",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "NUT-PROT-01",
+      "tipo": "metodo",
+      "texto": "Proteína 1,6 g por kg.",
+      "fuente": "Base §4",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "NUT-GRASA-01",
+      "tipo": "metodo",
+      "texto": "Grasa 20 % de las calorías.",
+      "fuente": "Base §4",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "NUT-CARB-01",
+      "tipo": "metodo",
+      "texto": "Carbohidratos: todo lo que sobra, iguales todos los días.",
+      "fuente": "Base §4",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "NUT-FIBRA-01",
+      "tipo": "metodo",
+      "texto": "Fibra 15–20 g por cada 1000 kcal.",
+      "fuente": "Base §4",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "NUT-COMIDAS-01",
+      "tipo": "metodo",
+      "texto": "Mínimo 4 comidas, cada una con más de 25 g de proteína.",
+      "fuente": "Base §4",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "SEG-BMR-01",
+      "tipo": "complemento",
+      "texto": "Nunca por debajo del metabolismo basal sin revisión.",
+      "fuente": "Guía §9",
+      "desde": "2026-11-30"
+    },
+    {
+      "id": "SEG-DERIVAR-01",
+      "tipo": "complemento",
+      "texto": "Embarazo, trastorno de la conducta alimentaria, medicación o condición médica: solo información general, derivar a un profesional y nunca un plan con déficit.",
+      "fuente": "Guía §2.3, §9",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AGUA-01",
+      "tipo": "complemento",
+      "texto": "Agua ~35 ml por kg (el método no da cifra).",
+      "fuente": "App",
+      "desde": "2026-11-25"
+    },
+    {
+      "id": "DIET-KCAL-01",
+      "tipo": "metodo",
+      "texto": "Calorías del plan dentro de ±5 % del objetivo; si falla, ajustar porciones de carbohidrato.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "DIET-PROT-01",
+      "tipo": "metodo",
+      "texto": "Proteína de fuentes animales y whey entre 1,6 y 2,0 g/kg; la de cereales y legumbres se muestra aparte.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "DIET-GRASA-01",
+      "tipo": "metodo",
+      "texto": "Grasa entre 15 y 25 % de las calorías; si falla, ajustar aceite, aguacate o maní.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "DIET-FIBRA-01",
+      "tipo": "metodo",
+      "texto": "Fibra de al menos 15 g por 1000 kcal; si falta, sumar vegetales, legumbres, papa o fruta.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "DIET-COMIDAS-01",
+      "tipo": "metodo",
+      "texto": "Al menos 4 comidas con más de 25 g de proteína.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "DIET-VEG-01",
+      "tipo": "metodo",
+      "texto": "Vegetales en al menos 2 comidas.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "DIET-FRUTA-01",
+      "tipo": "metodo",
+      "texto": "Al menos una porción de fruta al día.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "DIET-EXCL-01",
+      "tipo": "metodo",
+      "texto": "Ningún alimento de lo que la persona no come; se reemplaza por un equivalente.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "DIET-ALIM-01",
+      "tipo": "metodo",
+      "texto": "El plan solo usa alimentos de la tabla del método; la IA elige alimentos y gramos y el código suma los macros.",
+      "fuente": "Guía §5",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-SEM1-01",
+      "tipo": "metodo",
+      "texto": "Semana 1: no se ajusta; es normal subir 0,5–1,5 kg de agua por los carbohidratos y por volver a entrenar.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-CARGAS-01",
+      "tipo": "metodo",
+      "texto": "Si las cargas bajan 2 semanas seguidas: quitar los intervalos y revisar sueño, carbohidratos y tamaño del déficit.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-RAPIDO-01",
+      "tipo": "metodo",
+      "texto": "Si baja más del 1 % del peso por semana (desde la semana 3): subir 150 kcal, en carbohidratos.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-LENTO-ADH-01",
+      "tipo": "metodo",
+      "texto": "Si baja menos de 0,25 kg por semana y la adherencia es menor al 85 %: revisar porciones, aceites y fines de semana antes de tocar calorías.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-LENTO-PASOS-01",
+      "tipo": "metodo",
+      "texto": "Si baja menos de 0,25 kg por semana con buena adherencia: primero subir el gasto (+2500 pasos).",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-LENTO-KCAL-01",
+      "tipo": "metodo",
+      "texto": "Si ya se subieron los pasos y sigue lento: bajar 150 kcal, de la grasa (último recurso).",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-OK-01",
+      "tipo": "metodo",
+      "texto": "Ritmo dentro de lo esperado: no se cambia nada.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-REV-01",
+      "tipo": "metodo",
+      "texto": "Reverse diet: subir calorías por escalones de ~150 kcal, casi todo en carbohidratos, mientras el peso se mantenga.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-CREC-01",
+      "tipo": "metodo",
+      "texto": "Crecimiento limpio: ajustar cada ~2 semanas según la tendencia; subir 150 kcal si no sube, bajar si sube más del 0,5 % por semana.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-TRANS-REV-01",
+      "tipo": "metodo",
+      "texto": "Al llegar al 10–12 % de grasa en déficit: proponer reverse diet y después crecimiento limpio.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "AJ-TRANS-CREC-01",
+      "tipo": "metodo",
+      "texto": "En crecimiento, al llegar a ~15 % de grasa: proponer un bloque corto para volver al 10–12 %.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    },
+    {
+      "id": "ALARMA-01",
+      "tipo": "metodo",
+      "texto": "Señales de alarma que siempre se muestran: pierde fuerza, duerme menos de 7 h, sin energía o libido baja, pierde más de 1 kg por semana sostenido.",
+      "fuente": "Guía §8",
+      "desde": "2026-12-01"
+    }
+  ]
+}

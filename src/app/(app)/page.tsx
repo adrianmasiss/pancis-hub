@@ -13,6 +13,8 @@ import { ViewHeader } from "@/components/shared/view-header";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { getAppProfile, getAuthUser } from "@/lib/supabase/server";
 import { isPhone } from "@/lib/device";
+import { ProactiveCard } from "@/features/method/components/proactive-card";
+import { getProactiveMessage } from "@/features/method/proactive-actions";
 import { HomeMobile } from "@/mobile/screens/home/home-mobile";
 
 /**
@@ -56,7 +58,10 @@ export default async function DashboardPage() {
     );
   }
 
-  const data = await getDashboardData(user.id);
+  const [data, proactive] = await Promise.all([
+    getDashboardData(user.id),
+    getProactiveMessage(user.id),
+  ]);
 
   const dateFormatted = new Date()
     .toLocaleDateString("es-419", {
@@ -105,6 +110,11 @@ export default async function DashboardPage() {
   return (
     <div className="dashboard-view flex w-full flex-col gap-6">
       <ViewHeader title="Hoy" meta={dateFormatted} />
+      {proactive && (
+        <div className="max-w-2xl">
+          <ProactiveCard message={proactive} />
+        </div>
+      )}
 
       <div className="dashboard-grid">
         <V11CopilotHero index={0} />

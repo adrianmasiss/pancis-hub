@@ -49,9 +49,7 @@ it("requires confirmation to revoke a key and removes it after success", async (
     await screen.findByRole("button", { name: "Eliminar Mi teléfono" }),
   );
   expect(mocks.remove).not.toHaveBeenCalled();
-  fireEvent.click(
-    screen.getByRole("button", { name: "Eliminar" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
   await waitFor(() =>
     expect(mocks.remove).toHaveBeenCalledWith({ passkeyId: "key-id" }),
   );
@@ -66,9 +64,7 @@ it("retains a key when revocation fails", async () => {
   fireEvent.click(
     await screen.findByRole("button", { name: "Eliminar Mi teléfono" }),
   );
-  fireEvent.click(
-    screen.getByRole("button", { name: "Eliminar" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
   await screen.findByRole("alert");
   expect(screen.getByText("Mi teléfono")).toBeInTheDocument();
   expect(screen.queryByRole("status")).not.toBeInTheDocument();

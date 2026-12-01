@@ -1,10 +1,11 @@
 /**
  * El Método AMS como conocimiento consultable por la IA.
  *
- * Es la base de todas las recomendaciones de la app (decisión del usuario,
- * 2026-11-25): si una idea general contradice el método, gana el método,
- * salvo en seguridad médica. La biblioteca de evidencia queda para explicar
- * el porqué y matizar.
+ * Es la base de todas las recomendaciones de la app. Desde la versión de
+ * dic 2026 del documento, su propia base es la sección 0B (evidencia de alto
+ * nivel): las reglas del coach valen dentro de esos rangos y, si la
+ * contradicen, gana la evidencia y la postura del coach se dice como opinión.
+ * Frente a ideas generales de internet, sigue ganando el método.
  *
  * Los dos documentos juntos pesan ~27 mil tokens, y el copiloto reenvía el
  * prompt de sistema en cada paso de su bucle de herramientas. Mandarlos
@@ -47,6 +48,14 @@ const BASE_IDS: Record<number, string> = {
   11: "ejemplos",
   12: "evidencia",
   13: "fuentes",
+  14: "directorio",
+};
+
+/** Secciones intercaladas («0B.», «11B.») y subtítulos del documento. */
+const BASE_EXTRA_IDS: Record<string, string> = {
+  "0B": "ciencia",
+  "11B": "videos",
+  "detalle-por-video-lectura-completa": "videos-detalle",
 };
 
 export function normalize(text: string): string {
@@ -75,8 +84,10 @@ const PLANTILLAS_IDS: Record<string, string> = {
 
 function idFor(doc: MethodSection["doc"], level: 2 | 3, title: string): string {
   if (doc === "base") {
+    const extra = /^(\d+B)\./.exec(title)?.[1];
+    if (extra && BASE_EXTRA_IDS[extra]) return BASE_EXTRA_IDS[extra];
     const n = Number(/^(\d+)\./.exec(title)?.[1]);
-    return BASE_IDS[n] ?? slug(title);
+    return BASE_IDS[n] ?? BASE_EXTRA_IDS[slug(title)] ?? slug(title);
   }
   if (level === 3) {
     const code = /^([RD]\d+)\b/.exec(title)?.[1];
@@ -137,7 +148,7 @@ export function getMethodSection(id: string): MethodSection | undefined {
 }
 
 /** Lo que nunca le sirve a la IA: la lista de reels y enlaces. */
-const NEVER_SENT = new Set(["fuentes"]);
+const NEVER_SENT = new Set(["fuentes", "directorio", "videos-detalle"]);
 
 /** Ids que la herramienta puede pedir, para el enum de su esquema. */
 export const METHOD_SECTION_IDS = METHOD_SECTIONS.map((s) => s.id).filter(
@@ -152,9 +163,33 @@ export function formatSection(section: MethodSection): string {
  * El núcleo que va en el prompt de sistema de toda IA de la app: cómo
  * responder, los límites y los 15 principios.
  */
-export const METHOD_CORE = ["instrucciones", "principios"]
-  .map((id) => formatSection(getMethodSection(id)!))
+/**
+ * Viaja siempre: instrucciones, la base científica (0B, desde dic 2026 la
+ * base de todo: si el coach contradice la evidencia de alto nivel, gana la
+ * evidencia) y los principios. Los enlaces se quitan para ahorrar tokens;
+ * el título de cada fuente queda.
+ */
+export const METHOD_CORE = ["instrucciones", "ciencia", "principios"]
+  .map((id) => getMethodSection(id))
+  .filter((s): s is MethodSection => !!s)
+  .map((s) => compact(formatSection(s), s.id === "ciencia"))
   .join("\n\n");
+
+/** Sin enlaces; en la tabla de la 0B, sin la columna de la fuente. */
+function compact(text: string, dropSourceColumn: boolean): string {
+  const noLinks = text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  if (!dropSourceColumn) return noLinks;
+  return noLinks
+    .split("\n")
+    .map((line) => {
+      if (!line.startsWith("|")) return line;
+      const cells = line.split(" | ");
+      return cells.length >= 4
+        ? cells.filter((_, i) => i !== 2).join(" | ")
+        : line;
+    })
+    .join("\n");
+}
 
 /**
  * Disparadores por tema. Sin tildes: el mensaje se normaliza antes. Un tema
@@ -336,6 +371,13 @@ const TOPICS: Record<string, string[]> = {
     "dieta",
     "meal prep",
     "ideas de comida",
+  ],
+  videos: [
+    "youtube",
+    "video",
+    "walking pad",
+    "techo metabolico",
+    "cerca del fallo",
   ],
   equivalencias: [
     "porcion",

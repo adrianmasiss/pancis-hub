@@ -14,6 +14,8 @@ import {
   parseCommaList,
   type OnboardingData,
 } from "@/features/onboarding/schemas";
+import { phaseAnswers } from "@/features/method/lib/profile";
+import { injuryListFrom } from "@/features/method/lib/questionnaire";
 
 export type OnboardingActionResult = { error: string };
 
@@ -44,13 +46,18 @@ export async function completeOnboarding(
     heightCm: data.heightCm,
     ageYears: calculateAge(birthDate),
     activityLevel: data.activityLevel,
+    dailySteps: data.dailySteps ?? null,
+    trainingDaysPerWeek: data.trainingDaysPerWeek,
     primaryGoal: data.primaryGoal,
     bodyFatPercentage: data.bodyFatPercentage ?? null,
     mealsPerDay: data.mealsPerDay,
-    answers: {
+    answers: phaseAnswers({
+      ...data.method,
+      macrosTracking: data.tracksMacros ? "si" : "no",
+      phaseAnsweredAt: new Date().toISOString(),
       justFinishedDeficit: data.justFinishedDeficit,
       tracksMacros: data.tracksMacros,
-    },
+    }),
   });
 
   const { error: profileError } = await supabase
@@ -77,8 +84,12 @@ export async function completeOnboarding(
       meals_per_day: data.mealsPerDay,
       usual_training_time: data.usualTrainingTime || null,
       method_profile: {
+        ...data.method,
+        injuryList: injuryListFrom(data.method?.injuries),
+        answeredAt: data.method ? new Date().toISOString() : undefined,
         justFinishedDeficit: data.justFinishedDeficit ?? false,
         tracksMacros: data.tracksMacros ?? false,
+        macrosTracking: data.tracksMacros ? "si" : "no",
         phaseAnsweredAt: new Date().toISOString(),
         notes: cleanNotes(data.notes ?? ""),
       },
@@ -165,6 +176,13 @@ export async function completeOnboarding(
         bodyFatPercentage: data.bodyFatPercentage ?? null,
         method: "dsf",
         phase: targets.decision.phase,
+        dailySteps: data.dailySteps ?? null,
+        trainingDaysPerWeek: data.trainingDaysPerWeek,
+        activityFactor: targets.activityFactor,
+        bmr: targets.bmr,
+        maintenanceKcal: targets.maintenanceKcal,
+        rulesVersion: targets.rulesVersion,
+        decisions: targets.decisions,
       },
       source: "estimacion_inicial",
       status: "active",

@@ -1,3 +1,4 @@
+import { adjustmentEnabled, methodMode } from "@/mobile/training-adjustment";
 import { createClient } from "@/lib/supabase/server";
 import { resolveAvatarUrl } from "@/lib/storage/avatar-url";
 import { getProgressData } from "@/features/progress/queries";
@@ -6,6 +7,8 @@ import { addDaysISO } from "@/lib/dates";
 import { streakDays } from "@/mobile/streak";
 import { messages } from "@/i18n/es-419";
 import { ProfileView, type ProfileSummary } from "./profile-view";
+import { parseMethodProfile } from "@/features/method/lib/profile";
+import { missingRequired } from "@/features/method/lib/questionnaire";
 
 /**
  * Perfil y configuracion en telefono: quien eres, tus numeros, tus planes y
@@ -22,12 +25,12 @@ export async function ProfileMobile({
   today: string;
 }) {
   const supabase = await createClient();
-  const [{ data: profile }, progress, sessions, meals, diet, plan] =
+  const [{ data: profile }, progress, sessions, meals, diet, plan, target] =
     await Promise.all([
       supabase
         .from("profiles")
         .select(
-          "display_name, height_cm, primary_goal, created_at, avatar_storage_path, training_adjustment, reminders_enabled",
+          "display_name, height_cm, primary_goal, created_at, avatar_storage_path, training_adjustment, reminders_enabled, method_profile",
         )
         .eq("id", userId)
         .single(),
@@ -56,7 +59,14 @@ export async function ProfileMobile({
         .eq("user_id", userId)
         .eq("active", true)
         .maybeSingle(),
+      supabase
+        .from("nutrition_targets")
+        .select("calculation_inputs")
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .maybeSingle(),
     ]);
+  const method = methodMode(target.data?.calculation_inputs);
 
   const racha = streakDays(
     [
@@ -92,10 +102,16 @@ export async function ProfileMobile({
     planName: plan.data?.name ?? null,
     planOrigin: (plan.data?.origin as "coach" | "ia" | undefined) ?? null,
     dietOrigin: diet.data?.origin ?? null,
-    trainingAdjustment:
-      profile?.training_adjustment ?? diet.data?.origin === "ia",
+    trainingAdjustment: adjustmentEnabled(
+      profile?.training_adjustment ?? null,
+      diet.data?.origin ?? null,
+      method,
+    ),
+    trainingAdjustmentMethod: method,
     trainingAdjustmentByDefault: profile?.training_adjustment == null,
     remindersEnabled: profile?.reminders_enabled ?? false,
+    methodMissing: missingRequired(parseMethodProfile(profile?.method_profile))
+      .length,
   };
 
   return <ProfileView summary={summary} />;

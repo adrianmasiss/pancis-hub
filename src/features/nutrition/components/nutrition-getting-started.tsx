@@ -30,6 +30,10 @@ export function NutritionGettingStarted({ date }: { date: string }) {
       suggestionsLabel="Mientras tanto"
       suggestions={[
         {
+          label: "Armar un plan con el Método AMS",
+          href: "/nutricion/generar",
+        },
+        {
           label: "Explorar la biblioteca de alimentos",
           href: "/nutricion/alimentos",
         },
