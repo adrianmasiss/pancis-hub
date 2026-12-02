@@ -47,6 +47,9 @@ import {
   saveNotesWithAnalysis,
 } from "@/features/method/notes-analysis";
 
+const GENERATION_BUDGET_MS = 240_000;
+const SERIOUS_CHECKS = new Set(["RUT-REDUND-01", "RUT-COBERTURA-01"]);
+
 const FALLO =
   "No pudimos generar la rutina ahora. Intenta de nuevo en un momento.";
 
@@ -259,8 +262,19 @@ export async function generateRoutine(
   };
 
   let routine: ValidatedRoutine | null = null;
+  // El primer intento válido, aunque tenga detalles: si el segundo falla o
+  // no cabe en el tiempo, se usa este en vez de devolver un error.
+  let best: ValidatedRoutine | null = null;
   let feedback = "";
+  const started = Date.now();
   for (let attempt = 0; attempt < 2 && !routine?.days.length; attempt++) {
+    // Presupuesto: la función tiene 300 s (maxDuration de la página) y aún
+    // hay que guardar. Un segundo intento con menos de 60 s no alcanza.
+    const remaining = GENERATION_BUDGET_MS - (Date.now() - started);
+    if (attempt > 0 && remaining < 60_000) {
+      console.info("[rutinas] sin tiempo para el segundo intento");
+      break;
+    }
     try {
       const { object } = await withGeminiFallback("fino", (model) =>
         generateObject({
@@ -273,7 +287,7 @@ export async function generateRoutine(
               ? `\n\nLa propuesta anterior tenía estos problemas; corrígelos:\n${feedback}`
               : ""),
           maxRetries: 1,
-          abortSignal: AbortSignal.timeout(90_000),
+          abortSignal: AbortSignal.timeout(Math.min(90_000, remaining)),
         }),
       );
       const candidate = validateGenerated(object, refs, q.daysPerWeek);
@@ -307,17 +321,22 @@ export async function generateRoutine(
         })),
       ).findings.filter((f) => f.priority === "alta");
       // §7.4: el validador del método, con la función AMS de cada ejercicio.
-      const methodIssues = routineFeedback(
-        checkRoutine(toRoutineInput(candidate), {
-          maxMinutes: Math.max(60, q.sessionMinutes),
-        }).filter((c) => c.id !== "RUT-DIAS-01"),
-      );
-      // Con hallazgos graves se reintenta una vez; la segunda se acepta.
+      const checks = checkRoutine(toRoutineInput(candidate), {
+        maxMinutes: Math.max(60, q.sessionMinutes),
+      }).filter((c) => c.id !== "RUT-DIAS-01");
+      const methodIssues = routineFeedback(checks);
+      best ??= candidate;
+      // Cuota (~20 llamadas al día): solo se gasta otra llamada por lo que
+      // rompe la rutina (redundancia, patrones sin cubrir, hallazgos graves).
+      // Frecuencia o duración quedan anotadas en «Revisión del método».
+      const serious =
+        graves.length > 0 ||
+        checks.some((c) => !c.ok && SERIOUS_CHECKS.has(c.id));
       if (graves.length || methodIssues)
         console.info(
           `[rutinas] intento ${attempt + 1}: ${graves.length} graves; método:\n${methodIssues || "ok"}`,
         );
-      if ((graves.length || methodIssues) && attempt === 0) {
+      if (serious && attempt === 0) {
         feedback = [
           ...graves.map((f) => `- ${f.title}: ${f.detail}`),
           methodIssues,
@@ -331,6 +350,7 @@ export async function generateRoutine(
       console.error("[rutinas] la IA no generó la rutina", error);
     }
   }
+  routine ??= best;
   if (!routine) return { error: FALLO };
   // Lo que se deja con límite por una lesión lleva su nota (§7.2).
   for (const day of routine.days)

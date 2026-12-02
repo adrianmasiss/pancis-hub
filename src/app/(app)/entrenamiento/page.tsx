@@ -43,6 +43,9 @@ import { hasGeminiApiKey } from "@/lib/ai/google";
 import { isPhone } from "@/lib/device";
 import { TrainingMobile } from "@/mobile/screens/training/training-mobile";
 
+// Generar una rutina con IA puede tardar 1–3 min (dos intentos de Gemini).
+export const maxDuration = 300;
+
 const t = messages.training;
 
 export const metadata: Metadata = { title: t.title };
