@@ -36,6 +36,14 @@ type Draft = ImportPreview["days"];
 const incompleto = (e: ImportExercisePreview) =>
   !e.sets || (!e.repsMin && !/fallo|seg|min|tiempo|amrap/i.test(e.notes ?? ""));
 
+/** Qué le falta a un ejercicio incompleto, dicho en corto. */
+const faltaDe = (e: ImportExercisePreview) =>
+  !e.sets && !e.repsMin
+    ? "Faltan series y repeticiones"
+    : !e.sets
+      ? "Falta el número de series"
+      : "Faltan las repeticiones (o «al fallo» / por tiempo en la nota)";
+
 /**
  * Importacion de rutinas del coach (docs/02_PRODUCT_REQUIREMENTS.md 9).
  *
@@ -126,6 +134,22 @@ export function ImportRoutineDialog({ aiEnabled }: { aiEnabled: boolean }) {
   const incompletos = exercises.filter(
     (e) => e.matchedId && incompleto(e),
   ).length;
+  /* El aviso dice CUÁLES y qué les falta: con solo el número había que
+     buscarlos fila por fila. */
+  const faltantes = draft.flatMap((day, d) =>
+    day.exercises.flatMap((e) =>
+      e.matchedId && incompleto(e)
+        ? [
+            {
+              key: `${d}-${e.matchedId}-${e.rawName}`,
+              day: day.name.trim() || `Día ${d + 1}`,
+              name: e.matchedName ?? e.rawName,
+              missing: faltaDe(e),
+            },
+          ]
+        : [],
+    ),
+  );
 
   const save = () => {
     startTransition(async () => {
@@ -272,10 +296,21 @@ export function ImportRoutineDialog({ aiEnabled }: { aiEnabled: boolean }) {
                     </p>
                   ) : null}
                   {incompletos > 0 ? (
-                    <p>
-                      <TriangleAlert size={14} aria-hidden="true" />
-                      {t.incomplete.replace("{count}", String(incompletos))}
-                    </p>
+                    <>
+                      <p>
+                        <TriangleAlert size={14} aria-hidden="true" />
+                        {t.incomplete.replace("{count}", String(incompletos))}
+                      </p>
+                      <ul className="ir-missing">
+                        {faltantes.map((f) => (
+                          <li key={f.key}>
+                            <span>{f.day}</span>
+                            <strong>{f.name}</strong>
+                            <em>{f.missing}</em>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
                   ) : null}
                 </div>
               ) : null}
@@ -338,6 +373,11 @@ export function ImportRoutineDialog({ aiEnabled }: { aiEnabled: boolean }) {
                                 <strong>
                                   {exercise.matchedName ?? exercise.rawName}
                                 </strong>
+                                {falta ? (
+                                  <small className="ir-ex-falta">
+                                    {faltaDe(exercise)}
+                                  </small>
+                                ) : null}
                                 {!exercise.matchedName ? (
                                   <small className="ir-ex-miss">
                                     {t.notInCatalog}
