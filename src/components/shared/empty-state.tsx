@@ -60,7 +60,8 @@ export function EmptyState({
     <div
       data-tone={tone}
       className={cn(
-        "flex flex-col gap-3",
+        // pc-empty: entrada escalonada (globals.css).
+        "pc-empty flex flex-col gap-3",
         page
           ? // Filete discontinuo: en este sistema el trazo cortado dice "aun
             // no hay nada" y el continuo dice "esto se rompio" (ver ErrorState).
