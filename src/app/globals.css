@@ -8223,7 +8223,8 @@ html[data-carga-envio="pantalla"]
   height: 7px;
   border-radius: 3px;
   background: var(--pp-soft);
-  box-shadow: inset 0 0 0 20px color-mix(in oklab, var(--pp-ink) 35%, transparent);
+  box-shadow: inset 0 0 0 20px
+    color-mix(in oklab, var(--pp-ink) 35%, transparent);
 }
 .pp-logo {
   width: 56px;
@@ -8339,4 +8340,232 @@ html[data-carga-envio="pantalla"]
     aspect-ratio: auto;
     height: 150px;
   }
+}
+
+/* Burbuja de validación de la app (`ValidityBubble`): reemplaza la del
+   navegador. Llega desde el campo (arriba) con el resorte de la casa. */
+.pc-validity {
+  position: fixed;
+  z-index: 70;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--popover-foreground);
+  background: color-mix(in oklch, var(--popover) 92%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 0 0 1px
+      color-mix(in oklch, var(--critical, #e5484d) 45%, transparent),
+    0 18px 40px -18px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+  transform-origin: var(--pc-validity-arrow, 18px) 0;
+  animation: pc-validity-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.pc-validity::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: var(--pc-validity-arrow, 18px);
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: inherit;
+  box-shadow: inset 1px 1px 0 0
+    color-mix(in oklch, var(--critical, #e5484d) 45%, transparent);
+  transform: translateX(-50%) rotate(45deg);
+}
+.pc-validity[data-state="closed"] {
+  animation: pc-validity-out 180ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+@keyframes pc-validity-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+@keyframes pc-validity-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-validity,
+  .pc-validity[data-state="closed"] {
+    animation-duration: 1ms;
+  }
+}
+
+/* 404 de la app. Doble bisel (bandeja + placa), entrada escalonada con el
+   resorte de la casa y la cifra en el acento. */
+.pc-lost {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 32px 16px;
+  background:
+    radial-gradient(
+      60% 50% at 50% 0%,
+      color-mix(in oklch, var(--primary) 16%, transparent),
+      transparent 70%
+    ),
+    var(--background);
+  color: var(--foreground);
+}
+.pc-lost-shell {
+  width: min(460px, 100%);
+  padding: 6px;
+  border-radius: 34px;
+  background: color-mix(in oklch, var(--foreground) 4%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--foreground) 9%, transparent);
+  animation: pc-lost-in 700ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.pc-lost-core {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 34px 30px 30px;
+  border-radius: 28px;
+  background: color-mix(in oklch, var(--card) 94%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 10%, transparent),
+    0 40px 90px -50px rgb(0 0 0 / 0.6);
+}
+.pc-lost-core > * {
+  animation: pc-lost-rise 600ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.pc-lost-core > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.pc-lost-core > :nth-child(3) {
+  animation-delay: 110ms;
+}
+.pc-lost-core > :nth-child(4) {
+  animation-delay: 160ms;
+}
+.pc-lost-core > :nth-child(5) {
+  animation-delay: 210ms;
+}
+.pc-lost-mark {
+  margin-bottom: 10px;
+}
+.pc-lost-eyebrow {
+  margin: 0;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+}
+.pc-lost-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 6vw, 36px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.pc-lost-text {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+.pc-lost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.pc-lost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--foreground) 14%, transparent);
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pc-lost-btn[data-primary] {
+  padding-right: 6px;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  box-shadow: none;
+}
+.pc-lost-btn-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in oklch, black 14%, transparent);
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.pc-lost-btn:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-lost-btn:not([data-primary]):hover {
+    background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  }
+  .pc-lost-btn:hover .pc-lost-btn-icon {
+    transform: translateX(3px);
+  }
+}
+.pc-lost-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+@keyframes pc-lost-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+@keyframes pc-lost-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-lost-shell,
+  .pc-lost-core > * {
+    animation: pc-lost-fade 200ms ease-out both;
+  }
+  @keyframes pc-lost-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+.pp-alert {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  background: color-mix(in oklch, var(--critical, #e5484d) 12%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--critical, #e5484d) 35%, transparent);
+  animation: pc-validity-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
 }

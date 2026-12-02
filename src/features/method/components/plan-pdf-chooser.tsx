@@ -17,10 +17,14 @@ const HREF = "/api/plan/pdf";
 export function PlanPdfChooser({
   theme,
   planName,
+  failed,
 }: {
   theme: PdfTheme;
   planName: string;
+  /** Plantilla que no se pudo armar (vuelve de la ruta con `?fallo=`). */
+  failed?: string;
 }) {
+  const failedLabel = PDF_TEMPLATES.find((t) => t.id === failed)?.label;
   const vars = {
     "--pp-fill": theme.fill,
     "--pp-on-fill": theme.onFill,
@@ -29,6 +33,12 @@ export function PlanPdfChooser({
   } as CSSProperties;
   return (
     <div className="pp" style={vars}>
+      {failedLabel ? (
+        <p className="pp-alert" role="alert">
+          No se pudo armar el PDF {failedLabel}. Vuelve a intentarlo en un
+          momento o prueba otra plantilla.
+        </p>
+      ) : null}
       <p className="pp-lede">
         Tu plan <strong>{planName}</strong> en PDF, con tu color{" "}
         <span className="pp-swatch" aria-hidden="true" />

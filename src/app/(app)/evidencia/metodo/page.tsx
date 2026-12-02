@@ -19,7 +19,7 @@ const href = (doc?: string, s?: string) =>
   `/evidencia/metodo${doc ? `?doc=${doc}${s ? `&s=${s}` : ""}` : ""}`;
 
 /**
- * Método AMS: el documento principal de Evidencia. Los tres documentos que
+ * Método AMS: el documento principal de Evidencia. Los cuatro documentos que
  * sigue la app (base, plantillas y guía de personalización), completos y
  * por secciones, con búsqueda. Es el mismo texto que lee la IA.
  */

@@ -13,7 +13,11 @@ export const metadata: Metadata = { title: "Exportar PDF" };
 const PLAN = "/nutricion?vista=plan";
 
 /** Elegir la plantilla del PDF del plan activo (Guía §5.4.6). */
-export default async function PlanPdfPage() {
+export default async function PlanPdfPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ fallo?: string }>;
+}) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -27,7 +31,10 @@ export default async function PlanPdfPage() {
     .maybeSingle();
   if (!active) redirect(PLAN);
   const theme = await pdfThemeForRequest();
-  const chooser = <PlanPdfChooser theme={theme} planName={active.name} />;
+  const failed = (await searchParams).fallo;
+  const chooser = (
+    <PlanPdfChooser theme={theme} planName={active.name} failed={failed} />
+  );
 
   if (await isPhone())
     return (

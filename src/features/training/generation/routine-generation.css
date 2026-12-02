@@ -1,0 +1,519 @@
+/* ---------------------------------------------------------------------------
+   Generación de rutina en segundo plano: la pantalla de avance (`.rg`) y la
+   píldora flotante (`.rg-pill`). Sigue los tokens de la app (primary es el
+   acento elegido, en teléfono y en escritorio) y el resorte de la casa
+   cubic-bezier(0.32, 0.72, 0, 1). Sólo se animan transform, opacity y el
+   trazo de los SVG.
+--------------------------------------------------------------------------- */
+.rg {
+  --rg-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --rg-accent: var(--primary);
+  display: grid;
+  place-items: center;
+  padding: 8px 0 32px;
+}
+
+.rg-shell {
+  width: min(520px, 100%);
+  padding: 6px;
+  border-radius: 34px;
+  background: color-mix(in oklch, var(--foreground) 4%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--foreground) 9%, transparent);
+  animation: rg-in 700ms var(--rg-ease) both;
+}
+.rg-ghost {
+  height: 420px;
+  opacity: 0.5;
+}
+.rg-core {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 30px 28px 26px;
+  border-radius: 28px;
+  background:
+    radial-gradient(
+      90% 60% at 50% 0%,
+      color-mix(in oklch, var(--rg-accent) 13%, transparent),
+      transparent 70%
+    ),
+    color-mix(in oklch, var(--card) 94%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 9%, transparent),
+    0 40px 90px -50px rgb(0 0 0 / 0.6);
+}
+
+/* Anillo */
+.rg-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  text-align: center;
+}
+.rg-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+}
+.rg-ring svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.rg-track,
+.rg-bar {
+  fill: none;
+  stroke-width: 7;
+}
+.rg-track {
+  stroke: color-mix(in oklch, var(--foreground) 8%, transparent);
+}
+.rg-bar {
+  stroke: var(--rg-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 900ms var(--rg-ease);
+  filter: drop-shadow(
+    0 0 10px color-mix(in oklch, var(--rg-accent) 45%, transparent)
+  );
+}
+/* Halo que gira despacio detrás del anillo: dice «trabajando» sin números. */
+.rg-halo {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in oklch, var(--rg-accent) 28%, transparent) 60deg,
+    transparent 140deg
+  );
+  filter: blur(14px);
+  opacity: 0.8;
+  animation: rg-spin 3.2s linear infinite;
+}
+.rg[data-state="lista"] .rg-halo,
+.rg[data-state="fallo"] .rg-halo {
+  animation: rg-halo-out 600ms var(--rg-ease) forwards;
+}
+.rg-ring-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.rg-pct {
+  font-family: var(--m-font-num-stack, var(--font-sans));
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.rg-pct small {
+  margin-left: 2px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.rg-left {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.rg-check {
+  width: 64px;
+  height: 64px;
+  animation: rg-pop 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.rg-check path {
+  fill: none;
+  stroke: var(--rg-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: rg-draw 520ms 180ms var(--rg-ease) forwards;
+}
+.rg-fail-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--critical);
+  background: color-mix(in oklch, var(--critical) 14%, transparent);
+  animation: rg-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.rg[data-state="fallo"] .rg-bar {
+  stroke: var(--critical);
+}
+/* Al terminar, un pulso suave del acento sale del anillo (una vez). */
+.rg[data-state="lista"] .rg-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--rg-accent);
+  animation: rg-burst 900ms 120ms var(--rg-ease) both;
+  pointer-events: none;
+}
+
+/* Texto */
+.rg-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.rg-eyebrow {
+  margin: 0;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rg-accent);
+  background: color-mix(in oklch, var(--rg-accent) 12%, transparent);
+}
+.rg-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 5.5vw, 32px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  animation: rg-rise 520ms var(--rg-ease) both;
+}
+.rg-text {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+  animation: rg-rise 520ms 60ms var(--rg-ease) both;
+}
+
+/* Etapas */
+.rg-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 20px;
+  background: color-mix(in oklch, var(--foreground) 3%, transparent);
+}
+.rg-stage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  transition:
+    opacity 400ms var(--rg-ease),
+    transform 400ms var(--rg-ease),
+    background-color 400ms var(--rg-ease);
+  animation: rg-rise 500ms var(--rg-ease) both;
+}
+.rg-stage:nth-child(2) {
+  animation-delay: 50ms;
+}
+.rg-stage:nth-child(3) {
+  animation-delay: 100ms;
+}
+.rg-stage:nth-child(4) {
+  animation-delay: 150ms;
+}
+.rg-stage:nth-child(5) {
+  animation-delay: 200ms;
+}
+.rg-stage:nth-child(6) {
+  animation-delay: 250ms;
+}
+.rg-stage[data-state="next"] {
+  opacity: 0.42;
+}
+.rg-stage[data-state="now"] {
+  font-weight: 650;
+  background: color-mix(in oklch, var(--rg-accent) 10%, transparent);
+}
+.rg-stage-dot {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in oklch, var(--foreground) 22%, transparent);
+  transition:
+    background-color 360ms var(--rg-ease),
+    box-shadow 360ms var(--rg-ease);
+}
+.rg-stage-dot svg,
+.rg-stage-dot::after {
+  grid-area: 1 / 1;
+}
+.rg-stage-dot svg {
+  width: 14px;
+  height: 14px;
+}
+.rg-stage-dot path {
+  fill: none;
+  stroke: var(--primary-foreground);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.rg-stage[data-state="done"] .rg-stage-dot {
+  background: var(--rg-accent);
+  box-shadow: none;
+}
+.rg-stage[data-state="done"] .rg-stage-dot path {
+  animation: rg-draw 360ms 80ms var(--rg-ease) forwards;
+}
+.rg-stage[data-state="now"] .rg-stage-dot {
+  box-shadow: inset 0 0 0 1.5px var(--rg-accent);
+}
+.rg-stage[data-state="now"] .rg-stage-dot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rg-accent);
+  animation: rg-breathe 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Acciones */
+.rg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.rg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--foreground);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--foreground) 14%, transparent);
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 220ms var(--rg-ease);
+}
+.rg-btn[data-primary] {
+  padding-right: 7px;
+  color: var(--primary-foreground);
+  background: var(--rg-accent);
+  box-shadow: 0 14px 30px -16px
+    color-mix(in oklch, var(--rg-accent) 80%, transparent);
+}
+.rg-btn-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in oklch, black 14%, transparent);
+  transition: transform 300ms var(--rg-ease);
+}
+.rg-btn-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rg-btn:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rg-btn:not([data-primary]):hover {
+    background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  }
+  .rg-btn:hover .rg-btn-icon {
+    transform: translateX(3px);
+  }
+}
+.rg-btn:focus-visible {
+  outline: 2px solid var(--rg-accent);
+  outline-offset: 3px;
+}
+.rg-note {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+/* Píldora flotante: abajo al centro, sobre la barra del teléfono. */
+.rg-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px 0 8px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--popover-foreground);
+  text-decoration: none;
+  background: color-mix(in oklch, var(--popover) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent),
+    0 22px 50px -24px rgb(0 0 0 / 0.65);
+  /* Centrada con `translate`: así `transform` queda libre para la entrada y
+     la pulsación. */
+  translate: -50% 0;
+  animation: rg-pill-in 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Teléfono: a la izquierda, sobre la barra, sin chocar con el botón «+». */
+.m-app .rg-pill {
+  left: 16px;
+  bottom: calc(env(safe-area-inset-bottom) + 104px);
+  translate: none;
+}
+.rg-pill:active {
+  transform: scale(0.97);
+}
+.rg-pill-ring {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+}
+.rg-pill-ring svg {
+  width: 22px;
+  height: 22px;
+  transform: rotate(-90deg);
+}
+.rg-pill-track,
+.rg-pill-bar {
+  fill: none;
+  stroke-width: 3;
+}
+.rg-pill-track {
+  stroke: color-mix(in oklch, var(--foreground) 12%, transparent);
+}
+.rg-pill-bar {
+  stroke: var(--primary);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 900ms var(--rg-ease, ease);
+}
+.rg-pill-pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+@keyframes rg-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+@keyframes rg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes rg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rg-halo-out {
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@keyframes rg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes rg-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rg-burst {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes rg-breathe {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+}
+@keyframes rg-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-halo,
+  .rg-stage[data-state="now"] .rg-stage-dot::after {
+    animation: none;
+  }
+  .rg-shell,
+  .rg-title,
+  .rg-text,
+  .rg-stage,
+  .rg-pill {
+    animation-duration: 1ms;
+  }
+}

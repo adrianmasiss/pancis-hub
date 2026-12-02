@@ -4,9 +4,15 @@ import { AppShell } from "@/components/layout/app-shell";
 import { isPhone } from "@/lib/device";
 import { MobileShell } from "@/mobile/shell/mobile-shell";
 import { MOBILE_ACCENT_COOKIE, resolveMobileAccent } from "@/mobile/accent";
-import { createClient, getAppProfile, getAuthUser } from "@/lib/supabase/server";
+import {
+  createClient,
+  getAppProfile,
+  getAuthUser,
+} from "@/lib/supabase/server";
 import { resolveAvatarUrl } from "@/lib/storage/avatar-url";
 import { messages } from "@/i18n/es-419";
+import { RoutineJobWatcher } from "@/features/training/generation/routine-job-watcher";
+import "@/features/training/generation/routine-generation.css";
 
 // El copiloto contextual también puede investigar productos desde otras pantallas.
 export const maxDuration = 120;
@@ -69,6 +75,7 @@ export default async function AppLayout({
         }
       >
         {children}
+        <RoutineJobWatcher />
         <footer className="sr-only">{messages.legal.disclaimer}</footer>
       </MobileShell>
     );
@@ -81,6 +88,7 @@ export default async function AppLayout({
       avatarUrl={avatarUrl}
     >
       {children}
+      <RoutineJobWatcher />
       <footer className="sr-only">{messages.legal.disclaimer}</footer>
     </AppShell>
   );
