@@ -16,7 +16,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ChoicePills, FormGroup } from "@/components/shared/form-kit";
-import { generateRoutine } from "@/features/training/generate-actions";
+import { startRoutineGeneration } from "@/features/training/generate-actions";
+import { setRoutineJob } from "@/features/training/generation/job-store";
+import { GENERATING_HREF } from "@/features/training/generation/routine-job-watcher";
 import { GRUPOS_MUSCULARES } from "@/features/training/lib/library-groups";
 import {
   EQUIPOS,
@@ -113,14 +115,16 @@ export function GenerateRoutineDialog({
 
   const generate = () =>
     startTransition(async () => {
-      const result = await generateRoutine(q);
+      const result = await startRoutineGeneration(q);
       if ("error" in result) {
         toast.error(result.error);
         return;
       }
-      toast.success("Rutina generada. Revísala antes de entrenar.");
+      // Corre en el servidor: la pantalla de avance la muestra y se puede
+      // salir de ella sin detenerla.
+      setRoutineJob(result.job);
       setOpen(false);
-      router.push(`/entrenamiento/rutinas/${result.planId}`);
+      router.push(GENERATING_HREF);
     });
 
   return (
@@ -254,9 +258,7 @@ export function GenerateRoutineDialog({
             onClick={generate}
           >
             <Sparkles className="size-4" aria-hidden="true" />
-            {pending
-              ? "Armando tu rutina… (puede tardar un minuto)"
-              : "Generar rutina"}
+            {pending ? "Empezando…" : "Generar rutina"}
           </Button>
         </DialogFooter>
       </DialogContent>

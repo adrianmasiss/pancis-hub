@@ -23,19 +23,18 @@ export async function GET(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user)
-    return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
+  // Se abre desde un enlace («Ver», «Descargar»): los fallos llevan a una
+  // pantalla de la app, no a un JSON en una pestaña en blanco.
+  const back = (path: string) =>
+    NextResponse.redirect(new URL(path, request.url));
+  if (!user) return back("/login");
 
   const asked = request.nextUrl.searchParams.get("plantilla");
   const template: PdfTemplateId =
     PDF_TEMPLATES.find((t) => t.id === asked)?.id ?? "clasica";
 
   const data = await loadPlanPdfData(supabase, user.id);
-  if (!data)
-    return NextResponse.json(
-      { error: "No tienes un plan de comidas activo." },
-      { status: 404 },
-    );
+  if (!data) return back("/nutricion?vista=plan");
 
   const theme = await pdfThemeForRequest();
 
@@ -48,14 +47,20 @@ export async function GET(request: NextRequest) {
     brandMark(template === "nocturna" ? theme.fill : theme.ink),
   ]);
 
-  const pdf = await renderToBuffer(
-    <PlanPdf
-      template={template}
-      data={data}
-      theme={theme}
-      assets={{ logo, mark, logoRatio: LOGO_RATIO }}
-    />,
-  );
+  let pdf: Buffer;
+  try {
+    pdf = await renderToBuffer(
+      <PlanPdf
+        template={template}
+        data={data}
+        theme={theme}
+        assets={{ logo, mark, logoRatio: LOGO_RATIO }}
+      />,
+    );
+  } catch (error) {
+    console.error("PDF del plan", error);
+    return back(`/nutricion/pdf?fallo=${template}`);
+  }
 
   const slug = data.planName
     .normalize("NFD")

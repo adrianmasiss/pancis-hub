@@ -69,7 +69,6 @@ type TimerApi = {
 const TimerContext = createContext<TimerApi | null>(null);
 export const useTimer = () => useContext(TimerContext);
 
-
 /**
  * El temporizador flotante. Va encima de la barra de navegación, en una
  * cápsula oscura con su anillo: se ve desde cualquier punto de la lista sin

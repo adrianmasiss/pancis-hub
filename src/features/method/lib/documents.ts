@@ -6,13 +6,14 @@
  */
 import {
   BASE_MD,
+  CIENTIFICA_MD,
   GUIA_MD,
   PLANTILLAS_MD,
 } from "../knowledge/content.generated";
 import { normalize } from "./knowledge";
 import { plainText } from "./markdown";
 
-export type MethodDocId = "base" | "plantillas" | "guia";
+export type MethodDocId = "base" | "plantillas" | "cientifica" | "guia";
 
 export type MethodDocSection = {
   /** Estable dentro del documento: sale del título. */
@@ -82,6 +83,13 @@ export const METHOD_DOCS: readonly MethodDoc[] = [
     description:
       "Rutinas R1–R17, planes de comida D1–D17, alimentos base y equivalencias.",
     sections: splitDoc(PLANTILLAS_MD),
+  },
+  {
+    id: "cientifica",
+    title: "Base científica",
+    description:
+      "Respaldo de los documentos principales: cada recomendación con su nivel de evidencia (A, B, C o X) y las 67 reglas del creador contrastadas.",
+    sections: splitDoc(CIENTIFICA_MD),
   },
   {
     id: "guia",

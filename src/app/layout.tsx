@@ -26,6 +26,8 @@ import {
   phoneAccentCss,
 } from "@/mobile/accent";
 import { CON_SELECTOR, GUION_FONDOS } from "@/features/auth/fondos-guion";
+import { ConfirmProvider } from "@/components/shared/confirm-dialog";
+import { ValidityBubble } from "@/components/shared/validity-bubble";
 import { Toaster } from "@/components/ui/sonner";
 import { messages } from "@/i18n/es-419";
 import "./globals.css";
@@ -202,9 +204,12 @@ export default async function RootLayout({
           initialMode={modo}
           initialPalette={paleta}
         >
-          {children}
-          <Toaster />
-          <PwaRuntime />
+          <ConfirmProvider>
+            {children}
+            <Toaster />
+            <PwaRuntime />
+            <ValidityBubble />
+          </ConfirmProvider>
         </ThemeProvider>
       </body>
     </html>

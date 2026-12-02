@@ -3,10 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BASE_MD,
+  CIENTIFICA_MD,
   GUIA_MD,
   PLANTILLAS_MD,
 } from "../knowledge/content.generated";
 import {
+  METHOD_SECTIONS,
   METHOD_CORE,
   METHOD_EXAMPLES,
   METHOD_SECTION_IDS,
@@ -15,6 +17,7 @@ import {
   methodContextFor,
   pickMethodExamples,
   selectMethodSections,
+  selectScienceSection,
 } from "./knowledge";
 
 const dir = join(__dirname, "../knowledge");
@@ -26,6 +29,9 @@ describe("documentos del método", () => {
       readFileSync(join(dir, "plantillas.md"), "utf8"),
     );
     expect(GUIA_MD).toBe(readFileSync(join(dir, "personalizacion.md"), "utf8"));
+    expect(CIENTIFICA_MD).toBe(
+      readFileSync(join(dir, "cientifica.md"), "utf8"),
+    );
   });
 
   it("parte el documento principal por sus secciones numeradas", () => {
@@ -158,5 +164,43 @@ describe("secciones nuevas del documento (dic 2026)", () => {
     expect(METHOD_SECTION_IDS).not.toContain("directorio");
     expect(METHOD_SECTION_IDS).not.toContain("videos-detalle");
     expect(METHOD_SECTION_IDS).toContain("videos");
+  });
+});
+
+describe("Base científica (respaldo secundario)", () => {
+  it("parte el documento en sus 13 secciones", () => {
+    const ids = METHOD_SECTIONS.filter((s) => s.doc === "cientifica").map(
+      (s) => s.id,
+    );
+    expect(ids).toContain("ciencia-proteina");
+    expect(ids).toContain("ciencia-contraste");
+    expect(ids).toHaveLength(13);
+  });
+
+  it("trae las 67 reglas del creador contrastadas", () => {
+    const body = getMethodSection("ciencia-contraste")!.body;
+    const rows = body.match(
+      /\| (Respaldada|Con matiz|Se corrige|Sin evidencia) \|/g,
+    );
+    expect(rows).toHaveLength(67);
+  });
+
+  it.each([
+    ["¿Cuánta vitamina D debo tomar?", "ciencia-suplementos"],
+    ["¿Cuántas series por semana hago para el pecho?", "ciencia-hipertrofia"],
+    ["¿El ayuno intermitente sirve?", "ciencia-carbos"],
+    ["Duermo 5 horas, ¿afecta?", "ciencia-sueno"],
+  ])("«%s» → %s", (q, id) => {
+    expect(selectScienceSection(q)?.id).toBe(id);
+  });
+
+  it("va como respaldo, después de las secciones del método", () => {
+    const { text, sections } = methodContextFor("¿Cuánta proteína como?");
+    expect(sections.at(-1)?.doc).toBe("cientifica");
+    expect(text).toContain("Base científica (respaldo secundario)");
+  });
+
+  it("las referencias no se mandan a la IA", () => {
+    expect(METHOD_SECTION_IDS).not.toContain("ciencia-referencias");
   });
 });

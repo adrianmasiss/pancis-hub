@@ -35,12 +35,13 @@ const TABLAS: { tabla: string; select: string }[] = [
 ];
 
 /** Descarga de todos los datos del usuario en JSON. */
-export async function GET() {
+export async function GET(request: Request) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Sin sesión" }, { status: 401 });
+  // Se abre desde un enlace: sin sesión, al login (no un JSON en blanco).
+  if (!user) return NextResponse.redirect(new URL("/login", request.url));
 
   const { data: perfil } = await supabase
     .from("profiles")

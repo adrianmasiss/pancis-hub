@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ArrowLeftRight, Pencil, Trash2 } from "lucide-react";
+import { useConfirm } from "@/components/shared/confirm-dialog";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -83,6 +84,7 @@ export function PlanExerciseRow({ exercise }: { exercise: PlanExerciseView }) {
   >(null);
   const [reason, setReason] = useState("");
   const [pending, startTransition] = useTransition();
+  const confirm = useConfirm();
   const [form, setForm] = useState({
     sets: exercise.sets ?? undefined,
     repsMin: exercise.repsMin ?? undefined,
@@ -403,8 +405,13 @@ export function PlanExerciseRow({ exercise }: { exercise: PlanExerciseView }) {
                         variant="outline"
                         className="w-full"
                         disabled={pending}
-                        onClick={() => {
-                          if (!window.confirm(d.planConfirm)) return;
+                        onClick={async () => {
+                          const ok = await confirm({
+                            title: d.planConfirmTitle,
+                            description: d.planConfirm,
+                            confirmLabel: d.planAction,
+                          });
+                          if (!ok) return;
                           startTransition(async () => {
                             const result = await substitutePlanExercise({
                               planExerciseId: exercise.id,

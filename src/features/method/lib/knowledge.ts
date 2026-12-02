@@ -21,7 +21,11 @@
  *
  * Todo puro.
  */
-import { BASE_MD, PLANTILLAS_MD } from "../knowledge/content.generated";
+import {
+  BASE_MD,
+  CIENTIFICA_MD,
+  PLANTILLAS_MD,
+} from "../knowledge/content.generated";
 
 export type MethodSection = {
   /** Id estable: «nutricion», «R1», «D16», «menu-rutinas»… */
@@ -29,7 +33,7 @@ export type MethodSection = {
   /** Título tal como aparece en el documento. */
   title: string;
   body: string;
-  doc: "base" | "plantillas";
+  doc: "base" | "plantillas" | "cientifica";
 };
 
 /** Ids de las secciones numeradas del documento principal. */
@@ -82,7 +86,29 @@ const PLANTILLAS_IDS: Record<string, string> = {
   "guia-para-que-la-ia-cree-nuevas-rutinas": "guia-crear",
 };
 
+/**
+ * Secciones de la Base científica: respaldo secundario. Los documentos
+ * principales mandan; esta da el nivel de evidencia y cubre lo que ellos no.
+ */
+const CIENCIA_IDS: Record<number, string> = {
+  0: "ciencia-uso",
+  1: "ciencia-balance",
+  2: "ciencia-proteina",
+  3: "ciencia-carbos",
+  4: "ciencia-hipertrofia",
+  5: "ciencia-fuerza",
+  6: "ciencia-cardio",
+  7: "ciencia-sueno",
+  8: "ciencia-suplementos",
+  9: "ciencia-hidratacion",
+  10: "ciencia-resumen",
+  11: "ciencia-contraste",
+  12: "ciencia-referencias",
+};
+
 function idFor(doc: MethodSection["doc"], level: 2 | 3, title: string): string {
+  if (doc === "cientifica")
+    return CIENCIA_IDS[Number(/^(\d+)\./.exec(title)?.[1])] ?? slug(title);
   if (doc === "base") {
     const extra = /^(\d+B)\./.exec(title)?.[1];
     if (extra && BASE_EXTRA_IDS[extra]) return BASE_EXTRA_IDS[extra];
@@ -139,6 +165,8 @@ export function parseSections(
 export const METHOD_SECTIONS: readonly MethodSection[] = [
   ...parseSections(BASE_MD, "base"),
   ...parseSections(PLANTILLAS_MD, "plantillas"),
+  // Solo nivel 2: las subsecciones (11.1, 11.2…) van dentro de su sección.
+  ...parseSections(CIENTIFICA_MD.replace(/^### /gm, "#### "), "cientifica"),
 ];
 
 const BY_ID = new Map(METHOD_SECTIONS.map((s) => [s.id.toLowerCase(), s]));
@@ -148,7 +176,12 @@ export function getMethodSection(id: string): MethodSection | undefined {
 }
 
 /** Lo que nunca le sirve a la IA: la lista de reels y enlaces. */
-const NEVER_SENT = new Set(["fuentes", "directorio", "videos-detalle"]);
+const NEVER_SENT = new Set([
+  "fuentes",
+  "directorio",
+  "videos-detalle",
+  "ciencia-referencias",
+]);
 
 /** Ids que la herramienta puede pedir, para el enum de su esquema. */
 export const METHOD_SECTION_IDS = METHOD_SECTIONS.map((s) => s.id).filter(
@@ -156,6 +189,8 @@ export const METHOD_SECTION_IDS = METHOD_SECTIONS.map((s) => s.id).filter(
 ) as [string, ...string[]];
 
 export function formatSection(section: MethodSection): string {
+  if (section.doc === "cientifica")
+    return `### Base científica (respaldo secundario) — ${section.title}\n${section.body}`;
   return `### Método AMS — ${section.title}\n${section.body}`;
 }
 
@@ -424,6 +459,128 @@ export function selectMethodSections(
     .filter(Boolean);
 }
 
+/** Disparadores de la Base científica. Sin tildes, como `TOPICS`. */
+const CIENCIA_TOPICS: Record<string, string[]> = {
+  "ciencia-balance": [
+    "deficit",
+    "superavit",
+    "recompos",
+    "diet break",
+    "pausa",
+    "bajar grasa",
+    "perder grasa",
+    "ganar musculo",
+    "kilos por semana",
+    "kg por semana",
+    "cuanto bajar",
+    "rapido",
+  ],
+  "ciencia-proteina": [
+    "proteina",
+    "whey",
+    "caseina",
+    "rinon",
+    "vegano",
+    "vegetarian",
+    "por comida",
+  ],
+  "ciencia-carbos": [
+    "carbo",
+    "grasas",
+    "fibra",
+    "keto",
+    "low carb",
+    "ayuno",
+    "ultraprocesad",
+    "procesad",
+    "ventana",
+    "horario de comida",
+  ],
+  "ciencia-hipertrofia": [
+    "series",
+    "volumen de entren",
+    "fallo",
+    "rir",
+    "repeticion",
+    "reps",
+    "descanso entre",
+    "rango de movimiento",
+    "frecuencia",
+    "hipertrofia",
+  ],
+  "ciencia-fuerza": [
+    "fuerza",
+    "1rm",
+    "progres",
+    "estanc",
+    "deload",
+    "descarga",
+    "sobreentren",
+    "registro de cargas",
+  ],
+  "ciencia-cardio": [
+    "cardio",
+    "pasos",
+    "caminar",
+    "correr",
+    "hiit",
+    "bicicleta",
+    "en ayunas",
+  ],
+  "ciencia-sueno": ["sueno", "dormir", "duermo", "insomnio", "cafe", "cafeina"],
+  "ciencia-suplementos": [
+    "suplement",
+    "creatina",
+    "vitamina",
+    "magnesio",
+    "omega",
+    "bcaa",
+    "beta-alanina",
+    "pre-entreno",
+    "preentreno",
+    "testosterona",
+    "peptido",
+    "quemador",
+  ],
+  "ciencia-hidratacion": [
+    "agua",
+    "hidrat",
+    "deshidrat",
+    "electrolit",
+    "alcohol",
+    "cerveza",
+    "trago",
+    "estres",
+  ],
+  "ciencia-contraste": [
+    "evidencia",
+    "estudio",
+    "cientific",
+    "ciencia",
+    "mito",
+    "es verdad",
+    "es cierto",
+  ],
+};
+
+/**
+ * La sección de la Base científica que respalda el mensaje (una sola, para
+ * no gastar tokens): respaldo secundario de las secciones del método.
+ */
+export function selectScienceSection(
+  message: string,
+): MethodSection | undefined {
+  const text = normalize(message);
+  const best = Object.entries(CIENCIA_TOPICS)
+    .map(([id, triggers]) => ({
+      id,
+      score: triggers.filter((t) => matches(text, t)).length,
+    }))
+    .filter((t) => t.score > 0)
+    .sort((a, b) => b.score - a.score)[0];
+  return best ? getMethodSection(best.id) : undefined;
+}
+
 export type MethodExample = { question: string; answer: string };
 
 /** Las preguntas y respuestas modelo de la sección 11. */
@@ -489,7 +646,11 @@ export function methodContextFor(message: string): {
   text: string;
   sections: MethodSection[];
 } {
-  const sections = selectMethodSections(message);
+  const science = selectScienceSection(message);
+  const sections = [
+    ...selectMethodSections(message),
+    ...(science ? [science] : []),
+  ];
   const examples = pickMethodExamples(message);
   const parts = sections.map(formatSection);
   if (examples.length)

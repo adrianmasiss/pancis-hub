@@ -1065,6 +1065,7 @@ export const messages = {
       actionHint: "Tu rutina no cambia. Manana vuelve este ejercicio.",
       planAction: "Cambiar en la rutina",
       planHint: "Reemplaza el ejercicio de forma permanente en el plan.",
+      planConfirmTitle: "¿Cambiar el ejercicio en tu rutina?",
       planConfirm:
         "Esto cambia tu rutina para siempre, no solo hoy. Se guarda una versión previa por si quieres volver.",
       reasonLabel: "Motivo (opcional)",

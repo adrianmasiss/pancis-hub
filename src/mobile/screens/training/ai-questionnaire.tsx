@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronLeft, Info, Pencil, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { generateRoutine } from "@/features/training/generate-actions";
+import { startRoutineGeneration } from "@/features/training/generate-actions";
+import { setRoutineJob } from "@/features/training/generation/job-store";
+import { GENERATING_HREF } from "@/features/training/generation/routine-job-watcher";
 import {
   EQUIPOS,
   NIVELES,
@@ -199,7 +201,7 @@ export function AiQuestionnaire({
       const limitations = molestias?.length
         ? `Molestias en: ${molestias.join(", ").toLowerCase()}.`
         : "";
-      const result = await generateRoutine({
+      const result = await startRoutineGeneration({
         daysPerWeek: Number(days),
         sessionMinutes: Number(minutes),
         sport,
@@ -215,8 +217,8 @@ export function AiQuestionnaire({
         toast.error(result.error);
         return;
       }
-      toast.success("Rutina generada. Revísala antes de entrenar.");
-      router.push("/entrenamiento?vista=rutinas");
+      setRoutineJob(result.job);
+      router.push(GENERATING_HREF);
     });
 
   const toggle = <T extends string>(list: T[], v: T) =>
@@ -548,7 +550,7 @@ export function AiQuestionnaire({
             onClick={submit}
           >
             {pending
-              ? "Armando tu rutina…"
+              ? "Empezando…"
               : aiEnabled
                 ? "Crear rutina"
                 : "IA no disponible ahora"}
