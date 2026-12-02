@@ -43,7 +43,7 @@ const MOBILE_READY: readonly RegExp[] = [
   /^\/evidencia(\/metodo)?$/,
   /^\/progreso$/,
   /^\/configuracion(\/metodo)?$/,
-  /^\/nutricion\/(generar|chat)$/,
+  /^\/nutricion\/(generar|chat|pdf)$/,
   // Nov 2026: las cuatro que seguian cayendo al armazon de escritorio.
   /^\/recetas(\/|$)/,
   /^\/despensa$/,

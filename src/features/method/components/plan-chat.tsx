@@ -16,7 +16,8 @@ import {
 } from "@/features/method/plan-chat-actions";
 import { FormScreen } from "@/mobile/ui/form-screen";
 
-const n = (x: number) => Math.round(x).toLocaleString("es-ES");
+const n = (x: number) =>
+  Math.round(x).toLocaleString("es-ES", { useGrouping: "always" });
 const PLAN = "/nutricion?vista=plan";
 
 /**

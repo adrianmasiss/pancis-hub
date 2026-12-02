@@ -8,6 +8,7 @@ import {
   Brain,
   CopyPlus,
   EllipsisVertical,
+  FileDown,
   MessageCircle,
   Sparkles,
 } from "lucide-react";
@@ -85,6 +86,12 @@ export function NutritionActionsMenu({
           <Link href="/nutricion/chat">
             <MessageCircle className="size-4" aria-hidden="true" />
             Chat del plan
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/nutricion/pdf">
+            <FileDown className="size-4" aria-hidden="true" />
+            Exportar PDF
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

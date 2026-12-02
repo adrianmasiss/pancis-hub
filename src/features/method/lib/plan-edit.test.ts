@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyDaySwaps,
   applyOps,
   checkPlan,
   diffPlans,
   isConfirmation,
   levelOf,
+  mergeForDay,
   minimalAdjust,
   planTotals,
   roleOf,
@@ -234,5 +236,92 @@ describe("ajuste mínimo sin ninguna grasa", () => {
     const checks = checkPlan(plan, ADRIAN);
     expect(checks.find((c) => c.id === "DIET-GRASA-01")!.ok).toBe(true);
     expect(levelOf(checks)).not.toBe("guardarrail");
+  });
+});
+
+describe("solo hoy sobre el día real", () => {
+  const per = { kcal: 100, p: 10, c: 10, f: 1, fiber: 1 };
+  const base: EditPlan = {
+    meals: [
+      {
+        id: "m1",
+        name: "Desayuno",
+        mealType: "desayuno",
+        items: [
+          {
+            itemId: "pan",
+            foodId: "f-pan",
+            name: "Pan",
+            grams: 60,
+            per100: per,
+          },
+          {
+            itemId: "huevo",
+            foodId: "f-huevo",
+            name: "Huevo",
+            grams: 100,
+            per100: per,
+          },
+        ],
+      },
+      {
+        id: "m2",
+        name: "Almuerzo",
+        mealType: "almuerzo",
+        items: [
+          {
+            itemId: "arroz",
+            foodId: "f-arroz",
+            name: "Arroz",
+            grams: 200,
+            per100: per,
+          },
+        ],
+      },
+    ],
+  };
+  // En la mañana: el pan se cambió por avena (40 g) solo hoy.
+  const day = applyDaySwaps(
+    base,
+    new Map([
+      [
+        "pan",
+        {
+          itemId: "pan",
+          omitted: false,
+          grams: 40,
+          food: {
+            foodId: "f-avena",
+            name: "Avena",
+            per100: { ...per, kcal: 380 },
+          },
+        },
+      ],
+    ]),
+  );
+
+  it("el día de hoy lleva la sustitución anterior", () => {
+    expect(day.meals[0]!.items[0]!.name).toBe("Avena");
+    expect(planTotals(day).kcal).toBeCloseTo(152 + 100 + 200);
+  });
+
+  it("el cambio nuevo se suma al día, no al plan base", () => {
+    // En la tarde: arroz 200 → 150 g, calculado sobre el plan base.
+    const afterBase: EditPlan = structuredClone(base);
+    afterBase.meals[1]!.items[0]!.grams = 150;
+    const after = mergeForDay(base, afterBase, day);
+    expect(after.meals[0]!.items[0]!.name).toBe("Avena");
+    expect(after.meals[1]!.items[0]!.grams).toBe(150);
+    expect(planTotals(after).kcal).toBeCloseTo(152 + 100 + 150);
+  });
+
+  it("omitido hoy no cuenta", () => {
+    const off = applyDaySwaps(
+      base,
+      new Map([
+        ["huevo", { itemId: "huevo", omitted: true, grams: 100, food: null }],
+      ]),
+    );
+    expect(off.meals[0]!.items.map((i) => i.itemId)).toEqual(["pan"]);
   });
 });
