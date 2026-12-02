@@ -297,3 +297,30 @@ html[data-pc] .ir-dayname input:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* Lista de los ejercicios incompletos dentro del aviso. */
+.ir-missing {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0 22px;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+.ir-missing li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+}
+.ir-missing span {
+  color: var(--muted-foreground);
+}
+.ir-missing em {
+  font-style: normal;
+  color: var(--caution);
+}
+.ir-ex-name .ir-ex-falta {
+  color: var(--caution);
+  font-weight: 600;
+}
