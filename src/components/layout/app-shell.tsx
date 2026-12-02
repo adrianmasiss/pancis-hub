@@ -1,6 +1,7 @@
 import { SurfaceLighting } from "./surface-lighting";
 import { BottomNavigation } from "@/components/layout/bottom-navigation";
 import { NavLoadingScreen } from "@/components/layout/nav-loading-screen";
+import { RouteFade } from "@/components/layout/route-fade";
 import { Sidebar } from "@/components/layout/sidebar";
 import { TopBar } from "@/components/layout/top-bar";
 import { AssistantFab } from "@/features/assistant/components/assistant-fab";
@@ -42,6 +43,7 @@ export function AppShell({
         <TopBar displayName={displayName} email={email} avatarUrl={avatarUrl} />
         <main id="contenido" className="app-stage">
           <div className="app-content">{children}</div>
+          <RouteFade selector="#contenido > .app-content" />
         </main>
       </div>
       <BottomNavigation />

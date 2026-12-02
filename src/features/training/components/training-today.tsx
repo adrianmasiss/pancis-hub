@@ -8,6 +8,7 @@ import {
   useTransition,
 } from "react";
 import { toast } from "sonner";
+import { celebrateWorkout } from "@/features/training/celebrate";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -444,9 +445,12 @@ export function TrainingToday({
               disabled={finishing || pendingLog}
               onClick={() =>
                 startFinish(async () => {
+                  const done = celebrateWorkout();
                   const result = await finishSession({ sessionId: live.id });
-                  if (result && "error" in result)
+                  if (result && "error" in result) {
+                    toast.dismiss(done);
                     toast.error("No se pudo terminar la sesión.");
+                  }
                 })
               }
             >

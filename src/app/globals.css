@@ -8569,3 +8569,75 @@ html[data-carga-envio="pantalla"]
     color-mix(in oklch, var(--critical, #e5484d) 35%, transparent);
   animation: pc-validity-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
 }
+
+/* ---------------------------------------------------------------------------
+   Mensajes de chat (copiloto, chat del plan, copiloto del teléfono): cada
+   mensaje nuevo sube 6 px y aparece, en vez de saltar a la lista. Animación
+   de montaje: los ya pintados no se repiten al escribir.
+--------------------------------------------------------------------------- */
+.assistant-messages > *,
+.pc-messages > li,
+.m-bubble,
+.m-reply {
+  animation: pc-msg-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.pc-messages > li[data-role="user"],
+.assistant-user-message,
+.m-bubble {
+  transform-origin: 100% 100%;
+}
+@keyframes pc-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-messages > *,
+  .pc-messages > li,
+  .m-bubble,
+  .m-reply {
+    animation-name: pc-msg-fade;
+    animation-duration: 160ms;
+  }
+}
+@keyframes pc-msg-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Pantallas vacías (escritorio y teléfono): se ven pocas veces y son el
+   primer contacto con cada sección. El ícono, el título, el texto y la acción
+   entran escalonados cada 50 ms. Decorativo: no bloquea los clics.
+--------------------------------------------------------------------------- */
+.pc-empty > *,
+.m-empty > * {
+  animation: pc-empty-in 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.pc-empty > :nth-child(2),
+.m-empty > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.pc-empty > :nth-child(3),
+.m-empty > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.pc-empty > :nth-child(n + 4),
+.m-empty > :nth-child(n + 4) {
+  animation-delay: 150ms;
+}
+@keyframes pc-empty-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-empty > *,
+  .m-empty > * {
+    animation: pc-msg-fade 160ms ease-out both;
+    animation-delay: 0ms;
+  }
+}

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Check, Flag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { celebrateWorkout } from "@/features/training/celebrate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/shared/section";
@@ -321,11 +322,15 @@ export function SessionView({ session }: { session: SessionDetail }) {
               disabled={pending}
               onClick={() =>
                 startTransition(async () => {
+                  const done = celebrateWorkout();
                   const result = await finishSession({
                     sessionId: session.id,
                     notes,
                   });
-                  if (result && "error" in result) toast.error(result.error);
+                  if (result && "error" in result) {
+                    toast.dismiss(done);
+                    toast.error(result.error);
+                  }
                 })
               }
             >
