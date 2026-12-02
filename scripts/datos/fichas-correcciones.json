@@ -1,0 +1,76 @@
+{
+  "ext:Iron_Cross": {
+    "principal": "hombros",
+    "secundarios": ["cuadriceps", "gluteos", "trapecio"],
+    "resumen": "Trabaja sobre todo los hombros, con ayuda de cuádriceps y glúteos. Baja a una sentadilla con las mancuernas al frente y, al subir, abre los brazos estirados hacia los lados hasta formar una cruz.",
+    "puntos": [
+      "Mantén los brazos estirados a la altura de los hombros",
+      "Abre los brazos mientras subes, no después",
+      "Usa poco peso: la palanca es larga"
+    ],
+    "instrucciones": "Ponte de pie con los pies al ancho de los hombros y una mancuerna en cada mano. Baja a una sentadilla profunda mientras subes las mancuernas al frente, con los brazos estirados, hasta la altura de los hombros. Sube de la sentadilla y, al mismo tiempo, abre los brazos hacia los lados sin bajarlos, hasta quedar de pie con los brazos en cruz. Vuelve a llevar los brazos al frente mientras bajas otra vez a la sentadilla. Usa poco peso: los brazos trabajan estirados."
+  },
+  "ext:Side_Jackknife": {
+    "principal": "oblicuos",
+    "secundarios": ["abdominales"],
+    "resumen": "Trabaja sobre todo los oblicuos, con ayuda del resto del abdomen. Acostado de lado, sube a la vez la pierna de arriba y el torso, acercando el codo a la rodilla, y baja con control.",
+    "puntos": [
+      "Sube pierna y torso al mismo tiempo",
+      "Aprieta el costado arriba un segundo",
+      "No tires de la cabeza con la mano"
+    ],
+    "instrucciones": "Acuéstate de lado con las piernas estiradas, una sobre la otra. Apoya el brazo de abajo en el suelo o crúzalo sobre el pecho, y pon la mano de arriba detrás de la cabeza. Sube a la vez la pierna de arriba y el torso, acercando el codo a la rodilla mientras contraes el costado. Mantén un segundo arriba, baja con control y repite. Al terminar la serie, cambia de lado."
+  },
+  "ext:Push_Press": {
+    "principal": "hombros",
+    "secundarios": ["triceps", "cuadriceps", "gluteos"],
+    "resumen": "Trabaja sobre todo los hombros, con ayuda de tríceps y piernas. Con la barra sobre los hombros, flexiona un poco las rodillas y usa el impulso de las piernas para empujarla por encima de la cabeza.",
+    "puntos": [
+      "Flexiona poco las rodillas, con el torso recto",
+      "El impulso sale de las piernas; los brazos terminan",
+      "Bloquea los codos con la barra sobre la cabeza"
+    ],
+    "instrucciones": "Apoya la barra sobre la parte delantera de los hombros, con las manos un poco más abiertas que los hombros y los pies al ancho de la cadera. Flexiona un poco las rodillas con el torso recto y, sin pausa, extiende piernas y cadera con fuerza para impulsar la barra hacia arriba. Aprovecha ese impulso para terminar de empujar con los brazos hasta bloquear los codos sobre la cabeza. Baja la barra con control a los hombros y repite."
+  },
+  "ext:One-Arm_Kettlebell_Swings": {
+    "principal": "gluteos",
+    "secundarios": ["isquiotibiales", "espalda baja", "core", "antebrazo"],
+    "resumen": "Trabaja sobre todo los glúteos, con ayuda de isquiotibiales y espalda baja. Lleva la kettlebell atrás entre las piernas y extiende la cadera con fuerza para que suba hasta el pecho con el brazo estirado.",
+    "puntos": [
+      "El impulso sale de la cadera, no del brazo",
+      "Mantén la espalda recta al inclinarte",
+      "Aprieta los glúteos arriba"
+    ],
+    "instrucciones": "Ponte de pie con los pies un poco más abiertos que la cadera y la kettlebell en el suelo, delante de ti. Inclínate desde la cadera con la espalda recta, toma el asa con una mano y llévala atrás entre las piernas. Extiende la cadera con fuerza, apretando los glúteos, para que la kettlebell suba hasta la altura del pecho con el brazo estirado: el impulso sale de la cadera, no del brazo. Deja que baje entre las piernas flexionando la cadera y encadena la siguiente. Cambia de mano al terminar la serie."
+  },
+  "ext:Kettlebell_Halo": {
+    "video": "https://www.youtube.com/watch?v=wJcmanVh5EE"
+  },
+  "ext:Kettlebell_Halo_With_Overhead_Extension": {
+    "video": "https://www.youtube.com/watch?v=szQtaEM9rUw"
+  },
+  "ext:Kettlebell_Overhead_Triceps_Extension": {
+    "video": "https://www.youtube.com/watch?v=DBiDUQJTo6A"
+  },
+  "id:00000000-0000-4000-8000-000000000116": {
+    "video": "https://www.youtube.com/watch?v=VPmJ-OpCoyY"
+  },
+  "id:00000000-0000-4000-8000-000000000117": {
+    "video": "https://www.youtube.com/watch?v=nVv1fZ0eL4E"
+  },
+  "id:00000000-0000-4000-8000-000000000118": {
+    "video": "https://www.youtube.com/watch?v=Wz6EjnvifE4"
+  },
+  "ext:Hammer_Curls": {
+    "principal": "biceps",
+    "secundarios": ["antebrazo"]
+  },
+  "ext:Incline_Hammer_Curls": {
+    "principal": "biceps",
+    "secundarios": ["antebrazo"]
+  },
+  "ext:Cable_Hammer_Curls_-_Rope_Attachment": {
+    "principal": "biceps",
+    "secundarios": ["antebrazo"]
+  }
+}

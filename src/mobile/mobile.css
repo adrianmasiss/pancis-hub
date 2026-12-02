@@ -10040,3 +10040,16 @@ html:not(.dark) .m-card.m-prog-body {
   color: var(--m-text-soft);
   overflow-wrap: anywhere;
 }
+
+/* Descripción breve del ejercicio, bajo el nombre (dic 2026). */
+.m-ex-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--m-muted);
+  text-wrap: pretty;
+}
+.m-ex-lead strong {
+  color: var(--m-text);
+  font-weight: 600;
+}
