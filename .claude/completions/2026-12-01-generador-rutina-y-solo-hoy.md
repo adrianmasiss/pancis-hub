@@ -55,3 +55,18 @@ Resultado medido (demo, rodilla, R2 4 días):
 - `next build` compila.
 - Capturas en escritorio y teléfono.
 - Datos de prueba del demo limpiados (rutinas IA de prueba con `deleted_at`, mensajes y propuestas del chat).
+
+## Riesgos atendidos (mismo día, después del despliegue)
+
+- **Corte por tiempo**:
+  - la página de entrenamiento heredaba `maxDuration = 120` del layout y el generador podía tardar 2 × 90 s;
+  - ahora la página tiene `maxDuration = 300`;
+  - el generador tiene un presupuesto de 240 s: el segundo intento solo corre si quedan al menos 60 s;
+  - si el segundo intento falla, se usa el primero válido (`best`) en vez de devolver error.
+- **Cuota de Gemini**: el segundo intento solo se gasta por fallas serias:
+  - hallazgos graves;
+  - RUT-REDUND-01 o RUT-COBERTURA-01.
+  - Frecuencia y duración quedan anotadas en «Revisión del método». Medido: 1 llamada, 5 s.
+- **Catálogo**: migración `20261201000400_catalogo_musculo_principal.sql`:
+  - se corrigió el músculo principal de 27 ejercicios que contradecía su función AMS (lagartijas como glúteo, press de banca como tríceps, aducción en polea como cuádriceps…);
+  - se corrigió la función de 2 ejercicios (inclinación lateral → core; elevación de pierna atrás de pie → glúteo).
