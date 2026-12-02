@@ -8,6 +8,7 @@ import {
   Copy,
   Dumbbell,
   Lightbulb,
+  FileDown,
   MessageCircle,
   Plus,
   Search,
@@ -341,6 +342,17 @@ export function NutritionToday({
                 <Haptic />
                 <MessageCircle size={14} aria-hidden="true" />
                 Chat
+              </Link>
+            )}
+            {meals.length > 0 && (
+              <Link
+                href="/nutricion/pdf"
+                className="m-plan-copy m-press"
+                aria-label="Exportar el plan en PDF"
+              >
+                <Haptic />
+                <FileDown size={14} aria-hidden="true" />
+                PDF
               </Link>
             )}
             <Link

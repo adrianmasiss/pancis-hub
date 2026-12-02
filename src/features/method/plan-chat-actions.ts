@@ -13,15 +13,18 @@ import {
 } from "@/features/nutrition/version-actions";
 import { FOOD_BY_SLUG, METHOD_FOODS } from "./lib/foods";
 import {
+  applyDaySwaps,
   applyOps,
   checkPlan,
   diffPlans,
   isConfirmation,
   levelOf,
   mealTotals,
+  mergeForDay,
   minimalAdjust,
   opSchema,
   planTotals,
+  type DaySwap,
   type DiffLine,
   type EditPlan,
   type FoodInfo,
@@ -129,6 +132,73 @@ async function loadTargets(
   };
 }
 
+/**
+ * El día de hoy del plan: sus excepciones en `diet_item_day_swaps` (lo que se
+ * cambió u omitió solo hoy) aplicadas sobre el plan base. «Solo hoy» parte de
+ * aquí, no del plan base, para que el «Antes» sea lo que de verdad hay hoy.
+ */
+async function loadDay(
+  supabase: Supa,
+  userId: string,
+  plan: EditPlan,
+): Promise<EditPlan> {
+  const ids = plan.meals.flatMap((m) =>
+    m.items.flatMap((i) => (i.itemId ? [i.itemId] : [])),
+  );
+  if (!ids.length) return plan;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("timezone")
+    .eq("id", userId)
+    .maybeSingle();
+  const date = todayInTimezone(profile?.timezone ?? "America/Costa_Rica");
+  const { data } = await supabase
+    .from("diet_item_day_swaps")
+    .select(
+      "template_item_id, quantity_g, omitted, food_id, external_name, external_calories, external_protein_g, external_carbohydrate_g, external_fat_g, foods(name, food_group, calories, protein_g, carbohydrate_g, fat_g, fiber_g)",
+    )
+    .eq("user_id", userId)
+    .eq("date", date)
+    .in("template_item_id", ids);
+  const swaps = new Map<string, DaySwap>();
+  for (const r of data ?? []) {
+    const g = Number(r.quantity_g);
+    const per = (v: number | null) => (g > 0 ? (Number(v ?? 0) * 100) / g : 0);
+    swaps.set(r.template_item_id, {
+      itemId: r.template_item_id,
+      omitted: r.omitted,
+      grams: g,
+      food: r.external_name
+        ? {
+            foodId: r.food_id ?? `externo:${r.template_item_id}`,
+            name: r.external_name,
+            per100: {
+              kcal: per(r.external_calories),
+              p: per(r.external_protein_g),
+              c: per(r.external_carbohydrate_g),
+              f: per(r.external_fat_g),
+              fiber: 0,
+            },
+          }
+        : r.food_id && r.foods
+          ? {
+              foodId: r.food_id,
+              name: r.foods.name,
+              group: r.foods.food_group,
+              per100: {
+                kcal: Number(r.foods.calories ?? 0),
+                p: Number(r.foods.protein_g ?? 0),
+                c: Number(r.foods.carbohydrate_g ?? 0),
+                f: Number(r.foods.fat_g ?? 0),
+                fiber: Number(r.foods.fiber_g ?? 0),
+              },
+            }
+          : null,
+    });
+  }
+  return applyDaySwaps(plan, swaps);
+}
+
 /** Un alimento del plan (por id) o de la tabla del método (por slug o id). */
 function resolverFor(plan: EditPlan) {
   const inPlan = new Map<string, FoodInfo>();
@@ -190,15 +260,22 @@ function materialize(
   },
   plan: EditPlan,
   targets: PlanTargets,
+  /** El plan con las excepciones de hoy: base de «solo hoy». */
+  day?: EditPlan,
 ): ProposalView {
   const ops = z.array(opSchema).catch([]).parse(row.ops);
   // Ya aplicada: se muestra lo que cambió entonces, no se recalcula.
   const done = row.applied as
     | (Pick<ProposalView, "lines" | "before" | "after"> & { date?: string })
     | null;
-  const { plan: after, errors } = applyOps(plan, ops, resolverFor(plan));
+  const { plan: afterBase, errors } = applyOps(plan, ops, resolverFor(plan));
+  // Solo hoy: el antes es el día real y el después, ese día con lo que la
+  // propuesta toca (lo mismo que `applyToday` guarda).
+  const today = row.scope === "hoy" && day ? day : null;
+  const before = today ?? plan;
+  const after = today ? mergeForDay(plan, afterBase, today) : afterBase;
   const checks = checkPlan(after, targets);
-  const checksBefore = checkPlan(plan, targets);
+  const checksBefore = checkPlan(before, targets);
   const editable = ops.flatMap((o) =>
     o.op === "quitar"
       ? []
@@ -220,8 +297,8 @@ function materialize(
     reason: row.reason,
     awaitingConfirmation: row.awaiting_confirmation,
     ops,
-    lines: done?.lines ?? diffPlans(plan, after),
-    before: done?.before ?? planTotals(plan),
+    lines: done?.lines ?? diffPlans(before, after),
+    before: done?.before ?? planTotals(before),
     after: done?.after ?? planTotals(after),
     targets,
     checksBefore,
@@ -297,8 +374,13 @@ async function buildState(
     latestVersion(supabase, templateId),
   ]);
   const proposals: Record<string, ProposalView> = {};
+  const day = (props ?? []).some(
+    (p) => p.status === "abierta" && p.scope === "hoy",
+  )
+    ? await loadDay(supabase, userId, loaded.plan)
+    : undefined;
   for (const p of props ?? [])
-    proposals[p.id] = materialize(p, loaded.plan, targets);
+    proposals[p.id] = materialize(p, loaded.plan, targets, day);
   const open = (props ?? []).find((p) => p.status === "abierta");
   return {
     templateId,
@@ -345,7 +427,8 @@ async function say(
   });
 }
 
-const fmt = (n: number) => Math.round(n).toLocaleString("es-ES");
+const fmt = (n: number) =>
+  Math.round(n).toLocaleString("es-ES", { useGrouping: "always" });
 
 function summary(view: ProposalView): string {
   return view.lines
@@ -380,7 +463,14 @@ async function applyProposal(
   ]);
   if (!loaded || !targets || !row || row.status !== "abierta")
     return { error: "Esa propuesta ya no está abierta." };
-  const view = materialize(row, loaded.plan, targets);
+  const view = materialize(
+    row,
+    loaded.plan,
+    targets,
+    row.scope === "hoy"
+      ? await loadDay(supabase, userId, loaded.plan)
+      : undefined,
+  );
   // §16.4: contra un guardarraíl no hay Confirmar.
   if (view.level === "guardarrail")
     return {

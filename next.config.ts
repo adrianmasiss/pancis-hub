@@ -10,7 +10,17 @@ const nextConfig: NextConfig = {
   // pdf.js carga su «worker» desde un archivo hermano en node_modules; si
   // Next lo empaqueta, ese archivo no viaja y leer un PDF de rutina falla
   // con «Setting up fake worker failed». Se deja fuera del paquete.
-  serverExternalPackages: ["pdfjs-dist"],
+  // react-pdf (el PDF del plan) trae fontkit y pdfkit, que leen archivos en
+  // tiempo de ejecucion: tambien va fuera del paquete.
+  serverExternalPackages: ["pdfjs-dist", "@react-pdf/renderer"],
+  // El PDF del plan lee del disco las fuentes de la marca y la silueta del
+  // logo; en Vercel solo viaja a la funcion lo que se declara aqui.
+  outputFileTracingIncludes: {
+    "/api/plan/pdf": [
+      "./src/features/method/pdf/fonts/**",
+      "./public/logo-dark.png",
+    ],
+  },
   experimental: {
     // Integracion de Next con <ViewTransition> de React: sin esto el
     // componente renderiza, pero la navegacion entre /login y /registro no

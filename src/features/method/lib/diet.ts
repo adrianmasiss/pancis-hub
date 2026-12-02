@@ -124,7 +124,7 @@ export function isVegetarian(preferences: string[]): boolean {
 }
 
 /** Por qué macro se intercambia cada papel (Plantillas: equivalencias). */
-const SWAP_BY: Record<MethodFood["role"], keyof Macros> = {
+export const SWAP_BY: Record<MethodFood["role"], keyof Macros> = {
   proteina: "p",
   carbo: "c",
   grasa: "f",
@@ -133,7 +133,7 @@ const SWAP_BY: Record<MethodFood["role"], keyof Macros> = {
   lacteo: "p",
 };
 
-const SUBSTITUTES: Record<MethodFood["role"], string[]> = {
+export const SUBSTITUTES: Record<MethodFood["role"], string[]> = {
   proteina: [
     "pollo",
     "tilapia",

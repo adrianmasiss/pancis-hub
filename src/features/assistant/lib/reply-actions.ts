@@ -7,6 +7,7 @@ export const REPLY_ACTIONS = {
   check_in: { label: "Ver mi check-in", href: "/progreso" },
   registrar_peso: { label: "Registrar peso", href: "/progreso" },
   chat_plan: { label: "Cambiar mi plan", href: "/nutricion/chat" },
+  exportar_pdf: { label: "Exportar PDF", href: "/nutricion/pdf" },
   generar_plan: { label: "Armar plan del método", href: "/nutricion/generar" },
   comparar: { label: "Ver en Comparar", href: "/nutricion/comparar" },
   perfil_metodo: { label: "Perfil del método", href: "/configuracion/metodo" },

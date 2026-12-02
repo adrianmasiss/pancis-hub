@@ -70,3 +70,47 @@ Resultado medido (demo, rodilla, R2 4 días):
 - **Catálogo**: migración `20261201000400_catalogo_musculo_principal.sql`:
   - se corrigió el músculo principal de 27 ejercicios que contradecía su función AMS (lagartijas como glúteo, press de banca como tríceps, aducción en polea como cuádriceps…);
   - se corrigió la función de 2 ejercicios (inclinación lateral → core; elevación de pierna atrás de pie → glúteo).
+
+## PDF del plan (§5.4.6) y totales de «Solo hoy»
+
+### PDF del plan
+
+- `/nutricion/pdf` ofrece tres plantillas, con una miniatura de cada una en el color de la persona:
+  - **Clásica**: papel blanco y tablas por comida;
+  - **Nocturna**: el carbón de la app con el acento encendido;
+  - **Nevera**: una hoja con tarjetas grandes y una franja de color.
+- El archivo sale de `GET /api/plan/pdf?plantilla=…`; con `&ver=1` se abre en el navegador en vez de descargarse.
+- El color se elige en `pdf/request-theme.ts`:
+  - en el teléfono, el acento de Perfil (cookie `pc-m-accent`);
+  - en la computadora, la muestra de la paleta de Configuración (`pancis-palette-v2`).
+  - La muestra y no el `light.primary`, porque en claro la paleta Pancis cambia el naranja por un berenjena.
+- El logo se tiñe con sharp desde la silueta de `public/logo-dark.png`: el símbolo y «Hub» en el acento, «Pancis» en el color del texto, sin eslogan.
+- Contenido (§5.4):
+  - comidas con gramos, kcal y macros;
+  - total del día con fibra (meta 15–20 g por 1000 kcal) y % de grasa;
+  - nota de proteína (solo si se ve alta);
+  - cocinar para 3 días, con el crudo aproximado;
+  - equivalencias por papel, con referencia el que más aporta del macro;
+  - comer afuera.
+- Los alimentos de la biblioteca se reconocen como alimentos del método por nombre (`methodFoodFor`), con kcal ±35 % para no confundir crudo con cocido.
+- Librería `@react-pdf/renderer` 4.3.0 (MIT).
+  - Va en `serverExternalPackages`.
+  - Las fuentes y el logo van en `outputFileTracingIncludes`; verificado en el `.nft.json`.
+- Fuentes TTF estáticas en `pdf/fonts/` (ver su README).
+  - Trampa: instancias con el mismo nombre interno hacen que el PDF reuse una sola y se pierden los pesos.
+  - El servidor de desarrollo guarda las fuentes de react-pdf en memoria: hay que reiniciarlo al cambiarlas.
+- Accesos:
+  - menú de Nutrición (escritorio);
+  - botón «PDF» junto a «Chat» en Hoy (teléfono);
+  - página de dieta;
+  - acción `exportar_pdf` del copiloto.
+- Se mide en 0,2–1,4 s por PDF.
+
+### Totales de «Solo hoy»
+
+- Con alcance «hoy», la propuesta parte del día real: `loadDay` aplica las excepciones de `diet_item_day_swaps` con `applyDaySwaps`.
+- El «después» es ese día con lo que la propuesta toca (`mergeForDay`). Es lo mismo que guarda `applyToday`.
+- Verificado:
+  - con el arroz del desayuno ya bajado hoy, la tarjeta muestra 1.943 → 1.878;
+  - en «Plan base», 2.073 → 2.008.
+- La tarjeta ahora agrupa miles («2.073») como el resto de la app.

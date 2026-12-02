@@ -430,3 +430,77 @@ export function isConfirmation(text: string): boolean {
     t,
   );
 }
+
+// ------------------------------------------------------------ solo hoy
+
+/** Una excepción del día (`diet_item_day_swaps`) sobre un alimento del plan. */
+export type DaySwap = {
+  itemId: string;
+  omitted: boolean;
+  grams: number;
+  /** El alimento que va hoy; null si es el mismo del plan. */
+  food: {
+    foodId: string;
+    name: string;
+    per100: Per100;
+    group?: string | null;
+  } | null;
+};
+
+/** El plan como está HOY: con las sustituciones y omisiones del día. */
+export function applyDaySwaps(
+  plan: EditPlan,
+  swaps: ReadonlyMap<string, DaySwap>,
+): EditPlan {
+  return {
+    meals: plan.meals.map((m) => ({
+      ...m,
+      items: m.items.flatMap((it) => {
+        const s = it.itemId ? swaps.get(it.itemId) : undefined;
+        if (!s) return [it];
+        if (s.omitted) return [];
+        return [
+          {
+            ...it,
+            grams: s.grams,
+            ...(s.food
+              ? {
+                  foodId: s.food.foodId,
+                  name: s.food.name,
+                  per100: s.food.per100,
+                  group: s.food.group ?? null,
+                }
+              : {}),
+          },
+        ];
+      }),
+    })),
+  };
+}
+
+/**
+ * Lo que queda hoy si se aplica una propuesta «solo hoy»: los alimentos que
+ * la propuesta toca toman su valor nuevo (así se guardan en el día) y el
+ * resto queda como ya estaba hoy, con lo que se hubiera cambiado antes.
+ */
+export function mergeForDay(
+  base: EditPlan,
+  afterBase: EditPlan,
+  day: EditPlan,
+): EditPlan {
+  return {
+    meals: base.meals.map((meal, mi) => {
+      const after = afterBase.meals[mi]?.items ?? [];
+      const today = day.meals[mi]?.items ?? [];
+      const items = meal.items.flatMap((it) => {
+        const next = after.find((x) => x.itemId === it.itemId);
+        const touched =
+          !next || next.grams !== it.grams || next.foodId !== it.foodId;
+        if (touched) return next ? [next] : [];
+        const now = today.find((x) => x.itemId === it.itemId);
+        return now ? [now] : [];
+      });
+      return { ...meal, items: [...items, ...after.filter((x) => !x.itemId)] };
+    }),
+  };
+}

@@ -61,6 +61,9 @@ export default async function UploadDietPage() {
             <Link href="/nutricion/chat" className="v11-button">
               Chat del plan
             </Link>
+            <Link href="/nutricion/pdf" className="v11-button">
+              Exportar PDF
+            </Link>
             <Link href="/nutricion?vista=plan" className="v11-button">
               Volver a mi plan
             </Link>
