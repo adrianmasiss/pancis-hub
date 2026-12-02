@@ -1,5 +1,6 @@
 "use client";
 
+import { ExerciseVideo } from "@/features/training/components/exercise-video";
 import { useMemo, useState } from "react";
 import { ChevronDown, Info } from "lucide-react";
 import { toast } from "sonner";
@@ -107,6 +108,8 @@ function DetailBody({ detail }: { detail: ExerciseDetail }) {
             label={t.howItMoves}
           />
         </figure>
+      ) : exercise.videoUrl && !exercise.imageEndUrl ? (
+        <ExerciseVideo url={exercise.videoUrl} title={exercise.name} />
       ) : exercise.imageUrl ? (
         <figure
           className="xd-frames"
@@ -129,7 +132,21 @@ function DetailBody({ detail }: { detail: ExerciseDetail }) {
 
       {howTo ? (
         <Block title={t.howTo}>
-          <p className="xd-lead">{howTo}</p>
+          <p className="xd-lead">
+            {/* La primera frase del resumen dice qué músculos trabaja:
+                resaltada. */}
+            {detail.summary
+              ? (() => {
+                  const [first, ...rest] = howTo.split(/(?<=\.)\s+/);
+                  return (
+                    <>
+                      <strong>{first}</strong>
+                      {rest.length ? ` ${rest.join(" ")}` : null}
+                    </>
+                  );
+                })()
+              : howTo}
+          </p>
         </Block>
       ) : null}
 

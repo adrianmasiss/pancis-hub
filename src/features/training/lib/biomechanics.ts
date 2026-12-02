@@ -48,6 +48,9 @@ export type BiomechanicalExercise = {
   imageEndUrl: string | null;
   /** Animación del movimiento completo; si existe, se prefiere a las fotos. */
   gifUrl?: string | null;
+  /** Video de YouTube (enlace), para los que no tienen animación ni las dos
+   *  fotos. Se incrusta con youtube-nocookie. */
+  videoUrl?: string | null;
   /** Función según el Método AMS (dsf-functions.ts); null sin clasificar. */
   dsfFunction?: string | null;
   dsfSecondary?: string[];

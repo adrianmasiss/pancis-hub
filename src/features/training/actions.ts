@@ -422,12 +422,13 @@ export async function searchExercises(
 
 /** Columnas biomecanicas del catalogo, usadas por la ficha y la comparacion. */
 const BIOMECHANICS_COLUMNS =
-  "id, name, primary_muscle, secondary_muscles, movement_pattern, equipment, difficulty, joints, resistance_profile, hardest_point, stability, range_of_motion, technical_demand, systemic_fatigue, progression_ease, is_unilateral, common_errors, technique_cues, setup_notes, execution_notes, image_url, image_end_url, gif_url, summary, instructions, dsf_function, dsf_secondary, dsf_profile, dsf_kind";
+  "id, name, primary_muscle, secondary_muscles, movement_pattern, equipment, difficulty, joints, resistance_profile, hardest_point, stability, range_of_motion, technical_demand, systemic_fatigue, progression_ease, is_unilateral, common_errors, technique_cues, setup_notes, execution_notes, image_url, image_end_url, gif_url, video_url, summary, instructions, dsf_function, dsf_secondary, dsf_profile, dsf_kind";
 
 type BiomechanicsRow = ExerciseRow & {
   image_url: string | null;
   image_end_url: string | null;
   gif_url?: string | null;
+  video_url?: string | null;
   joints: string[] | null;
   resistance_profile: string | null;
   hardest_point: string | null;
@@ -462,6 +463,7 @@ function toBiomechanicalExercise(row: BiomechanicsRow): BiomechanicalExercise {
     imageUrl: row.image_url ?? null,
     imageEndUrl: row.image_end_url ?? null,
     gifUrl: row.gif_url ?? null,
+    videoUrl: row.video_url ?? null,
   };
 }
 

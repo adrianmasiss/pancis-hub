@@ -1,5 +1,6 @@
 "use client";
 
+import { ExerciseVideo } from "@/features/training/components/exercise-video";
 import Link from "next/link";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import {
@@ -103,7 +104,9 @@ export function ExerciseDetail({
   return (
     <div className="m-active" data-m-fullscreen="">
       <div className="m-active-hero" style={{ height: 320 }}>
-        {!ex.gifUrl && photo && ex.imageEndUrl ? (
+        {!ex.gifUrl && !ex.imageEndUrl && ex.videoUrl ? (
+          <ExerciseVideo url={ex.videoUrl} title={ex.name} />
+        ) : !ex.gifUrl && photo && ex.imageEndUrl ? (
           <AlternatingPhotos start={photo} end={ex.imageEndUrl} />
         ) : photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- foto del catalogo
@@ -153,6 +156,21 @@ export function ExerciseDetail({
       </div>
 
       <div className="m-body m-stagger" style={{ paddingTop: 14, gap: 18 }}>
+        {detail.summary ? (
+          /* La descripción breve: la primera frase dice qué músculos
+             trabaja y va resaltada; el resto, cómo se hace. */
+          <p className="m-ex-lead">
+            {(() => {
+              const [first, ...rest] = detail.summary.split(/(?<=\.)\s+/);
+              return (
+                <>
+                  <strong>{first}</strong>
+                  {rest.length ? ` ${rest.join(" ")}` : null}
+                </>
+              );
+            })()}
+          </p>
+        ) : null}
         <section aria-labelledby="m-ex-scheme">
           <h2 id="m-ex-scheme" className="sr-only">
             {planned ? "En tu rutina" : "Sugerido"}
