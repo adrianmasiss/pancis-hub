@@ -28,6 +28,14 @@ export type EvidenceStudy = {
   population: string | null;
   limitations: string | null;
   isOpenAccess: boolean;
+  /** Lo que dice la Base científica AMS del estudio (pasaje del documento). */
+  summary: string | null;
+  /** Reglas del creador que lo citan (sección 11) y notas. */
+  keyPoints: string[];
+  /** Otros pasajes del documento que lo citan, con su sección. */
+  body: string | null;
+  /** Dónde lo cita primero la Base científica (sección › apartado). */
+  libraryPlace: string | null;
 };
 
 export type EvidenceConstantSource = {
@@ -167,9 +175,12 @@ export async function getEvidenceLibrary(
     supabase
       .from("research_sources")
       .select(
-        "id, title, authors, year, journal, doi, pmid, source_type, evidence_grade, population, limitations, is_open_access",
+        "id, title, authors, year, journal, doi, pmid, source_type, evidence_grade, population, limitations, is_open_access, summary, key_points, body, library_place",
       )
       .eq("is_retracted", false)
+      // La biblioteca son las referencias de la Base científica AMS; las
+      // demás fuentes solo respaldan fórmulas (segunda capa).
+      .eq("in_library", true)
       .order("year", { ascending: false, nullsFirst: false }),
     supabase
       .from("formula_versions")
@@ -203,6 +214,10 @@ export async function getEvidenceLibrary(
     population: row.population,
     limitations: row.limitations,
     isOpenAccess: row.is_open_access,
+    summary: row.summary ?? null,
+    keyPoints: row.key_points ?? [],
+    body: row.body ?? null,
+    libraryPlace: row.library_place ?? null,
   }));
 
   const constants: EvidenceConstant[] = (constantsResult.data ?? []).map(
@@ -259,9 +274,6 @@ export type EvidenceArticle = EvidenceStudy & {
   doi: string | null;
   pmid: string | null;
   topic: string | null;
-  summary: string | null;
-  keyPoints: string[];
-  body: string | null;
 };
 
 export async function getEvidenceArticles(): Promise<EvidenceArticle[]> {
@@ -272,6 +284,7 @@ export async function getEvidenceArticles(): Promise<EvidenceArticle[]> {
     .from("research_sources")
     .select("*")
     .eq("is_retracted", false)
+    .eq("in_library", true)
     .order("year", { ascending: false, nullsFirst: false });
 
   return (data ?? []).map((row) => ({
@@ -293,5 +306,6 @@ export async function getEvidenceArticles(): Promise<EvidenceArticle[]> {
     summary: row.summary ?? null,
     keyPoints: row.key_points ?? [],
     body: row.body ?? null,
+    libraryPlace: row.library_place ?? null,
   }));
 }

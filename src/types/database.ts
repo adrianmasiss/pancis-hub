@@ -2306,10 +2306,12 @@ export type Database = {
           evidence_grade: string | null
           full_text_read: boolean
           id: string
+          in_library: boolean
           is_open_access: boolean
           is_retracted: boolean
           journal: string | null
           key_points: string[] | null
+          library_place: string | null
           limitations: string | null
           pmid: string | null
           population: string | null
@@ -2331,10 +2333,12 @@ export type Database = {
           evidence_grade?: string | null
           full_text_read?: boolean
           id?: string
+          in_library?: boolean
           is_open_access?: boolean
           is_retracted?: boolean
           journal?: string | null
           key_points?: string[] | null
+          library_place?: string | null
           limitations?: string | null
           pmid?: string | null
           population?: string | null
@@ -2356,10 +2360,12 @@ export type Database = {
           evidence_grade?: string | null
           full_text_read?: boolean
           id?: string
+          in_library?: boolean
           is_open_access?: boolean
           is_retracted?: boolean
           journal?: string | null
           key_points?: string[] | null
+          library_place?: string | null
           limitations?: string | null
           pmid?: string | null
           population?: string | null

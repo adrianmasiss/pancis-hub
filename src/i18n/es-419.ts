@@ -471,7 +471,7 @@ export const messages = {
     layers: {
       evidence: {
         name: "Evidencia",
-        claim: "Estudios revisados por pares",
+        claim: "Las referencias de la Base científica AMS",
         caveat: "Hablan de poblaciones, no de ti.",
       },
       interpretation: {
@@ -510,6 +510,8 @@ export const messages = {
       "Todavía no tienes objetivos activos, así que esta capa no tiene nada tuyo que mostrar.",
     targetsFrom: (date: string) => `Vigentes desde ${date}`,
     detail: "Ver el detalle",
+    creatorRules: "Reglas del método y notas",
+    alsoCited: "También la cita en",
     detailHide: "Ocultar el detalle",
     layerNames: {
       1: "Evidencia",
