@@ -48,14 +48,18 @@ describe("motor de ajustes (Guía §8.2)", () => {
     const a = weeklyAdjustment({ ...BASE, avgCurrent: 65.9, adherence: 0.7 });
     expect(a.action).toBe("revisar_adherencia");
   });
-  it("lento: primero pasos, después −150 de la grasa", () => {
+  it("lento: primero pasos, después −150 de los carbos (la grasa no baja de 20 %)", () => {
     expect(weeklyAdjustment({ ...BASE, avgCurrent: 65.9 })).toMatchObject({
       action: "subir_gasto",
       stepsDelta: 2500,
     });
     expect(
       weeklyAdjustment({ ...BASE, avgCurrent: 65.9, extraStepsActive: true }),
-    ).toMatchObject({ action: "bajar_kcal", kcalDelta: -150, macro: "grasa" });
+    ).toMatchObject({
+      action: "bajar_kcal",
+      kcalDelta: -150,
+      macro: "carbohidratos",
+    });
   });
   it("lento sin llegar a la meta de pasos: primero la meta", () => {
     expect(

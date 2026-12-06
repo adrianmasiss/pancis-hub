@@ -34,7 +34,7 @@ export const methodProfileSchema = z.object({
   phaseSinceMonths: z.number().min(0).max(240).optional(),
   /** «A veces» no habilita el déficit agresivo: solo «sí». */
   macrosTracking: z.enum(["si", "no", "a_veces"]).optional(),
-  /** Se compromete a 10.000 pasos diarios: decide el factor (Guía §4). */
+  /** Se compromete a la cuota de pasos (8000; 6000 desde los 60): decide el factor (Guía §4). */
   stepsCommitment: z.boolean().optional(),
   equipment: z
     .enum(["gym_completo", "basico", "mancuernas", "casa"])

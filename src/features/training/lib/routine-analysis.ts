@@ -102,12 +102,12 @@ const WEEKLY_SET_RANGES = {
 } as const;
 
 /**
- * Por debajo de esto el estimulo directo es insuficiente. Es el minimo del
- * Metodo AMS (la base de la app): 2 series, 2 veces por semana. Sus rutinas
- * dejan muchos musculos en 4–6 series directas a proposito, cerca del fallo,
- * y avisar "volumen bajo" ahi contradiria al metodo.
+ * Debajo de esto se avisa «volumen bajo» en un músculo entrenado de forma
+ * directa. La Base científica (§4, §11.2; ACSM 2026) pone ~10 series duras a
+ * la semana como punto de partida, no como techo: corrige el tope de ~10
+ * del coach y sus 2 series por ejercicio.
  */
-const LOW_WEEKLY_SETS = 4;
+const LOW_WEEKLY_SETS = 10;
 
 /**
  * Punto a partir del cual conviene MIRAR, no cortar. No es un techo: la
@@ -238,7 +238,7 @@ export function analyzeRoutine(days: RoutineDay[]): RoutineAnalysis {
       findings.push({
         priority: "opcional",
         title: `Volumen bajo en ${muscle}`,
-        detail: `Solo acumula ${sets} series semanales. El metodo pide al menos 2 series cerca del fallo, 2–3 veces por semana, para cada musculo que quieras desarrollar; si es intencional, ignora este aviso.`,
+        detail: `Solo acumula ${sets} series semanales. La Base científica pone unas 10 series duras a la semana como punto de partida (hasta 20) para cada músculo que quieras desarrollar; si es intencional, ignora este aviso.`,
       });
     }
   }

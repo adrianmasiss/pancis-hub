@@ -16,6 +16,18 @@ import type { MethodPhase } from "./targets";
 
 const V = reglas.valores;
 
+/** Proteína por kg del objetivo (la fase ya la fijó: 1,6, 2,0 o 2,2). */
+function proteinMinKg(t: { proteinG: number; weightKg: number }): number {
+  return t.proteinG / t.weightKg;
+}
+
+/** Tope de proteína (Base científica §2): 2,4 g/kg en déficit; si no, 2,2. */
+function proteinMaxKg(t: { proteinG: number; weightKg: number }): number {
+  return proteinMinKg(t) >= V.proteina_deficit_g_kg - 0.05
+    ? V.proteina_deficit_max_g_kg
+    : V.proteina_max_g_kg;
+}
+
 export type PlanItem = { slug: string; grams: number };
 export type PlanMeal = { name: string; moment: MealMoment; items: PlanItem[] };
 export type DietPlan = { meals: PlanMeal[] };
@@ -268,16 +280,18 @@ export function proteinMeals(plan: DietPlan): PlanMeal[] {
 
 /**
  * Ajusta porciones para llegar a los objetivos (Guía §5.3, «si falla»):
- * 1. la proteína animal y whey a 1,6 g/kg, sin que el total pase de
- *    2,0 g/kg («si se pasa, bajar carne y subir carbos»);
+ * 1. la proteína animal y whey al objetivo (1,6 g/kg, o 2,0 en déficit),
+ *    sin que el total pase del tope (2,2, o 2,4 en déficit; Base científica
+ *    §2) («si se pasa, bajar carne y subir carbos»);
  * 2. cada comida con proteína a más de 25 g;
- * 3. las grasas añadidas (aceite, aguacate, maní, chía) al 20 %;
+ * 3. las grasas añadidas (aceite, aguacate, maní, chía) a ~22 %, para no
+ *    quedar bajo el piso de 20 % al redondear;
  * 4. los carbohidratos a las calorías.
  * Después redondea a porciones reales y corrige lo que mueve el redondeo.
  */
 export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
   const plan: DietPlan = structuredClone(input);
-  const maxP = V.proteina_max_g_kg * t.weightKg;
+  const maxP = proteinMaxKg(t) * t.weightKg;
   const minMealP = V.proteina_min_por_comida_g + 1;
 
   for (let i = 0; i < 6; i++) {
@@ -303,7 +317,12 @@ export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
       }
     }
 
-    // 3. Grasa añadida.
+    // 3. Grasa añadida. Se apunta a ~22 % para que el redondeo a porciones
+    // reales no la deje bajo el piso de 20 % (Base científica §3).
+    const fatGoal = Math.max(
+      t.fatG,
+      (t.calories * ((V.grasa_rango_pct[0] ?? 0.2) + 0.02)) / 9,
+    );
     const fat = planMacros(plan).f;
     const added = plan.meals
       .flatMap((m) => m.items)
@@ -313,7 +332,7 @@ export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
       scale(
         plan,
         (f) => f.role === "grasa",
-        clamp((t.fatG - (fat - added)) / added, 0, 3),
+        clamp((fatGoal - (fat - added)) / added, 0, 5),
       );
 
     // 4. Carbohidratos a las calorías.
@@ -356,6 +375,46 @@ export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
     if (tot.fiber >= tot.kcal * minFiber + 0.5) break;
     for (const it of plan.meals.flatMap((m) => m.items))
       if (food(it.slug).role === "vegetal") it.grams += 50;
+  }
+
+  // Grasa bajo el piso de 20 % (Base científica §3): la plantilla trae poca
+  // grasa añadida. Se suben sus grasas de 5 en 5 g, y si no tiene ninguna se
+  // agrega aceite a la comida más grande; el exceso de calorías lo corrige
+  // el paso siguiente con los carbohidratos.
+  const fatFloor = (V.grasa_rango_pct[0] ?? 0.2) * 100 + 0.5;
+  const fatPctOf = () => {
+    const m = planMacros(plan);
+    return m.kcal > 0 ? ((m.f * 9) / m.kcal) * 100 : 0;
+  };
+  for (let k = 0; k < 12 && fatPctOf() < fatFloor; k++) {
+    const fats = plan.meals
+      .flatMap((m) => m.items)
+      .filter((x) => food(x.slug).role === "grasa");
+    if (fats.length === 0) {
+      const biggest = [...plan.meals].sort(
+        (a, b) => mealMacros(b).kcal - mealMacros(a).kcal,
+      )[0];
+      if (!biggest) break;
+      biggest.items.push({ slug: "aceite", grams: 5 });
+      continue;
+    }
+    for (const x of fats) x.grams = roundGrams(x.slug, x.grams + 5);
+    // Mismo cambio en calorías, quitado del carbohidrato (§3: la grasa
+    // sube, los carbos bajan).
+    const carb = plan.meals
+      .flatMap((m) => m.items)
+      .filter((x) => food(x.slug).role === "carbo" && x.slug !== "miel")
+      .sort((a, b) => b.grams - a.grams)[0];
+    if (carb) {
+      const added = fats.reduce(
+        (s2, x) => s2 + (food(x.slug).per100.kcal * 5) / 100,
+        0,
+      );
+      carb.grams = roundGrams(
+        carb.slug,
+        Math.max(20, carb.grams - (added / food(carb.slug).per100.kcal) * 100),
+      );
+    }
   }
 
   // El redondeo mueve las calorías: se corrige con el carbohidrato más grande.
@@ -428,8 +487,8 @@ export function validatePlan(
     .flatMap((m) => m.items)
     .filter((x) => excluded.has(x.slug))
     .map((x) => food(x.slug).name);
-  const fLo = V.grasa_rango_pct[0] ?? 0.15;
-  const fHi = V.grasa_rango_pct[1] ?? 0.25;
+  const fLo = V.grasa_rango_pct[0] ?? 0.2;
+  const fHi = V.grasa_rango_pct[1] ?? 0.3;
 
   return [
     {
@@ -442,13 +501,11 @@ export function validatePlan(
     {
       id: "DIET-PROT-01",
       label: "Proteína",
-      // Guía §5.3: «1,6–2,0 g/kg (de fuentes animales + whey ≈ 1,6)». Se
-      // mide la animal: la de cereales y legumbres sube el total sin contar
-      // (en alguien liviano con muchos carbos el total pasa de 2,0 solo).
-      ok:
-        aKg >= V.proteina_g_kg * 0.95 - 0.02 &&
-        aKg <= V.proteina_max_g_kg + 0.05,
-      detail: `${fmt(animal)} g de fuentes animales y whey (${fmt(aKg, 1)} g/kg; va de ${fmt(V.proteina_g_kg, 1)} a ${fmt(V.proteina_max_g_kg, 1)}); ${fmt(tot.p)} g contando cereales y legumbres (${fmt(pKg, 1)} g/kg)`,
+      // Del objetivo (1,6 g/kg, o 2,0 en déficit) a su tope (2,2 o 2,4),
+      // Base científica §2. Se mide la animal: la de cereales y legumbres
+      // sube el total sin contar.
+      ok: aKg >= proteinMinKg(t) * 0.95 - 0.02 && aKg <= proteinMaxKg(t) + 0.05,
+      detail: `${fmt(animal)} g de fuentes animales y whey (${fmt(aKg, 1)} g/kg; va de ${fmt(proteinMinKg(t), 1)} a ${fmt(proteinMaxKg(t), 1)}); ${fmt(tot.p)} g contando cereales y legumbres (${fmt(pKg, 1)} g/kg)`,
       fix: "Si se pasa, bajar carne y subir carbohidratos; si falta, subir la fuente animal.",
     },
     {

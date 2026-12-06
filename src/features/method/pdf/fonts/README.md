@@ -6,11 +6,11 @@ forma fiable. Se generaron con fontTools (`varLib.instancer`) y se les dio a
 cada una su nombre propio (si comparten nombre interno, el PDF reusa la
 primera y se pierden los pesos).
 
-| Archivo | Origen | Peso |
-| --- | --- | --- |
+| Archivo                                    | Origen                 | Peso            |
+| ------------------------------------------ | ---------------------- | --------------- |
 | Manrope-Regular / SemiBold / ExtraBold.ttf | Manrope-Variable.woff2 | 400 / 600 / 800 |
-| Saira-SemiBold / Bold.ttf | Saira-Variable.woff2 | 600 / 700 |
-| Karrik-Regular.ttf | Karrik-Regular.woff2 | 400 |
+| Saira-SemiBold / Bold.ttf                  | Saira-Variable.woff2   | 600 / 700       |
+| Karrik-Regular.ttf                         | Karrik-Regular.woff2   | 400             |
 
 Licencia: las tres familias se distribuyen con la SIL Open Font License 1.1
 (Manrope: Mikhail Sharanda; Saira: Omnibus-Type; Karrik: Velvetyne).

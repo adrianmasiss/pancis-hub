@@ -167,16 +167,16 @@ export function pickMethodTemplate(
 }
 
 /**
- * Límites del Método AMS para lo que devuelve la IA: 2 series (máximo 3),
- * 6–10 reps (5–8 en avanzados, nunca más de ~12), 0–2 RIR, descansos de 2–5
- * min y 5–8 ejercicios por sesión.
+ * Límites para lo que devuelve la IA, con el Método AMS corregido por la
+ * Base científica (§4, §10, §11.2): 2–4 series, 5–20 reps (5–30 valen cerca
+ * del fallo), 0–3 RIR, descansos de 90 s a 4 min y 5–8 ejercicios por sesión.
  */
 export const METHOD_LIMITS = {
-  sets: { min: 1, max: 3 },
-  repsMin: { min: 5, max: 10 },
-  repsMax: { max: 12 },
-  rir: { min: 0, max: 2 },
-  restSeconds: { min: 120, max: 300 },
+  sets: { min: 2, max: 4 },
+  repsMin: { min: 5, max: 15 },
+  repsMax: { max: 20 },
+  rir: { min: 0, max: 3 },
+  restSeconds: { min: 90, max: 240 },
   exercisesPerDay: 8,
 } as const;
 
