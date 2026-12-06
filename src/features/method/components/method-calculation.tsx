@@ -56,7 +56,7 @@ export function MethodCalculation({ targets: t }: { targets: MethodTargets }) {
                 <thead>
                   <tr>
                     <th scope="col" aria-label="Concepto" />
-                    <th scope="col">Con 10.000 pasos</th>
+                    <th scope="col">Con la cuota de pasos</th>
                     <th scope="col">Sin cuota de pasos</th>
                   </tr>
                 </thead>

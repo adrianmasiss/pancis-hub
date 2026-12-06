@@ -262,20 +262,22 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
     {
       id: "NUT-PROT-01",
       label: "Proteína",
-      ok: pKg >= V.proteina_g_kg - 0.05,
+      // El mínimo es el de su objetivo (1,6, o 2,0 en déficit).
+      ok: pKg >= t.proteinG / t.weightKg - 0.05,
       value: pKg,
       tolerance: 0.1,
-      detail: `${fmt(tot.p)} g (${fmt(pKg, 1)} g/kg; mínimo ${fmt(V.proteina_g_kg, 1)})`,
+      detail: `${fmt(tot.p)} g (${fmt(pKg, 1)} g/kg; mínimo ${fmt(t.proteinG / t.weightKg, 1)})`,
       guardrail: true,
     },
     {
       id: "DIET-GRASA-01",
       label: "Grasa",
-      ok: fatPct >= 14.5 && fatPct <= 25.5,
+      // Base científica §3: nunca por debajo de 20 % de las calorías.
+      ok: fatPct >= 19.5 && fatPct <= 30.5,
       value: fatPct,
       tolerance: 1,
-      detail: `${fmt(tot.f)} g (${fmt(fatPct)} %; va de 15 a 25 %)`,
-      guardrail: fatPct < 14.5,
+      detail: `${fmt(tot.f)} g (${fmt(fatPct)} %; va de 20 a 30 %)`,
+      guardrail: fatPct < 19.5,
     },
     {
       id: "DIET-FIBRA-01",
@@ -331,7 +333,7 @@ const roundG = (g: number) => Math.max(5, Math.round(g / 5) * 5);
 
 /**
  * El ajuste mínimo para un plan ajeno (§6.5): mismos alimentos y comidas,
- * solo porciones. La proteína se lleva a ~1,6 g/kg más la de cereales y
+ * solo porciones. La proteína se lleva a su objetivo más la de cereales y
  * legumbres (sin bajar de 25 g por comida), la grasa al 20 % y los
  * carbohidratos a las calorías. Devuelve operaciones de gramos (y de
  * agregar aceite cuando el plan no trae ninguna grasa).
@@ -349,7 +351,7 @@ export function minimalAdjust(plan: EditPlan, t: PlanTargets): PlanOp[] {
   const clamp = (x: number, lo: number, hi: number) =>
     Math.min(hi, Math.max(lo, x));
 
-  // Sin ninguna grasa añadida no hay cómo llegar al 15–25 %: se agrega
+  // Sin ninguna grasa añadida no hay cómo llegar al 20–30 %: se agrega
   // aceite a las dos comidas más grandes (el resto sigue siendo del coach).
   const oil = METHOD_FOODS.find((f) => f.slug === "aceite");
   if (oil && sumBy("grasa", "f") === 0 && planTotals(work).f < t.fatG * 0.75)
@@ -385,7 +387,15 @@ export function minimalAdjust(plan: EditPlan, t: PlanTargets): PlanOp[] {
     const fat = planTotals(work).f;
     const added = sumBy("grasa", "f");
     if (added > 0)
-      scaleRole("grasa", clamp((t.fatG - (fat - added)) / added, 0.2, 3));
+      // ~22 %: margen para que el redondeo no la deje bajo 20 %.
+      scaleRole(
+        "grasa",
+        clamp(
+          (Math.max(t.fatG, (t.calories * 0.22) / 9) - (fat - added)) / added,
+          0.2,
+          5,
+        ),
+      );
     const kcal = planTotals(work).kcal;
     const carbK = sumBy("carbo", "kcal");
     if (carbK > 0)

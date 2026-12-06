@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
+import { proteinPerKg, stepsMinimum,
   activityFactor,
   calculateMethodTargets,
   decidePhase,
@@ -39,13 +39,14 @@ const EJEMPLO: MethodTargetsInput = {
 };
 
 describe("casos de prueba de la Guía §13", () => {
-  it("Adrian: déficit moderado ~2000 kcal, 106 P, 44 G, agresivo bloqueado y diet break", () => {
+  it("Adrian: déficit moderado ~2000 kcal, 132 P (2,0 g/kg en déficit, Base científica), 44 G, agresivo bloqueado y diet break", () => {
     const t = calculateMethodTargets(ADRIAN);
     expect(t.maintenanceKcal).toBe(2500);
     expect(t.calories).toBe(2000);
-    expect(t.proteinG).toBe(106);
+    expect(t.proteinG).toBe(132);
+    expect(t.proteinRangeG).toEqual({ min: 132, max: 158 });
     expect(t.fatG).toBe(44);
-    expect(t.carbohydrateG).toBe(294);
+    expect(t.carbohydrateG).toBe(268);
     expect(t.fiberRangeG).toEqual({ min: 30, max: 40 });
     expect(t.decision.phase).toBe("deficit_moderado");
     expect(t.decision.alternative).toBeNull();
@@ -62,12 +63,12 @@ describe("casos de prueba de la Guía §13", () => {
     expect(t.stepsComparison.withSteps).toMatchObject({
       maintenanceKcal: 2500,
       calories: 2000,
-      carbohydrateG: 294,
+      carbohydrateG: 268,
     });
     expect(t.stepsComparison.withoutSteps).toMatchObject({
       maintenanceKcal: 2250,
       calories: 1750,
-      carbohydrateG: 244,
+      carbohydrateG: 218,
     });
   });
 
@@ -139,14 +140,14 @@ describe("motor de fase (Guía §3)", () => {
     expect(d.kcalOffset).toBe(0);
   });
 
-  it("10–14 % queriendo músculo: crecimiento limpio a +150", () => {
+  it("10–14 % queriendo músculo: crecimiento limpio a +200 (5–10 % de superávit)", () => {
     const d = decidePhase({
       ...EJEMPLO,
       bodyFatPercentage: 12,
       primaryGoal: "ganancia_muscular",
     });
     expect(d.phase).toBe("crecimiento_limpio");
-    expect(d.kcalOffset).toBe(150);
+    expect(d.kcalOffset).toBe(200);
   });
 
   it("12–14 % queriendo perder grasa: déficit hasta el 10–12 %", () => {
@@ -237,12 +238,33 @@ describe("guardarraíles y fase actual", () => {
 describe("calculadora (Guía §4)", () => {
   it("reproduce el ejemplo resuelto de la Base §4", () => {
     const t = calculateMethodTargets(EJEMPLO);
-    // Documento: basal ~1768, mantenimiento ~2700, déficit 2200, P 128.
+    // Documento: basal ~1768, mantenimiento ~2700, déficit 2200. La
+    // proteína en déficit sigue la Base científica: 2,0 g/kg (el documento
+    // dice 1,6 → 128 g).
     expect(t.bmr).toBe(1768);
     expect(t.maintenanceKcal).toBe(2750);
     expect(t.calories).toBe(2250);
-    expect(t.proteinG).toBe(128);
+    expect(t.proteinG).toBe(160);
     expect(t.fatG).toBe(50);
+  });
+
+  it("proteína por fase: 1,6 fuera de déficit, 2,0 en déficit (Base científica §2)", () => {
+    expect(proteinPerKg("mantenimiento")).toEqual({ kg: 1.6, maxKg: 2.2 });
+    expect(proteinPerKg("crecimiento_limpio").kg).toBe(1.6);
+    expect(proteinPerKg("deficit_moderado")).toEqual({ kg: 2, maxKg: 2.4 });
+    expect(proteinPerKg("deficit_moderado", true).kg).toBe(2.2);
+  });
+
+  it("pasos: 8000, y 6000 desde los 60 años (Base científica §6)", () => {
+    expect(stepsMinimum(30)).toBe(8000);
+    expect(stepsMinimum(64)).toBe(6000);
+    expect(stepsMinimum(null)).toBe(8000);
+    expect(
+      activityFactor({ ...ADRIAN, dailySteps: 8000 }).stepsAreGoal,
+    ).toBe(false);
+    expect(
+      activityFactor({ ...ADRIAN, ageYears: 65, dailySteps: 6500 }).factor,
+    ).toBe(1.55);
   });
 
   it("factor: 1,7 híbrido, 1,55 pasos y 3+ días, 1,4 si no", () => {
@@ -261,7 +283,7 @@ describe("calculadora (Guía §4)", () => {
   it("nunca menos de 4 comidas, y reparte la proteína entre ellas", () => {
     const t = calculateMethodTargets({ ...EJEMPLO, mealsPerDay: 3 });
     expect(t.mealsPerDay).toBe(4);
-    expect(t.proteinPerMealG).toBe(32);
+    expect(t.proteinPerMealG).toBe(40);
   });
 
   it("no baja del basal y lo dice", () => {

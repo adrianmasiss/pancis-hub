@@ -54,20 +54,20 @@ describe("isCompound", () => {
 describe("recommendPrescription · Método AMS", () => {
   const ctx = { goal: "hipertrofia", experience: "intermedio" } as const;
 
-  it("2 series de 6–10 cerca del fallo", () => {
+  it("3 series de 6–10 cerca del fallo (10–20 series semanales, Base científica)", () => {
     const p = recommendPrescription(sentadilla, ctx);
-    expect(p).toMatchObject({ sets: 2, repsMin: 6, repsMax: 10 });
+    expect(p).toMatchObject({ sets: 3, repsMin: 6, repsMax: 10 });
     expect(p.rir).toBeGreaterThanOrEqual(0);
     expect(p.rir).toBeLessThanOrEqual(2);
   });
 
-  it("descansa 3–5 min en compuestos y 2–3 min en aislados", () => {
+  it("descansa 2–3 min en compuestos y 1–2 min en aislados", () => {
     const compuesto = recommendPrescription(sentadilla, ctx).restSeconds;
     const aislado = recommendPrescription(curl, ctx).restSeconds;
-    expect(compuesto).toBeGreaterThanOrEqual(180);
-    expect(compuesto).toBeLessThanOrEqual(300);
-    expect(aislado).toBeGreaterThanOrEqual(120);
-    expect(aislado).toBeLessThanOrEqual(180);
+    expect(compuesto).toBeGreaterThanOrEqual(120);
+    expect(compuesto).toBeLessThanOrEqual(180);
+    expect(aislado).toBeGreaterThanOrEqual(60);
+    expect(aislado).toBeLessThanOrEqual(120);
   });
 
   it("el objetivo no cambia el esquema", () => {
@@ -84,10 +84,10 @@ describe("recommendPrescription · Método AMS", () => {
     }
   });
 
-  it("brazos pesados: 5–10 reps", () => {
+  it("aislados en 8–15 reps (5–30 valen cerca del fallo)", () => {
     expect(recommendPrescription(curl, ctx)).toMatchObject({
-      repsMin: 5,
-      repsMax: 10,
+      repsMin: 8,
+      repsMax: 15,
     });
   });
 
@@ -106,7 +106,7 @@ describe("recommendPrescription · Método AMS", () => {
     expect(novato.reasons.some((r) => r.includes("técnica"))).toBe(true);
   });
 
-  it("nunca baja de 2 min de descanso ni pasa de 2 RIR", () => {
+  it("nunca baja de 90 s de descanso ni pasa de 2 RIR", () => {
     for (const experience of [
       "principiante",
       "intermedio",
@@ -114,7 +114,7 @@ describe("recommendPrescription · Método AMS", () => {
     ] as const)
       for (const ejercicio of [sentadilla, curl]) {
         const p = recommendPrescription(ejercicio, { ...ctx, experience });
-        expect(p.restSeconds).toBeGreaterThanOrEqual(120);
+        expect(p.restSeconds).toBeGreaterThanOrEqual(90);
         expect(p.rir).toBeLessThanOrEqual(2);
       }
   });

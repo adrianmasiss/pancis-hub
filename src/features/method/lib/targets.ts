@@ -69,7 +69,7 @@ export type MethodAnswers = {
   stress?: "bajo" | "medio" | "alto";
   /** Deporte o carrera frecuente: atleta híbrido (factor 1,7). */
   sport?: "ninguno" | "cardio" | "deporte" | "correr";
-  /** Se compromete a 10.000 pasos: cuenta como si ya los diera. */
+  /** Se compromete a la cuota de pasos: cuenta como si ya los diera. */
   stepsCommitment?: boolean;
   /** Fase en la que ya está (Guía §2.1). */
   currentPhase?: "deficit" | "mantenimiento" | "volumen" | "ninguna";
@@ -399,7 +399,7 @@ export function decidePhase(input: MethodTargetsInput): PhaseDecision {
         blocked
           ? [`El déficit agresivo no aplica porque ${blocked}.`]
           : [
-              `Cumples lo que pide el método para un déficit agresivo de ${V.agresivo.semanas} semanas (más rápido al ${F.ideal[0]}–${F.ideal[1]} %, con reverse diet dentro del bloque y la semana ${V.agresivo.semanas + 1} en mantenimiento). Es opcional: pídeselo al copiloto si lo quieres.`,
+              `Cumples lo que pide el método para un déficit agresivo de ${V.agresivo.semanas} semanas (más rápido al ${F.ideal[0]}–${F.ideal[1]} %, con reverse diet dentro del bloque y la semana ${V.agresivo.semanas + 1} en mantenimiento). Es opcional: pídeselo al copiloto si lo quieres. Cuesta algo más de masa magra, así que la proteína sube a ${fmt(V.proteina_agresivo_g_kg, 1)} g/kg y el volumen de entrenamiento se mantiene.`,
             ],
         DEFICIT,
       ),
@@ -454,28 +454,52 @@ export function activityFactor(input: MethodTargetsInput): {
   // Comprometerse a la cuota cuenta como cumplirla (Guía §4).
   const steps = Math.max(
     input.dailySteps ?? 0,
-    input.answers?.stepsCommitment ? V.pasos_minimos : 0,
+    input.answers?.stepsCommitment ? stepsMinimum(input.ageYears) : 0,
   );
   const days = input.trainingDaysPerWeek ?? 0;
-  if (steps >= V.pasos_minimos && days >= V.dias_pesas_para_factor)
+  const minSteps = stepsMinimum(input.ageYears);
+  if (steps >= minSteps && days >= V.dias_pesas_para_factor)
     return {
       factor: F.pasos_y_pesas,
-      reason: `${fmt(F.pasos_y_pesas, 2)}: ${fmt(V.pasos_minimos)} pasos diarios y ${days} días de pesas.`,
+      reason: `${fmt(F.pasos_y_pesas, 2)}: ${fmt(minSteps)} pasos diarios y ${days} días de pesas.`,
       stepsAreGoal: false,
     };
   return {
     factor: F.base,
     reason:
-      steps >= V.pasos_minimos
+      steps >= minSteps
         ? `${fmt(F.base, 1)}: los pasos están, pero con menos de ${V.dias_pesas_para_factor} días de pesas no sube el factor.`
         : steps > 0
-          ? `${fmt(F.base, 1)}: con ~${fmt(steps)} pasos diarios no llegas a la cuota de ${fmt(V.pasos_minimos)}, así que no se cuentan. Llegar a ${fmt(V.pasos_minimos)} pasa a ser una meta de tu plan.`
-          : `${fmt(F.base, 1)}: sin una cuota de pasos no se asume que caminas bastante. Los ${fmt(V.pasos_minimos)} pasos pasan a ser una meta de tu plan.`,
-    stepsAreGoal: steps < V.pasos_minimos,
+          ? `${fmt(F.base, 1)}: con ~${fmt(steps)} pasos diarios no llegas a la cuota de ${fmt(minSteps)}, así que no se cuentan. Llegar a ${fmt(minSteps)} pasa a ser una meta de tu plan.`
+          : `${fmt(F.base, 1)}: sin una cuota de pasos no se asume que caminas bastante. Los ${fmt(minSteps)} pasos pasan a ser una meta de tu plan.`,
+    stepsAreGoal: steps < minSteps,
   };
 }
 
 // ─────────────────────────────────────────────────────────── cálculo
+
+/**
+ * Proteína por kg según la fase (Base científica §2, §10, §11.1): 1,6–2,2
+ * g/kg; en déficit 1,9–2,4 (se usa 2,0), y 2,2 en el déficit agresivo.
+ */
+export function proteinPerKg(
+  phase: MethodPhase,
+  aggressive = false,
+): { kg: number; maxKg: number } {
+  if (phase === "deficit_moderado")
+    return {
+      kg: aggressive ? V.proteina_agresivo_g_kg : V.proteina_deficit_g_kg,
+      maxKg: V.proteina_deficit_max_g_kg,
+    };
+  return { kg: V.proteina_g_kg, maxKg: V.proteina_max_g_kg };
+}
+
+/** Pasos diarios de referencia (Base científica §6): 8000; 6000 desde los 60. */
+export function stepsMinimum(ageYears?: number | null): number {
+  return ageYears != null && ageYears >= 60
+    ? V.pasos_minimos_60
+    : V.pasos_minimos;
+}
 
 /** Carbohidratos con lo que sobra; la grasa entra a su 20 % exacto. */
 function carbsFor(calories: number, proteinG: number): number {
@@ -514,7 +538,8 @@ export function calculateMethodTargets(
   const safetyFloorApplied = wanted < bmr;
   const calories = Math.round(Math.max(wanted, bmr));
 
-  const proteinG = Math.round(input.weightKg * V.proteina_g_kg);
+  const protein = proteinPerKg(decision.phase);
+  const proteinG = Math.round(input.weightKg * protein.kg);
   const fatG = Math.round((calories * V.grasa_pct) / 9);
   const carbohydrateG = carbsFor(calories, proteinG);
   const [fMin, fMax] = V.fibra_g_por_1000kcal as [number, number];
@@ -593,7 +618,7 @@ export function calculateMethodTargets(
     },
     {
       paso: "Proteína",
-      calculo: `${fmt(V.proteina_g_kg, 1)} × ${fmt(input.weightKg, 1)} kg`,
+      calculo: `${fmt(protein.kg, 1)} × ${fmt(input.weightKg, 1)} kg`,
       resultado: `${proteinG} g`,
     },
     {
@@ -645,7 +670,10 @@ export function calculateMethodTargets(
       elemento: "proteina",
       valor: proteinG,
       regla: "NUT-PROT-01",
-      razon: `${fmt(V.proteina_g_kg, 1)} g/kg.`,
+      razon:
+        decision.phase === "deficit_moderado"
+          ? `${fmt(protein.kg, 1)} g/kg: en déficit la Base científica pide 1,9–2,4 g/kg para conservar músculo.`
+          : `${fmt(protein.kg, 1)} g/kg (la Base científica da 1,6–2,2).`,
     },
     {
       elemento: "grasa",
@@ -668,7 +696,7 @@ export function calculateMethodTargets(
     proteinG,
     proteinRangeG: {
       min: proteinG,
-      max: Math.round(input.weightKg * V.proteina_max_g_kg),
+      max: Math.round(input.weightKg * protein.maxKg),
     },
     carbohydrateG,
     fatG,

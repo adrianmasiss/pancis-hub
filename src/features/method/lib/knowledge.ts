@@ -204,11 +204,48 @@ export function formatSection(section: MethodSection): string {
  * evidencia) y los principios. Los enlaces se quitan para ahorrar tokens;
  * el título de cada fuente queda.
  */
-export const METHOD_CORE = ["instrucciones", "ciencia", "principios"]
-  .map((id) => getMethodSection(id))
-  .filter((s): s is MethodSection => !!s)
-  .map((s) => compact(formatSection(s), s.id === "ciencia"))
-  .join("\n\n");
+export const METHOD_CORE = [
+  ...["instrucciones", "ciencia", "principios"]
+    .map((id) => getMethodSection(id))
+    .filter((s): s is MethodSection => !!s)
+    .map((s) => compact(formatSection(s), s.id === "ciencia")),
+  scienceCorrections(),
+].join("\n\n");
+
+/**
+ * Las reglas del coach que la Base científica corrige (§11, veredicto «Se
+ * corrige»), más los números de la app que cambiaron por ella. Viajan
+ * siempre: los documentos del método (y las plantillas) todavía dicen la
+ * cifra vieja, y aquí gana la evidencia (dic 2026).
+ */
+function scienceCorrections(): string {
+  const contraste = getMethodSection("ciencia-contraste");
+  const filas = (contraste ? formatSection(contraste) : "")
+    .split("\n")
+    .filter((l) => l.startsWith("|"))
+    .map((l) =>
+      l
+        .split("|")
+        .slice(1, -1)
+        .map((c) => c.trim()),
+    )
+    .filter((c) => c.length === 4 && c[1] === "Se corrige")
+    .map(
+      ([regla = "", , aplicar = ""]) =>
+        `- ${regla.replace(/"/g, "")} → ${aplicar}`,
+    );
+  return [
+    "## Correcciones de la Base científica (obligatorias)",
+    "Donde el método, sus plantillas o la guía digan otra cosa, se aplica esto:",
+    "- Proteína: 1,6 g/kg (hasta 2,2) fuera de déficit; en déficit 2,0 g/kg (1,9–2,4), 2,2 en el agresivo. Siempre por kg de peso corporal.",
+    "- Grasa: nunca menos de 20 % de las calorías; los recortes salen de los carbohidratos.",
+    "- Superávit: 5–10 % sobre mantenimiento.",
+    "- Series: 10–20 duras por músculo a la semana (empezar cerca de 10), ~3 por ejercicio, no más de ~6–11 por músculo en una sesión.",
+    "- Repeticiones: 5–30 cerca del fallo dan el mismo músculo; 0–3 RIR. Descanso: más de 60 s; 2–3 min en compuestos.",
+    "- Pasos: 8000–10 000 al día (6000–8000 desde los 60 años); los 10 000 vienen de una campaña publicitaria.",
+    ...filas,
+  ].join("\n");
+}
 
 /** Sin enlaces; en la tabla de la 0B, sin la columna de la fuente. */
 function compact(text: string, dropSourceColumn: boolean): string {

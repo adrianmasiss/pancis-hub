@@ -275,9 +275,11 @@ export function weeklyAdjustment(i: WeeklyInput): Adjustment {
       action: "bajar_kcal",
       rule: "AJ-LENTO-KCAL-01",
       kcalDelta: -A.kcal_paso,
-      macro: "grasa",
+      // Base científica §3: la grasa no baja de 20 % de las calorías; el
+      // recorte sale de los carbohidratos.
+      macro: "carbohidratos",
       title: `Baja ${A.kcal_paso} kcal`,
-      message: `${rateText}Ya subiste los pasos y sigue lento: quita ${A.kcal_paso} kcal de la grasa (último recurso).`,
+      message: `${rateText}Ya subiste los pasos y sigue lento: quita ${A.kcal_paso} kcal de los carbohidratos (último recurso; la grasa no baja de 20 %).`,
     };
   }
 

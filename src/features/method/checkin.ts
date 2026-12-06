@@ -8,7 +8,7 @@ import {
   type Adjustment,
   type WeeklyInput,
 } from "./lib/adjust";
-import { PHASE_LABELS, type MethodPhase } from "./lib/targets";
+import { stepsMinimum, PHASE_LABELS, type MethodPhase } from "./lib/targets";
 import reglas from "./reglas.json";
 
 const DAY = 86_400_000;
@@ -99,7 +99,7 @@ export async function getWeeklyCheckin(
         .gte("started_at", since21),
       supabase
         .from("profiles")
-        .select("method_profile")
+        .select("method_profile, birth_date")
         .eq("id", userId)
         .single(),
     ]);
@@ -179,7 +179,15 @@ export async function getWeeklyCheckin(
   }
 
   const mp = parseMethodProfile(profile.data?.method_profile);
-  const stepsGoal = mp.stepsGoal ?? reglas.valores.pasos_minimos;
+  // Base científica §6: 8000 pasos; 6000 desde los 60 años.
+  const birth = profile.data?.birth_date
+    ? Date.parse(profile.data.birth_date)
+    : NaN;
+  const ageYears = Number.isNaN(birth)
+    ? null
+    : Math.floor((today.getTime() - birth) / (365.25 * DAY));
+  const minSteps = stepsMinimum(ageYears);
+  const stepsGoal = mp.stepsGoal ?? minSteps;
   const fastLoss = (a: number | null, b: number | null) =>
     a !== null &&
     b !== null &&
@@ -192,7 +200,7 @@ export async function getWeeklyCheckin(
     avgCurrent,
     avgPrevious,
     adherence,
-    extraStepsActive: stepsGoal > reglas.valores.pasos_minimos,
+    extraStepsActive: stepsGoal > minSteps,
     stepsAvg: steps.length
       ? Math.round(steps.reduce((s, x) => s + x, 0) / steps.length)
       : null,
