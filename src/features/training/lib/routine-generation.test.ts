@@ -106,17 +106,18 @@ describe("validateGenerated", () => {
       "id-2",
       "id-3",
     ]);
-    // 2–4 series y descansos de al menos 90 s (Base científica §4).
+    // 2 series de base y hasta 4 como variante; descansos desde 90 s.
     expect(out?.days[0]?.exercises[0]).toMatchObject({
       sets: 4,
       restSeconds: 90,
     });
-    // 5–20 reps (5–30 valen cerca del fallo); el mínimo nunca pasa al máximo.
-    const reps = out?.days[0]?.exercises[1];
-    expect(reps!.repsMin!).toBeLessThanOrEqual(reps!.repsMax!);
-    expect(reps!.repsMax!).toBeLessThanOrEqual(20);
-    // 0–3 RIR.
-    expect(out?.days[0]?.exercises[2]?.rir).toBe(3);
+    // El mínimo hasta 12, el máximo nunca bajo el mínimo (ni sobre 15).
+    expect(out?.days[0]?.exercises[1]).toMatchObject({
+      repsMin: 12,
+      repsMax: 12,
+    });
+    // 0–2 RIR.
+    expect(out?.days[0]?.exercises[2]?.rir).toBe(2);
   });
 
   it("rechaza si no salen los días pedidos", () => {

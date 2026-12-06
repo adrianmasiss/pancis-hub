@@ -399,7 +399,7 @@ export function decidePhase(input: MethodTargetsInput): PhaseDecision {
         blocked
           ? [`El déficit agresivo no aplica porque ${blocked}.`]
           : [
-              `Cumples lo que pide el método para un déficit agresivo de ${V.agresivo.semanas} semanas (más rápido al ${F.ideal[0]}–${F.ideal[1]} %, con reverse diet dentro del bloque y la semana ${V.agresivo.semanas + 1} en mantenimiento). Es opcional: pídeselo al copiloto si lo quieres. Cuesta algo más de masa magra, así que la proteína sube a ${fmt(V.proteina_agresivo_g_kg, 1)} g/kg y el volumen de entrenamiento se mantiene.`,
+              `Cumples lo que pide el método para un déficit agresivo de ${V.agresivo.semanas} semanas (más rápido al ${F.ideal[0]}–${F.ideal[1]} %, con reverse diet dentro del bloque y la semana ${V.agresivo.semanas + 1} en mantenimiento). Es opcional: pídeselo al copiloto si lo quieres. Cuesta algo más de masa magra: la proteína sube a ${fmt(V.proteina_agresivo_g_kg, 1)} g/kg y el volumen de entrenamiento se mantiene (Base científica §11.1).`,
             ],
         DEFICIT,
       ),
@@ -479,22 +479,42 @@ export function activityFactor(input: MethodTargetsInput): {
 // ─────────────────────────────────────────────────────────── cálculo
 
 /**
- * Proteína por kg según la fase (Base científica §2, §10, §11.1): 1,6–2,2
- * g/kg; en déficit 1,9–2,4 (se usa 2,0), y 2,2 en el déficit agresivo.
+ * Proteína por kg. Manda el documento principal: 1,6 g/kg (§4, §0B). La Base
+ * científica da el margen para una variante con criterio: en déficit con
+ * poca grasa (≤12 %) sube a 2,0, y en el déficit agresivo a 2,2 (§2, §11.1:
+ * 1,9–2,4 en déficit). El tope es 2,2, o 2,4 en déficit.
  */
 export function proteinPerKg(
   phase: MethodPhase,
-  aggressive = false,
-): { kg: number; maxKg: number } {
-  if (phase === "deficit_moderado")
+  opts: { bodyFatPercentage?: number | null; aggressive?: boolean } = {},
+): { kg: number; maxKg: number; variant: string | null } {
+  if (phase !== "deficit_moderado")
+    return { kg: V.proteina_g_kg, maxKg: V.proteina_max_g_kg, variant: null };
+  if (opts.aggressive)
     return {
-      kg: aggressive ? V.proteina_agresivo_g_kg : V.proteina_deficit_g_kg,
+      kg: V.proteina_agresivo_g_kg,
       maxKg: V.proteina_deficit_max_g_kg,
+      variant: "déficit agresivo: cuesta más masa magra",
     };
-  return { kg: V.proteina_g_kg, maxKg: V.proteina_max_g_kg };
+  const bf = opts.bodyFatPercentage;
+  if (bf != null && bf <= V.proteina_delgado_grasa_pct)
+    return {
+      kg: V.proteina_deficit_g_kg,
+      maxKg: V.proteina_deficit_max_g_kg,
+      variant: `déficit con ~${fmt(bf)} % de grasa: con poca grasa se pierde músculo más fácil`,
+    };
+  return {
+    kg: V.proteina_g_kg,
+    maxKg: V.proteina_deficit_max_g_kg,
+    variant: null,
+  };
 }
 
-/** Pasos diarios de referencia (Base científica §6): 8000; 6000 desde los 60. */
+/**
+ * Pasos diarios: 10 000 del método (para el gasto en déficit). Variante
+ * desde los 60 años: 8000, el techo del beneficio a esa edad según la Base
+ * científica §6.
+ */
 export function stepsMinimum(ageYears?: number | null): number {
   return ageYears != null && ageYears >= 60
     ? V.pasos_minimos_60
@@ -538,7 +558,9 @@ export function calculateMethodTargets(
   const safetyFloorApplied = wanted < bmr;
   const calories = Math.round(Math.max(wanted, bmr));
 
-  const protein = proteinPerKg(decision.phase);
+  const protein = proteinPerKg(decision.phase, {
+    bodyFatPercentage: input.bodyFatPercentage ?? null,
+  });
   const proteinG = Math.round(input.weightKg * protein.kg);
   const fatG = Math.round((calories * V.grasa_pct) / 9);
   const carbohydrateG = carbsFor(calories, proteinG);
@@ -672,8 +694,10 @@ export function calculateMethodTargets(
       regla: "NUT-PROT-01",
       razon:
         decision.phase === "deficit_moderado"
-          ? `${fmt(protein.kg, 1)} g/kg: en déficit la Base científica pide 1,9–2,4 g/kg para conservar músculo.`
-          : `${fmt(protein.kg, 1)} g/kg (la Base científica da 1,6–2,2).`,
+          ? protein.variant
+            ? `${fmt(protein.kg, 1)} g/kg por ${protein.variant} (la Base científica da 1,9–2,4 en déficit).`
+            : `${fmt(protein.kg, 1)} g/kg, la regla del método; puede subir hasta ${fmt(protein.maxKg, 1)} si cuesta conservar músculo.`
+          : `${fmt(protein.kg, 1)} g/kg, la regla del método (puede llegar a ${fmt(protein.maxKg, 1)}).`,
     },
     {
       elemento: "grasa",

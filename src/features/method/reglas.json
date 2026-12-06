@@ -8,7 +8,7 @@
     "fibra_g_por_1000kcal": [15, 20],
     "deficit_moderado_kcal": -500,
     "deficit_agresivo_kcal": -750,
-    "crecimiento_limpio_kcal": 200,
+    "crecimiento_limpio_kcal": 150,
     "ritmo_max_pct_peso_semana": 1.0,
     "ritmo_plan_pct_peso_semana": [0.45, 0.6],
     "fase_grasa_pct": {
@@ -28,7 +28,7 @@
       "pasos_y_pesas": 1.55,
       "hibrido": 1.7
     },
-    "pasos_minimos": 8000,
+    "pasos_minimos": 10000,
     "dias_pesas_para_factor": 3,
     "redondeo_mantenimiento_kcal": 50,
     "diet_break_diciembre": {
@@ -52,7 +52,14 @@
     "proteina_deficit_g_kg": 2.0,
     "proteina_deficit_max_g_kg": 2.4,
     "proteina_agresivo_g_kg": 2.2,
-    "pasos_minimos_60": 6000
+    "pasos_minimos_60": 8000,
+    "proteina_delgado_grasa_pct": 12,
+    "series_por_ejercicio": {
+      "base": 2,
+      "min": 2,
+      "max": 3
+    },
+    "series_semanales_referencia": 10
   },
   "reglas": [
     {
@@ -93,9 +100,9 @@
     {
       "id": "FASE-CREC-01",
       "tipo": "metodo",
-      "texto": "10–14 %: mantenimiento del % o crecimiento limpio (+200 kcal, dentro del 5–10 % de superávit; ajustes cada ~15 días).",
-      "fuente": "Base §3.6; Guía §3–4; Base científica §1",
-      "desde": "2026-12-06"
+      "texto": "10–14 %: mantenimiento del % o crecimiento limpio (+150 kcal, ajustes cada ~15 días).",
+      "fuente": "Base §3.6; Guía §3–4",
+      "desde": "2026-11-30"
     },
     {
       "id": "CALC-BMR-01",
@@ -107,9 +114,9 @@
     {
       "id": "CALC-FACTOR-01",
       "tipo": "complemento",
-      "texto": "Factor de actividad: 1,7 atleta híbrido; 1,55 con compromiso de 8000 pasos (6000 desde los 60 años) y 3+ días de pesas; si no, 1,4 y los pasos pasan a ser meta. Mantenimiento redondeado a 50.",
-      "fuente": "Guía §2.3, §4; Base científica §6",
-      "desde": "2026-12-06"
+      "texto": "Factor de actividad: 1,7 atleta híbrido; 1,55 con compromiso de 10.000 pasos y 3+ días de pesas; si no, 1,4 y los pasos pasan a ser meta. Mantenimiento redondeado a 50.",
+      "fuente": "Guía §2.3, §4",
+      "desde": "2026-11-30"
     },
     {
       "id": "NUT-DEF-01",
@@ -121,8 +128,8 @@
     {
       "id": "NUT-PROT-01",
       "tipo": "metodo",
-      "texto": "Proteína 1,6 g/kg en mantenimiento, recomposición y crecimiento (hasta 2,2); en déficit 2,0 g/kg (1,9–2,4), y 2,2 en el agresivo.",
-      "fuente": "Base §4; Base científica §2, §10, §11.1",
+      "texto": "Proteína 1,6 g por kg (el documento: por encima no suma más en promedio). Variante: en déficit con 12 % de grasa o menos, 2,0 g/kg; en el déficit agresivo, 2,2. Tope 2,2 (2,4 en déficit).",
+      "fuente": "Base §4, §0B; Base científica §2 (margen)",
       "desde": "2026-12-06"
     },
     {
@@ -184,15 +191,15 @@
     {
       "id": "DIET-PROT-01",
       "tipo": "metodo",
-      "texto": "Proteína de fuentes animales y whey entre el objetivo y su tope: 1,6–2,2 g/kg, o 2,0–2,4 en déficit; la de cereales y legumbres se muestra aparte.",
-      "fuente": "Guía §5.3; Base científica §2",
+      "texto": "Proteína de fuentes animales y whey entre el objetivo y su tope (2,2 g/kg, o 2,4 en déficit); la de cereales y legumbres se muestra aparte.",
+      "fuente": "Guía §5.3; Base científica §2 (margen)",
       "desde": "2026-12-06"
     },
     {
       "id": "DIET-GRASA-01",
       "tipo": "metodo",
-      "texto": "Grasa entre 20 y 30 % de las calorías; nunca por debajo de 20 %. Si falla, ajustar aceite, aguacate o maní.",
-      "fuente": "Base científica §3, §10",
+      "texto": "Grasa entre 20 y 30 % de las calorías (el método usa 20 %; la Base científica no baja de 20). Si falla, ajustar aceite, aguacate o maní.",
+      "fuente": "Base §4; Guía §5.3; Base científica §3 (margen)",
       "desde": "2026-12-06"
     },
     {
@@ -373,15 +380,15 @@
     {
       "id": "RUT-CARDIO-01",
       "tipo": "metodo",
-      "texto": "8000–10 000 pasos diarios (6000–8000 desde los 60 años); caminata inclinada después de pesas si la prioridad es la grasa; 1 sesión de intervalos y 1 de zona 2 por semana (el deporte reemplaza la de calidad); sin comer extra por el cardio.",
-      "fuente": "Guía §7.5; Base científica §6, §11.2",
-      "desde": "2026-12-06"
+      "texto": "10.000 pasos diarios; caminata inclinada después de pesas si la prioridad es la grasa; 1 sesión de intervalos y 1 de zona 2 por semana (el deporte reemplaza la de calidad); sin comer extra por el cardio.",
+      "fuente": "Guía §7.5",
+      "desde": "2026-12-01"
     },
     {
       "id": "RUT-VOL-01",
       "tipo": "metodo",
-      "texto": "10–20 series duras por músculo a la semana (empezar cerca de 10), 2–4 por ejercicio y no más de ~6–11 por músculo en una sesión; 6–12 repeticiones (se vale hasta ~20 en aislados) a 0–3 RIR; descanso de 2–3 min en compuestos y 1–2 min en aislados, nunca menos de 60 s.",
-      "fuente": "Base científica §4, §10, §11.2 (corrige el tope de ~10 series y las 2 series por ejercicio)",
+      "texto": "Base del método: 2 series por ejercicio, 6–10 reps (5–8 en avanzados), 0–2 RIR, descanso de 3–5 min en compuestos y 2–3 min en aislados. Variantes con criterio: 3 series en ejercicios de músculos prioritarios o cuando un músculo no llega a ~10 series a la semana (punto de partida del documento, no techo); aislados hasta 12–15 reps; 1–2 RIR mientras se aprende la técnica. Las variantes cambian entre bloques según el progreso.",
+      "fuente": "Base §0B (ACSM 2026, Pelland 2026), §8; Base científica §4 (margen)",
       "desde": "2026-12-06"
     }
   ]

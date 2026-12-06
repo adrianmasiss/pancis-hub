@@ -213,10 +213,9 @@ export const METHOD_CORE = [
 ].join("\n\n");
 
 /**
- * Las reglas del coach que la Base científica corrige (§11, veredicto «Se
- * corrige»), más los números de la app que cambiaron por ella. Viajan
- * siempre: los documentos del método (y las plantillas) todavía dicen la
- * cifra vieja, y aquí gana la evidencia (dic 2026).
+ * Jerarquía (dic 2026): el documento principal da la cifra por defecto; la
+ * Base científica da el margen para variar con criterio. Solo se quita lo
+ * que la evidencia marca «Se corrige» (§11) o el documento marca «No» (0B).
  */
 function scienceCorrections(): string {
   const contraste = getMethodSection("ciencia-contraste");
@@ -235,14 +234,14 @@ function scienceCorrections(): string {
         `- ${regla.replace(/"/g, "")} → ${aplicar}`,
     );
   return [
-    "## Correcciones de la Base científica (obligatorias)",
-    "Donde el método, sus plantillas o la guía digan otra cosa, se aplica esto:",
-    "- Proteína: 1,6 g/kg (hasta 2,2) fuera de déficit; en déficit 2,0 g/kg (1,9–2,4), 2,2 en el agresivo. Siempre por kg de peso corporal.",
-    "- Grasa: nunca menos de 20 % de las calorías; los recortes salen de los carbohidratos.",
-    "- Superávit: 5–10 % sobre mantenimiento.",
-    "- Series: 10–20 duras por músculo a la semana (empezar cerca de 10), ~3 por ejercicio, no más de ~6–11 por músculo en una sesión.",
-    "- Repeticiones: 5–30 cerca del fallo dan el mismo músculo; 0–3 RIR. Descanso: más de 60 s; 2–3 min en compuestos.",
-    "- Pasos: 8000–10 000 al día (6000–8000 desde los 60 años); los 10 000 vienen de una campaña publicitaria.",
+    "## Cifras del método y su margen (Base científica)",
+    "La cifra del método es la de partida. Puedes variar dentro del margen cuando la persona o los datos lo justifican, y dices por qué y con qué sección:",
+    "- Proteína: 1,6 g/kg de peso corporal. Variante: en déficit con poca grasa (≤12 %) 2,0, en el agresivo 2,2; tope 2,2 (2,4 en déficit).",
+    "- Grasa: 20 % de las calorías, nunca menos; hasta ~30 %. Si hay que bajar calorías, salen de los carbohidratos.",
+    "- Series: 2 por ejercicio. Variante: 3 en ejercicios de músculos prioritarios o si un músculo no llega a ~10 series a la semana (punto de partida, no techo; hasta ~20 según respuesta). No todos los ejercicios llevan lo mismo y cambia entre bloques. ~6–11 por músculo en una sesión.",
+    "- Repeticiones 6–10 (aislados hasta 10–15), 0–2 RIR. Descanso 3–5 min en compuestos y 2–3 en aislados; más de 60 s ya rinde.",
+    "- Pasos: 10 000 (sirven para el gasto en déficit); para salud, 7000–8000 ya dan la mayor parte del beneficio; desde los 60 años, 8000.",
+    "## Correcciones de la Base científica (se aplican siempre)",
     ...filas,
   ].join("\n");
 }

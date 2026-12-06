@@ -49,27 +49,28 @@ export function isCompound(exercise: BiomechanicalExercise): boolean {
 }
 
 /**
- * Prescripcion del Metodo AMS corregida por la Base cientifica (dic 2026,
- * §4, §10 y §11.2; donde chocan, gana la evidencia):
+ * Prescripcion del Metodo AMS (seccion 8 y reglas comunes de las
+ * plantillas), la base de la app desde 2026-11-25:
  *
- * - 3 series por ejercicio (2–4), para llegar a 10–20 series duras por
- *   musculo a la semana. El tope de ~10 series y las 2 por ejercicio del
- *   coach se corrigen (ACSM 2026; Pelland 2026).
- * - 6–10 repeticiones en compuestos y 8–15 en aislados: 5–30 dan el mismo
- *   musculo cerca del fallo; las cargas altas rinden mas en fuerza.
- * - Al fallo o muy cerca: 0–3 RIR. Principiantes, 1–2 las primeras semanas.
- * - Descanso de 2–3 min en compuestos y 1–2 min en aislados (mas de 60 s).
+ * - 2 series por ejercicio como base. Variante: 3 cuando el musculo no
+ *   llega a ~10 series a la semana (Base §0B: ~10 es el punto de partida,
+ *   y el volumen semanal si importa, con rendimientos decrecientes).
+ * - 6–10 repeticiones; 5–8 en avanzados; brazos pesados, 5–10.
+ * - Al fallo o muy cerca: 0–2 RIR. Principiantes, 1–2 las primeras semanas.
+ * - Descanso de 3–5 min en compuestos y 2–3 min en aislados.
  * - Doble progresion.
  *
  * El objetivo ya no cambia el esquema: el metodo entrena hipertrofia cerca
  * del fallo en cualquier fase (la fase la decide la nutricion). Se conserva
  * en la firma porque lo pasan los llamadores.
  */
-const METHOD_SETS = 3;
-const REST = { compound: 150, isolation: 90, heavyCompound: 180 } as const;
+const METHOD_SETS = 2;
+/** Series semanales por músculo de referencia (Base §0B, ACSM 2026). */
+const WEEKLY_SETS_REFERENCE = 10;
+const REST = { compound: 240, isolation: 150, heavyCompound: 300 } as const;
 
-/** Suelo de descanso (Base cientifica §4): mas de 60 s; se usa 90. */
-export const MIN_REST_SECONDS = 90;
+/** Suelo de descanso del metodo: 2 min (40 s «es perjudicial»). */
+export const MIN_REST_SECONDS = 120;
 
 const ARM_MUSCLES = new Set([
   "biceps",
@@ -98,13 +99,21 @@ export function recommendPrescription(
   const compound = isCompound(exercise);
   const arm = isArm(exercise);
   const reasons: string[] = [
-    "Series efectivas cerca del fallo, igual en cualquier fase. Con 3 por ejercicio llegas a las 10–20 series semanales por músculo que pide la Base científica: más series dan más músculo, cada vez con menos ganancia.",
+    "El Método AMS trabaja con pocas series efectivas, cerca del fallo, igual en cualquier fase.",
   ];
 
-  const sets = METHOD_SETS;
-  let [repsMin, repsMax] = compound ? [6, 10] : [8, 15];
-  if (context.experience === "avanzado" && compound)
-    [repsMin, repsMax] = [5, 8];
+  // Variante con criterio: si el músculo queda bajo ~10 series semanales,
+  // este ejercicio sube a 3 (documento principal §0B; Pelland 2026).
+  const lowVolume =
+    context.weeklySetsForMuscle != null &&
+    context.weeklySetsForMuscle < WEEKLY_SETS_REFERENCE;
+  const sets = lowVolume ? METHOD_SETS + 1 : METHOD_SETS;
+  if (lowVolume)
+    reasons.push(
+      `Este músculo suma ${context.weeklySetsForMuscle} series a la semana; con 3 aquí se acerca a las ~10 que el método toma como punto de partida.`,
+    );
+  let [repsMin, repsMax] = arm ? [5, 10] : [6, 10];
+  if (context.experience === "avanzado") [repsMin, repsMax] = [5, 8];
 
   // 0–2 RIR. El valor unico es el punto de partida dentro de ese rango.
   let rir = 1;
@@ -128,20 +137,16 @@ export function recommendPrescription(
     rest = REST.heavyCompound;
   reasons.push(
     compound
-      ? "Es un compuesto: descansa 2–3 min para llegar con fuerza a la siguiente serie. Menos de 1 min quita fuerza y músculo."
-      : "Es un aislado: descansa 1–2 min entre series.",
+      ? "Es un compuesto: descansa 3–5 min para llegar con fuerza a la siguiente serie. Descansos cortos quitan fuerza y músculo."
+      : "Es un aislado: descansa 2–3 min entre series.",
   );
 
   if (arm)
     reasons.push(
-      "Brazos: cerca del fallo. Repartirlos 2–3 veces por semana deja cada serie de mejor calidad que sumar ejercicios el mismo día.",
+      "Brazos: pesado y al fallo, 5–10 repeticiones. Puedes llegar a 3 series, y repartirlos 2–3 veces por semana rinde más que sumar ejercicios el mismo día.",
     );
   if (context.experience === "avanzado")
-    reasons.push(
-      compound
-        ? "Con tu experiencia el rango de los compuestos baja a 5–8 repeticiones."
-        : "Cualquier rango entre 5 y 30 repeticiones da el mismo músculo si llegas cerca del fallo.",
-    );
+    reasons.push("Con tu experiencia el rango baja a 5–8 repeticiones.");
   if (exercise.isUnilateral)
     reasons.push(
       "Es unilateral: las series indicadas son POR LADO, y la sesión tomará más tiempo.",

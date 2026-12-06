@@ -41,8 +41,7 @@ const lowerDay = (dayIndex: number): RoutineDay => ({
       primaryMuscle: "isquiotibiales",
       movementPattern: "bisagra de cadera",
       position: 2,
-      // 2 días × 5: las 10 series semanales de partida (Base científica §4).
-      sets: 5,
+      sets: 3,
     }),
     exercise({
       name: "Prensa",
@@ -62,7 +61,7 @@ const upperDay = (dayIndex: number): RoutineDay => ({
       primaryMuscle: "pecho",
       movementPattern: "empuje horizontal",
       position: 1,
-      sets: 5,
+      sets: 4,
     }),
     exercise({
       name: "Remo",
@@ -76,7 +75,7 @@ const upperDay = (dayIndex: number): RoutineDay => ({
       primaryMuscle: "hombros",
       movementPattern: "empuje vertical",
       position: 3,
-      sets: 5,
+      sets: 3,
     }),
     exercise({
       name: "Jalon",

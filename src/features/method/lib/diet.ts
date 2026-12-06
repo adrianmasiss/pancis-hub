@@ -16,7 +16,7 @@ import type { MethodPhase } from "./targets";
 
 const V = reglas.valores;
 
-/** Proteína por kg del objetivo (la fase ya la fijó: 1,6, 2,0 o 2,2). */
+/** Proteína por kg del objetivo (1,6 del método; 2,0–2,2 en las variantes de déficit). */
 function proteinMinKg(t: { proteinG: number; weightKg: number }): number {
   return t.proteinG / t.weightKg;
 }
@@ -280,7 +280,7 @@ export function proteinMeals(plan: DietPlan): PlanMeal[] {
 
 /**
  * Ajusta porciones para llegar a los objetivos (Guía §5.3, «si falla»):
- * 1. la proteína animal y whey al objetivo (1,6 g/kg, o 2,0 en déficit),
+ * 1. la proteína animal y whey al objetivo (1,6 g/kg; 2,0–2,2 en las variantes de déficit),
  *    sin que el total pase del tope (2,2, o 2,4 en déficit; Base científica
  *    §2) («si se pasa, bajar carne y subir carbos»);
  * 2. cada comida con proteína a más de 25 g;

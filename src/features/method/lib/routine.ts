@@ -182,7 +182,7 @@ const COMPOUND = new Set([
 /** Minutos de una sesión: series × (descanso + ~30 s de serie) + 5 de aproximación. */
 export function sessionMinutes(day: RoutineDayInput): number {
   const s = day.exercises.reduce((t, e) => {
-    const rest = e.restSeconds ?? (e.fn && COMPOUND.has(e.fn) ? 150 : 90);
+    const rest = e.restSeconds ?? (e.fn && COMPOUND.has(e.fn) ? 180 : 120);
     return t + e.sets * (rest + 30);
   }, 0);
   return Math.round(s / 60 + 5);
@@ -329,7 +329,7 @@ const SLOTS: Record<number, number[]> = {
 };
 
 /**
- * §7.5: los días de pesas sin full body seguido, 8000 pasos todos los días,
+ * §7.5: los días de pesas sin full body seguido, 10.000 pasos todos los días,
  * caminata inclinada después de pesas si la prioridad es la grasa, 1 sesión
  * de intervalos y 1 de zona 2 (el deporte reemplaza la de calidad). Sin comer
  * extra por el cardio.
@@ -354,8 +354,7 @@ export function weeklyPlan(input: {
   if (free[0] !== undefined) extra.set(free[0], quality);
   if (free[1] !== undefined)
     extra.set(free[1], "Zona 2: 30–45 min a ritmo de conversación");
-  // Base científica §6: 8000–10 000 pasos (6000–8000 desde los 60 años).
-  const steps = (input.stepsGoal ?? 8000).toLocaleString("es-ES");
+  const steps = (input.stepsGoal ?? 10000).toLocaleString("es-ES");
   return {
     days: WEEK.map((weekday, i) => ({
       weekday,

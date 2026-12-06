@@ -262,7 +262,7 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
     {
       id: "NUT-PROT-01",
       label: "Proteína",
-      // El mínimo es el de su objetivo (1,6, o 2,0 en déficit).
+      // El mínimo es el de su objetivo (1,6, o más en una variante de déficit).
       ok: pKg >= t.proteinG / t.weightKg - 0.05,
       value: pKg,
       tolerance: 0.1,

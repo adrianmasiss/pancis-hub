@@ -76,6 +76,7 @@ describe("documentos del método", () => {
     expect(METHOD_CORE).toContain("Sueño de 7–9 h");
     // ~3.000 tokens: viaja en cada paso del bucle, tiene que ser barato.
     // Con las correcciones obligatorias de la Base científica (dic 2026).
+    expect(METHOD_CORE).toContain("Cifras del método y su margen");
     expect(METHOD_CORE).toContain("Correcciones de la Base científica");
     expect(METHOD_CORE).toContain("Máximo ~10 series por músculo");
     expect(METHOD_CORE.length).toBeLessThan(15000);

@@ -214,7 +214,7 @@ export const QUESTION_SECTIONS: QuestionSection[] = [
         key: "stepsCommitment",
         kind: "choice",
         label:
-          "¿Te comprometes a 8000 pasos todos los días (6000 si tienes 60 años o más)?",
+          "¿Te comprometes a 10.000 pasos todos los días (8000 si tienes 60 años o más)?",
         hint: "Con el compromiso tu mantenimiento sube (factor 1,55); sin él se calcula con 1,4 y los pasos quedan como meta.",
         required: true,
         options: YES_NO,

@@ -80,18 +80,18 @@ export const METHOD_EXPLANATIONS: Partial<Record<FormulaKey, Explanation>> = {
   protein_ranges: {
     label: "Proteína",
     value:
-      "1,6 g por kg de peso corporal (hasta 2,2); en déficit 2,0 g/kg (1,9–2,4), y 2,2 en el déficit agresivo",
+      "1,6 g por kg de peso corporal; en déficit con poca grasa, 2,0, y en el agresivo, 2,2",
     rationale:
-      "Base científica §2: por encima de ~1,6 g/kg no hubo más ganancia de músculo en promedio (Morton et al. 2018, 49 estudios), y el intervalo llega a ~2,2. En déficit, más proteína conserva mejor la masa magra (Refalo, Trexler y Helms 2025; ISSN 2017), por eso sube a 2,0.",
+      "Es la regla del Método AMS: por encima de ~1,6 g/kg la proteína extra no suma músculo, y esas calorías rinden más como carbohidratos. Lo respalda el metaanálisis de Morton et al. 2018 (49 estudios, 1863 personas). La variante de déficit sale de la Base científica §2: con poca grasa o un déficit fuerte, 1,9–2,4 g/kg conserva mejor la masa magra.",
     limitations:
-      "Es por kilo de peso corporal, no de masa muscular. Calculada sobre el peso total, sobreestima con un IMC alto.",
+      "En déficit con muy poca grasa algunos autores usan más (2,3–3,1 g/kg de masa magra). Calculada sobre el peso total, sobreestima con un IMC alto.",
     isProductParameter: false,
   },
   min_fat_g_per_kg: {
     label: "Grasas",
     value: "20 % de las calorías (nunca menos)",
     rationale:
-      "Regla del Método AMS que la Base científica respalda (§3): grasa en 20 % como mínimo y el resto en carbohidratos, que sostienen el rendimiento en sesiones largas. Los recortes de calorías salen de los carbohidratos para no bajar de ese piso.",
+      "Regla del Método AMS: grasas ~20 % y el resto en carbohidratos, que sostienen el rendimiento y el músculo también en déficit. La Base científica (§3) no la baja de 20 %: si hay que quitar calorías, salen de los carbohidratos.",
     limitations: null,
     isProductParameter: false,
   },
@@ -107,11 +107,11 @@ export const METHOD_EXPLANATIONS: Partial<Record<FormulaKey, Explanation>> = {
   goal_adjustments: {
     label: "Ajuste por fase",
     value:
-      "−500 kcal en déficit (0,5–1 % del peso por semana); mantenimiento en recomposición y diet break; +200 kcal para empezar un crecimiento limpio (5–10 % de superávit)",
+      "−500 kcal en déficit; mantenimiento en recomposición y diet break; +150 kcal para empezar un crecimiento limpio",
     rationale:
       "El Método AMS decide la fase por el % de grasa: arriba de ~16 % déficit moderado y largo (~0,5 kg por semana), entre 14 y 16 % déficit o recomposición, y entre 10 y 14 % crecimiento limpio. El déficit se valida con la tendencia de peso, no con la fórmula.",
     limitations:
-      "Base científica §1: un superávit de 5–10 % sobre mantenimiento basta; uno mayor suma grasa sin más músculo (Helms et al. 2023). Las pausas de dieta son opcionales: no mejoran el resultado en personas entrenadas.",
+      "Los +150 kcal son el primer escalón que pone la app; el método dice subir poco a poco cada ~15 días.",
     isProductParameter: false,
   },
   activity_factors: {
@@ -133,28 +133,29 @@ export const METHOD_EXPLANATIONS: Partial<Record<FormulaKey, Explanation>> = {
   },
   rir_by_goal: {
     label: "Intensidad",
-    value: "0–3 repeticiones en reserva (2–4 si la meta es fuerza máxima)",
+    value: "0–2 repeticiones en reserva",
     rationale:
-      "Base científica §4: la hipertrofia mejora al acercarse al fallo (Robinson et al. 2024), pero llegar al fallo absoluto solo da una ventaja trivial (Refalo et al. 2023).",
-    limitations: "El fallo total es opcional y da más fatiga.",
+      "El Método AMS entrena al fallo o muy cerca: es el estímulo, no el volumen, lo que hace crecer el músculo.",
+    limitations:
+      "Refalo et al. 2023: la ventaja de llegar al fallo absoluto es trivial; quedarse a 0–2 RIR basta.",
     isProductParameter: false,
   },
   min_rest_seconds: {
     label: "Descanso entre series",
-    value: "2–3 min en compuestos, 1–2 min en aislados (siempre más de 60 s)",
+    value: "3–5 min en compuestos, 2–3 min en aislados",
     rationale:
-      "Base científica §4: menos de 60 s cuesta volumen; 3 min superaron a 1 min en entrenados (Schoenfeld et al. 2016) y pasados ~90 s las diferencias son pequeñas (Singer et al. 2024).",
-    limitations: null,
+      "Regla del Método AMS: descansos cortos (40 s) quitan fuerza y músculo. Schoenfeld et al. 2016: 3 min dieron más fuerza y más músculo que 1 min.",
+    limitations: "Se estudiaron 3 min; los 5 min son una extensión del coach.",
     isProductParameter: false,
   },
   weekly_set_ranges: {
     label: "Series",
     value:
-      "10–20 series duras por músculo a la semana (empezar cerca de 10), ~3 por ejercicio y no más de ~6–11 por músculo en una sesión; cada músculo 2–3 veces por semana",
+      "~2 por ejercicio, 3 en músculos prioritarios o si el músculo no llega a ~10 a la semana; 1–2 ejercicios por músculo por día, cada músculo 2–3 veces por semana",
     rationale:
-      "Base científica §4 y §11.2: el volumen semanal sí importa, con rendimientos decrecientes (Pelland et al. 2026; Schoenfeld et al. 2017). ~10 series es el punto de partida de la ACSM 2026, no el techo: corrige el máximo de ~10 y las 2 series por ejercicio del coach.",
+      "El Método AMS busca pocas series efectivas cerca del fallo, sin ejercicios redundantes ni «volumen basura», en 3–4 días por semana. El documento toma ~10 series semanales como punto de partida (ACSM 2026) y el volumen semanal sí importa (Pelland et al. 2026): por eso algunos ejercicios llevan 3.",
     limitations:
-      "Con el mismo volumen, la frecuencia cambia poco: repartir sirve para que cada serie sea de calidad.",
+      "Schoenfeld et al. 2016: entrenar cada músculo al menos 2 veces por semana es buena práctica; que 3 sea mejor que 2 no está demostrado.",
     isProductParameter: false,
   },
 };

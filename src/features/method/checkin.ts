@@ -179,7 +179,7 @@ export async function getWeeklyCheckin(
   }
 
   const mp = parseMethodProfile(profile.data?.method_profile);
-  // Base científica §6: 8000 pasos; 6000 desde los 60 años.
+  // 10 000 pasos del método; 8000 desde los 60 años (Base científica §6).
   const birth = profile.data?.birth_date
     ? Date.parse(profile.data.birth_date)
     : NaN;
