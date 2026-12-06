@@ -6,7 +6,8 @@ import { TOPICS, originalUrl, sourceTypeLabel } from "./labels";
 
 /**
  * Vista de lectura de un articulo: titulo grande, fuente, ano y tipo, el
- * bloque «En resumen» y el texto completo a 16/1,6 sin cortes. Abajo, la
+ * bloque con lo que dice la Base científica AMS (pasajes del documento, con
+ * su sección) y los demás pasajes que la citan, a 16/1,6 sin cortes. Abajo, la
  * fuente original y la pregunta al copiloto con el articulo como contexto.
  *
  * Si el articulo aun no tiene su texto cargado se dice tal cual: no se
@@ -57,9 +58,13 @@ export function EvidenceReader({ article: a }: { article: EvidenceArticle }) {
 
         {puntos.length > 0 || a.summary ? (
           <section className="m-reader-key" aria-labelledby="m-reader-key">
+            {/* Texto del propio documento, no un resumen escrito por la IA. */}
             <h2 id="m-reader-key" className="m-eyebrow">
-              En resumen
+              Lo que dice la Base científica AMS
             </h2>
+            {a.libraryPlace && (
+              <p className="m-reader-place">{a.libraryPlace}</p>
+            )}
             {a.summary && <p>{a.summary}</p>}
             {puntos.length > 0 && (
               <ul>
@@ -83,9 +88,19 @@ export function EvidenceReader({ article: a }: { article: EvidenceArticle }) {
 
         {parrafos.length > 0 && (
           <div className="m-reader-body">
-            {parrafos.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            <h2 className="m-eyebrow">También la cita en</h2>
+            {parrafos.map((p, i) => {
+              // Primera línea: la sección del documento que lo cita.
+              const [lugar, ...resto] = p.split("\n");
+              return resto.length ? (
+                <div key={i} className="m-reader-cite">
+                  <p className="m-reader-place">{lugar}</p>
+                  <p>{resto.join(" ")}</p>
+                </div>
+              ) : (
+                <p key={i}>{p}</p>
+              );
+            })}
           </div>
         )}
 

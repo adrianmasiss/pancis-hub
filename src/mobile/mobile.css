@@ -10053,3 +10053,17 @@ html:not(.dark) .m-card.m-prog-body {
   color: var(--m-text);
   font-weight: 600;
 }
+
+/* Evidencia: de qué sección de la Base científica AMS sale cada pasaje. */
+.m-reader-place {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--m-text-soft);
+}
+.m-reader-cite {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

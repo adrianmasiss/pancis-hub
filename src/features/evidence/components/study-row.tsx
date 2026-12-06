@@ -20,7 +20,14 @@ const t = messages.evidence;
  */
 export function StudyRow({ study }: { study: EvidenceStudy }) {
   const [open, setOpen] = useState(false);
-  const hasDetail = Boolean(study.population || study.limitations);
+  const puntos = study.keyPoints.filter((p) => p.trim());
+  const pasajes = (study.body ?? "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const hasDetail = Boolean(
+    study.population || study.limitations || puntos.length || pasajes.length,
+  );
 
   return (
     <li className="border-hairline border-b last:border-b-0">
@@ -58,6 +65,19 @@ export function StudyRow({ study }: { study: EvidenceStudy }) {
           ) : null}
         </p>
 
+        {/* Lo que dice la Base científica AMS: pasaje del documento, no un
+            resumen escrito por la IA. */}
+        {study.summary ? (
+          <p className="text-muted-foreground max-w-[72ch] text-[14px] leading-[1.6] text-pretty">
+            {study.libraryPlace ? (
+              <span className="text-subtle-foreground label-micro mr-2">
+                {study.libraryPlace}
+              </span>
+            ) : null}
+            {study.summary}
+          </p>
+        ) : null}
+
         {hasDetail ? (
           <button
             type="button"
@@ -78,6 +98,45 @@ export function StudyRow({ study }: { study: EvidenceStudy }) {
 
         {open ? (
           <dl className="flex flex-col gap-3 pt-1">
+            {puntos.length ? (
+              <div>
+                <dt className="text-subtle-foreground label-micro">
+                  {t.creatorRules}
+                </dt>
+                <dd className="mt-1">
+                  <ul className="flex list-disc flex-col gap-1 pl-4 text-[14px] leading-[1.6] text-pretty">
+                    {puntos.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ) : null}
+            {pasajes.length ? (
+              <div>
+                <dt className="text-subtle-foreground label-micro">
+                  {t.alsoCited}
+                </dt>
+                <dd className="mt-1 flex flex-col gap-3">
+                  {pasajes.map((p) => {
+                    const [lugar, ...resto] = p.split("\n");
+                    return (
+                      <p
+                        key={p}
+                        className="max-w-[72ch] text-[14px] leading-[1.6] text-pretty"
+                      >
+                        {resto.length ? (
+                          <span className="text-subtle-foreground label-micro mr-2">
+                            {lugar}
+                          </span>
+                        ) : null}
+                        {resto.length ? resto.join(" ") : p}
+                      </p>
+                    );
+                  })}
+                </dd>
+              </div>
+            ) : null}
             {study.population ? (
               <div>
                 <dt className="text-subtle-foreground label-micro">
