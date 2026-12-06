@@ -1,0 +1,56 @@
+# Respaldo semanal de Pancis Hub (base + archivos de Storage), cifrado.
+# Se guarda como artefacto del workflow 90 días (≈ 12 respaldos). Cómo
+# restaurar: docs/respaldo.md. Secretos del repo: SUPABASE_DB_URL (Session
+# pooler, puerto 5432), SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY y
+# RESPALDO_CLAVE.
+name: Respaldo semanal
+
+on:
+  schedule:
+    # Domingos 09:00 UTC (03:00 en Costa Rica).
+    - cron: "0 9 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/respaldo
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cliente de PostgreSQL 17 (la versión de la base)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "PG_DUMP=/usr/lib/postgresql/17/bin/pg_dump" >> "$GITHUB_ENV"
+
+      - name: Respaldar y cifrar
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: bash scripts/respaldo/respaldo.sh salida
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pancis-respaldo-${{ github.run_number }}
+          path: salida/*.enc
+          retention-days: 90
+          if-no-files-found: error
