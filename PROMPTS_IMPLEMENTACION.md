@@ -5,7 +5,7 @@ Esta guía reemplaza al `PROMPT_IMPLEMENTACION.md` de julio. Aquel ponía el MVP
 ## Antes de empezar: cómo trabajar con la IA
 
 - **Un paso por conversación.** Cada paso empieza en una conversación (o tarea) nueva. Así la IA no mezcla contextos ni se queda sin memoria a mitad del trabajo.
-- **Siempre en una rama.** Cada paso se hace en una rama de git propia (`paso-1-auditoria`, `paso-2-base-de-datos`…). Se une a la rama principal solo después de revisarlo.
+- **Siempre en una rama.** Cada prompt le pide a la IA que cree su rama (`paso-1`, `paso-2`…) y que haga commit ahí. Tú la unes a `main` solo después de revisarla: `git checkout main && git merge paso-N`.
 - **Revisa antes de seguir.** Al terminar cada paso, lee el resumen, prueba la app y haz la revisión indicada al final del paso. Si algo no te convence, corrígelo en esa misma conversación antes de pasar al siguiente.
 - **La base de datos se prueba primero.** Las migraciones van primero a una rama de Supabase o a una copia, nunca directo a producción.
 - **Si la IA dice que algo choca con un documento,** pídele que te diga cuál y que lo anote en `DECISIONS.md`. Tú decides.
@@ -14,30 +14,16 @@ Esta guía reemplaza al `PROMPT_IMPLEMENTACION.md` de julio. Aquel ponía el MVP
 
 ## Paso 0 · Ya está hecho
 
-Lo dejé listo el 7 de diciembre de 2026, sin hacer commit:
-
-- `docs/contexto/` con todo el contexto nuevo.
-- La documentación vieja se eliminó (queda en el historial de git): `docs/spec`, la copia de `docs/investigacion`, los numerados `01`–`10`, la auditoría de julio, `_old-docs-2026-07-27`, `Info/` y el prompt viejo de la raíz.
-- `docs/README.md` con la jerarquía nueva.
-- `AGENTS.md` con la instrucción permanente al final, así que la IA la lee en cada conversación.
-- `.claude/COMMON_MISTAKES.md` con los 5 errores que hay que evitar.
-- Rutas actualizadas en los comentarios del código, en `PRODUCT.md` y en `DEFECTOS_CONOCIDOS.md`.
-
-**Lo único que te toca:** revisa con `git status` y haz el commit en una rama:
-
-```
-git checkout -b docs/contexto-dic-2026
-git add -A -- docs AGENTS.md PRODUCT.md PROMPTS_IMPLEMENTACION.md .claude/COMMON_MISTAKES.md src _old-docs-2026-07-27 Info PROMPT_IMPLEMENTACION.md
-git commit -m "docs: contexto actualizado (dic 2026) y documentación vieja a docs/archive"
-```
-
-Después une la rama a `main` y empieza el paso 1.
+El contexto está en `docs/contexto/`, la documentación vieja se eliminó y todo quedó guardado en git (commit `a28516b`).
 
 ---
 
 ## Paso 1 · Lectura y auditoría (sin tocar código de la app)
 
 ```
+Antes de empezar, crea la rama paso-1 desde main (git checkout main && git pull && git checkout -b paso-1).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Lee docs/contexto/00-LEEME.md y después los archivos en el orden que indica.
 
 Tarea 1, copias del método que usa la app:
@@ -66,6 +52,9 @@ Revisa la app actual contra la sección 14.1 de especificacion.md y entrégame u
 ## Paso 2 · Base de datos y registro de reglas
 
 ```
+Antes de empezar, crea la rama paso-2 desde main (git checkout main && git pull && git checkout -b paso-2).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Prepara la base de datos en Supabase (primero en una rama o copia de prueba):
 1. Revisa y aplica en este orden:
    docs/contexto/02-biblioteca-ejercicios/20261206_exercise_catalog_tags_v2.sql
@@ -90,6 +79,9 @@ de ejercicios (debe dar 1740).
 ## Paso 3 · Registro, cuestionario e inventario
 
 ```
+Antes de empezar, crea la rama paso-3 desde main (git checkout main && git pull && git checkout -b paso-3).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Implementa la sección 3 de docs/contexto/01-metodo-y-ia/especificacion.md:
 - registro de la cuenta con datos personales y bloque de seguridad (tabla 3.0);
 - cuestionarios de rutina y de dieta, precargados con lo ya respondido (3.1, 3.2 y 3.3);
@@ -104,6 +96,9 @@ DESIGN.md y la escena de uso de PRODUCT.md (raíz del repositorio): teléfono, d
 ## Paso 4 · Motor de nutrición
 
 ```
+Antes de empezar, crea la rama paso-4 desde main (git checkout main && git pull && git checkout -b paso-4).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Implementa la sección 4 de especificacion.md en código determinista: fase (con los umbrales para mujeres
 y la zona límite de la bioimpedancia), calorías, macros, reparto de comidas y ajustes por día.
 Los valores salen de reglas.json, no escritos a mano. El modelo solo arma el menú con la biblioteca de
@@ -119,6 +114,9 @@ Agrega las pruebas de la sección 13.1 que correspondan.
 ## Paso 5 · Motor de entrenamiento
 
 ```
+Antes de empezar, crea la rama paso-5 desde main (git checkout main && git pull && git checkout -b paso-5).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Implementa las secciones 5 y 6 de especificacion.md:
 - splits de 2 a 5 días, volumen por experiencia, plan de huecos;
 - selección de ejercicios con las columnas _v2 de exercise_catalog (sección 5.4):
@@ -136,6 +134,9 @@ distintas, y la de un usuario de casa con mancuernas y bandas que solo recibe ej
 ## Paso 6 · Coaching: durante la sesión, inicio y revisión semanal
 
 ```
+Antes de empezar, crea la rama paso-6 desde main (git checkout main && git pull && git checkout -b paso-6).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Implementa la sección 7 de especificacion.md:
 - metas por serie durante la sesión ("hoy te toca 90 kg × 9 porque la última vez hiciste 90 × 8");
 - tarjetas del inicio: rendimiento que sube o baja, músculos sin entrenar y adherencia;
@@ -148,6 +149,9 @@ Los números salen del código; el modelo rápido solo redacta.
 ## Paso 7 · Copiloto y seguridad
 
 ```
+Antes de empezar, crea la rama paso-7 desde main (git checkout main && git pull && git checkout -b paso-7).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Implementa la sección 8 de especificacion.md, sobre el copiloto que ya existe (ver DECISIONS.md:
 "El copiloto llama herramientas"). Todo cambio de plan se propone con el antes y el después y espera
 confirmación. Implementa la sección 9 completa en un validador que corra antes de mostrar cualquier plan
@@ -159,6 +163,9 @@ o respuesta. Cuando el copiloto cite una regla del coach, la atribuye al método
 ## Paso 8 · Evidencia, créditos y base de conocimiento
 
 ```
+Antes de empezar, crea la rama paso-8 desde main (git checkout main && git pull && git checkout -b paso-8).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Implementa la sección 2 de especificacion.md (registro de reglas, RAG, versiones y citas) y la pantalla
 Evidencia (sección 10), incluido el texto de créditos de Daniel Solís Fournier en Evidencia y en
 "Acerca de". Usa cientifica.md, evidencia-ams.json (identificadores ya verificados) y
@@ -171,6 +178,9 @@ Al reemplazar los archivos de la base de conocimiento, la app los vuelve a carga
 ## Paso 9 · Pruebas finales
 
 ```
+Antes de empezar, crea la rama paso-9 desde main (git checkout main && git pull && git checkout -b paso-9).
+Al terminar, haz commit de tus cambios en esa rama y dime cómo probarlos; no la unas a main.
+
 Corre las pruebas de la sección 13 de especificacion.md, revisa los usuarios de ejemplo de la 13.2 y
 marca la lista de la 14.1. Actualiza DEFECTOS_CONOCIDOS.md y DECISIONS.md con lo que cambió.
 Después propónme, en orden de valor contra esfuerzo, qué funciones de la 14.2 hacer primero.
