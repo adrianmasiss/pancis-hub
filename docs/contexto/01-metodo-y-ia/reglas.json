@@ -344,7 +344,8 @@
       "correr_9_7_kmh": 9.3,
       "futbol_casual": 7.0,
       "tenis": 6.8,
-      "baloncesto": 7.5
+      "baloncesto": 7.5,
+      "padel": 6.8
     },
     "met_codigos": {
       "pesas_8_15_reps": "02054",
@@ -360,7 +361,11 @@
       "correr_9_7_kmh": "12050",
       "futbol_casual": "15610",
       "tenis": "15675",
-      "baloncesto": "15055"
+      "baloncesto": "15055",
+      "padel": "15675"
+    },
+    "met_aproximados": {
+      "padel": "El Compendio 2024 no tiene pádel: se usa el MET del tenis (15675, 6,8) como aproximación, editable por el usuario."
     },
     "reloj_cuenta_pct": [
       0.5,
@@ -989,6 +994,13 @@
       "fuente": "Compendio de Actividades Físicas 2024 (Herrmann y cols., J Sport Health Sci 2024;13(1):6-12)",
       "claim": "NUT-008"
     },
+    "met_aproximados": {
+      "unidad": "actividad → nota",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Decisión del 2026-12-07: el Compendio 2024 no tiene pádel; se usa el de tenis (15675) como aproximación editable",
+      "claim": "NUT-008"
+    },
     "reloj_cuenta_pct": {
       "unidad": "fracción del gasto del reloj",
       "nivel": "D",
@@ -1337,7 +1349,7 @@
     {
       "id": "SEG-DE-01",
       "tipo": "complemento",
-      "texto": "Disponibilidad energética = (calorías − gasto estimado del ejercicio) / kg de masa libre de grasa. La masa libre de grasa sale de cualquier % de grasa registrado y se marca como aproximada; si el % es una estimación, se le restan 4 puntos antes de calcular (el extremo que hace saltar antes la alerta). Sin % de grasa no se calcula y la app lo dice; nunca se infiere solo del peso. El gasto se estima con MET del Compendio 2024 (kcal = MET × kg × h) y el usuario lo puede ajustar; de relojes o apps cuenta el 50–75 %. Si da menos de ~30 kcal/kg: subir calorías o bajar el gasto y avisar al usuario (nunca corregir en silencio). Es señal de alerta, no diagnóstico; combinar con síntomas.",
+      "texto": "Disponibilidad energética = (calorías − gasto estimado del ejercicio) / kg de masa libre de grasa. La masa libre de grasa sale de cualquier % de grasa registrado y se marca como aproximada; si el % es una estimación, se le restan 4 puntos antes de calcular (el extremo que hace saltar antes la alerta). Sin % de grasa no se calcula y la app lo dice; nunca se infiere solo del peso. El gasto se estima con MET del Compendio 2024 (kcal = MET × kg × h) y el usuario lo puede ajustar (el pádel, que el Compendio no tiene, usa el MET del tenis como aproximación); de relojes o apps cuenta el 50–75 %. Si da menos de ~30 kcal/kg: subir calorías o bajar el gasto y avisar al usuario (nunca corregir en silencio). Es señal de alerta, no diagnóstico; combinar con síntomas.",
       "fuente": "Especificación §9.1; claim NUT-008 (aprobado con ajuste, 2026-12-07); Mountjoy 2023 (COI); Sims 2023 (ISSN); Compendio 2024",
       "desde": "2026-12-07"
     },

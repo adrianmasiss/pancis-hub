@@ -202,3 +202,39 @@ desde el repliegue a cuatro pantallas, así que hoy no la ve nadie salvo quien
 escriba la URL a mano.
 
 Se retoma en la Fase 8, junto con `evidence_documents` y `evidence_claims`.
+
+---
+
+## D-005 · El registro antiguo dice «Sedentaria» y usa 1,2
+
+**Detectado:** 2026-12-07, en el paso 2.
+**Gravedad:** media. **Se resuelve en el paso 4** (unificar los motores de nutrición).
+
+El onboarding y los ajustes de julio todavía ofrecen el nivel `sedentario`
+(etiqueta «Sedentaria», `src/i18n/es-419.ts:275`) y lo convierten en un factor
+de 1,2 (`src/features/onboarding/lib/nutrition-targets.ts:114`). La decisión 4
+del 2026-12-07 dice que el factor mínimo es 1,4, llamado «ligero», con
+recalibración a las 2–3 semanas (CALC-FACTOR-01, `reglas.json`). El motor del
+método (`src/features/method/lib/targets.ts`) ya lo cumple; el antiguo no.
+
+También aparece en `src/features/onboarding/components/steps/activity-step.tsx:73`,
+`src/features/settings/components/goal-settings-form.tsx:71`,
+`src/mobile/screens/profile/edit-profile.tsx:69` y los esquemas de
+`onboarding` y `settings`.
+
+**Por qué no se arregló en el paso 2:** cambiarlo aquí solo movería el número
+en un motor que el paso 4 reemplaza; hacerlo dos veces arriesga cambiar
+objetivos de usuarios sin el antes y después que exige AGENTS.md.
+
+## D-006 · Excepción de proteína con mucha grasa, pendiente del paso 4
+
+**Detectado:** 2026-12-07, en el paso 2.
+**Gravedad:** media. **Se resuelve en el paso 4.**
+
+Desde el paso 2, el déficit moderado usa 2,0 g/kg para todos (NUT-PROT-01,
+confirmado por el usuario). La especificación (§4.3) tiene una excepción que
+el motor todavía no aplica: con mucha grasa (hombres >30 %, mujeres >38 %;
+`proteina_grasa_alta_pct`) la proteína se calcula sobre el peso meta o a
+2,2 g/kg de masa magra (`proteina_grasa_alta_g_kg_masa_magra`). Hoy esa persona
+recibe 2,0 g/kg de su peso total, que sobreestima. Los valores ya están en
+`reglas.json`; falta el código y su prueba.

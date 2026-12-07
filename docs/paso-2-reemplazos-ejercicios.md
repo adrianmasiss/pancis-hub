@@ -3,69 +3,55 @@
 La migración `20261207000100_exercise_catalog_quitar_revisados.sql` aborta si
 alguna rutina activa usa uno de los 51. Antes de aplicarla en producción:
 
-1. Correr `scripts/sql/quitados-en-uso.sql` en el SQL Editor de Supabase
-   (solo lectura). Lista los usos en rutinas, favoritos y cambios del día.
-2. Si sale algo, reemplazar con la propuesta de abajo (o con otro ejercicio
-   que el usuario tenga en su equipo) y volver a correr la consulta.
-3. Con 0 filas, aplicar la migración.
+1. Correr `scripts/sql/quitados-en-uso.sql` (solo lectura). Lista los usos en
+   rutinas, favoritos y cambios del día.
+2. Si sale algo, reemplazar con la propuesta de abajo, con el sí del usuario.
+3. Con 0 filas en rutinas, aplicar la migración.
 
-En la base local no hay usos (0 filas).
+## Cómo se elige el reemplazo (decisión del 2026-12-07)
 
-Las propuestas son **automáticas**: el ejercicio activo y etiquetado de la
-misma familia con mejor calidad (entre corchetes: calidad y equipo). No miran
-el equipo de la persona, así que varias cambian de equipo (por ejemplo, los
-press en el piso proponen una máquina); revisarlas antes de usarlas.
+`scripts/sql/reemplazos-quitados.sql` (solo lectura) lo calcula así:
 
-| Ejercicio quitado | Familia | Propuesta [calidad, equipo] |
-|---|---|---|
-| Aperturas con Barra EZ (Peso Corporal) | `aperturas` | Aperturas en el piso con barra [C, ["barra_olimpica", "discos"]] |
-| Front Lever | `calistenia_avanzada` | — (sin candidato: quitar del plan o elegir a mano) |
-| Parada de manos | `calistenia_avanzada` | — (sin candidato: quitar del plan o elegir a mano) |
-| Planche completa | `calistenia_avanzada` | — (sin candidato: quitar del plan o elegir a mano) |
-| Puentes de Londres | `calistenia_avanzada` | — (sin candidato: quitar del plan o elegir a mano) |
-| Stalder Press | `calistenia_avanzada` | — (sin candidato: quitar del plan o elegir a mano) |
-| Limpiaparabrisas isométrico | `core_dinamico` | — (sin candidato: quitar del plan o elegir a mano) |
-| Estiramiento de bíceps sentado con compañero | `curl_biceps` | Curl de bíceps de pie con peso [B, []] |
-| Curl de muñeca sentado con agarre neutro | `curl_muneca` | Curl de muñeca en Smith sentado [C, ["smith"]] |
-| Dominadas Rocky (al pecho y tras nuca) | `dominada` | Dominadas [B, ["barra_dominadas"]] |
-| Esquiador con barra | `elevacion_frontal` | Sentadilla a alcance vertical [C, []] |
-| Elevaciones laterales parciales | `elevacion_lateral` | Elevaciones laterales [B, ["mancuernas"]] |
-| Flexión de cadera con banda | `elevacion_piernas` | Elevación de cadera y pierna acostado [B, []] |
-| Elevación con brazos rectos en banco inclinado | `elevacion_y` | Elevación en Y con banda [C, ["bandas_elasticas"]] |
-| Elevación en plano escapular con mancuernas | `elevacion_y` | Elevación en Y con banda [C, ["bandas_elasticas"]] |
-| Cruce de pierna acostado con compañero | `estiramiento` | — (sin candidato: quitar del plan o elegir a mano) |
-| Lagartija con patada hacia adentro | `flexion` | Lagartija con manos abiertas [B, []] |
-| Lagartija lateral | `flexion` | Lagartija con manos abiertas [B, []] |
-| Levantamiento turco con kettlebell (en zancada) | `get_up` | — (sin candidato: quitar del plan o elegir a mano) |
-| Marcha sentado contra pared | `isometrico_varios` | — (sin candidato: quitar del plan o elegir a mano) |
-| Molinos acostado | `molino` | — (sin candidato: quitar del plan o elegir a mano) |
-| Elevación de piernas boca abajo en pelota de estabilidad | `patada_gluteo` | Patadas de nadador [C, []] |
-| Peso muerto de cargada | `peso_muerto` | Peso muerto con mancuernas [B, ["mancuernas"]] |
-| Peso muerto lateral a una mano | `peso_muerto` | Peso muerto con mancuernas [B, ["mancuernas"]] |
-| Peso muerto sumo con bandas | `peso_muerto_sumo` | Peso muerto sumo con barra [B, ["barra_olimpica", "discos"]] |
-| Peso muerto sumo con bandas invertidas | `peso_muerto_sumo` | Peso muerto sumo con barra [B, ["barra_olimpica", "discos"]] |
-| Peso muerto sumo con cadenas | `peso_muerto_sumo` | Peso muerto sumo con barra [B, ["barra_olimpica", "discos"]] |
-| Press martillo declinado a una mano con mancuerna | `press_declinado` | Press declinado en Smith con agarre supino [C, ["banco_declinado", "smith"]] |
-| Press inclinado con agarre supino en Smith | `press_inclinado` | Press inclinado a una mano en polea [B, ["polea_doble_crossover"]] |
-| Press martillo a una mano en banca inclinada con pelota | `press_inclinado` | Press inclinado a una mano en polea [B, ["polea_doble_crossover"]] |
-| Press martillo a una mano en banco inclinado | `press_inclinado` | Press inclinado a una mano en polea [B, ["polea_doble_crossover"]] |
-| Press de banca con bandas invertidas | `press_plano` | Press de pecho de pie en máquina [B, ["press_pecho_maquina"]] |
-| Press de piso a una mano con barra | `press_plano` | Press de pecho de pie en máquina [B, ["press_pecho_maquina"]] |
-| Press desde soportes | `press_plano` | Press de pecho de pie en máquina [B, ["press_pecho_maquina"]] |
-| Press en el piso a una mano | `press_plano` | Press de pecho de pie en máquina [B, ["press_pecho_maquina"]] |
-| Press en el piso con barra | `press_plano` | Press de pecho de pie en máquina [B, ["press_pecho_maquina"]] |
-| Press en el piso con cadenas | `press_plano` | Press de pecho de pie en máquina [B, ["press_pecho_maquina"]] |
-| Press en el piso con mancuernas | `press_plano` | Press de pecho de pie en máquina [B, ["press_pecho_maquina"]] |
-| Press martillo a una mano con mancuerna sobre pelota de estabilidad | `press_plano` | Press de pecho de pie en máquina [B, ["press_pecho_maquina"]] |
-| Press lateral con kettlebell | `press_vertical` | Press sobre cabeza con giro en banda [B, ["bandas_elasticas"]] |
-| Around the Worlds con mancuernas | `pullover` | Pullover con polea acostado con cuerda [C, ["polea_alta"]] |
-| Elevación frontal y pullover con barra | `pullover` | Pullover con polea acostado con cuerda [C, ["polea_alta"]] |
-| Pullover con mancuerna circular | `pullover` | Pullover con polea acostado con cuerda [C, ["polea_alta"]] |
-| Pullover con mancuerna en pelota de estabilidad | `pullover` | Pullover con polea acostado con cuerda [C, ["polea_alta"]] |
-| Pullover con mancuerna sobre pelota de estabilidad | `pullover` | Pullover con polea acostado con cuerda [C, ["polea_alta"]] |
-| Pullover declinado con barra y agarre abierto | `pullover` | Pullover con polea acostado con cuerda [C, ["polea_alta"]] |
-| Estiramiento de dorsal sobre la cabeza con compañero | `pullover_brazos_rectos` | Extensión de tríceps en polea con brazos rectos [C, ["polea_alta"]] |
-| Media langosta | `superman` | — (sin candidato: quitar del plan o elegir a mano) |
-| Press de tríceps | `triceps_overhead` | Extensión de tríceps arrodillado (sin equipo) [A, []] |
-| Extensión de tríceps a una mano en polea | `triceps_pushdown` | Extensión de tríceps en polea [A, ["polea_alta"]] |
-| Extensión de tríceps con cadenas | `triceps_pushdown` | Extensión de tríceps en polea [A, ["polea_alta"]] |
+1. **Mismo ejercicio o familia, con el mismo equipo o menos.** Dentro de eso,
+   primero los que usan el mismo implemento principal (mancuernas por
+   mancuernas, barra por barra) y el nombre más parecido. Los bancos cuentan
+   como mobiliario básico: press en el piso con mancuernas → press plano con
+   mancuernas, no una máquina.
+2. Si no hay, **misma familia con peso corporal o mancuernas**.
+3. Si tampoco hay, **elegir a mano**.
+
+Solo se proponen ejercicios activos y etiquetados (v2). Las propuestas
+siguen siendo automáticas: en calistenia avanzada, por ejemplo, «mismo equipo»
+no garantiza la misma dificultad. Hay que revisarlas antes de usarlas.
+
+## Propuestas
+
+Tabla generada con
+`psql -A -F '|' -t < scripts/sql/reemplazos-quitados.sql | python3 scripts/sql/reemplazos-a-md.py`.
+
+**Base local (20 de los 51):** la base local no tiene los otros 31 ni los
+nombres de 814 ejercicios etiquetados. Esta tabla se regenera con producción
+antes de aplicar la migración.
+
+| Ejercicio quitado | Equipo antes | Familia | Nivel | Propuesta | Equipo de la propuesta |
+|---|---|---|---|---|---|
+| Front Lever | peso corporal | `calistenia_avanzada` | 1 · mismo equipo o menos | Repeticiones de front lever | peso corporal |
+| Parada de manos | peso corporal | `calistenia_avanzada` | 1 · mismo equipo o menos | Straddle Maltese | peso corporal |
+| Planche completa | peso corporal | `calistenia_avanzada` | 1 · mismo equipo o menos | Frog planche | peso corporal |
+| Stalder Press | peso corporal | `calistenia_avanzada` | 1 · mismo equipo o menos | Straddle Planche | peso corporal |
+| Curl de muñeca sentado con agarre neutro | mancuernas | `curl_muneca` | 1 · mismo equipo o menos | Curl de muñeca neutro sentado a una mano | mancuernas |
+| Esquiador con barra | barra | `elevacion_frontal` | 1 · mismo equipo o menos | Elevación frontal con barra | barra_olimpica, discos |
+| Lagartija con patada hacia adentro | peso corporal | `flexion` | 1 · mismo equipo o menos | Lagartija con patada hacia afuera | peso corporal |
+| Lagartija lateral | peso corporal | `flexion` | 1 · mismo equipo o menos | Lagartija de arquero | peso corporal |
+| Marcha sentado contra pared | peso corporal | `isometrico_varios` | **elegir a mano** | — | — |
+| Elevación de piernas boca abajo en pelota de estabilidad | balon | `patada_gluteo` | 1 · mismo equipo o menos | Patadas de nadador | peso corporal |
+| Press martillo declinado a una mano con mancuerna | mancuernas | `press_declinado` | 1 · mismo equipo o menos | Press de pecho declinado a una mano con mancuerna | banco_declinado, mancuernas |
+| Press inclinado con agarre supino en Smith | maquina | `press_inclinado` | 2 · peso corporal o mancuernas | Press inclinado con mancuernas y agarre neutro | banco_ajustable, mancuernas |
+| Press martillo a una mano en banca inclinada con pelota | mancuernas | `press_inclinado` | 1 · mismo equipo o menos | Press inclinado a una mano con mancuerna | banco_ajustable, mancuernas |
+| Press martillo a una mano en banco inclinado | mancuernas | `press_inclinado` | 1 · mismo equipo o menos | Press inclinado a una mano con mancuerna | banco_ajustable, mancuernas |
+| Press de piso a una mano con barra | barra | `press_plano` | 1 · mismo equipo o menos | Press de banca con barra | banco_plano, barra_olimpica, discos |
+| Press martillo a una mano con mancuerna sobre pelota de estabilidad | mancuernas | `press_plano` | 1 · mismo equipo o menos | Press con mancuerna a una mano acostado | banco_plano, mancuernas |
+| Pullover con mancuerna circular | mancuernas | `pullover` | **elegir a mano** | — | — |
+| Pullover con mancuerna en pelota de estabilidad | mancuernas | `pullover` | **elegir a mano** | — | — |
+| Pullover con mancuerna sobre pelota de estabilidad | mancuernas | `pullover` | **elegir a mano** | — | — |
+| Press de tríceps | peso corporal | `triceps_overhead` | 1 · mismo equipo o menos | Extensión de tríceps arrodillado (sin equipo) | peso corporal |

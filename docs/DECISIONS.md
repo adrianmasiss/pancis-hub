@@ -884,8 +884,12 @@ claves `ams.*`).
 6. **Gasto del ejercicio con MET del Compendio 2024** (Herrmann y cols.,
    J Sport Health Sci 2024;13(1):6–12), con su código en `met_codigos`;
    kcal = MET × kg × horas, ajustable por el usuario. De relojes o apps cuenta
-   el 50–75 % (`reloj_cuenta_pct`). El pádel no está en el Compendio; no se
-   le asignó MET.
+   el 50–75 % (`reloj_cuenta_pct`). El pádel no está en el Compendio: usa el
+   MET del tenis (6,8, código 15675) marcado como aproximación y editable
+   por el usuario (`met_aproximados`).
+   Proteína: confirmado 2,0 g/kg en todo déficit moderado; la excepción de
+   mucha grasa (§4.3) queda para el paso 4 (D-006). La etiqueta «Sedentaria»
+   y el 1,2 del registro antiguo, también en el paso 4 (D-005).
 7. **Se mantiene el bloqueo de menores en el registro** (`edad_minima` 18).
 8. **El RAG empieza con búsqueda de texto completo de PostgreSQL**; los
    embeddings, después.

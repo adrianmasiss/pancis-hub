@@ -631,7 +631,8 @@ BEGIN
    "correr_9_7_kmh": 9.3,
    "futbol_casual": 7,
    "tenis": 6.8,
-   "baloncesto": 7.5
+   "baloncesto": 7.5,
+   "padel": 6.8
   },
   "unit": "MET (1 MET ≈ 1 kcal/kg/h)",
   "claim_ref": "NUT-008",
@@ -639,6 +640,20 @@ BEGIN
   "is_product_parameter": false,
   "rationale": "Valor respaldado por la evidencia. Fuente: Compendio de Actividades Físicas 2024 (Herrmann y cols., J Sport Health Sci 2024;13(1):6-12).",
   "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.met_aproximados",
+  "value": {
+   "padel": "El Compendio 2024 no tiene pádel: se usa el MET del tenis (15675, 6,8) como aproximación, editable por el usuario."
+  },
+  "unit": "actividad → nota",
+  "claim_ref": "NUT-008",
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Decisión del 2026-12-07: el Compendio 2024 no tiene pádel; se usa el de tenis (15675) como aproximación editable.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
   "kb_version": "2026.12.07.2",
   "replaces": []
  },
@@ -658,7 +673,8 @@ BEGIN
    "correr_9_7_kmh": "12050",
    "futbol_casual": "15610",
    "tenis": "15675",
-   "baloncesto": "15055"
+   "baloncesto": "15055",
+   "padel": "15675"
   },
   "unit": "código del Compendio",
   "claim_ref": "NUT-008",
