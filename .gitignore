@@ -72,3 +72,6 @@ output/
 
 # Scripts sueltos de depuración (prefijo _): no son parte del proyecto.
 scripts/_*
+
+# Respaldos locales de producción (pg_dump)
+respaldos/
