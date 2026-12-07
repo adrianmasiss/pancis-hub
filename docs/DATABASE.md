@@ -16,6 +16,14 @@ control por propietario y datos historicos seguros.
 7. `20260719120007_storage_buckets.sql` — buckets privados y politicas de storage.
 8. `20260719120008_grants.sql` — privilegios de tabla para `authenticated` y `service_role`.
 
+Las migraciones posteriores están en la carpeta, en orden. La del paso 3,
+`20261207000400_medida_cuello.sql`, agrega `body_measurements.neck_cm`
+(20–70 cm, pregunta 19 de la especificación); la tabla conserva su RLS.
+Los cuestionarios del paso 3 no cambian el esquema de `profiles`:
+`method_profile` (jsonb) pasa al formato 2 al leerse (`upgradeMethodProfile`),
+el inventario vive en `user_equipment_inventories` y cada confirmación deja
+una versión en `questionnaire_responses`.
+
 Aplicar todo desde cero:
 
 ```bash

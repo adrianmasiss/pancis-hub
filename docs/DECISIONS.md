@@ -919,3 +919,47 @@ oculta los borrados y la pantalla de rutinas asume que el ejercicio existe.
 **Rangos de RIR y descanso en columnas nuevas** (`target_rir_min/max`,
 `rest_seconds_min/max`); `target_rir` y `rest_seconds` no se tocan. El
 check-in no necesitó migración: `daily_checkins` ya tenía `hunger` y `stress`.
+
+## 2026-12-07 - Paso 3: registro, cuestionarios e inventario
+
+Implementa la sección 3 de la especificación (registro con S1–S6,
+cuestionarios de rutina y dieta precargados, inventario de equipo y preguntas
+opcionales de la §6.4). Código en `src/features/method/lib/` (`questionnaire`,
+`safety`, `answers`, `equipment`, `routine-request`) y en los componentes
+`question-flow`, `question-field`, `inventory-editor`.
+
+1. **Un solo catálogo de preguntas** (`STEPS`) para registro, rutina, dieta y
+   «Más sobre ti». Cada pregunta guarda su número de la especificación. Los
+   cuestionarios solo recorren los pasos con algo obligatorio sin responder;
+   si no falta nada, abren en el resumen «¿Algo cambió?». Antes de guardar
+   siempre se muestra «Esto entendí de ti».
+2. **Formato 2 de `method_profile`, sin migración de datos.** El formato viejo
+   se convierte al leer (`upgradeMethodProfile`, idempotente) y se escribe en
+   el nuevo la próxima vez que la persona confirma algo. Equivalencias:
+   casillas médicas → S1, S2, S3; grupo rezagado → prioridades; lesiones →
+   zonas (lo no listado va a «Otra», el texto queda como movimientos);
+   equipo → lugar y un inventario derivado del preajuste equivalente, marcado
+   «de tu respuesta anterior». **Solo se vuelve a preguntar** S4, S5, lo que
+   no existía antes y S6 cuando la respuesta vieja a «trastorno alimentario»
+   fue «no» (la pregunta nueva es otra y se pregunta con otra redacción).
+3. **Nivel viejo → experiencia nueva por el tramo prudente** (intermedio →
+   6–24 meses, avanzado → 2–5 años). La persona lo ve y lo corrige en el
+   resumen. Las columnas viejas (`primary_goal`, `experience_level`,
+   `activity_level`) se siguen llenando, solo cuando su respuesta cambia, para
+   no degradar un dato al ir y volver.
+4. **Seguridad (§9, parcial hasta el paso 7).** Cualquier «sí» quita el déficit
+   (más prudente que la §9.2 hasta tener el validador). S3, S4 o S5 bloquean la
+   rutina hasta que la persona confirme aprobación médica (`medicalClearanceAt`);
+   marcar de nuevo una de ellas borra la aprobación. El bloqueo se revisa
+   también en el servidor (`startRoutineGeneration`). S6 guarda la marca
+   `noNumbers`; el modo sin números es del paso 7. Menores de `edad_minima`
+   no pasan del registro.
+5. **El registro ya no crea objetivos nutricionales.** Se crean la primera vez
+   que se confirma el cuestionario de dieta, con `calculateMethodTargets`.
+6. **5 días de pesas se piden al generador actual como 4**, con aviso antes de
+   confirmar, hasta el motor de rutinas del paso 5 (`GENERATOR_MAX_DAYS`).
+7. **Inventario por preajustes** (gimnasio completo, básico, casa con
+   mancuernas, peso corporal y bandas) con ids de `equipment_items`; se guarda
+   por lugar en `user_equipment_inventories`. El generador actual recibe los
+   6 tipos gruesos que entiende (`coarseEquipment`).
+8. **Única migración: `body_measurements.neck_cm`** (pregunta 19).

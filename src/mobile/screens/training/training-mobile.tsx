@@ -6,8 +6,7 @@ import {
   getTrainingOverview,
 } from "@/features/training/queries";
 import { getCatalogExerciseDetail } from "@/features/training/actions";
-import { parseMethodProfile } from "@/features/method/lib/profile";
-import { questionnaireDefaults } from "@/features/method/lib/routine";
+import { loadQuestionnaireData } from "@/features/method/questionnaire-data";
 import { createClient } from "@/lib/supabase/server";
 import { hasGeminiApiKey } from "@/lib/ai/google";
 import { getCardioWeek } from "@/features/cardio/queries";
@@ -205,16 +204,20 @@ export async function TrainingMobile({
   }
   if (vista === "rutinas" && params.paso === "ia") {
     const supabase = await createClient();
-    const { data: mp } = await supabase
-      .from("profiles")
-      .select("method_profile")
-      .eq("id", userId)
-      .maybeSingle();
+    const [data, saved] = await Promise.all([
+      loadQuestionnaireData(supabase, userId),
+      getSavedNotes(supabase, userId),
+    ]);
     return (
       <AiQuestionnaire
         aiEnabled={aiEnabled}
-        savedNotes={await getSavedNotes(supabase, userId)}
-        defaults={questionnaireDefaults(parseMethodProfile(mp?.method_profile))}
+        savedNotes={saved.notes}
+        data={{
+          answers: data.answers,
+          inventories: data.inventories,
+          catalog: data.catalog,
+          hasDiet: data.hasDiet,
+        }}
       />
     );
   }

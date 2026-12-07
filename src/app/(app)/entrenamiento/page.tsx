@@ -20,8 +20,7 @@ import { Section } from "@/components/shared/section";
 import { CreatePlanDialog } from "@/features/training/components/create-plan-dialog";
 import { ImportRoutineDialog } from "@/features/training/components/import-routine-dialog";
 import { getSavedNotes } from "@/features/method/notes-analysis";
-import { parseMethodProfile } from "@/features/method/lib/profile";
-import { questionnaireDefaults } from "@/features/method/lib/routine";
+import { loadQuestionnaireData } from "@/features/method/questionnaire-data";
 import { GenerateRoutineDialog } from "@/features/training/components/generate-routine-dialog";
 import { PlanCard } from "@/features/training/components/plan-card";
 import { ExerciseLibrary } from "@/features/training/components/exercise-library";
@@ -36,7 +35,11 @@ import {
   getTrainingLog,
   getTrainingOverview,
 } from "@/features/training/queries";
-import { createClient, getAppProfile, getAuthUser } from "@/lib/supabase/server";
+import {
+  createClient,
+  getAppProfile,
+  getAuthUser,
+} from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
 import { todayInTimezone } from "@/lib/dates";
 import { hasGeminiApiKey } from "@/lib/ai/google";
@@ -117,16 +120,11 @@ export default async function TrainingPage({
 
   const supabase = await createClient();
   const aiEnabled = hasGeminiApiKey();
-  const [savedNotes, routineDefaults] = await Promise.all([
+  const [savedNotes, routineData] = await Promise.all([
     getSavedNotes(supabase, user.id),
-    supabase
-      .from("profiles")
-      .select("method_profile")
-      .eq("id", user.id)
-      .maybeSingle()
-      .then(({ data }) =>
-        questionnaireDefaults(parseMethodProfile(data?.method_profile)),
-      ),
+    vista === "rutinas"
+      ? loadQuestionnaireData(supabase, user.id)
+      : Promise.resolve(null),
   ]);
 
   const [overview, log, library] = await Promise.all([
@@ -200,11 +198,18 @@ export default async function TrainingPage({
           title={t.plansSection}
           action={
             <span className="flex flex-wrap items-center gap-2">
-              <GenerateRoutineDialog
-                aiEnabled={aiEnabled}
-                savedNotes={savedNotes}
-                defaults={routineDefaults}
-              />
+              {routineData && (
+                <GenerateRoutineDialog
+                  aiEnabled={aiEnabled}
+                  savedNotes={savedNotes.notes}
+                  data={{
+                    answers: routineData.answers,
+                    inventories: routineData.inventories,
+                    catalog: routineData.catalog,
+                    hasDiet: routineData.hasDiet,
+                  }}
+                />
+              )}
               <ImportRoutineDialog aiEnabled={aiEnabled} />
               <CreatePlanDialog />
             </span>

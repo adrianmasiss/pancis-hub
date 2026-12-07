@@ -376,6 +376,7 @@ export type Database = {
           measured_at: string
           mineral_kg: number | null
           muscle_control_kg: number | null
+          neck_cm: number | null
           notes: string | null
           protein_kg: number | null
           reference_ranges: Json | null
@@ -408,6 +409,7 @@ export type Database = {
           measured_at?: string
           mineral_kg?: number | null
           muscle_control_kg?: number | null
+          neck_cm?: number | null
           notes?: string | null
           protein_kg?: number | null
           reference_ranges?: Json | null
@@ -440,6 +442,7 @@ export type Database = {
           measured_at?: string
           mineral_kg?: number | null
           muscle_control_kg?: number | null
+          neck_cm?: number | null
           notes?: string | null
           protein_kg?: number | null
           reference_ranges?: Json | null

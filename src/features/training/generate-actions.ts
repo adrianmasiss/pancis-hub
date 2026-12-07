@@ -39,6 +39,7 @@ import {
   parseMethodProfile,
 } from "@/features/method/lib/profile";
 import { notesForPrompt } from "@/features/method/lib/notes-method";
+import { safetyStatus } from "@/features/method/lib/safety";
 import { injuryListFrom } from "@/features/method/lib/questionnaire";
 import {
   avoidedBy,
@@ -517,6 +518,26 @@ export async function startRoutineGeneration(
   if (!parsed.success || !user) return { error: FALLO };
   if (!hasGeminiApiKey())
     return { error: "La generación con IA no está disponible ahora." };
+
+  // §9.2: con S3, S4 o S5 en «sí», no se genera rutina hasta que la persona
+  // confirme que tiene aprobación médica. Lo revisa el servidor siempre,
+  // aunque la pantalla ya lo haya hecho.
+  const { data: safetyRow } = await supabase
+    .from("profiles")
+    .select("method_profile, biological_sex")
+    .eq("id", user.id)
+    .maybeSingle();
+  const sex = safetyRow?.biological_sex;
+  if (
+    safetyStatus(
+      parseMethodProfile(safetyRow?.method_profile),
+      sex === "masculino" || sex === "femenino" ? sex : null,
+    ).routineBlocked
+  )
+    return {
+      error:
+        "Antes de crear tu rutina necesitamos que confirmes que tienes aprobación médica.",
+    };
 
   const running = await getRoutineJob();
   if (running?.status === "en_curso") return { job: running };

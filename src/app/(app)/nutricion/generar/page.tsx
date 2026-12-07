@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ViewHeader } from "@/components/shared/view-header";
@@ -6,6 +7,8 @@ import { MethodDietGenerator } from "@/features/method/components/method-diet-ge
 import { hasGeminiApiKey } from "@/lib/ai/google";
 import { isPhone } from "@/lib/device";
 import { createClient } from "@/lib/supabase/server";
+import { DietQuestionnaireGate } from "@/features/method/components/diet-questionnaire-gate";
+import { loadQuestionnaireData } from "@/features/method/questionnaire-data";
 
 export const metadata: Metadata = { title: "Plan con el Método AMS" };
 
@@ -19,9 +22,21 @@ export default async function GenerateDietPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const aiAvailable = hasGeminiApiKey();
+  const data = await loadQuestionnaireData(supabase, user.id);
+  const gate = (phone: boolean, children: ReactNode) => (
+    <DietQuestionnaireGate
+      answers={data.answers}
+      hasRoutine={data.hasRoutine}
+      hasDiet={data.hasDiet}
+      phone={phone}
+      exitHref="/nutricion?vista=plan"
+    >
+      {children}
+    </DietQuestionnaireGate>
+  );
 
   if (await isPhone())
-    return <MethodDietGenerator phone aiAvailable={aiAvailable} />;
+    return gate(true, <MethodDietGenerator phone aiAvailable={aiAvailable} />);
 
   return (
     <>
@@ -35,7 +50,10 @@ export default async function GenerateDietPage() {
         }
       />
       <div className="surface-card border-hairline max-w-4xl rounded-2xl px-6 py-6">
-        <MethodDietGenerator phone={false} aiAvailable={aiAvailable} />
+        {gate(
+          false,
+          <MethodDietGenerator phone={false} aiAvailable={aiAvailable} />,
+        )}
       </div>
     </>
   );

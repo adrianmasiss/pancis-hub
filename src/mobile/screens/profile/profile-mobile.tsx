@@ -7,8 +7,7 @@ import { addDaysISO } from "@/lib/dates";
 import { streakDays } from "@/mobile/streak";
 import { messages } from "@/i18n/es-419";
 import { ProfileView, type ProfileSummary } from "./profile-view";
-import { parseMethodProfile } from "@/features/method/lib/profile";
-import { missingRequired } from "@/features/method/lib/questionnaire";
+import { countMethodMissing } from "@/features/method/questionnaire-data";
 
 /**
  * Perfil y configuracion en telefono: quien eres, tus numeros, tus planes y
@@ -110,8 +109,7 @@ export async function ProfileMobile({
     trainingAdjustmentMethod: method,
     trainingAdjustmentByDefault: profile?.training_adjustment == null,
     remindersEnabled: profile?.reminders_enabled ?? false,
-    methodMissing: missingRequired(parseMethodProfile(profile?.method_profile))
-      .length,
+    methodMissing: await countMethodMissing(userId),
   };
 
   return <ProfileView summary={summary} />;

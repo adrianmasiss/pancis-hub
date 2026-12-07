@@ -4,6 +4,7 @@ import {
   changeSeededQuantity,
   findUserId,
   seedActiveDiet,
+  seedNutritionTarget,
 } from "./helpers/seed";
 
 /**
@@ -30,42 +31,47 @@ test("registro y onboarding completo", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/onboarding/, { timeout: 20_000 });
 
-  // Paso 1: basicos
-  await page.getByLabel("Fecha de nacimiento").fill("1995-05-10");
-  await page.getByLabel("Sexo biologico").selectOption("femenino");
-  await page.getByLabel("Altura (cm)").fill("165");
-  await page.getByRole("button", { name: "Continuar" }).click();
+  // Registro del paso 3 (§3.0): datos personales, cuerpo, día, comida y
+  // las preguntas de seguridad S1–S6.
+  await page.locator("#qf-displayName").fill("Usuaria E2E");
+  await page.getByRole("radio", { name: "Mujer" }).click();
+  await page.locator("#qf-birthDate").fill("1995-05-10");
+  await page.locator("#qf-heightCm").fill("165");
+  await page.getByRole("button", { name: "Siguiente" }).click();
 
-  // Paso 2: objetivo (recomposicion destacada)
-  await page.getByRole("radio", { name: /Recomposición corporal/ }).check();
-  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator("#qf-weightKg").fill("68");
+  await page.getByRole("radio", { name: "No sé" }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
 
-  // Paso 3: actividad
-  await page.getByLabel("Experiencia entrenando").selectOption("intermedio");
-  await page.getByLabel("Días de entrenamiento por semana").fill("4");
-  await page.getByLabel("Actividad cotidiana").selectOption("moderado");
-  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("radio", { name: /De pie/ }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
 
-  // Paso 4: nutricion
-  await page.getByLabel(/Comidas al día/).fill("4");
-  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Como de todo" }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
 
-  // Paso 5: linea base
-  await page.getByLabel("Peso (kg)").fill("68");
-  await page.getByRole("button", { name: "Continuar" }).click();
+  const salud = page.locator(".qf-yesno");
+  for (let i = 0; i < (await salud.count()); i++)
+    await salud.nth(i).getByRole("radio", { name: "No" }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
 
-  // Paso 6: confirmacion con objetivos estimados
-  await expect(
-    page.getByText("Objetivos nutricionales estimados"),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Guardar y comenzar" }).click();
+  // «Esto entendí de ti» antes de guardar.
+  await expect(page.getByText("Esto entendí de ti")).toBeVisible();
+  await page.getByRole("button", { name: "Confirmar" }).click();
 
-  // Dashboard con datos reales.
-  //
-  // Se comprueba la cifra troquelada y no el titulo "Nutrición de hoy": la
-  // tarjeta de la maqueta no lleva titulo, porque la cifra ES el titular.
+  await expect(page).toHaveURL(/\/onboarding\/bienvenida/, {
+    timeout: 20_000,
+  });
+  await page.getByRole("button", { name: /Ahora no/ }).click();
+
   await expect(page).toHaveURL("/", { timeout: 20_000 });
-  await expect(page.getByText(/te faltan hoy/)).toBeVisible();
+
+  // Los objetivos nutricionales se crean con el cuestionario de dieta, no en
+  // el registro; el resto del flujo los necesita y se siembran aquí (con
+  // fecha de hace dos días para que valgan en cualquier zona horaria).
+  const since = new Date(Date.now() - 2 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  await seedNutritionTarget(await findUserId(email), since);
 });
 
 test("registrar comida e intercambiar un alimento", async ({ page }) => {

@@ -3,8 +3,11 @@ import { parseMethodProfile, phaseAnswers } from "./profile";
 
 describe("parseMethodProfile", () => {
   it("una respuesta rota vale lo mismo que no responder", () => {
-    expect(parseMethodProfile({ sleepHours: "mucho" })).toEqual({});
-    expect(parseMethodProfile(null)).toEqual({});
+    // Siempre sale en el formato 2 (ver profile-upgrade.test.ts).
+    expect(parseMethodProfile({ sleepHours: "mucho" })).toEqual({
+      formatVersion: 2,
+    });
+    expect(parseMethodProfile(null)).toEqual({ formatVersion: 2 });
   });
 });
 

@@ -7,8 +7,7 @@ import { UsernameCard } from "@/features/settings/components/username-card";
 import { AppearanceCard } from "@/features/settings/components/appearance-card";
 import { MethodNotesCard } from "@/features/method/components/method-notes";
 import { MethodProfileCard } from "@/features/method/components/method-profile-card";
-import { parseMethodProfile } from "@/features/method/lib/profile";
-import { missingRequired } from "@/features/method/lib/questionnaire";
+import { countMethodMissing } from "@/features/method/questionnaire-data";
 import { getSavedNotes } from "@/features/method/notes-analysis";
 import { hasGeminiApiKey } from "@/lib/ai/google";
 import { AssistantMemoryCard } from "@/features/settings/components/assistant-memory-card";
@@ -149,6 +148,8 @@ export default async function SettingsPage({
     );
   }
 
+  const methodMissing = await countMethodMissing(user.id);
+
   return (
     <>
       <ViewHeader title={messages.nav.settings} />
@@ -169,11 +170,7 @@ export default async function SettingsPage({
           vale para ti. Vivia como franja en la Biblioteca. */}
       <FoodSourcesCard count={foodsToReview} />
       {/* Junto a la memoria del copiloto: las dos son lo que la IA sabe de ti. */}
-      <MethodProfileCard
-        missing={
-          missingRequired(parseMethodProfile(profile?.method_profile)).length
-        }
-      />
+      <MethodProfileCard missing={methodMissing} />
       <MethodNotesCard
         initialNotes={savedNotes.notes}
         initialAnalysis={savedNotes.analysis}

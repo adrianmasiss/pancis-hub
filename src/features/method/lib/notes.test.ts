@@ -112,6 +112,6 @@ describe("parseMethodProfile con notas", () => {
         notes: NOTES,
         notesAnalysis: { items: "roto" },
       }),
-    ).toEqual({ tracksMacros: true, notes: NOTES });
+    ).toEqual({ formatVersion: 2, tracksMacros: true, notes: NOTES });
   });
 });
