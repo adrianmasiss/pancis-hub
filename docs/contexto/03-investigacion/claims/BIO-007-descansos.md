@@ -2,7 +2,7 @@
 
 **Constante:** campo `rest` en `GOAL_PRESCRIPTIONS`, `src/features/training/lib/prescription.ts`
 **Valor actual:** fuerza 210 s compuesto / 120 s aislado · hipertrofia 150 / 90 · recomposición 150 / 90 · **resistencia 75 / 60**
-**Estado: corregida** · **Grado B** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: corregida) · **Grado B** · Revisado 2026-07-28
 
 ---
 
@@ -107,6 +107,12 @@ cruzan el cero en las comparaciones controladas.
 - [x] Incorporar con advertencia
 - [ ] No incorporar
 - [ ] Requiere revisión
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** Descanso de 3–5 min en compuestos y 2–3 min en aislados, con mínimos de 2 y 1,5 min; se guarda como rango (rest_seconds_min/max). Especificación §5.5.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

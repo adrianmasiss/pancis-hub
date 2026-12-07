@@ -1,8 +1,11 @@
 # Método AMS — Base de conocimiento para IA (nutrición y entrenamiento)
 
+> **Créditos.** El Método AMS es la forma en que Pancis Hub aplica el método del coach **Daniel Solís Fournier** (DSF Coaching, @dansolfou, dsfcoaching.com), tomado de su material público, completado con evidencia científica y adaptado por Adrian Masís Salazar. Pancis Hub no está afiliado a DSF Coaching ni cuenta con su aval.
+
+
 Nov 24, 2026 · @Adrian
 
-Este documento resume el método de Adrian Masís Salazar (AMS) para que una IA responda preguntas de nutrición, entrenamiento y composición corporal siempre con estas bases, sus números y sus ejemplos.
+Este documento resume el método del coach Daniel Solís Fournier (DSF Coaching), que Pancis Hub aplica con el nombre Método AMS, para que una IA responda preguntas de nutrición, entrenamiento y composición corporal siempre con estas bases, sus números y sus ejemplos.
 
 ## 0. Instrucciones para la IA
 

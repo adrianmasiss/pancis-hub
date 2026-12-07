@@ -2,7 +2,7 @@
 
 **Constante:** `FIBER_G_PER_1000_KCAL` en `src/features/onboarding/lib/nutrition-targets.ts`
 **Valor actual:** 14 g por cada 1000 kcal
-**Estado: sostenida** · **Grado B** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: sostenida) · **Grado B** · Revisado 2026-07-28
 
 ---
 
@@ -90,6 +90,12 @@ sustentada en evidencia observacional, no de un requerimiento demostrado.
 
 **Cambio de código requerido:** ninguno en el valor. Sí en la presentación
 (punto 1) y un piso absoluto (punto 2).
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** 15–20 g de fibra por cada 1000 kcal, con un mínimo de 25 g al día. Especificación §4.3.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

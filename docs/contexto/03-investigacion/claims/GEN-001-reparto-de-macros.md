@@ -1,7 +1,7 @@
 # GEN-001 · Reparto de macros entre comidas
 
 **Dónde aplicará:** generación de `diet_day` base en la Fase 7
-**Estado: sostenida** · **Grado A para proteína, B para el resto** · Revisado 2026-07-29
+**Estado: aprobado con ajuste** (2026-12-07; antes: sostenida) · **Grado A para proteína, B para el resto** · Revisado 2026-07-29
 
 ---
 
@@ -93,6 +93,12 @@ parámetro de producto.
 - [x] Incorporar
 - [ ] Incorporar con advertencia
 - [ ] No incorporar
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** Mínimo 3 comidas al día (4 recomendadas); al menos 0,25 g/kg (~25 g) de proteína por comida. Especificación §4.4.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

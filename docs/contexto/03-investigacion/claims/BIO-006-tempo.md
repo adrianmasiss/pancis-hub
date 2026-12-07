@@ -1,7 +1,7 @@
 # BIO-006 · Tempo y duración de la repetición
 
 **Dónde aplica:** campo `tempo` en `workout_plan_exercises` y `workout_sets`, tempo de cuatro fases de `spec/docs/07A`
-**Estado: corregida** · **Grado B** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: corregida) · **Grado B** · Revisado 2026-07-28
 
 ---
 
@@ -99,6 +99,12 @@ estrecha aunque el resultado sea consistente.
 **Nota:** todos los estudios entrenaban al fallo. El hallazgo no se puede
 extender sin más a series lejos del fallo, donde la velocidad podría interactuar
 con el esfuerzo de otra forma. Queda como BIO-006b, pendiente.
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** Tempo equivalente entre 0,5 y 8 s por repetición; aviso a partir de 10 s. Especificación §5.5.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

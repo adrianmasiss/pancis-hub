@@ -1,5 +1,8 @@
 # Método AMS — Base científica (evidencia verificada)
 
+> **Créditos.** El Método AMS es la forma en que Pancis Hub aplica el método del coach **Daniel Solís Fournier** (DSF Coaching, @dansolfou, dsfcoaching.com), tomado de su material público, completado con evidencia científica y adaptado por Adrian Masís Salazar. Pancis Hub no está afiliado a DSF Coaching ni cuenta con su aval.
+
+
 1 de diciembre de 2026
 
 ## 0. Cómo usar este documento

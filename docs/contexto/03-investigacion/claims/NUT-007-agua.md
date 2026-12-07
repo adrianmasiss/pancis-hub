@@ -2,7 +2,7 @@
 
 **Constante:** `WATER_ML_PER_KG` en `src/features/onboarding/lib/nutrition-targets.ts`
 **Valor actual:** 35 ml por kg de peso corporal
-**Estado: parámetro de producto** · **Grado D** · Revisado 2026-07-28
+**Estado: aprobado (parámetro de producto)** (2026-12-07; antes: parámetro de producto) · **Grado D** · Revisado 2026-07-28
 
 ---
 
@@ -87,6 +87,12 @@ guías citadas, aunque su magnitud sea compatible con ellas.
 
 **Tarea abierta:** verificar el identificador del informe del Institute of
 Medicine sobre agua, o retirarlo de las referencias.
+
+## Decisión final (2026-12-07)
+
+**Aprobado (parámetro de producto).** 35 ml/kg al día más 500–1000 ml por hora de entrenamiento; se presenta como referencia, no como evidencia. Especificación §4.3.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

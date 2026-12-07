@@ -2,7 +2,7 @@
 
 **Constante:** valores de `rir` en `GOAL_PRESCRIPTIONS`, `src/features/training/lib/prescription.ts`
 **Valor actual:** fuerza compuesto RIR 2 / aislado 2 · hipertrofia compuesto 2 / aislado 1 · recomposición 2 / 2 · resistencia 3 / 2, ajustado ±1 por experiencia y por demanda técnica
-**Estado: corregida** · **Grado B** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: corregida) · **Grado B** · Revisado 2026-07-28
 
 ---
 
@@ -98,6 +98,12 @@ estimada. No es A porque los propios autores piden cautela.
 
 **Pendiente:** leer Refalo 2023 y Grgic 2022 completos para fijar los extremos
 de cada rango.
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** RIR 0–2 de base; 2–3 las primeras 2–4 semanas de un principiante; 1–2 en compuestos pesados; 0–1 en aislados y máquinas; 2–4 en fuerza. Se guardan como rango (target_rir_min/max). Especificación §5.5.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

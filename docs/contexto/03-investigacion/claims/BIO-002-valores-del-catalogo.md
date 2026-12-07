@@ -1,7 +1,7 @@
 # BIO-002 · Valores biomecánicos del catálogo de ejercicios
 
 **Constantes:** `stability`, `range_of_motion`, `technical_demand`, `systemic_fatigue`, `progression_ease`, `resistance_profile`, `hardest_point`, `joints`, `common_errors`, `technique_cues` en `exercise_catalog`, poblados por la migración `20260723000002`
-**Estado: no es evidencia** · **Sin grado** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: no es evidencia) · **Sin grado** · Revisado 2026-07-28
 
 > **Este claim no corrige un valor. Retira una fuente que nunca existió.**
 
@@ -153,6 +153,12 @@ hasta que tengan procedencia.
 - [ ] Incorporar con advertencia
 - [x] No incorporar
 - [x] Requiere revisión
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** Las escalas 1–10 del catálogo quedan como parámetros internos del motor: nunca se muestran como evidencia. Especificación §5.4.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

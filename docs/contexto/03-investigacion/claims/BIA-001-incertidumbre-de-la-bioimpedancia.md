@@ -1,7 +1,7 @@
 # BIA-001 · Incertidumbre de la bioimpedancia segmental
 
 **Dónde aplica:** `body_measurements` (`body_fat_percentage`, `skeletal_muscle_kg`, `body_water_percentage`), módulo de progreso, y el aviso de `spec/docs/09_BIOMETRICS_INBODY_3D.md`
-**Estado: sostenida, y con cifras que hay que mostrar** · **Grado B** · Revisado 2026-07-29
+**Estado: aprobado** (2026-12-07; antes: sostenida, y con cifras que hay que mostrar) · **Grado B** · Revisado 2026-07-29
 
 ---
 
@@ -123,6 +123,12 @@ pequeña y de un dispositivo concreto, no de todos los equipos.
 - [ ] Incorporar con advertencia
 - [ ] No incorporar
 - [x] Requiere revisión (umbrales de ruido y campos de condiciones)
+
+## Decisión final (2026-12-07)
+
+**Aprobado.** Error individual de la bioimpedancia de 3–4 puntos de % de grasa; se muestra el margen y se usa el extremo prudente cuando el % es estimado. Especificación §4.1 y §4.2.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

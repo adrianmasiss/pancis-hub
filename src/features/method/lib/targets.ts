@@ -464,14 +464,18 @@ export function activityFactor(input: MethodTargetsInput): {
       reason: `${fmt(F.pasos_y_pesas, 2)}: ${fmt(minSteps)} pasos diarios y ${days} días de pesas.`,
       stepsAreGoal: false,
     };
+  const [r0, r1] = V.recalibracion_semanas as [number, number];
+  const recal = ` Es un punto de partida: a las ${r0}–${r1} semanas se recalibra con tu peso real.`;
   return {
     factor: F.base,
     reason:
-      steps >= minSteps
-        ? `${fmt(F.base, 1)}: los pasos están, pero con menos de ${V.dias_pesas_para_factor} días de pesas no sube el factor.`
+      `${fmt(F.base, 1)} (ligero): ` +
+      (steps >= minSteps
+        ? `los pasos están, pero con menos de ${V.dias_pesas_para_factor} días de pesas no sube el factor.`
         : steps > 0
-          ? `${fmt(F.base, 1)}: con ~${fmt(steps)} pasos diarios no llegas a la cuota de ${fmt(minSteps)}, así que no se cuentan. Llegar a ${fmt(minSteps)} pasa a ser una meta de tu plan.`
-          : `${fmt(F.base, 1)}: sin una cuota de pasos no se asume que caminas bastante. Los ${fmt(minSteps)} pasos pasan a ser una meta de tu plan.`,
+          ? `con ~${fmt(steps)} pasos diarios no llegas a la cuota de ${fmt(minSteps)}, así que no se cuentan. Llegar a ${fmt(minSteps)} pasa a ser una meta de tu plan.`
+          : `sin una cuota de pasos no se asume que caminas bastante. Los ${fmt(minSteps)} pasos pasan a ser una meta de tu plan.`) +
+      recal,
     stepsAreGoal: steps < minSteps,
   };
 }
@@ -479,14 +483,14 @@ export function activityFactor(input: MethodTargetsInput): {
 // ─────────────────────────────────────────────────────────── cálculo
 
 /**
- * Proteína por kg. Manda el documento principal: 1,6 g/kg (§4, §0B). La Base
- * científica da el margen para una variante con criterio: en déficit con
- * poca grasa (≤12 %) sube a 2,0, y en el déficit agresivo a 2,2 (§2, §11.1:
- * 1,9–2,4 en déficit). El tope es 2,2, o 2,4 en déficit.
+ * Proteína por kg (NUT-PROT-01, especificación §4.3): 1,6 g/kg por defecto;
+ * en déficit moderado, 2,0; en el agresivo, 2,2. El tope es 2,2, o 2,4 en
+ * déficit. La regla de mucha grasa (peso meta o 2,2 g/kg de masa magra) llega
+ * con el motor del paso 4.
  */
 export function proteinPerKg(
   phase: MethodPhase,
-  opts: { bodyFatPercentage?: number | null; aggressive?: boolean } = {},
+  opts: { aggressive?: boolean } = {},
 ): { kg: number; maxKg: number; variant: string | null } {
   if (phase !== "deficit_moderado")
     return { kg: V.proteina_g_kg, maxKg: V.proteina_max_g_kg, variant: null };
@@ -496,17 +500,10 @@ export function proteinPerKg(
       maxKg: V.proteina_deficit_max_g_kg,
       variant: "déficit agresivo: cuesta más masa magra",
     };
-  const bf = opts.bodyFatPercentage;
-  if (bf != null && bf <= V.proteina_delgado_grasa_pct)
-    return {
-      kg: V.proteina_deficit_g_kg,
-      maxKg: V.proteina_deficit_max_g_kg,
-      variant: `déficit con ~${fmt(bf)} % de grasa: con poca grasa se pierde músculo más fácil`,
-    };
   return {
-    kg: V.proteina_g_kg,
+    kg: V.proteina_deficit_g_kg,
     maxKg: V.proteina_deficit_max_g_kg,
-    variant: null,
+    variant: "déficit: más proteína conserva mejor la masa magra",
   };
 }
 
@@ -558,9 +555,7 @@ export function calculateMethodTargets(
   const safetyFloorApplied = wanted < bmr;
   const calories = Math.round(Math.max(wanted, bmr));
 
-  const protein = proteinPerKg(decision.phase, {
-    bodyFatPercentage: input.bodyFatPercentage ?? null,
-  });
+  const protein = proteinPerKg(decision.phase);
   const proteinG = Math.round(input.weightKg * protein.kg);
   const fatG = Math.round((calories * V.grasa_pct) / 9);
   const carbohydrateG = carbsFor(calories, proteinG);

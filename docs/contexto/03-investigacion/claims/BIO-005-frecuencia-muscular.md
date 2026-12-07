@@ -1,7 +1,7 @@
 # BIO-005 · Frecuencia por músculo
 
 **Dónde aplica:** `muscleFrequency()` en `src/features/training/lib/stats.ts`, análisis de rutina, y `spec/docs/07A`
-**Estado: corregida** · **Grado A** · Revisado 2026-07-28
+**Estado: aprobado** (2026-12-07; antes: corregida) · **Grado A** · Revisado 2026-07-28
 
 ---
 
@@ -90,6 +90,12 @@ previos y con la revisión de divisiones frente a cuerpo completo.
 
 **Cambio de código requerido:** ninguno en el cálculo. El cambio es de
 encuadre en la interfaz y en el texto del análisis de rutina.
+
+## Decisión final (2026-12-07)
+
+**Aprobado.** Cada músculo al menos 2 veces por semana. Especificación §5.7.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

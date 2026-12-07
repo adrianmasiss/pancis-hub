@@ -837,8 +837,10 @@ export type Database = {
           generation: Json | null
           id: string
           is_active: boolean
+          kb_version: string | null
           name: string
           origin: string
+          plan_seed: number | null
           target_calories: number
           target_carbs: number
           target_fat: number
@@ -851,8 +853,10 @@ export type Database = {
           generation?: Json | null
           id?: string
           is_active?: boolean
+          kb_version?: string | null
           name: string
           origin?: string
+          plan_seed?: number | null
           target_calories?: number
           target_carbs?: number
           target_fat?: number
@@ -865,8 +869,10 @@ export type Database = {
           generation?: Json | null
           id?: string
           is_active?: boolean
+          kb_version?: string | null
           name?: string
           origin?: string
+          plan_seed?: number | null
           target_calories?: number
           target_carbs?: number
           target_fat?: number
@@ -909,19 +915,49 @@ export type Database = {
         }
         Relationships: []
       }
+      equipment_items: {
+        Row: {
+          exercise_count: number
+          group_id: string
+          id: string
+          label: string
+          sort_order: number
+        }
+        Insert: {
+          exercise_count?: number
+          group_id: string
+          id: string
+          label: string
+          sort_order: number
+        }
+        Update: {
+          exercise_count?: number
+          group_id?: string
+          id?: string
+          label?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       exercise_catalog: {
         Row: {
+          ai_role: string | null
+          category_v2: string | null
           common_errors: string[]
           created_at: string
           deleted_at: string | null
           difficulty: string | null
+          difficulty_v2: string | null
           dsf_function: string | null
           dsf_kind: string | null
           dsf_profile: string | null
           dsf_secondary: string[]
           equipment: string | null
+          equipment_required: Json | null
           execution_notes: string | null
           external_id: string | null
+          family_v2: string | null
+          flags_v2: Json | null
           gif_url: string | null
           hardest_point: string | null
           has_image: boolean | null
@@ -930,38 +966,61 @@ export type Database = {
           image_url: string | null
           instructions: string | null
           is_unilateral: boolean
+          is_unilateral_v2: boolean | null
+          joint_load_v2: Json | null
           joints: string[]
+          kind_v2: string | null
           movement_pattern: string | null
+          movement_pattern_v2: string | null
+          muscle_groups_v2: Json | null
+          muscles_v2: Json | null
           name: string
           name_en: string | null
+          needs_review: boolean | null
+          primary_group_v2: string | null
           primary_muscle: string
+          primary_muscle_v2: string | null
           progression_ease: number | null
           range_of_motion: number | null
           resistance_profile: string | null
+          resistance_profile_v2: string | null
           search_text: string | null
           secondary_muscles: string[]
           setup_notes: string | null
           source: string
           stability: number | null
+          stability_v2: number | null
           summary: string | null
           systemic_fatigue: number | null
+          systemic_fatigue_v2: number | null
+          tag_confidence: string | null
+          tag_notes: string | null
+          tag_sources: Json | null
+          tags_v2_version: string | null
           technical_demand: number | null
+          technical_demand_v2: number | null
           technique_cues: string[]
           updated_at: string
           video_url: string | null
         }
         Insert: {
+          ai_role?: string | null
+          category_v2?: string | null
           common_errors?: string[]
           created_at?: string
           deleted_at?: string | null
           difficulty?: string | null
+          difficulty_v2?: string | null
           dsf_function?: string | null
           dsf_kind?: string | null
           dsf_profile?: string | null
           dsf_secondary?: string[]
           equipment?: string | null
+          equipment_required?: Json | null
           execution_notes?: string | null
           external_id?: string | null
+          family_v2?: string | null
+          flags_v2?: Json | null
           gif_url?: string | null
           hardest_point?: string | null
           has_image?: boolean | null
@@ -970,38 +1029,61 @@ export type Database = {
           image_url?: string | null
           instructions?: string | null
           is_unilateral?: boolean
+          is_unilateral_v2?: boolean | null
+          joint_load_v2?: Json | null
           joints?: string[]
+          kind_v2?: string | null
           movement_pattern?: string | null
+          movement_pattern_v2?: string | null
+          muscle_groups_v2?: Json | null
+          muscles_v2?: Json | null
           name: string
           name_en?: string | null
+          needs_review?: boolean | null
+          primary_group_v2?: string | null
           primary_muscle: string
+          primary_muscle_v2?: string | null
           progression_ease?: number | null
           range_of_motion?: number | null
           resistance_profile?: string | null
+          resistance_profile_v2?: string | null
           search_text?: string | null
           secondary_muscles?: string[]
           setup_notes?: string | null
           source?: string
           stability?: number | null
+          stability_v2?: number | null
           summary?: string | null
           systemic_fatigue?: number | null
+          systemic_fatigue_v2?: number | null
+          tag_confidence?: string | null
+          tag_notes?: string | null
+          tag_sources?: Json | null
+          tags_v2_version?: string | null
           technical_demand?: number | null
+          technical_demand_v2?: number | null
           technique_cues?: string[]
           updated_at?: string
           video_url?: string | null
         }
         Update: {
+          ai_role?: string | null
+          category_v2?: string | null
           common_errors?: string[]
           created_at?: string
           deleted_at?: string | null
           difficulty?: string | null
+          difficulty_v2?: string | null
           dsf_function?: string | null
           dsf_kind?: string | null
           dsf_profile?: string | null
           dsf_secondary?: string[]
           equipment?: string | null
+          equipment_required?: Json | null
           execution_notes?: string | null
           external_id?: string | null
+          family_v2?: string | null
+          flags_v2?: Json | null
           gif_url?: string | null
           hardest_point?: string | null
           has_image?: boolean | null
@@ -1010,22 +1092,39 @@ export type Database = {
           image_url?: string | null
           instructions?: string | null
           is_unilateral?: boolean
+          is_unilateral_v2?: boolean | null
+          joint_load_v2?: Json | null
           joints?: string[]
+          kind_v2?: string | null
           movement_pattern?: string | null
+          movement_pattern_v2?: string | null
+          muscle_groups_v2?: Json | null
+          muscles_v2?: Json | null
           name?: string
           name_en?: string | null
+          needs_review?: boolean | null
+          primary_group_v2?: string | null
           primary_muscle?: string
+          primary_muscle_v2?: string | null
           progression_ease?: number | null
           range_of_motion?: number | null
           resistance_profile?: string | null
+          resistance_profile_v2?: string | null
           search_text?: string | null
           secondary_muscles?: string[]
           setup_notes?: string | null
           source?: string
           stability?: number | null
+          stability_v2?: number | null
           summary?: string | null
           systemic_fatigue?: number | null
+          systemic_fatigue_v2?: number | null
+          tag_confidence?: string | null
+          tag_notes?: string | null
+          tag_sources?: Json | null
+          tags_v2_version?: string | null
           technical_demand?: number | null
+          technical_demand_v2?: number | null
           technique_cues?: string[]
           updated_at?: string
           video_url?: string | null
@@ -1494,6 +1593,7 @@ export type Database = {
           id: string
           is_active: boolean
           is_product_parameter: boolean
+          kb_version: string | null
           key: string
           limitations: string | null
           rationale: string | null
@@ -1512,6 +1612,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_product_parameter?: boolean
+          kb_version?: string | null
           key: string
           limitations?: string | null
           rationale?: string | null
@@ -1530,6 +1631,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_product_parameter?: boolean
+          kb_version?: string | null
           key?: string
           limitations?: string | null
           rationale?: string | null
@@ -1735,6 +1837,7 @@ export type Database = {
           fat_g: number
           fiber_g: number
           id: string
+          kb_version: string | null
           protein_g: number
           source: string
           status: string
@@ -1751,6 +1854,7 @@ export type Database = {
           fat_g: number
           fiber_g: number
           id?: string
+          kb_version?: string | null
           protein_g: number
           source: string
           status?: string
@@ -1767,6 +1871,7 @@ export type Database = {
           fat_g?: number
           fiber_g?: number
           id?: string
+          kb_version?: string | null
           protein_g?: number
           source?: string
           status?: string
@@ -1927,11 +2032,13 @@ export type Database = {
           experience_level: string | null
           height_cm: number | null
           id: string
+          kb_version: string | null
           locale: string
           meals_per_day: number | null
           method_profile: Json
           notification_prefs: Json
           onboarding_completed_at: string | null
+          plan_seed: number | null
           primary_goal: string | null
           reminders_enabled: boolean
           theme: string
@@ -1959,11 +2066,13 @@ export type Database = {
           experience_level?: string | null
           height_cm?: number | null
           id: string
+          kb_version?: string | null
           locale?: string
           meals_per_day?: number | null
           method_profile?: Json
           notification_prefs?: Json
           onboarding_completed_at?: string | null
+          plan_seed?: number | null
           primary_goal?: string | null
           reminders_enabled?: boolean
           theme?: string
@@ -1991,11 +2100,13 @@ export type Database = {
           experience_level?: string | null
           height_cm?: number | null
           id?: string
+          kb_version?: string | null
           locale?: string
           meals_per_day?: number | null
           method_profile?: Json
           notification_prefs?: Json
           onboarding_completed_at?: string | null
+          plan_seed?: number | null
           primary_goal?: string | null
           reminders_enabled?: boolean
           theme?: string
@@ -2082,6 +2193,36 @@ export type Database = {
           id?: string
           p256dh?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      questionnaire_responses: {
+        Row: {
+          answers: Json
+          created_at: string
+          id: string
+          kb_version: string | null
+          kind: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          answers: Json
+          created_at?: string
+          id?: string
+          kb_version?: string | null
+          kind: string
+          user_id: string
+          version: number
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          id?: string
+          kb_version?: string | null
+          kind?: string
+          user_id?: string
+          version?: number
         }
         Relationships: []
       }
@@ -2587,6 +2728,45 @@ export type Database = {
           },
         ]
       }
+      user_equipment_inventories: {
+        Row: {
+          created_at: string
+          dumbbells_adjustable: boolean | null
+          id: string
+          items: Json
+          location: string
+          max_dumbbell_kg: number | null
+          max_kettlebell_kg: number | null
+          preset: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dumbbells_adjustable?: boolean | null
+          id?: string
+          items?: Json
+          location: string
+          max_dumbbell_kg?: number | null
+          max_kettlebell_kg?: number | null
+          preset?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dumbbells_adjustable?: boolean | null
+          id?: string
+          items?: Json
+          location?: string
+          max_dumbbell_kg?: number | null
+          max_kettlebell_kg?: number | null
+          preset?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       water_logs: {
         Row: {
           amount_ml: number
@@ -2654,10 +2834,14 @@ export type Database = {
           notes: string | null
           position: number
           rest_seconds: number | null
+          rest_seconds_max: number | null
+          rest_seconds_min: number | null
           sets: number | null
           target_reps_max: number | null
           target_reps_min: number | null
           target_rir: number | null
+          target_rir_max: number | null
+          target_rir_min: number | null
           target_rpe: number | null
           tempo: string | null
           updated_at: string
@@ -2670,10 +2854,14 @@ export type Database = {
           notes?: string | null
           position: number
           rest_seconds?: number | null
+          rest_seconds_max?: number | null
+          rest_seconds_min?: number | null
           sets?: number | null
           target_reps_max?: number | null
           target_reps_min?: number | null
           target_rir?: number | null
+          target_rir_max?: number | null
+          target_rir_min?: number | null
           target_rpe?: number | null
           tempo?: string | null
           updated_at?: string
@@ -2686,10 +2874,14 @@ export type Database = {
           notes?: string | null
           position?: number
           rest_seconds?: number | null
+          rest_seconds_max?: number | null
+          rest_seconds_min?: number | null
           sets?: number | null
           target_reps_max?: number | null
           target_reps_min?: number | null
           target_rir?: number | null
+          target_rir_max?: number | null
+          target_rir_min?: number | null
           target_rpe?: number | null
           tempo?: string | null
           updated_at?: string
@@ -2760,10 +2952,12 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           id: string
+          kb_version: string | null
           name: string
           notes: string | null
           objective: string | null
           origin: string
+          plan_seed: number | null
           updated_at: string
           user_id: string
         }
@@ -2773,10 +2967,12 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           id?: string
+          kb_version?: string | null
           name: string
           notes?: string | null
           objective?: string | null
           origin?: string
+          plan_seed?: number | null
           updated_at?: string
           user_id: string
         }
@@ -2786,10 +2982,12 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           id?: string
+          kb_version?: string | null
           name?: string
           notes?: string | null
           objective?: string | null
           origin?: string
+          plan_seed?: number | null
           updated_at?: string
           user_id?: string
         }

@@ -2,7 +2,7 @@
 
 **Constante:** `SAFETY_FLOOR_FACTOR` en `src/features/onboarding/lib/nutrition-targets.ts`
 **Valor actual:** las calorías nunca bajan de metabolismo basal x 1.1
-**Estado: corregida, con umbrales** · **Grado B** · Revisado 2026-07-28, ampliado 2026-07-29
+**Estado: aprobado con ajuste** (2026-12-07; antes: corregida, con umbrales) · **Grado B** · Revisado 2026-07-28, ampliado 2026-07-29
 
 > **Es el hallazgo más consecuente de este bloque.** El piso actual no protege
 > de lo que dice proteger.
@@ -133,6 +133,12 @@ presentarse o documentarse como protección frente a la ingesta insuficiente.
 3. Diseñar la alerta, que es cambio de interfaz y no solo de fórmula.
 4. Comprobar si los umbrales descritos en mujeres son trasladables a hombres,
    o si hay que declarar la diferencia.
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** Piso de 1500 kcal (hombres) y 1200 (mujeres), y alerta si la disponibilidad energética baja de ~30 kcal/kg de masa libre de grasa. La masa libre de grasa sale de cualquier % de grasa registrado (InBody, del usuario o estimado), marcada como aproximada; si el % es estimado se usa el extremo prudente (se restan 4 puntos de grasa). Sin % de grasa no se calcula y la app lo dice; nunca se infiere solo del peso. El gasto del ejercicio se estima con MET del Compendio 2024 (ajustable por el usuario); de relojes o apps cuenta el 50–75 %. Especificación §9.1; regla SEG-DE-01; decisiones 5 y 6 del 2026-12-07.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

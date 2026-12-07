@@ -73,20 +73,20 @@ publicación en línea y número asignado. Se usa el año de PubMed.
 
 ## Registro de afirmaciones
 
-Estado: `pendiente` · `en curso` · `sostenida` · `corregida` · `parámetro de producto`
+Estado: `pendiente` · `en curso` · `sostenida` · `corregida` · `parámetro de producto`; desde el 2026-12-07, `aprobado` o `aprobado con ajuste` cuando la especificación fija el valor final (ver la sección «Decisión final» de cada claim).
 
 ### Cálculo de objetivos nutricionales (`src/features/onboarding/lib/nutrition-targets.ts`)
 
 | Id | Constante | Valor actual | Estado |
 |---|---|---|---|
-| [NUT-001](claims/NUT-001-formula-metabolismo-basal.md) | Fórmula de metabolismo basal | Mifflin-St Jeor | **sostenida** (grado A) |
-| [NUT-002](claims/NUT-002-factores-actividad.md) | Factores de actividad | 1.2 / 1.375 / 1.55 / 1.725 | **corregida** (grado C) |
-| [NUT-003](claims/NUT-003-proteina-por-kg.md) | Proteína | 1.8 g/kg | **sostenida con matiz** (grado A) |
-| [NUT-004](claims/NUT-004-ajuste-por-objetivo.md) | Ajuste por objetivo | 0.85 / 0.95 / 1.0 / 1.1 | **corregida** (grado B) |
-| [NUT-005](claims/NUT-005-piso-de-grasa.md) | Piso de grasa | 0.8 g/kg | **corregida** (grado C) |
-| [NUT-006](claims/NUT-006-fibra.md) | Fibra | 14 g/1000 kcal | **sostenida** (grado B) |
-| [NUT-007](claims/NUT-007-agua.md) | Agua | 35 ml/kg | **parámetro de producto** (grado D) |
-| [NUT-008](claims/NUT-008-piso-de-seguridad.md) | Piso de seguridad calórico | BMR x 1.1 | **no se sostiene** (grado B) |
+| [NUT-001](claims/NUT-001-formula-metabolismo-basal.md) | Fórmula de metabolismo basal | Mifflin-St Jeor | **sostenida** (grado A) → **aprobado** (2026-12-07) |
+| [NUT-002](claims/NUT-002-factores-actividad.md) | Factores de actividad | 1.2 / 1.375 / 1.55 / 1.725 | **corregida** (grado C) → **aprobado con ajuste** (2026-12-07) |
+| [NUT-003](claims/NUT-003-proteina-por-kg.md) | Proteína | 1.8 g/kg | **sostenida con matiz** (grado A) → **aprobado con ajuste** (2026-12-07) |
+| [NUT-004](claims/NUT-004-ajuste-por-objetivo.md) | Ajuste por objetivo | 0.85 / 0.95 / 1.0 / 1.1 | **corregida** (grado B) → **aprobado con ajuste** (2026-12-07) |
+| [NUT-005](claims/NUT-005-piso-de-grasa.md) | Piso de grasa | 0.8 g/kg | **corregida** (grado C) → **aprobado con ajuste** (2026-12-07) |
+| [NUT-006](claims/NUT-006-fibra.md) | Fibra | 14 g/1000 kcal | **sostenida** (grado B) → **aprobado con ajuste** (2026-12-07) |
+| [NUT-007](claims/NUT-007-agua.md) | Agua | 35 ml/kg | **parámetro de producto** (grado D) → **aprobado (parámetro de producto)** (2026-12-07) |
+| [NUT-008](claims/NUT-008-piso-de-seguridad.md) | Piso de seguridad calórico | BMR x 1.1 | **no se sostiene** (grado B) → **aprobado con ajuste** (2026-12-07) |
 
 **Bloque de objetivos nutricionales cerrado.** Ninguna de las ocho constantes
 resultó estar mal por casualidad: los valores caen casi todos dentro de rangos
@@ -151,12 +151,12 @@ artículo completo**, y justifica por sí sola la insistencia de esta fase.
 | Id | Afirmación | Estado |
 |---|---|---|
 | [BIO-001](claims/BIO-001-regiones-musculares.md) | Clasificación por región muscular | **no implementado, con requisito de diseño** (grado B/C) |
-| [BIO-002](claims/BIO-002-valores-del-catalogo.md) | Valores de estabilidad, rango y fatiga del catálogo | **no es evidencia** (sin grado) |
-| [BIO-003](claims/BIO-003-proximidad-al-fallo.md) | Proximidad al fallo | **corregida** (grado B) |
-| [BIO-004](claims/BIO-004-volumen-semanal.md) | Volumen semanal y rendimientos decrecientes | **sostenida parcialmente** (grado A / D) |
-| [BIO-005](claims/BIO-005-frecuencia-muscular.md) | Frecuencia por músculo | **corregida** (grado A) |
-| [BIO-006](claims/BIO-006-tempo.md) | Tempo y duración de la repetición | **corregida** (grado B) |
-| [BIO-007](claims/BIO-007-descansos.md) | Descansos entre series | **corregida** (grado B) |
+| [BIO-002](claims/BIO-002-valores-del-catalogo.md) | Valores de estabilidad, rango y fatiga del catálogo | **no es evidencia** (sin grado) → **aprobado con ajuste** (2026-12-07) |
+| [BIO-003](claims/BIO-003-proximidad-al-fallo.md) | Proximidad al fallo | **corregida** (grado B) → **aprobado con ajuste** (2026-12-07) |
+| [BIO-004](claims/BIO-004-volumen-semanal.md) | Volumen semanal y rendimientos decrecientes | **sostenida parcialmente** (grado A / D) → **aprobado con ajuste** (2026-12-07) |
+| [BIO-005](claims/BIO-005-frecuencia-muscular.md) | Frecuencia por músculo | **corregida** (grado A) → **aprobado** (2026-12-07) |
+| [BIO-006](claims/BIO-006-tempo.md) | Tempo y duración de la repetición | **corregida** (grado B) → **aprobado con ajuste** (2026-12-07) |
+| [BIO-007](claims/BIO-007-descansos.md) | Descansos entre series | **corregida** (grado B) → **aprobado con ajuste** (2026-12-07) |
 | [BIO-008](claims/BIO-008-divisiones.md) | Equivalencia entre divisiones con volumen igualado | **sostenida** (grado A) |
 | [BIO-009](claims/BIO-009-rango-de-movimiento.md) | Rango de movimiento | **corregida** (grado B tren inferior, sin grado el resto) |
 
@@ -168,7 +168,7 @@ mismos números mágicos que esta fase acaba de retirar.
 
 | Id | Afirmación | Estado |
 |---|---|---|
-| [GEN-001](claims/GEN-001-reparto-de-macros.md) | Reparto de macros entre comidas del día | **sostenida** (grado A/B) |
+| [GEN-001](claims/GEN-001-reparto-de-macros.md) | Reparto de macros entre comidas del día | **sostenida** (grado A/B) → **aprobado con ajuste** (2026-12-07) |
 | [GEN-002](claims/GEN-002-GEN-003-GEN-004-rutina-inicial.md) | Cuántos días recomendar según disponibilidad y experiencia | **sostenida** (grado A) |
 | [GEN-003](claims/GEN-002-GEN-003-GEN-004-rutina-inicial.md) | Selección de ejercicios para cubrir el cuerpo de forma equilibrada | **sostenida, depende de BIO-002** (grado B) |
 | [GEN-004](claims/GEN-002-GEN-003-GEN-004-rutina-inicial.md) | Progresión inicial para alguien sin historial | **sostenida** (grado B) |
@@ -177,7 +177,7 @@ mismos números mágicos que esta fase acaba de retirar.
 
 | Id | Afirmación | Estado |
 |---|---|---|
-| [BIA-001](claims/BIA-001-incertidumbre-de-la-bioimpedancia.md) | Incertidumbre de la bioimpedancia segmental | **sostenida** (grado B) |
+| [BIA-001](claims/BIA-001-incertidumbre-de-la-bioimpedancia.md) | Incertidumbre de la bioimpedancia segmental | **sostenida** (grado B) → **aprobado** (2026-12-07) |
 | [BIA-002](claims/BIA-002-masa-magra-segmental.md) | Qué se puede afirmar de la masa magra segmental | **sostenida, limita el 3D** (grado B) |
 
 **Avance: 27 de 32 (los 5 restantes son sub-claims abiertos).** Todo lo que el

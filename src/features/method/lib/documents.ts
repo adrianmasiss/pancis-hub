@@ -1,19 +1,18 @@
 /**
  * Los documentos del Método AMS como lectura dentro de la app (Evidencia ›
  * Método AMS). Es el mismo texto que usa la IA, partido por sus títulos de
- * nivel 2 para leerlo por partes. La guía de personalización explica cómo la
- * app aplica el método; se lee aquí pero no va a la IA.
+ * nivel 2 para leerlo por partes. La especificación de la app
+ * (docs/contexto) no se muestra: no es contenido para el usuario final.
  */
 import {
   BASE_MD,
   CIENTIFICA_MD,
-  GUIA_MD,
   PLANTILLAS_MD,
 } from "../knowledge/content.generated";
 import { normalize } from "./knowledge";
 import { plainText } from "./markdown";
 
-export type MethodDocId = "base" | "plantillas" | "cientifica" | "guia";
+export type MethodDocId = "base" | "plantillas" | "cientifica";
 
 export type MethodDocSection = {
   /** Estable dentro del documento: sale del título. */
@@ -90,13 +89,6 @@ export const METHOD_DOCS: readonly MethodDoc[] = [
     description:
       "Respaldo de los documentos principales: cada recomendación con su nivel de evidencia (A, B, C o X) y las 67 reglas del creador contrastadas.",
     sections: splitDoc(CIENTIFICA_MD),
-  },
-  {
-    id: "guia",
-    title: "Guía de personalización",
-    description:
-      "Cómo la app aplica el método: preguntas, fase, cálculo, validación y ajustes cada 2 semanas.",
-    sections: splitDoc(GUIA_MD),
   },
 ];
 

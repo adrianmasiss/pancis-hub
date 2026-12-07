@@ -2,7 +2,7 @@
 
 **Constante:** `MIN_FAT_G_PER_KG` en `src/features/onboarding/lib/nutrition-targets.ts`
 **Valor actual:** 0.8 g/kg de peso corporal
-**Estado: corregida** · **Grado C** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: corregida) · **Grado C** · Revisado 2026-07-28
 
 ---
 
@@ -111,6 +111,12 @@ limitado a varones y con una errata sin consultar.
 - [ ] Requiere revisión
 
 **Condición para cerrar:** leer la errata de 2026.
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** Grasa 20 % de las calorías por defecto; rango permitido 20–35 % (techo 35 %, en vez de 30 %). Especificación §4.3; regla DIET-GRASA-01.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

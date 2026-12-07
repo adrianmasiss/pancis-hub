@@ -80,9 +80,9 @@ export const METHOD_EXPLANATIONS: Partial<Record<FormulaKey, Explanation>> = {
   protein_ranges: {
     label: "Proteína",
     value:
-      "1,6 g por kg de peso corporal; en déficit con poca grasa, 2,0, y en el agresivo, 2,2",
+      "1,6 g por kg de peso corporal; en déficit moderado, 2,0, y en el agresivo, 2,2",
     rationale:
-      "Es la regla del Método AMS: por encima de ~1,6 g/kg la proteína extra no suma músculo, y esas calorías rinden más como carbohidratos. Lo respalda el metaanálisis de Morton et al. 2018 (49 estudios, 1863 personas). La variante de déficit sale de la Base científica §2: con poca grasa o un déficit fuerte, 1,9–2,4 g/kg conserva mejor la masa magra.",
+      "Es la regla del Método AMS: por encima de ~1,6 g/kg la proteína extra no suma músculo, y esas calorías rinden más como carbohidratos. Lo respalda el metaanálisis de Morton et al. 2018 (49 estudios, 1863 personas). En déficit sube a 2,0 (especificación §4.3; Base científica §2: en déficit, 1,9–2,4 g/kg conserva mejor la masa magra).",
     limitations:
       "En déficit con muy poca grasa algunos autores usan más (2,3–3,1 g/kg de masa magra). Calculada sobre el peso total, sobreestima con un IMC alto.",
     isProductParameter: false,
@@ -116,11 +116,12 @@ export const METHOD_EXPLANATIONS: Partial<Record<FormulaKey, Explanation>> = {
   },
   activity_factors: {
     label: "Factor de actividad",
-    value: "1,4 sedentaria · 1,475 ligera · 1,55 moderada · 1,7 alta",
+    value:
+      "1,4 ligera · 1,55 moderada (7 000–10 000 pasos y 3–4 entrenos) · 1,7 muy activa · 1,8 trabajo físico más entrenos",
     rationale:
-      "Mantenimiento inicial = Mifflin-St Jeor × factor, como indica el método. Es solo un punto de partida: el mantenimiento real se encuentra con la tendencia de peso de 2 semanas.",
+      "Mantenimiento inicial = Mifflin-St Jeor × factor (especificación §4.2). Es solo un punto de partida: a las 2–3 semanas manda la recalibración con la tendencia real del peso.",
     limitations:
-      "El escalón de «ligera» lo añadió la app entre los dos del método.",
+      "Es una estimación de grupo (claim NUT-002): para una persona puede errar, por eso se recalibra.",
     isProductParameter: true,
   },
   weekly_rate_band_percent: {

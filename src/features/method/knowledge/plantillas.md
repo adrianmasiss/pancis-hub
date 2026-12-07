@@ -1,5 +1,8 @@
 # Método AMS — Plantillas de rutinas y planes de comida
 
+> **Créditos.** El Método AMS es la forma en que Pancis Hub aplica el método del coach **Daniel Solís Fournier** (DSF Coaching, @dansolfou, dsfcoaching.com), tomado de su material público, completado con evidencia científica y adaptado por Adrian Masís Salazar. Pancis Hub no está afiliado a DSF Coaching ni cuenta con su aval.
+
+
 Nov 24, 2026 · @Adrian
 
 17 rutinas con distintos énfasis y 17 planes de comida de un día listos para adjuntar, con una guía al final para crear más, todos armados con las reglas del Método AMS. Complementa el documento principal, Base de conocimiento para IA.

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatValue, formulaLabel } from "@/lib/evidence/format-value";
 import type { ToolSource } from "@/server/tools/types";
+import { activeFormulaKey } from "@/features/method/lib/rules-registry";
 
 /**
  * Recuperacion de fuentes desde `research_sources` y `formula_versions`.
@@ -71,7 +72,7 @@ export async function getSourcesForFormula(key: string): Promise<{
       .select(
         "rationale, limitations, is_product_parameter, formula_version_sources(role, note, research_sources(title, year, doi, pmid, evidence_grade, population, limitations, is_retracted))",
       )
-      .eq("key", key)
+      .eq("key", activeFormulaKey(key))
       .eq("is_active", true)
       .maybeSingle();
 
@@ -143,7 +144,7 @@ export async function getFormulaExplanation(
     const { data } = await supabase
       .from("formula_versions")
       .select("value, unit, rationale, limitations, is_product_parameter")
-      .eq("key", key)
+      .eq("key", activeFormulaKey(key))
       .eq("is_active", true)
       .maybeSingle();
 

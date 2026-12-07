@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   BASE_MD,
   CIENTIFICA_MD,
-  GUIA_MD,
   PLANTILLAS_MD,
 } from "../knowledge/content.generated";
 import {
@@ -28,7 +27,6 @@ describe("documentos del método", () => {
     expect(PLANTILLAS_MD).toBe(
       readFileSync(join(dir, "plantillas.md"), "utf8"),
     );
-    expect(GUIA_MD).toBe(readFileSync(join(dir, "personalizacion.md"), "utf8"));
     expect(CIENTIFICA_MD).toBe(
       readFileSync(join(dir, "cientifica.md"), "utf8"),
     );

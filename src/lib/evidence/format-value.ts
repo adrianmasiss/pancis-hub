@@ -9,6 +9,11 @@
  *
  * Es una funcion pura: sin red, sin `next/headers`, sin estado.
  */
+import {
+  REGISTRY_PREFIX,
+  REPLACED_V1,
+} from "@/features/method/lib/rules-registry";
+
 /** Las claves internas de las tablas, como las lee una persona. */
 const KEY_LABELS: Record<string, string> = {
   perdida_grasa: "pérdida de grasa",
@@ -87,5 +92,13 @@ const FORMULA_LABELS: Record<string, string> = {
 
 /** Nombre legible de una constante de `formula_versions`, si lo tiene. */
 export function formulaLabel(key: string): string | null {
-  return FORMULA_LABELS[key] ?? null;
+  if (FORMULA_LABELS[key]) return FORMULA_LABELS[key];
+  // Registro de reglas (paso 2): las filas «ams.*» que reemplazan a una de
+  // julio heredan su etiqueta. Las demás se rotulan en el paso 8 (Evidencia).
+  if (key.startsWith(REGISTRY_PREFIX)) {
+    const target = key.slice(REGISTRY_PREFIX.length);
+    const old = Object.entries(REPLACED_V1).find(([, t]) => t === target)?.[0];
+    if (old && FORMULA_LABELS[old]) return FORMULA_LABELS[old];
+  }
+  return null;
 }

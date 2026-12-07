@@ -1,0 +1,1532 @@
+-- GENERADO por scripts/sembrar-reglas.mts desde src/features/method/reglas.json
+-- (versión 2026.12.07.2). No editar a mano: cambiar reglas.json y volver a generar.
+--
+-- Siembra el registro de reglas (especificación §2) en formula_versions con
+-- clave «ams.<valor>», kb_version, fuente y grado. Por cada clave:
+-- si la fila activa ya tiene el mismo valor y la misma kb_version, no hace
+-- nada; si no, desactiva la activa (no la borra) y crea la versión siguiente.
+-- Las filas v1 que el registro reemplaza (REPLACED_V1) se desactivan y sus
+-- fuentes científicas pasan a la fila nueva.
+
+ALTER TABLE public.formula_versions ADD COLUMN IF NOT EXISTS kb_version text;
+COMMENT ON COLUMN public.formula_versions.kb_version IS
+  'Versión de reglas.json (base de conocimiento) que sembró la fila. Null en las filas anteriores al registro.';
+
+DO $do$
+DECLARE
+  r record;
+  activa public.formula_versions%ROWTYPE;
+  nueva uuid;
+  vieja text;
+  habia boolean;
+BEGIN
+  FOR r IN
+    SELECT * FROM jsonb_to_recordset($registro$[
+ {
+  "key": "ams.agresivo",
+  "value": {
+   "requiere_contar_macros": true,
+   "sueno_min_h": 7,
+   "estres_que_bloquea": "alto",
+   "semanas": 8
+  },
+  "unit": "condiciones",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §3; Especificación §9.1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.agua_extra_ml_por_hora_entreno",
+  "value": [
+   500,
+   1000
+  ],
+  "unit": "ml por hora de entreno",
+  "claim_ref": "NUT-007",
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.3.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.agua_ml_kg",
+  "value": 35,
+  "unit": "ml/kg/día",
+  "claim_ref": "NUT-007",
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.3.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "water_ml_per_kg"
+  ]
+ },
+ {
+  "key": "ams.ajuste_dieta_cada_semanas",
+  "value": 2,
+  "unit": "semanas",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Especificación §7.4.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.ajustes",
+  "value": {
+   "ritmo_min_kg_semana": 0.25,
+   "kcal_paso": 150,
+   "pasos_extra": 2500,
+   "adherencia_min": 0.85,
+   "crecimiento_ritmo_pct": [
+    0.1,
+    0.5
+   ],
+   "crecimiento_tope_grasa": 15,
+   "sueno_alarma_h": 7,
+   "perdida_alarma_kg": 1
+  },
+  "unit": "varios",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §9; Especificación §7.4.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.alcohol_kcal_g",
+  "value": 7,
+  "unit": "kcal/g",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.6.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.bia_error_puntos_grasa",
+  "value": [
+   3,
+   4
+  ],
+  "unit": "puntos de % de grasa",
+  "claim_ref": "BIA-001",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.1 y §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "bia_individual_error"
+  ]
+ },
+ {
+  "key": "ams.bia_zona_limite_puntos",
+  "value": 3,
+  "unit": "puntos de % de grasa",
+  "claim_ref": "BIA-001",
+  "evidence_grade": "C",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.1.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.bloque_semanas",
+  "value": [
+   8,
+   12
+  ],
+  "unit": "semanas",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §6.2 y §7.5.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.cafeina_corte_h_antes_dormir",
+  "value": [
+   8,
+   10
+  ],
+  "unit": "horas",
+  "claim_ref": null,
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.cafeina_max_mg_dia",
+  "value": 400,
+  "unit": "mg/día",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.cafeina_max_mg_kg",
+  "value": 6,
+  "unit": "mg/kg antes de entrenar",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.carbohidratos_min_g_kg_alto_volumen",
+  "value": 2,
+  "unit": "g/kg de peso",
+  "claim_ref": null,
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.3; Base científica §3.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.comidas_minimas",
+  "value": 3,
+  "unit": "comidas/día",
+  "claim_ref": "GEN-001",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Especificación §4.4.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.comidas_recomendadas",
+  "value": 4,
+  "unit": "comidas/día",
+  "claim_ref": "GEN-001",
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Especificación §4.4.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.creatina_g_dia",
+  "value": [
+   3,
+   5
+  ],
+  "unit": "g/día",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1 (ISSN).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.creatina_g_kg",
+  "value": 0.1,
+  "unit": "g/kg/día",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1 (ISSN).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.crecimiento_limpio_kcal",
+  "value": 150,
+  "unit": "kcal/día",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §3; Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.deficit_agresivo_kcal",
+  "value": -750,
+  "unit": "kcal/día",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §3; Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.deficit_max_pct_mantenimiento",
+  "value": 0.25,
+  "unit": "fracción del mantenimiento",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.deficit_moderado_kcal",
+  "value": -500,
+  "unit": "kcal/día",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §4; Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "goal_adjustments"
+  ]
+ },
+ {
+  "key": "ams.descanso_seg",
+  "value": {
+   "compuesto": [
+    180,
+    300
+   ],
+   "aislado": [
+    120,
+    180
+   ],
+   "minimo_compuesto": 120,
+   "minimo_aislado": 90
+  },
+  "unit": "segundos",
+  "claim_ref": "BIO-007",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Especificación §5.5; Base científica §4.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "min_rest_seconds"
+  ]
+ },
+ {
+  "key": "ams.dias_5_requiere_meses_experiencia",
+  "value": 6,
+  "unit": "meses",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.1.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.dias_pesas_para_factor",
+  "value": 3,
+  "unit": "días/semana",
+  "claim_ref": "NUT-002",
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §4; Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.dias_pesas_rango",
+  "value": [
+   2,
+   5
+  ],
+  "unit": "días/semana",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.1 y §9.1.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.diet_break_diciembre",
+  "value": {
+   "inicio": "12-18",
+   "fin": "01-04",
+   "no_empezar_deficit_si_faltan_dias": 14
+  },
+  "unit": "fechas (MM-DD) y días",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §6; Especificación §4.1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.disponibilidad_energetica_alerta_kcal_kg_mlg",
+  "value": 30,
+  "unit": "kcal/kg de masa libre de grasa",
+  "claim_ref": "NUT-008",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1; Mountjoy 2023 (COI); Sims 2023 (ISSN).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "energy_availability_thresholds"
+  ]
+ },
+ {
+  "key": "ams.edad_minima",
+  "value": 18,
+  "unit": "años",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §9.2; decisión del 2026-12-07 (se mantiene el bloqueo del registro).",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.factor_actividad",
+  "value": {
+   "base": 1.4,
+   "pasos_y_pesas": 1.55,
+   "hibrido": 1.7,
+   "trabajo_fisico": 1.8
+  },
+  "unit": "multiplicador del basal",
+  "claim_ref": "NUT-002",
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.2 («ligero» 1,4; recalibrar a las 2–3 semanas).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "activity_factors"
+  ]
+ },
+ {
+  "key": "ams.fase_grasa_pct",
+  "value": {
+   "deficit_sobre": 16,
+   "agresivo_desde": 14,
+   "crecimiento_bajo": 14,
+   "ideal": [
+    10,
+    12
+   ]
+  },
+  "unit": "% de grasa (hombres)",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §3; Especificación §4.1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.fase_grasa_pct_mujeres",
+  "value": {
+   "deficit_sobre": 24,
+   "agresivo_desde": 22,
+   "crecimiento_bajo": 22,
+   "ideal": [
+    18,
+    20
+   ],
+   "_nota": "Adaptación propia: umbrales del coach + 8 puntos (nivel C, ajustable)"
+  },
+  "unit": "% de grasa (mujeres)",
+  "claim_ref": null,
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Adaptación propia de Pancis Hub. Fuente: Especificación §4.1 y §14.3 (umbrales del coach + 8 puntos).",
+  "limitations": "Adaptación propia (nivel C): se puede ajustar cuando la valide un profesional.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.fibra_g_por_1000kcal",
+  "value": [
+   15,
+   20
+  ],
+  "unit": "g por 1000 kcal",
+  "claim_ref": "NUT-006",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §4; Especificación §4.3.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "fiber_g_per_1000_kcal"
+  ]
+ },
+ {
+  "key": "ams.fibra_min_g_dia",
+  "value": 25,
+  "unit": "g/día",
+  "claim_ref": "NUT-006",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.3.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.frecuencia_min_por_musculo",
+  "value": 2,
+  "unit": "veces/semana",
+  "claim_ref": "BIO-005",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §5.7; ACSM 2026.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "frequency_is_distribution"
+  ]
+ },
+ {
+  "key": "ams.gasto_extra_cuenta_pct",
+  "value": [
+   0.5,
+   0.75
+  ],
+  "unit": "fracción del gasto estimado",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.6.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.grasa_pct",
+  "value": 0.2,
+  "unit": "fracción de las kcal",
+  "claim_ref": "NUT-005",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §4; Especificación §4.3.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.grasa_rango_pct",
+  "value": [
+   0.2,
+   0.35
+  ],
+  "unit": "fracción de las kcal",
+  "claim_ref": "NUT-005",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.3; Base científica §3 (20–35 % para adultos).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "min_fat_g_per_kg"
+  ]
+ },
+ {
+  "key": "ams.hambre_alta_semanas",
+  "value": 2,
+  "unit": "semanas",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §7.4.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.kcal_por_kg_peso",
+  "value": 7700,
+  "unit": "kcal por kg de peso",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.2 (aproximación clásica).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "kcal_per_kg_body_mass"
+  ]
+ },
+ {
+  "key": "ams.magnesio_suplemento_max_mg",
+  "value": 350,
+  "unit": "mg/día en suplemento",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1 (NIH).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.masa_magra_estimada_resta_puntos_grasa",
+  "value": 4,
+  "unit": "puntos de % de grasa",
+  "claim_ref": "NUT-008",
+  "evidence_grade": "C",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.1 (error de 3–4 puntos); decisión del 2026-12-07 (extremo prudente).",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.met",
+  "value": {
+   "pesas_8_15_reps": 3.5,
+   "pesas_vigoroso": 6,
+   "circuito_moderado": 5,
+   "intervalos_moderado": 7,
+   "bici_estatica": 6.8,
+   "eliptica_moderada": 5,
+   "caminata_4_8_kmh": 3.8,
+   "caminata_5_6_kmh": 4.8,
+   "caminata_inclinada_6_10": 7,
+   "correr_8_kmh": 8.5,
+   "correr_9_7_kmh": 9.3,
+   "futbol_casual": 7,
+   "tenis": 6.8,
+   "baloncesto": 7.5
+  },
+  "unit": "MET (1 MET ≈ 1 kcal/kg/h)",
+  "claim_ref": "NUT-008",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Compendio de Actividades Físicas 2024 (Herrmann y cols., J Sport Health Sci 2024;13(1):6-12).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.met_codigos",
+  "value": {
+   "pesas_8_15_reps": "02054",
+   "pesas_vigoroso": "02050",
+   "circuito_moderado": "02035",
+   "intervalos_moderado": "02210",
+   "bici_estatica": "01200",
+   "eliptica_moderada": "02048",
+   "caminata_4_8_kmh": "17355",
+   "caminata_5_6_kmh": "17358",
+   "caminata_inclinada_6_10": "17035",
+   "correr_8_kmh": "12030",
+   "correr_9_7_kmh": "12050",
+   "futbol_casual": "15610",
+   "tenis": "15675",
+   "baloncesto": "15055"
+  },
+  "unit": "código del Compendio",
+  "claim_ref": "NUT-008",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Compendio de Actividades Físicas 2024 (Herrmann y cols., J Sport Health Sci 2024;13(1):6-12).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.minutos_por_serie",
+  "value": {
+   "compuesto": 3.5,
+   "aislado": 2.5
+  },
+  "unit": "minutos por serie con descanso",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.musculo_descuidado_pct",
+  "value": 0.7,
+  "unit": "fracción de las series planeadas",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §7.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.pasos_ligero_max",
+  "value": 5000,
+  "unit": "pasos/día",
+  "claim_ref": "NUT-002",
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.pasos_minimos",
+  "value": 10000,
+  "unit": "pasos/día",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §4; Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.pasos_minimos_60",
+  "value": 8000,
+  "unit": "pasos/día",
+  "claim_ref": null,
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Base científica §6 (Paluch 2022).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.pasos_moderado_min",
+  "value": 7000,
+  "unit": "pasos/día",
+  "claim_ref": "NUT-002",
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.pausa_dieta_tras_semanas_deficit",
+  "value": 12,
+  "unit": "semanas",
+  "claim_ref": null,
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §7.4; Base científica §1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.piso_kcal",
+  "value": {
+   "hombres": 1500,
+   "mujeres": 1200
+  },
+  "unit": "kcal/día",
+  "claim_ref": "NUT-008",
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §9.1.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "safety_floor_factor"
+  ]
+ },
+ {
+  "key": "ams.prioridades_max",
+  "value": 2,
+  "unit": "grupos",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §3.1 y §5.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.progresion",
+  "value": {
+   "estancamiento_sesiones": 3,
+   "fatiga_sesiones": 2,
+   "descarga_reduccion_series_pct": 0.4,
+   "no_llega_bajar_tras_sesiones": 2,
+   "no_llega_bajar_carga_pct": 0.05,
+   "regreso_tras_semanas": 2,
+   "regreso_carga_pct": [
+    0.85,
+    0.9
+   ],
+   "incremento_barra_kg": 2.5
+  },
+  "unit": "varios",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §8; Especificación §5.6 y §7.1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.promedio_movil_peso_dias",
+  "value": 7,
+  "unit": "días",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_agresivo_g_kg",
+  "value": 2.2,
+  "unit": "g/kg de peso",
+  "claim_ref": "NUT-003",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.3; Base científica §2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_deficit_g_kg",
+  "value": 2,
+  "unit": "g/kg de peso",
+  "claim_ref": "NUT-003",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.3; Base científica §2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_deficit_max_g_kg",
+  "value": 2.4,
+  "unit": "g/kg de peso",
+  "claim_ref": "NUT-003",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1; Base científica §2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_g_kg",
+  "value": 1.6,
+  "unit": "g/kg de peso",
+  "claim_ref": "NUT-003",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §4; Especificación §4.3; Base científica §2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "protein_ranges"
+  ]
+ },
+ {
+  "key": "ams.proteina_grasa_alta_g_kg_masa_magra",
+  "value": 2.2,
+  "unit": "g/kg de masa magra",
+  "claim_ref": "NUT-003",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.3.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_grasa_alta_pct",
+  "value": {
+   "hombres": 30,
+   "mujeres": 38
+  },
+  "unit": "% de grasa",
+  "claim_ref": "NUT-003",
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.3.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_max_g_kg",
+  "value": 2.2,
+  "unit": "g/kg de peso",
+  "claim_ref": "NUT-003",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Base científica §2 (Morton 2018).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_min_por_comida_g",
+  "value": 25,
+  "unit": "g por comida",
+  "claim_ref": "GEN-001",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §4; Especificación §4.4.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_min_por_comida_g_kg",
+  "value": 0.25,
+  "unit": "g/kg por comida",
+  "claim_ref": "GEN-001",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.4; ISSN 2017.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_tope_g_kg_masa_magra",
+  "value": 3.1,
+  "unit": "g/kg de masa magra",
+  "claim_ref": "NUT-003",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1; ISSN 2017.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.rango_kcal_por_fase_pct",
+  "value": {
+   "recomposicion": [
+    -0.1,
+    0
+   ],
+   "mantenimiento": [
+    -0.05,
+    0.05
+   ],
+   "crecimiento_limpio": [
+    0.05,
+    0.1
+   ]
+  },
+  "unit": "fracción del mantenimiento",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.recalibracion_semanas",
+  "value": [
+   2,
+   3
+  ],
+  "unit": "semanas",
+  "claim_ref": "NUT-002",
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.redondeo_mantenimiento_kcal",
+  "value": 50,
+  "unit": "kcal",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Base §4.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.reloj_cuenta_pct",
+  "value": [
+   0.5,
+   0.75
+  ],
+  "unit": "fracción del gasto del reloj",
+  "claim_ref": "NUT-008",
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.6; decisión del 2026-12-07.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.reps",
+  "value": {
+   "compuesto": [
+    6,
+    10
+   ],
+   "compuesto_avanzado": [
+    5,
+    8
+   ],
+   "compuesto_principiante": [
+    8,
+    12
+   ],
+   "fuerza_basico": [
+    3,
+    6
+   ],
+   "aislado": [
+    6,
+    10
+   ],
+   "brazos_max": 12,
+   "laterales_pantorrilla_abdomen": [
+    10,
+    15
+   ],
+   "rango_total": [
+    5,
+    30
+   ]
+  },
+  "unit": "repeticiones",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §8; Especificación §5.5; Base científica §4.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.rir",
+  "value": {
+   "base": [
+    0,
+    2
+   ],
+   "principiante_inicio": [
+    2,
+    3
+   ],
+   "principiante_inicio_semanas": [
+    2,
+    4
+   ],
+   "compuesto_pesado": [
+    1,
+    2
+   ],
+   "aislado_maquina": [
+    0,
+    1
+   ],
+   "fuerza": [
+    2,
+    4
+   ]
+  },
+  "unit": "repeticiones en reserva",
+  "claim_ref": "BIO-003",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Especificación §5.5; Base científica §4.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "rir_by_goal"
+  ]
+ },
+ {
+  "key": "ams.ritmo_max_pct_peso_semana",
+  "value": 1,
+  "unit": "% del peso por semana",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1; Base científica §1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "weekly_rate_band_percent"
+  ]
+ },
+ {
+  "key": "ams.ritmo_min_pct_peso_semana",
+  "value": 0.5,
+  "unit": "% del peso por semana",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.ritmo_plan_pct_peso_semana",
+  "value": [
+   0.45,
+   0.6
+  ],
+  "unit": "% del peso por semana",
+  "claim_ref": "NUT-004",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §4; Base científica §1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.rotacion_ejercicios_por_sesion",
+  "value": [
+   1,
+   2
+  ],
+  "unit": "ejercicios",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §6.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.salida_deficit_kcal_paso",
+  "value": [
+   100,
+   200
+  ],
+  "unit": "kcal",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.salida_deficit_semanas_paso",
+  "value": [
+   1,
+   2
+  ],
+  "unit": "semanas",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Especificación §4.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.series_extra_prioridad",
+  "value": {
+   "menos_6_meses": [
+    2,
+    2
+   ],
+   "6_24_meses": [
+    2,
+    4
+   ],
+   "2_5_anos": [
+    4,
+    4
+   ],
+   "mas_5_anos": [
+    4,
+    4
+   ]
+  },
+  "unit": "series/semana",
+  "claim_ref": "BIO-004",
+  "evidence_grade": "C",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.series_min_deficit_grupos_grandes",
+  "value": 10,
+  "unit": "series/semana",
+  "claim_ref": "BIO-004",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §5.2; Base científica §1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.series_min_no_prioritario",
+  "value": 6,
+  "unit": "series/semana",
+  "claim_ref": "BIO-004",
+  "evidence_grade": "C",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.series_por_ejercicio",
+  "value": {
+   "base": 2,
+   "min": 2,
+   "max": 3
+  },
+  "unit": "series",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §8; Especificación §5.5.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.series_por_sesion_max",
+  "value": 8,
+  "unit": "series por músculo y sesión",
+  "claim_ref": "BIO-004",
+  "evidence_grade": "B",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.2 y §9.1.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.series_semanales_max_prudente",
+  "value": 20,
+  "unit": "series/semana por músculo",
+  "claim_ref": "BIO-004",
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §9.1 (Pelland 2026: rendimientos decrecientes, no techo).",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.series_semanales_por_experiencia",
+  "value": {
+   "menos_6_meses": [
+    8,
+    10
+   ],
+   "6_24_meses": [
+    10,
+    14
+   ],
+   "2_5_anos": [
+    12,
+    16
+   ],
+   "mas_5_anos": [
+    12,
+    18
+   ]
+  },
+  "unit": "series/semana por músculo",
+  "claim_ref": "BIO-004",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §5.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "weekly_set_ranges"
+  ]
+ },
+ {
+  "key": "ams.series_semanales_referencia",
+  "value": 10,
+  "unit": "series/semana por músculo",
+  "claim_ref": "BIO-004",
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §5.2 (ACSM 2026).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.sesion_tolerancia_pct",
+  "value": 0.1,
+  "unit": "fracción del tiempo elegido",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.7.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.subir_series_cada_semanas",
+  "value": [
+   3,
+   4
+  ],
+  "unit": "semanas",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.subir_series_cantidad",
+  "value": [
+   1,
+   2
+  ],
+  "unit": "series",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.sueno_bajo_h",
+  "value": 6,
+  "unit": "horas",
+  "claim_ref": null,
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §5.1 y §5.2.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.tarjetas_inicio_max",
+  "value": 3,
+  "unit": "tarjetas",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §7.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.tempo_aviso_seg",
+  "value": 10,
+  "unit": "segundos por repetición",
+  "claim_ref": "BIO-006",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §5.5.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": [
+   "tempo_very_slow_seconds"
+  ]
+ },
+ {
+  "key": "ams.tempo_equivalente_seg",
+  "value": [
+   0.5,
+   8
+  ],
+  "unit": "segundos por repetición",
+  "claim_ref": "BIO-006",
+  "evidence_grade": "B",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §5.5.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.tolerancias_dieta",
+  "value": {
+   "kcal_pct": 0.05,
+   "proteina_g": 10,
+   "grasa_g": 5
+  },
+  "unit": "fracción / g",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.5.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.variacion_semilla_pct",
+  "value": 0.1,
+  "unit": "fracción del mejor puntaje",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.4 y §6.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.variedad_max_repeticiones_semana",
+  "value": 3,
+  "unit": "veces por semana",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §4.5.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.vitamina_d_max_ui_dia",
+  "value": 4000,
+  "unit": "UI/día",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1.",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.vitamina_d_ui_dia",
+  "value": 600,
+  "unit": "UI/día",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: Especificación §9.1 (Endocrine Society 2024).",
+  "limitations": null,
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ },
+ {
+  "key": "ams.volumen_ajuste_sueno_estres_pct",
+  "value": -0.2,
+  "unit": "fracción",
+  "claim_ref": null,
+  "evidence_grade": "C",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.2.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.07.2",
+  "replaces": []
+ }
+]$registro$::jsonb) AS x(
+      key text, value jsonb, unit text, claim_ref text, evidence_grade text,
+      is_product_parameter boolean, rationale text, limitations text,
+      kb_version text, replaces jsonb)
+  LOOP
+    SELECT * INTO activa FROM public.formula_versions
+      WHERE key = r.key AND is_active;
+    habia := FOUND;
+    IF habia AND activa.value = r.value AND activa.kb_version IS NOT DISTINCT FROM r.kb_version THEN
+      CONTINUE;
+    END IF;
+    IF habia THEN
+      UPDATE public.formula_versions SET is_active = false WHERE id = activa.id;
+    END IF;
+    INSERT INTO public.formula_versions
+      (key, version, value, unit, claim_ref, evidence_grade, is_product_parameter,
+       rationale, limitations, effective_from, is_active, approved_by, approved_at, kb_version)
+    VALUES
+      (r.key,
+       coalesce((SELECT max(version) FROM public.formula_versions WHERE key = r.key), 0) + 1,
+       r.value, r.unit, r.claim_ref, r.evidence_grade, r.is_product_parameter,
+       r.rationale, r.limitations, current_date, true, 'Adrian', now(), r.kb_version)
+    RETURNING id INTO nueva;
+
+    -- Fuentes: las de la versión anterior de la misma clave y las de las v1 que reemplaza.
+    FOR vieja IN SELECT jsonb_array_elements_text(r.replaces) LOOP
+      INSERT INTO public.formula_version_sources (formula_version_id, research_source_id, role, note)
+      SELECT nueva, s.research_source_id, s.role, s.note
+      FROM public.formula_version_sources s
+      JOIN public.formula_versions f ON f.id = s.formula_version_id
+      WHERE f.key = vieja AND f.version = (SELECT max(version) FROM public.formula_versions WHERE key = vieja)
+      ON CONFLICT DO NOTHING;
+      UPDATE public.formula_versions SET is_active = false WHERE key = vieja AND is_active;
+    END LOOP;
+    IF habia THEN
+      INSERT INTO public.formula_version_sources (formula_version_id, research_source_id, role, note)
+      SELECT nueva, s.research_source_id, s.role, s.note
+      FROM public.formula_version_sources s WHERE s.formula_version_id = activa.id
+      ON CONFLICT DO NOTHING;
+    END IF;
+  END LOOP;
+END
+$do$;

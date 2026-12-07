@@ -2,7 +2,7 @@
 
 **Constante:** `PROTEIN_G_PER_KG` en `src/features/onboarding/lib/nutrition-targets.ts`
 **Valor actual:** 1.8 g/kg de peso corporal, fijo para todos
-**Estado: sostenida con matiz** · **Grado A** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: sostenida con matiz) · **Grado A** · Revisado 2026-07-28
 
 ---
 
@@ -155,6 +155,12 @@ sistemática en una población más estrecha.
 3. Decidir si se calcula sobre peso total o sobre masa libre de grasa cuando
    el usuario tenga InBody. Ojo: BIA-001 acota esa idea, porque la masa libre
    de grasa del InBody arrastra un error de hasta 3.3 kg.
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** 1,6 g/kg por defecto; 2,0 g/kg en déficit moderado y 2,2 en el agresivo (NUT-PROT-01); tope 2,2 g/kg (2,4 en déficit) y 3,1 g/kg de masa magra; con grasa alta (≥30 % hombres, ≥38 % mujeres), 2,2 g/kg de masa magra o sobre el peso meta. Se quitó la variante «déficit con ≤12 % de grasa» (proteina_delgado_grasa_pct). Especificación §4.3 y §9.1.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

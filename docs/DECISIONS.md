@@ -858,3 +858,60 @@ composicion en ambas pantallas.
 **La fotografia tiene una funcion.** El recurso generado
 `public/images/nutrition-editorial.png` da contexto a la comida y se recorta de
 forma distinta según la vista; no reemplaza datos ni crea una hero de marketing.
+
+## 2026-12-07 - Paso 2: decisiones del método y datos base
+
+Decisiones del dueño del producto tras la auditoría del paso 1
+(`docs/auditoria-paso-1.md`). Los valores viven en
+`docs/contexto/01-metodo-y-ia/reglas.json` (versión 2026.12.07.2), copiado a
+`src/features/method/reglas.json`, y en el registro de reglas (`formula_versions`,
+claves `ams.*`).
+
+1. **`cientifica.md`.** Se corrige la fuente en `docs/contexto` tomando la
+   copia de la app como base (encabezados `###` que necesita el parser de
+   referencias) y se agrega el bloque de créditos.
+2. **`personalizacion.md` sale de la app y de Evidencia.** No se reemplaza por
+   la especificación: es un documento técnico, no contenido para el usuario.
+3. **Grasa: techo 35 %, defecto 20 %** (NUT-005, DIET-GRASA-01).
+4. **Factor de actividad 1,4 «ligero»**, nunca «sedentario» en la interfaz, con
+   recalibración a las 2–3 semanas (NUT-002, CALC-FACTOR-01, CALC-RECAL-01).
+5. **Masa libre de grasa para la disponibilidad energética** desde cualquier
+   % de grasa registrado (InBody, usuario o estimado), marcada como aproximada.
+   Si el % es estimado, se usa el extremo prudente: se restan 4 puntos de
+   grasa (`masa_magra_estimada_resta_puntos_grasa`), lo que da más masa magra
+   y hace saltar antes la alerta. Sin % de grasa no se calcula y la app lo
+   dice; nunca se infiere solo del peso (SEG-DE-01, NUT-008).
+6. **Gasto del ejercicio con MET del Compendio 2024** (Herrmann y cols.,
+   J Sport Health Sci 2024;13(1):6–12), con su código en `met_codigos`;
+   kcal = MET × kg × horas, ajustable por el usuario. De relojes o apps cuenta
+   el 50–75 % (`reloj_cuenta_pct`). El pádel no está en el Compendio; no se
+   le asignó MET.
+7. **Se mantiene el bloqueo de menores en el registro** (`edad_minima` 18).
+8. **El RAG empieza con búsqueda de texto completo de PostgreSQL**; los
+   embeddings, después.
+9. **Se quita `proteina_delgado_grasa_pct`** y se agregan los números que
+   faltaban (sección 1.1 de la auditoría) con la especificación como fuente.
+   Consecuencia: en déficit moderado la proteína es 2,0 g/kg para todos
+   (NUT-PROT-01), no solo con ≤12 % de grasa.
+10. **Se mantiene el requisito de 7 h de sueño** para el déficit agresivo.
+11. **Usuarios existentes:** solo se les ofrece recalcular dentro de la app,
+    con antes y después; sin push por ahora.
+
+**Registro de reglas.** Cada valor de `reglas.json` lleva en `registro` su
+unidad, nivel (A–D), tipo (método, evidencia, producto o adaptación), fuente y
+claim. `scripts/sembrar-reglas.mts` genera una migración que lo siembra en
+`formula_versions` con `kb_version`; una prueba exige que la migración coincida
+con `reglas.json`. Las 16 filas de julio que el registro cubre se desactivan
+(no se borran) y sus fuentes pasan a la fila nueva; siguen activas
+`bmr_equation`, `compatibility_profiles`, `macro_tolerances_pct` y
+`protein_fiber_density_weights`, que `reglas.json` no cubre. El copiloto
+traduce las claves viejas a las nuevas (`activeFormulaKey`).
+
+**Los 51 ejercicios descartados llevan una guarda.** La migración que los
+quita aborta si alguna rutina activa usa uno, porque la RLS del catálogo
+oculta los borrados y la pantalla de rutinas asume que el ejercicio existe.
+`scripts/sql/quitados-en-uso.sql` lista los usos para reemplazarlos antes.
+
+**Rangos de RIR y descanso en columnas nuevas** (`target_rir_min/max`,
+`rest_seconds_min/max`); `target_rir` y `rest_seconds` no se tocan. El
+check-in no necesitó migración: `daily_checkins` ya tenía `hunger` y `stress`.

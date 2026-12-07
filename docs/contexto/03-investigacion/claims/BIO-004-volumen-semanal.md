@@ -1,7 +1,7 @@
 # BIO-004 · Volumen semanal y rendimientos decrecientes
 
 **Constantes:** `SECONDARY_SET_WEIGHT = 0.5`, `LOW_WEEKLY_SETS = 6`, `HIGH_WEEKLY_SETS = 22` en `src/features/training/lib/routine-analysis.ts`
-**Estado: sostenida parcialmente** · **Grado A** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: sostenida parcialmente) · **Grado A** · Revisado 2026-07-28
 
 ---
 
@@ -111,6 +111,12 @@ posterior del 100 %.
 - [ ] Incorporar con advertencia
 - [ ] No incorporar
 - [x] Requiere revisión (umbrales)
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** Series por músculo y semana según experiencia: 8–10 (<6 meses), 10–14 (6–24 meses), 12–16 (2–5 años), 12–18 (>5 años), más 2–4 en prioridades; −20 % con poco sueño o mucho estrés; mínimo 6 en no prioritarios y 10 en grupos grandes durante un déficit; aviso prudente a partir de 20 (rendimientos decrecientes, no techo) y máximo 8 por sesión. Especificación §5.2 y §9.1.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

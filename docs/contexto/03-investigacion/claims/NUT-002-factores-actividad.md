@@ -2,7 +2,7 @@
 
 **Constante:** `ACTIVITY_FACTORS` en `src/features/onboarding/lib/nutrition-targets.ts`
 **Valor actual:** sedentario 1.2 · ligero 1.375 · moderado 1.55 · alto 1.725
-**Estado: corregida** · **Grado C** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: corregida) · **Grado C** · Revisado 2026-07-28
 
 ---
 
@@ -112,6 +112,12 @@ porque el rango y los límites sí están medidos con el método de referencia.
 **Cambio de código requerido (Fase 3):** redondear los factores, presentar
 rango en vez de cifra exacta, y registrar el nivel de evidencia junto al
 objetivo calórico para que la UI lo pueda mostrar.
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** Factor 1,4 «ligero» (no «sedentario»), 1,55 moderado, 1,7 muy activo, 1,8 trabajo físico más entrenos; es solo el punto de partida: a las 2–3 semanas manda la recalibración con la tendencia del peso (promedio móvil de 7 días, 7 700 kcal/kg). Especificación §4.2; reglas CALC-FACTOR-01 y CALC-RECAL-01.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

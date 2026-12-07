@@ -3,7 +3,7 @@
 **Constante:** `calculateBmr()` en `src/features/onboarding/lib/nutrition-targets.ts`
 **Valor actual:** Mifflin-St Jeor
 `10 x peso(kg) + 6.25 x altura(cm) - 5 x edad + 5` (masculino) `/ -161` (femenino)
-**Estado: sostenida** · **Grado A** · Revisado 2026-07-28
+**Estado: aprobado** (2026-12-07; antes: sostenida) · **Grado A** · Revisado 2026-07-28
 
 ---
 
@@ -96,6 +96,12 @@ dos referencias asociadas (Fase 3), y la UI debe mostrar la limitación 2.
 El comentario actual del código (`"la formula con mejor evidencia sin datos de
 composicion"`) resulta ser correcto. Es la única constante del archivo que ya
 estaba bien justificada.
+
+## Decisión final (2026-12-07)
+
+**Aprobado.** Mifflin-St Jeor para el basal (especificación §4.2).
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

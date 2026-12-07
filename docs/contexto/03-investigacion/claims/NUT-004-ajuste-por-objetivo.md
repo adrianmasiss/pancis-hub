@@ -2,7 +2,7 @@
 
 **Constante:** `GOAL_ADJUSTMENTS` en `src/features/onboarding/lib/nutrition-targets.ts`
 **Valor actual:** pérdida de grasa 0.85 · recomposición 0.95 · mantenimiento 1.0 · ganancia muscular 1.1
-**Estado: corregida** · **Grado B** · Revisado 2026-07-28
+**Estado: aprobado con ajuste** (2026-12-07; antes: corregida) · **Grado B** · Revisado 2026-07-28
 
 ---
 
@@ -93,6 +93,12 @@ y el lado del superávit es más débil que el del déficit.
 
 **Pendiente:** evidencia específica de recomposición corporal (NUT-004b) y de
 tasa de superávit por nivel de entrenamiento.
+
+## Decisión final (2026-12-07)
+
+**Aprobado con ajuste.** −500 kcal en déficit moderado, −750 en el agresivo (con condiciones), +150 para empezar un crecimiento limpio; ritmo de 0,5–1 % del peso por semana; el déficit nunca pasa del 25 % del mantenimiento. Especificación §4.2.
+
+Valor cargado en `reglas.json` (versión 2026.12.07.2) y en el registro de reglas (`formula_versions`, claves `ams.*`).
 
 ## Revisor y fecha
 

@@ -41,13 +41,13 @@ const EJEMPLO: MethodTargetsInput = {
 };
 
 describe("casos de prueba de la Guía §13", () => {
-  it("Adrian: déficit moderado ~2000 kcal, 106 P, 44 G, agresivo bloqueado y diet break", () => {
+  it("Adrian: déficit moderado ~2000 kcal, 132 P (2,0 g/kg), 44 G, agresivo bloqueado y diet break", () => {
     const t = calculateMethodTargets(ADRIAN);
     expect(t.maintenanceKcal).toBe(2500);
     expect(t.calories).toBe(2000);
-    expect(t.proteinG).toBe(106);
+    expect(t.proteinG).toBe(132);
     expect(t.fatG).toBe(44);
-    expect(t.carbohydrateG).toBe(294);
+    expect(t.carbohydrateG).toBe(268);
     expect(t.fiberRangeG).toEqual({ min: 30, max: 40 });
     expect(t.decision.phase).toBe("deficit_moderado");
     expect(t.decision.alternative).toBeNull();
@@ -64,12 +64,12 @@ describe("casos de prueba de la Guía §13", () => {
     expect(t.stepsComparison.withSteps).toMatchObject({
       maintenanceKcal: 2500,
       calories: 2000,
-      carbohydrateG: 294,
+      carbohydrateG: 268,
     });
     expect(t.stepsComparison.withoutSteps).toMatchObject({
       maintenanceKcal: 2250,
       calories: 1750,
-      carbohydrateG: 244,
+      carbohydrateG: 218,
     });
   });
 
@@ -239,22 +239,20 @@ describe("guardarraíles y fase actual", () => {
 describe("calculadora (Guía §4)", () => {
   it("reproduce el ejemplo resuelto de la Base §4", () => {
     const t = calculateMethodTargets(EJEMPLO);
-    // Documento: basal ~1768, mantenimiento ~2700, déficit 2200, P 128.
+    // Documento: basal ~1768, mantenimiento ~2700, déficit 2200. Proteína:
+    // 2,0 g/kg en déficit (NUT-PROT-01, especificación §4.3), no el 1,6 del
+    // ejemplo del coach.
     expect(t.bmr).toBe(1768);
     expect(t.maintenanceKcal).toBe(2750);
     expect(t.calories).toBe(2250);
-    expect(t.proteinG).toBe(128);
+    expect(t.proteinG).toBe(160);
     expect(t.fatG).toBe(50);
   });
 
-  it("proteína: 1,6 del método; variantes de déficit con poca grasa o agresivo", () => {
+  it("proteína (NUT-PROT-01): 1,6 por defecto, 2,0 en déficit moderado, 2,2 en agresivo", () => {
     expect(proteinPerKg("mantenimiento").kg).toBe(1.6);
-    expect(proteinPerKg("deficit_moderado", { bodyFatPercentage: 20 }).kg).toBe(
-      1.6,
-    );
-    expect(proteinPerKg("deficit_moderado", { bodyFatPercentage: 11 }).kg).toBe(
-      2,
-    );
+    expect(proteinPerKg("deficit_moderado").kg).toBe(2);
+    expect(proteinPerKg("deficit_moderado").maxKg).toBe(2.4);
     expect(proteinPerKg("deficit_moderado", { aggressive: true }).kg).toBe(2.2);
   });
 
@@ -276,10 +274,13 @@ describe("calculadora (Guía §4)", () => {
     );
   });
 
-  it("nunca menos de 4 comidas, y reparte la proteína entre ellas", () => {
-    const t = calculateMethodTargets({ ...EJEMPLO, mealsPerDay: 3 });
-    expect(t.mealsPerDay).toBe(4);
-    expect(t.proteinPerMealG).toBe(32);
+  it("nunca menos de 3 comidas (NUT-COMIDAS-01), y reparte la proteína entre ellas", () => {
+    expect(
+      calculateMethodTargets({ ...EJEMPLO, mealsPerDay: 3 }).mealsPerDay,
+    ).toBe(3);
+    const t = calculateMethodTargets({ ...EJEMPLO, mealsPerDay: 2 });
+    expect(t.mealsPerDay).toBe(3);
+    expect(t.proteinPerMealG).toBe(53);
   });
 
   it("no baja del basal y lo dice", () => {

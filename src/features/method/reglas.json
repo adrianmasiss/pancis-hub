@@ -1,21 +1,33 @@
 {
-  "version": "2026.12.06",
+  "version": "2026.12.07.2",
   "valores": {
     "proteina_g_kg": 1.6,
     "proteina_max_g_kg": 2.2,
     "grasa_pct": 0.2,
-    "grasa_rango_pct": [0.2, 0.3],
-    "fibra_g_por_1000kcal": [15, 20],
+    "grasa_rango_pct": [
+      0.2,
+      0.35
+    ],
+    "fibra_g_por_1000kcal": [
+      15,
+      20
+    ],
     "deficit_moderado_kcal": -500,
     "deficit_agresivo_kcal": -750,
     "crecimiento_limpio_kcal": 150,
     "ritmo_max_pct_peso_semana": 1.0,
-    "ritmo_plan_pct_peso_semana": [0.45, 0.6],
+    "ritmo_plan_pct_peso_semana": [
+      0.45,
+      0.6
+    ],
     "fase_grasa_pct": {
       "deficit_sobre": 16,
       "agresivo_desde": 14,
       "crecimiento_bajo": 14,
-      "ideal": [10, 12]
+      "ideal": [
+        10,
+        12
+      ]
     },
     "agresivo": {
       "requiere_contar_macros": true,
@@ -26,7 +38,8 @@
     "factor_actividad": {
       "base": 1.4,
       "pasos_y_pesas": 1.55,
-      "hibrido": 1.7
+      "hibrido": 1.7,
+      "trabajo_fisico": 1.8
     },
     "pasos_minimos": 10000,
     "dias_pesas_para_factor": 3,
@@ -36,7 +49,7 @@
       "fin": "01-04",
       "no_empezar_deficit_si_faltan_dias": 14
     },
-    "comidas_minimas": 4,
+    "comidas_minimas": 3,
     "proteina_min_por_comida_g": 25,
     "agua_ml_kg": 35,
     "ajustes": {
@@ -44,7 +57,10 @@
       "kcal_paso": 150,
       "pasos_extra": 2500,
       "adherencia_min": 0.85,
-      "crecimiento_ritmo_pct": [0.1, 0.5],
+      "crecimiento_ritmo_pct": [
+        0.1,
+        0.5
+      ],
       "crecimiento_tope_grasa": 15,
       "sueno_alarma_h": 7,
       "perdida_alarma_kg": 1
@@ -53,13 +69,940 @@
     "proteina_deficit_max_g_kg": 2.4,
     "proteina_agresivo_g_kg": 2.2,
     "pasos_minimos_60": 8000,
-    "proteina_delgado_grasa_pct": 12,
     "series_por_ejercicio": {
       "base": 2,
       "min": 2,
       "max": 3
     },
-    "series_semanales_referencia": 10
+    "series_semanales_referencia": 10,
+    "fase_grasa_pct_mujeres": {
+      "deficit_sobre": 24,
+      "agresivo_desde": 22,
+      "crecimiento_bajo": 22,
+      "ideal": [
+        18,
+        20
+      ],
+      "_nota": "Adaptación propia: umbrales del coach + 8 puntos (nivel C, ajustable)"
+    },
+    "comidas_recomendadas": 4,
+    "dias_pesas_rango": [
+      2,
+      5
+    ],
+    "dias_5_requiere_meses_experiencia": 6,
+    "proteina_grasa_alta_pct": {
+      "hombres": 30,
+      "mujeres": 38
+    },
+    "proteina_grasa_alta_g_kg_masa_magra": 2.2,
+    "piso_kcal": {
+      "hombres": 1500,
+      "mujeres": 1200
+    },
+    "disponibilidad_energetica_alerta_kcal_kg_mlg": 30,
+    "bia_error_puntos_grasa": [
+      3,
+      4
+    ],
+    "bia_zona_limite_puntos": 3,
+    "series_semanales_max_prudente": 20,
+    "series_por_sesion_max": 8,
+    "proteina_min_por_comida_g_kg": 0.25,
+    "proteina_tope_g_kg_masa_magra": 3.1,
+    "pasos_moderado_min": 7000,
+    "pasos_ligero_max": 5000,
+    "fibra_min_g_dia": 25,
+    "agua_extra_ml_por_hora_entreno": [
+      500,
+      1000
+    ],
+    "tolerancias_dieta": {
+      "kcal_pct": 0.05,
+      "proteina_g": 10,
+      "grasa_g": 5
+    },
+    "kcal_por_kg_peso": 7700,
+    "ritmo_min_pct_peso_semana": 0.5,
+    "deficit_max_pct_mantenimiento": 0.25,
+    "rango_kcal_por_fase_pct": {
+      "recomposicion": [
+        -0.1,
+        0
+      ],
+      "mantenimiento": [
+        -0.05,
+        0.05
+      ],
+      "crecimiento_limpio": [
+        0.05,
+        0.1
+      ]
+    },
+    "salida_deficit_kcal_paso": [
+      100,
+      200
+    ],
+    "salida_deficit_semanas_paso": [
+      1,
+      2
+    ],
+    "recalibracion_semanas": [
+      2,
+      3
+    ],
+    "promedio_movil_peso_dias": 7,
+    "carbohidratos_min_g_kg_alto_volumen": 2,
+    "gasto_extra_cuenta_pct": [
+      0.5,
+      0.75
+    ],
+    "alcohol_kcal_g": 7,
+    "variedad_max_repeticiones_semana": 3,
+    "edad_minima": 18,
+    "series_semanales_por_experiencia": {
+      "menos_6_meses": [
+        8,
+        10
+      ],
+      "6_24_meses": [
+        10,
+        14
+      ],
+      "2_5_anos": [
+        12,
+        16
+      ],
+      "mas_5_anos": [
+        12,
+        18
+      ]
+    },
+    "series_extra_prioridad": {
+      "menos_6_meses": [
+        2,
+        2
+      ],
+      "6_24_meses": [
+        2,
+        4
+      ],
+      "2_5_anos": [
+        4,
+        4
+      ],
+      "mas_5_anos": [
+        4,
+        4
+      ]
+    },
+    "prioridades_max": 2,
+    "volumen_ajuste_sueno_estres_pct": -0.2,
+    "sueno_bajo_h": 6,
+    "series_min_no_prioritario": 6,
+    "series_min_deficit_grupos_grandes": 10,
+    "subir_series_cada_semanas": [
+      3,
+      4
+    ],
+    "subir_series_cantidad": [
+      1,
+      2
+    ],
+    "minutos_por_serie": {
+      "compuesto": 3.5,
+      "aislado": 2.5
+    },
+    "sesion_tolerancia_pct": 0.1,
+    "reps": {
+      "compuesto": [
+        6,
+        10
+      ],
+      "compuesto_avanzado": [
+        5,
+        8
+      ],
+      "compuesto_principiante": [
+        8,
+        12
+      ],
+      "fuerza_basico": [
+        3,
+        6
+      ],
+      "aislado": [
+        6,
+        10
+      ],
+      "brazos_max": 12,
+      "laterales_pantorrilla_abdomen": [
+        10,
+        15
+      ],
+      "rango_total": [
+        5,
+        30
+      ]
+    },
+    "rir": {
+      "base": [
+        0,
+        2
+      ],
+      "principiante_inicio": [
+        2,
+        3
+      ],
+      "principiante_inicio_semanas": [
+        2,
+        4
+      ],
+      "compuesto_pesado": [
+        1,
+        2
+      ],
+      "aislado_maquina": [
+        0,
+        1
+      ],
+      "fuerza": [
+        2,
+        4
+      ]
+    },
+    "descanso_seg": {
+      "compuesto": [
+        180,
+        300
+      ],
+      "aislado": [
+        120,
+        180
+      ],
+      "minimo_compuesto": 120,
+      "minimo_aislado": 90
+    },
+    "tempo_equivalente_seg": [
+      0.5,
+      8
+    ],
+    "tempo_aviso_seg": 10,
+    "progresion": {
+      "estancamiento_sesiones": 3,
+      "fatiga_sesiones": 2,
+      "descarga_reduccion_series_pct": 0.4,
+      "no_llega_bajar_tras_sesiones": 2,
+      "no_llega_bajar_carga_pct": 0.05,
+      "regreso_tras_semanas": 2,
+      "regreso_carga_pct": [
+        0.85,
+        0.9
+      ],
+      "incremento_barra_kg": 2.5
+    },
+    "variacion_semilla_pct": 0.1,
+    "bloque_semanas": [
+      8,
+      12
+    ],
+    "rotacion_ejercicios_por_sesion": [
+      1,
+      2
+    ],
+    "frecuencia_min_por_musculo": 2,
+    "musculo_descuidado_pct": 0.7,
+    "tarjetas_inicio_max": 3,
+    "ajuste_dieta_cada_semanas": 2,
+    "hambre_alta_semanas": 2,
+    "pausa_dieta_tras_semanas_deficit": 12,
+    "creatina_g_dia": [
+      3,
+      5
+    ],
+    "creatina_g_kg": 0.1,
+    "cafeina_max_mg_kg": 6,
+    "cafeina_max_mg_dia": 400,
+    "cafeina_corte_h_antes_dormir": [
+      8,
+      10
+    ],
+    "vitamina_d_ui_dia": 600,
+    "vitamina_d_max_ui_dia": 4000,
+    "magnesio_suplemento_max_mg": 350,
+    "met": {
+      "pesas_8_15_reps": 3.5,
+      "pesas_vigoroso": 6.0,
+      "circuito_moderado": 5.0,
+      "intervalos_moderado": 7.0,
+      "bici_estatica": 6.8,
+      "eliptica_moderada": 5.0,
+      "caminata_4_8_kmh": 3.8,
+      "caminata_5_6_kmh": 4.8,
+      "caminata_inclinada_6_10": 7.0,
+      "correr_8_kmh": 8.5,
+      "correr_9_7_kmh": 9.3,
+      "futbol_casual": 7.0,
+      "tenis": 6.8,
+      "baloncesto": 7.5
+    },
+    "met_codigos": {
+      "pesas_8_15_reps": "02054",
+      "pesas_vigoroso": "02050",
+      "circuito_moderado": "02035",
+      "intervalos_moderado": "02210",
+      "bici_estatica": "01200",
+      "eliptica_moderada": "02048",
+      "caminata_4_8_kmh": "17355",
+      "caminata_5_6_kmh": "17358",
+      "caminata_inclinada_6_10": "17035",
+      "correr_8_kmh": "12030",
+      "correr_9_7_kmh": "12050",
+      "futbol_casual": "15610",
+      "tenis": "15675",
+      "baloncesto": "15055"
+    },
+    "reloj_cuenta_pct": [
+      0.5,
+      0.75
+    ],
+    "masa_magra_estimada_resta_puntos_grasa": 4
+  },
+  "registro": {
+    "proteina_g_kg": {
+      "unidad": "g/kg de peso",
+      "nivel": "A",
+      "tipo": "metodo",
+      "fuente": "Base §4; Especificación §4.3; Base científica §2",
+      "claim": "NUT-003"
+    },
+    "proteina_max_g_kg": {
+      "unidad": "g/kg de peso",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Base científica §2 (Morton 2018)",
+      "claim": "NUT-003"
+    },
+    "grasa_pct": {
+      "unidad": "fracción de las kcal",
+      "nivel": "A",
+      "tipo": "metodo",
+      "fuente": "Base §4; Especificación §4.3",
+      "claim": "NUT-005"
+    },
+    "grasa_rango_pct": {
+      "unidad": "fracción de las kcal",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.3; Base científica §3 (20–35 % para adultos)",
+      "claim": "NUT-005"
+    },
+    "fibra_g_por_1000kcal": {
+      "unidad": "g por 1000 kcal",
+      "nivel": "B",
+      "tipo": "metodo",
+      "fuente": "Base §4; Especificación §4.3",
+      "claim": "NUT-006"
+    },
+    "deficit_moderado_kcal": {
+      "unidad": "kcal/día",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §4; Especificación §4.2",
+      "claim": "NUT-004"
+    },
+    "deficit_agresivo_kcal": {
+      "unidad": "kcal/día",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §3; Especificación §4.2",
+      "claim": "NUT-004"
+    },
+    "crecimiento_limpio_kcal": {
+      "unidad": "kcal/día",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §3; Especificación §4.2",
+      "claim": "NUT-004"
+    },
+    "ritmo_max_pct_peso_semana": {
+      "unidad": "% del peso por semana",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1; Base científica §1",
+      "claim": "NUT-004"
+    },
+    "ritmo_plan_pct_peso_semana": {
+      "unidad": "% del peso por semana",
+      "nivel": "B",
+      "tipo": "metodo",
+      "fuente": "Base §4; Base científica §1",
+      "claim": "NUT-004"
+    },
+    "fase_grasa_pct": {
+      "unidad": "% de grasa (hombres)",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §3; Especificación §4.1"
+    },
+    "agresivo": {
+      "unidad": "condiciones",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §3; Especificación §9.1"
+    },
+    "factor_actividad": {
+      "unidad": "multiplicador del basal",
+      "nivel": "C",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.2 («ligero» 1,4; recalibrar a las 2–3 semanas)",
+      "claim": "NUT-002"
+    },
+    "pasos_minimos": {
+      "unidad": "pasos/día",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §4; Especificación §4.2"
+    },
+    "dias_pesas_para_factor": {
+      "unidad": "días/semana",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §4; Especificación §4.2",
+      "claim": "NUT-002"
+    },
+    "redondeo_mantenimiento_kcal": {
+      "unidad": "kcal",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Base §4"
+    },
+    "diet_break_diciembre": {
+      "unidad": "fechas (MM-DD) y días",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §6; Especificación §4.1"
+    },
+    "comidas_minimas": {
+      "unidad": "comidas/día",
+      "nivel": "B",
+      "tipo": "metodo",
+      "fuente": "Especificación §4.4",
+      "claim": "GEN-001"
+    },
+    "proteina_min_por_comida_g": {
+      "unidad": "g por comida",
+      "nivel": "A",
+      "tipo": "metodo",
+      "fuente": "Base §4; Especificación §4.4",
+      "claim": "GEN-001"
+    },
+    "agua_ml_kg": {
+      "unidad": "ml/kg/día",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.3",
+      "claim": "NUT-007"
+    },
+    "ajustes": {
+      "unidad": "varios",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §9; Especificación §7.4"
+    },
+    "proteina_deficit_g_kg": {
+      "unidad": "g/kg de peso",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.3; Base científica §2",
+      "claim": "NUT-003"
+    },
+    "proteina_deficit_max_g_kg": {
+      "unidad": "g/kg de peso",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1; Base científica §2",
+      "claim": "NUT-003"
+    },
+    "proteina_agresivo_g_kg": {
+      "unidad": "g/kg de peso",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.3; Base científica §2",
+      "claim": "NUT-003"
+    },
+    "pasos_minimos_60": {
+      "unidad": "pasos/día",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Base científica §6 (Paluch 2022)"
+    },
+    "series_por_ejercicio": {
+      "unidad": "series",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §8; Especificación §5.5"
+    },
+    "series_semanales_referencia": {
+      "unidad": "series/semana por músculo",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §5.2 (ACSM 2026)",
+      "claim": "BIO-004"
+    },
+    "fase_grasa_pct_mujeres": {
+      "unidad": "% de grasa (mujeres)",
+      "nivel": "C",
+      "tipo": "adaptacion",
+      "fuente": "Especificación §4.1 y §14.3 (umbrales del coach + 8 puntos)"
+    },
+    "comidas_recomendadas": {
+      "unidad": "comidas/día",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Especificación §4.4",
+      "claim": "GEN-001"
+    },
+    "dias_pesas_rango": {
+      "unidad": "días/semana",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.1 y §9.1"
+    },
+    "dias_5_requiere_meses_experiencia": {
+      "unidad": "meses",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.1"
+    },
+    "proteina_grasa_alta_pct": {
+      "unidad": "% de grasa",
+      "nivel": "C",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.3",
+      "claim": "NUT-003"
+    },
+    "proteina_grasa_alta_g_kg_masa_magra": {
+      "unidad": "g/kg de masa magra",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.3",
+      "claim": "NUT-003"
+    },
+    "piso_kcal": {
+      "unidad": "kcal/día",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §9.1",
+      "claim": "NUT-008"
+    },
+    "disponibilidad_energetica_alerta_kcal_kg_mlg": {
+      "unidad": "kcal/kg de masa libre de grasa",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1; Mountjoy 2023 (COI); Sims 2023 (ISSN)",
+      "claim": "NUT-008"
+    },
+    "bia_error_puntos_grasa": {
+      "unidad": "puntos de % de grasa",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.1 y §4.2",
+      "claim": "BIA-001"
+    },
+    "bia_zona_limite_puntos": {
+      "unidad": "puntos de % de grasa",
+      "nivel": "C",
+      "tipo": "producto",
+      "fuente": "Especificación §4.1",
+      "claim": "BIA-001"
+    },
+    "series_semanales_max_prudente": {
+      "unidad": "series/semana por músculo",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §9.1 (Pelland 2026: rendimientos decrecientes, no techo)",
+      "claim": "BIO-004"
+    },
+    "series_por_sesion_max": {
+      "unidad": "series por músculo y sesión",
+      "nivel": "B",
+      "tipo": "producto",
+      "fuente": "Especificación §5.2 y §9.1",
+      "claim": "BIO-004"
+    },
+    "proteina_min_por_comida_g_kg": {
+      "unidad": "g/kg por comida",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.4; ISSN 2017",
+      "claim": "GEN-001"
+    },
+    "proteina_tope_g_kg_masa_magra": {
+      "unidad": "g/kg de masa magra",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1; ISSN 2017",
+      "claim": "NUT-003"
+    },
+    "pasos_moderado_min": {
+      "unidad": "pasos/día",
+      "nivel": "C",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.2",
+      "claim": "NUT-002"
+    },
+    "pasos_ligero_max": {
+      "unidad": "pasos/día",
+      "nivel": "C",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.2",
+      "claim": "NUT-002"
+    },
+    "fibra_min_g_dia": {
+      "unidad": "g/día",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.3",
+      "claim": "NUT-006"
+    },
+    "agua_extra_ml_por_hora_entreno": {
+      "unidad": "ml por hora de entreno",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.3",
+      "claim": "NUT-007"
+    },
+    "tolerancias_dieta": {
+      "unidad": "fracción / g",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.5"
+    },
+    "kcal_por_kg_peso": {
+      "unidad": "kcal por kg de peso",
+      "nivel": "C",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.2 (aproximación clásica)",
+      "claim": "NUT-004"
+    },
+    "ritmo_min_pct_peso_semana": {
+      "unidad": "% del peso por semana",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.2",
+      "claim": "NUT-004"
+    },
+    "deficit_max_pct_mantenimiento": {
+      "unidad": "fracción del mantenimiento",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.2",
+      "claim": "NUT-004"
+    },
+    "rango_kcal_por_fase_pct": {
+      "unidad": "fracción del mantenimiento",
+      "nivel": "C",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.2",
+      "claim": "NUT-004"
+    },
+    "salida_deficit_kcal_paso": {
+      "unidad": "kcal",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Especificación §4.2"
+    },
+    "salida_deficit_semanas_paso": {
+      "unidad": "semanas",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Especificación §4.2"
+    },
+    "recalibracion_semanas": {
+      "unidad": "semanas",
+      "nivel": "C",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.2",
+      "claim": "NUT-002"
+    },
+    "promedio_movil_peso_dias": {
+      "unidad": "días",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.2"
+    },
+    "carbohidratos_min_g_kg_alto_volumen": {
+      "unidad": "g/kg de peso",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.3; Base científica §3"
+    },
+    "gasto_extra_cuenta_pct": {
+      "unidad": "fracción del gasto estimado",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.6"
+    },
+    "alcohol_kcal_g": {
+      "unidad": "kcal/g",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §4.6"
+    },
+    "variedad_max_repeticiones_semana": {
+      "unidad": "veces por semana",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.5"
+    },
+    "edad_minima": {
+      "unidad": "años",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §9.2; decisión del 2026-12-07 (se mantiene el bloqueo del registro)"
+    },
+    "series_semanales_por_experiencia": {
+      "unidad": "series/semana por músculo",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §5.2",
+      "claim": "BIO-004"
+    },
+    "series_extra_prioridad": {
+      "unidad": "series/semana",
+      "nivel": "C",
+      "tipo": "producto",
+      "fuente": "Especificación §5.2",
+      "claim": "BIO-004"
+    },
+    "prioridades_max": {
+      "unidad": "grupos",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §3.1 y §5.2"
+    },
+    "volumen_ajuste_sueno_estres_pct": {
+      "unidad": "fracción",
+      "nivel": "C",
+      "tipo": "producto",
+      "fuente": "Especificación §5.2"
+    },
+    "sueno_bajo_h": {
+      "unidad": "horas",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §5.1 y §5.2"
+    },
+    "series_min_no_prioritario": {
+      "unidad": "series/semana",
+      "nivel": "C",
+      "tipo": "producto",
+      "fuente": "Especificación §5.2",
+      "claim": "BIO-004"
+    },
+    "series_min_deficit_grupos_grandes": {
+      "unidad": "series/semana",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §5.2; Base científica §1",
+      "claim": "BIO-004"
+    },
+    "subir_series_cada_semanas": {
+      "unidad": "semanas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.2"
+    },
+    "subir_series_cantidad": {
+      "unidad": "series",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.2"
+    },
+    "minutos_por_serie": {
+      "unidad": "minutos por serie con descanso",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.2"
+    },
+    "sesion_tolerancia_pct": {
+      "unidad": "fracción del tiempo elegido",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.7"
+    },
+    "reps": {
+      "unidad": "repeticiones",
+      "nivel": "A",
+      "tipo": "metodo",
+      "fuente": "Base §8; Especificación §5.5; Base científica §4"
+    },
+    "rir": {
+      "unidad": "repeticiones en reserva",
+      "nivel": "A",
+      "tipo": "metodo",
+      "fuente": "Especificación §5.5; Base científica §4",
+      "claim": "BIO-003"
+    },
+    "descanso_seg": {
+      "unidad": "segundos",
+      "nivel": "B",
+      "tipo": "metodo",
+      "fuente": "Especificación §5.5; Base científica §4",
+      "claim": "BIO-007"
+    },
+    "tempo_equivalente_seg": {
+      "unidad": "segundos por repetición",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §5.5",
+      "claim": "BIO-006"
+    },
+    "tempo_aviso_seg": {
+      "unidad": "segundos por repetición",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §5.5",
+      "claim": "BIO-006"
+    },
+    "progresion": {
+      "unidad": "varios",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §8; Especificación §5.6 y §7.1"
+    },
+    "variacion_semilla_pct": {
+      "unidad": "fracción del mejor puntaje",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.4 y §6.2"
+    },
+    "bloque_semanas": {
+      "unidad": "semanas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §6.2 y §7.5"
+    },
+    "rotacion_ejercicios_por_sesion": {
+      "unidad": "ejercicios",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §6.2"
+    },
+    "frecuencia_min_por_musculo": {
+      "unidad": "veces/semana",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §5.7; ACSM 2026",
+      "claim": "BIO-005"
+    },
+    "musculo_descuidado_pct": {
+      "unidad": "fracción de las series planeadas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.2"
+    },
+    "tarjetas_inicio_max": {
+      "unidad": "tarjetas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.2"
+    },
+    "ajuste_dieta_cada_semanas": {
+      "unidad": "semanas",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Especificación §7.4"
+    },
+    "hambre_alta_semanas": {
+      "unidad": "semanas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.4"
+    },
+    "pausa_dieta_tras_semanas_deficit": {
+      "unidad": "semanas",
+      "nivel": "C",
+      "tipo": "evidencia",
+      "fuente": "Especificación §7.4; Base científica §1"
+    },
+    "creatina_g_dia": {
+      "unidad": "g/día",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1 (ISSN)"
+    },
+    "creatina_g_kg": {
+      "unidad": "g/kg/día",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1 (ISSN)"
+    },
+    "cafeina_max_mg_kg": {
+      "unidad": "mg/kg antes de entrenar",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1"
+    },
+    "cafeina_max_mg_dia": {
+      "unidad": "mg/día",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1"
+    },
+    "cafeina_corte_h_antes_dormir": {
+      "unidad": "horas",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1"
+    },
+    "vitamina_d_ui_dia": {
+      "unidad": "UI/día",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1 (Endocrine Society 2024)"
+    },
+    "vitamina_d_max_ui_dia": {
+      "unidad": "UI/día",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1"
+    },
+    "magnesio_suplemento_max_mg": {
+      "unidad": "mg/día en suplemento",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1 (NIH)"
+    },
+    "met": {
+      "unidad": "MET (1 MET ≈ 1 kcal/kg/h)",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Compendio de Actividades Físicas 2024 (Herrmann y cols., J Sport Health Sci 2024;13(1):6-12)",
+      "claim": "NUT-008"
+    },
+    "met_codigos": {
+      "unidad": "código del Compendio",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Compendio de Actividades Físicas 2024 (Herrmann y cols., J Sport Health Sci 2024;13(1):6-12)",
+      "claim": "NUT-008"
+    },
+    "reloj_cuenta_pct": {
+      "unidad": "fracción del gasto del reloj",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.6; decisión del 2026-12-07",
+      "claim": "NUT-008"
+    },
+    "masa_magra_estimada_resta_puntos_grasa": {
+      "unidad": "puntos de % de grasa",
+      "nivel": "C",
+      "tipo": "producto",
+      "fuente": "Especificación §4.1 (error de 3–4 puntos); decisión del 2026-12-07 (extremo prudente)",
+      "claim": "NUT-008"
+    }
   },
   "reglas": [
     {
@@ -107,16 +1050,16 @@
     {
       "id": "CALC-BMR-01",
       "tipo": "complemento",
-      "texto": "Metabolismo basal con Mifflin-St Jeor.",
-      "fuente": "Base §4",
-      "desde": "2026-11-25"
+      "texto": "Metabolismo basal con Mifflin-St Jeor. Katch-McArdle solo con masa magra de DEXA; con bioimpedancia, Mifflin (error individual de la BIA: 3–4 puntos de grasa, ~3 kg de masa magra).",
+      "fuente": "Especificación §4.2; claims NUT-001, BIA-001",
+      "desde": "2026-12-07"
     },
     {
       "id": "CALC-FACTOR-01",
       "tipo": "complemento",
-      "texto": "Factor de actividad: 1,7 atleta híbrido; 1,55 con compromiso de 10.000 pasos y 3+ días de pesas; si no, 1,4 y los pasos pasan a ser meta. Mantenimiento redondeado a 50.",
-      "fuente": "Guía §2.3, §4",
-      "desde": "2026-11-30"
+      "texto": "Factor de actividad: 1,4 ligero (menos de 5 000 pasos y 2–3 entrenos); 1,55 moderado (7 000–10 000 pasos y 3–4 entrenos); 1,7 muy activo; 1,8 trabajo físico más entrenos. Es una estimación de grupo: a las 2–3 semanas manda la recalibración con la tendencia real del peso. Mantenimiento redondeado a 50.",
+      "fuente": "Especificación §4.2; claim NUT-002 (aprobado con ajuste, 2026-12-07)",
+      "desde": "2026-12-07"
     },
     {
       "id": "NUT-DEF-01",
@@ -128,9 +1071,9 @@
     {
       "id": "NUT-PROT-01",
       "tipo": "metodo",
-      "texto": "Proteína 1,6 g por kg (el documento: por encima no suma más en promedio). Variante: en déficit con 12 % de grasa o menos, 2,0 g/kg; en el déficit agresivo, 2,2. Tope 2,2 (2,4 en déficit).",
-      "fuente": "Base §4, §0B; Base científica §2 (margen)",
-      "desde": "2026-12-06"
+      "texto": "Proteína 1,6 g por kg por defecto. Déficit moderado: 2,0 g/kg. Déficit agresivo o muy delgado: 2,2–2,4. Con mucha grasa (hombres >30 %, mujeres >38 %): calcular con el peso meta o 2,2 g por kg de masa magra. Tope 2,2 (2,4 en déficit).",
+      "fuente": "Base §4; Especificación §4.3; claim NUT-003",
+      "desde": "2026-12-07"
     },
     {
       "id": "NUT-GRASA-01",
@@ -156,16 +1099,16 @@
     {
       "id": "NUT-COMIDAS-01",
       "tipo": "metodo",
-      "texto": "Mínimo 4 comidas, cada una con más de 25 g de proteína.",
-      "fuente": "Base §4",
-      "desde": "2026-11-25"
+      "texto": "Mínimo 3 comidas (el coach recomienda 4 o más), cada una con al menos 25 g de proteína o 0,25 g/kg, lo que sea mayor.",
+      "fuente": "Especificación §4.4; claim GEN-001",
+      "desde": "2026-12-07"
     },
     {
       "id": "SEG-BMR-01",
       "tipo": "complemento",
-      "texto": "Nunca por debajo del metabolismo basal sin revisión.",
-      "fuente": "Guía §9",
-      "desde": "2026-11-30"
+      "texto": "Nunca por debajo del metabolismo basal ni de 1 500 kcal (hombres) / 1 200 kcal (mujeres), lo que sea mayor. Es una guarda cruda que no descuenta el ejercicio.",
+      "fuente": "Especificación §9.1; claim NUT-008",
+      "desde": "2026-12-07"
     },
     {
       "id": "SEG-DERIVAR-01",
@@ -198,9 +1141,9 @@
     {
       "id": "DIET-GRASA-01",
       "tipo": "metodo",
-      "texto": "Grasa entre 20 y 30 % de las calorías (el método usa 20 %; la Base científica no baja de 20). Si falla, ajustar aceite, aguacate o maní.",
-      "fuente": "Base §4; Guía §5.3; Base científica §3 (margen)",
-      "desde": "2026-12-06"
+      "texto": "Grasa entre 20 y 35 % de las calorías según preferencia y saciedad (el método usa 20 %; nunca menos de 20 %). Si falla, ajustar aceite, aguacate o maní.",
+      "fuente": "Especificación §4.3; claim NUT-005",
+      "desde": "2026-12-07"
     },
     {
       "id": "DIET-FIBRA-01",
@@ -212,9 +1155,9 @@
     {
       "id": "DIET-COMIDAS-01",
       "tipo": "metodo",
-      "texto": "Al menos 4 comidas con más de 25 g de proteína.",
-      "fuente": "Guía §5",
-      "desde": "2026-12-01"
+      "texto": "Al menos 3 comidas (4 recomendadas) con 25 g de proteína o 0,25 g/kg cada una.",
+      "fuente": "Especificación §4.4",
+      "desde": "2026-12-07"
     },
     {
       "id": "DIET-VEG-01",
@@ -240,9 +1183,9 @@
     {
       "id": "DIET-ALIM-01",
       "tipo": "metodo",
-      "texto": "El plan solo usa alimentos de la tabla del método; la IA elige alimentos y gramos y el código suma los macros.",
-      "fuente": "Guía §5",
-      "desde": "2026-12-01"
+      "texto": "El plan usa alimentos de la biblioteca de la app (USDA, Open Food Facts y verificados), priorizando la tabla del método; la IA elige alimentos y gramos y el código suma los macros.",
+      "fuente": "Base; Especificación §4.5",
+      "desde": "2026-12-07"
     },
     {
       "id": "AJ-SEM1-01",
@@ -331,9 +1274,9 @@
     {
       "id": "RUT-DIAS-01",
       "tipo": "metodo",
-      "texto": "3–4 días de pesas por semana (2 solo como semana corta); lo que sobre va a cardio o deporte.",
-      "fuente": "Base §8; Guía §7.4",
-      "desde": "2026-12-01"
+      "texto": "2–5 días de pesas por semana. 5 días solo con 6+ meses de experiencia constante; con sueño <6 h, estrés alto o déficit agresivo se sugiere bajar a 4. Lo que sobre va a cardio o deporte.",
+      "fuente": "Especificación §5.1",
+      "desde": "2026-12-07"
     },
     {
       "id": "RUT-FREC-01",
@@ -390,6 +1333,55 @@
       "texto": "Base del método: 2 series por ejercicio, 6–10 reps (5–8 en avanzados), 0–2 RIR, descanso de 3–5 min en compuestos y 2–3 min en aislados. Variantes con criterio: 3 series en ejercicios de músculos prioritarios o cuando un músculo no llega a ~10 series a la semana (punto de partida del documento, no techo); aislados hasta 12–15 reps; 1–2 RIR mientras se aprende la técnica. Las variantes cambian entre bloques según el progreso.",
       "fuente": "Base §0B (ACSM 2026, Pelland 2026), §8; Base científica §4 (margen)",
       "desde": "2026-12-06"
+    },
+    {
+      "id": "SEG-DE-01",
+      "tipo": "complemento",
+      "texto": "Disponibilidad energética = (calorías − gasto estimado del ejercicio) / kg de masa libre de grasa. La masa libre de grasa sale de cualquier % de grasa registrado y se marca como aproximada; si el % es una estimación, se le restan 4 puntos antes de calcular (el extremo que hace saltar antes la alerta). Sin % de grasa no se calcula y la app lo dice; nunca se infiere solo del peso. El gasto se estima con MET del Compendio 2024 (kcal = MET × kg × h) y el usuario lo puede ajustar; de relojes o apps cuenta el 50–75 %. Si da menos de ~30 kcal/kg: subir calorías o bajar el gasto y avisar al usuario (nunca corregir en silencio). Es señal de alerta, no diagnóstico; combinar con síntomas.",
+      "fuente": "Especificación §9.1; claim NUT-008 (aprobado con ajuste, 2026-12-07); Mountjoy 2023 (COI); Sims 2023 (ISSN); Compendio 2024",
+      "desde": "2026-12-07"
+    },
+    {
+      "id": "FASE-MUJ-01",
+      "tipo": "complemento",
+      "texto": "Mujeres: umbrales de fase del coach + 8 puntos de grasa (déficit >24 %, zona agresiva 22–24 %, definido 18–22 %). Adaptación propia, nivel C.",
+      "fuente": "Especificación §4.1",
+      "desde": "2026-12-07"
+    },
+    {
+      "id": "BIA-01",
+      "tipo": "complemento",
+      "texto": "Con bioimpedancia, un % de grasa a menos de 3 puntos de un umbral es zona límite: elegir la fase más prudente y revisar en el check-in. Comparar tendencias en condiciones parecidas; lo segmental es masa libre de grasa, no músculo.",
+      "fuente": "Especificación §4.1; claims BIA-001, BIA-002",
+      "desde": "2026-12-07"
+    },
+    {
+      "id": "RUT-TEMPO-01",
+      "tipo": "complemento",
+      "texto": "No prescribir tempo por defecto (0,5–8 s por repetición da resultados parecidos); avisar solo si supera ~10 s. Respetar el tempo de rutinas importadas.",
+      "fuente": "Especificación §5.5; claim BIO-006",
+      "desde": "2026-12-07"
+    },
+    {
+      "id": "RUT-RANGOS-01",
+      "tipo": "complemento",
+      "texto": "RIR y descanso se muestran como rangos. Descanso mínimo 2 min en compuestos y 90 s en aislados. Fallo solo en máquinas y aislamientos.",
+      "fuente": "Especificación §5.5; claims BIO-003, BIO-007",
+      "desde": "2026-12-07"
+    },
+    {
+      "id": "RUT-VOLMAX-01",
+      "tipo": "complemento",
+      "texto": "Máximo prudente de 20 series semanales por músculo y ~8 por sesión. Es regla del producto: la evidencia muestra rendimientos decrecientes, no un techo; en especialización un avanzado puede pasarlo en el músculo prioritario.",
+      "fuente": "Especificación §9.1; claim BIO-004; Pelland 2026",
+      "desde": "2026-12-07"
+    },
+    {
+      "id": "CALC-RECAL-01",
+      "tipo": "complemento",
+      "texto": "Recalibración: tras 2–3 semanas de registros, mantenimiento real = calorías promedio registradas − (cambio de peso en kg × 7 700 / días), con la tendencia del peso (promedio móvil de 7 días). Desde ahí reemplaza a la fórmula.",
+      "fuente": "Especificación §4.2; claim NUT-002",
+      "desde": "2026-12-07"
     }
   ]
 }
