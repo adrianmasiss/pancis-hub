@@ -1,7 +1,7 @@
 /**
  * Tolerancias por macro (claim EQ-003).
  *
- * `docs/spec/docs/01_SCOPE_AND_MVP.md` las describia como configurables y NO
+ * el alcance de julio (docs/spec/docs/01_SCOPE_AND_MVP.md, ya eliminado; ver historial de git) las describia como configurables y NO
  * EXISTIAN en el codigo. Sin ellas no se puede calcular la metrica North Star
  * del producto:
  *

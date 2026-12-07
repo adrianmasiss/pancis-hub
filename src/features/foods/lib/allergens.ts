@@ -1,5 +1,5 @@
 /**
- * Restricciones alimentarias duras (docs/spec/docs/14_SECURITY_PRIVACY_SAFETY.md).
+ * Restricciones alimentarias duras (docs/contexto/04-julio-vigente.md, sección 7).
  *
  * Sustituye a la coincidencia por subcadena que habia antes, que fallaba en
  * los dos sentidos:
@@ -23,7 +23,7 @@
  * Los grupos siguen las listas de alergenos de declaracion obligatoria
  * (Codex Alimentarius, anexo II del Reglamento UE 1169/2011, FALCPA y su
  * ampliacion de 2023 que incorpora el sesamo). Ver
- * `docs/investigacion/claims/EQ-004-grupos-de-alergenos.md`.
+ * `docs/contexto/03-investigacion/claims/EQ-004-grupos-de-alergenos.md`.
  *
  * Crustaceos y moluscos van SEPARADOS porque las normativas los listan
  * aparte y son alergias distintas. "Mariscos", que en el habla cotidiana

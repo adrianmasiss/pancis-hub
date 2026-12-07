@@ -91,7 +91,7 @@ reset, pero eso no es un defecto: es un paso de puesta a punto documentado
 puede vivir en el seed.
 
 **Lo que este arreglo NO resuelve:** los valores siguen sin procedencia. Ver
-`docs/investigacion/claims/BIO-002-valores-del-catalogo.md`. Ahora son
+`docs/contexto/03-investigacion/claims/BIO-002-valores-del-catalogo.md`. Ahora son
 reproducibles, que no es lo mismo que ser correctos.
 
 ---
@@ -110,7 +110,7 @@ Contradice el principio "ningún número mágico sin fuente".
 Además, `calculateInitialTargets` solo se invoca en el onboarding: los
 objetivos no se recalculan al cambiar peso u objetivo.
 
-**Arreglo:** Fases 2 y 3 del plan (ver `AUDITORIA_2026-07-27.md`, R2.3).
+**Arreglo:** Fases 2 y 3 del plan (auditoría de julio, R2.3, en el historial de git; hoy lo cubren los pasos de `PROMPTS_IMPLEMENTACION.md`).
 
 ### Solución aplicada
 

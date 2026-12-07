@@ -105,7 +105,7 @@ export type NutritionFormulas = {
  * de trazabilidad: la app tiene que seguir calculando si Supabase falla
  * (RF-015), y un objetivo aproximado es mejor que una pantalla vacia.
  *
- * Sus valores y su justificacion viven en docs/investigacion/claims/NUT-*.
+ * Sus valores y su justificacion viven en docs/contexto/03-investigacion/claims/NUT-*.
  */
 export const DEFAULT_FORMULAS: NutritionFormulas = {
   activityFactors: {

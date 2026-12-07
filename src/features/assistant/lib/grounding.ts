@@ -1,7 +1,7 @@
 /**
  * Que fuentes cientificas hacen falta para responder a este mensaje.
  *
- * `_old-docs-2026-07-27/06-chat-ia.md` es explicito: no se manda la biblioteca
+ * `docs/contexto/04-julio-vigente.md` (sección 9, chat con IA) es explicito: no se manda la biblioteca
  * entera en cada llamada, sino una busqueda DIRIGIDA segun el tema. Mandar
  * todo seria carisimo en tokens y en cuota, que es el cuello de botella real
  * del plan gratuito de Gemini.

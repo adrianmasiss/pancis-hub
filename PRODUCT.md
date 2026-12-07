@@ -126,7 +126,7 @@ compatibilidad.
 ## Evidence on Hand
 
 - 27 claims de investigación verificados uno a uno contra PubMed E-utilities y
-  Crossref, en `docs/investigacion/claims/`. Cada constante del cálculo tiene su
+  Crossref, en `docs/contexto/03-investigacion/claims/`. Cada constante del cálculo tiene su
   fuente, su nivel de evidencia, su población y sus limitaciones.
 - Datos reales del propio usuario en la base local (usuario demo: dieta, rutina,
   medidas, sesiones) para diseñar contra contenido verdadero.

@@ -1,0 +1,109 @@
+{
+  "_nota": "Qué artículo es cada referencia cuando el primer candidato de Crossref no es el bueno (revisado a mano, dic 2026). Clave: el inicio de la cita en la Base científica.",
+  "ACSM (2026)": {
+    "doi": "10.1249/mss.0000000000003897"
+  },
+  "Sawka MN y cols. (2007)": {
+    "pmid": "17277604"
+  },
+  "Meeusen R y cols. (2013)": {
+    "pmid": "23247672"
+  },
+  "USDA/HHS (2026)": {
+    "titulo": "Dietary Guidelines for Americans, 2025–2030",
+    "autores": "U.S. Department of Agriculture; U.S. Department of Health and Human Services",
+    "anio": 2026,
+    "url": "https://www.dietaryguidelines.gov/",
+    "tipo": "guia_oficial"
+  },
+  "NIH Office of Dietary Supplements": {
+    "titulo": "Magnesium: Fact Sheet for Health Professionals",
+    "autores": "NIH Office of Dietary Supplements",
+    "url": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+    "tipo": "guia_oficial"
+  },
+  "Ensayo de restricción continua": {
+    "titulo": "The Effects of Continuous vs. Intermittent Caloric Restriction on Fat Loss: A Randomized Controlled Trial",
+    "autores": "Coastal Carolina University (NCT06079658)",
+    "url": "https://clinicaltrials.gov/study/NCT06079658",
+    "tipo": "ensayo_controlado"
+  },
+  "Nunes EA y cols. (2022)": {
+    "doi": "10.1002/jcsm.12922"
+  },
+  "Vargas-Molina S y cols. (2022)": {
+    "doi": "10.3390/ijerph191912629"
+  },
+  "Howarth NC y cols. (2001)": {
+    "pmid": "11396693"
+  },
+  "Spencer CN y cols. (2021)": {
+    "pmid": "34941392"
+  },
+  "Remmert JF y cols. (2025)": {
+    "doi": "10.51224/srxiv.537",
+    "tipo": "metaanalisis"
+  },
+  "Schoenfeld BJ y cols. (2017). Weekly": {
+    "doi": "10.1080/02640414.2016.1210197"
+  },
+  "Schoenfeld BJ y cols. (2016). Rest": {
+    "pmid": "26605807"
+  },
+  "Schoenfeld BJ y cols. (2018). Mind": {
+    "pmid": "29533715"
+  },
+  "Haghayegh S y cols. (2019)": {
+    "doi": "10.1016/j.smrv.2019.04.008"
+  },
+  "EFSA (2012)": {
+    "doi": "10.2903/j.efsa.2012.2815",
+    "tipo": "guia_oficial"
+  },
+  "Campbell BI y cols. (2023)": {
+    "nota": "En el artículo, Campbell BI es el autor sénior; la primera autora es Siedler MR.",
+    "tipo": "ensayo_controlado"
+  },
+  "Roth C y cols. (2022)": {
+    "tipo": "opinion_experta"
+  },
+  "Helms ER y cols. (2023)": {
+    "tipo": "ensayo_controlado"
+  },
+  "Trommelen J y cols. (2023)": {
+    "tipo": "estudio_agudo"
+  },
+  "Lamon S y cols. (2021)": {
+    "tipo": "estudio_agudo"
+  },
+  "Leproult R, Van Cauter E (2011)": {
+    "tipo": "estudio_agudo"
+  },
+  "Refalo MC, Trexler ET, Helms ER (2025)": {
+    "tipo": "metaanalisis"
+  },
+  "Wolf M y cols. (2023)": {
+    "tipo": "metaanalisis"
+  },
+  "Pelland JC y cols. (2026)": {
+    "tipo": "metaanalisis"
+  },
+  "Monteyne AJ y cols. (2023)": {
+    "tipo": "ensayo_controlado"
+  },
+  "Trexler ET y cols. (2014)": {
+    "tipo": "opinion_experta"
+  },
+  "Westerterp KR (2004)": {
+    "tipo": "opinion_experta"
+  },
+  "Forrest KY, Stuhldreher WL (2011)": {
+    "tipo": "estudio_longitudinal"
+  },
+  "Bell L y cols. (2023)": {
+    "tipo": "opinion_experta"
+  },
+  "Barakat C y cols. (2020)": {
+    "tipo": "opinion_experta"
+  }
+}

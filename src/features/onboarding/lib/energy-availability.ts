@@ -9,7 +9,7 @@
  *
  * Un piso sobre el metabolismo basal da luz verde justo a quien mas entrena,
  * que es exactamente al reves de lo que deberia. Ver
- * `docs/investigacion/claims/NUT-008-piso-de-seguridad.md`.
+ * `docs/contexto/03-investigacion/claims/NUT-008-piso-de-seguridad.md`.
  *
  * FUENTE de los umbrales: Sims ST et al. International society of sports
  * nutrition position stand: nutritional concerns of the female athlete.

@@ -9,7 +9,7 @@ import type { ToolSource } from "@/server/tools/types";
  * cuando dice "tu objetivo de proteina es X", puede decir de donde sale ese X,
  * con que grado de evidencia y sobre que poblacion se estudio.
  *
- * `_old-docs-2026-07-27/06-chat-ia.md` pide busqueda DIRIGIDA y no mandar la
+ * `docs/contexto/04-julio-vigente.md` (sección 9, chat con IA) pide busqueda DIRIGIDA y no mandar la
  * biblioteca entera en cada llamada, por coste de tokens. Por eso se consulta
  * por clave de formula o por tema, nunca todo.
  *

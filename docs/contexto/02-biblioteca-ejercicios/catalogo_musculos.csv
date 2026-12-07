@@ -1,0 +1,32 @@
+muscle_id,nombre,grupo_volumen
+pecho_superior,Pecho superior (clavicular),pecho
+pecho_medio,Pecho medio e inferior (esternal),pecho
+deltoide_anterior,Deltoide anterior,hombros
+deltoide_lateral,Deltoide lateral,hombros
+deltoide_posterior,Deltoide posterior,hombros
+dorsal,Dorsal ancho,espalda
+espalda_alta,"Espalda alta (romboides, trapecio medio e inferior)",espalda
+trapecio_superior,Trapecio superior,trapecio
+erectores,Erectores espinales (espalda baja),lumbar
+biceps,Bíceps,biceps
+braquial,Braquial,biceps
+braquiorradial,Braquiorradial,antebrazo
+triceps,Tríceps,triceps
+antebrazo_flexores,Flexores de antebrazo (agarre),antebrazo
+antebrazo_extensores,Extensores de antebrazo,antebrazo
+cuadriceps,Cuádriceps (vastos),cuadriceps
+recto_femoral,Recto femoral,cuadriceps
+isquios,Isquiotibiales,isquios
+gluteo_mayor,Glúteo mayor,gluteos
+gluteo_medio,Glúteo medio y menor,gluteos
+aductores,Aductores,aductores
+gemelo,Gemelo (gastrocnemio),pantorrilla
+soleo,Sóleo,pantorrilla
+tibial,Tibial anterior,pantorrilla
+recto_abdominal,Recto abdominal,abdomen
+oblicuos,Oblicuos,abdomen
+flexores_cadera,Flexores de cadera (psoas-ilíaco),abdomen
+core_estabilizador,Core como estabilizador,abdomen
+manguito_rotador,Manguito rotador,hombros
+serrato,Serrato anterior,pecho
+cuello,Músculos del cuello,cuello

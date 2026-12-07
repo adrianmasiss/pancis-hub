@@ -1,6 +1,6 @@
 /**
  * Contratos de la capa de herramientas del copiloto
- * (docs/spec/docs/08_AI_COPILOT_ARCHITECTURE.md).
+ * (docs/contexto/01-metodo-y-ia/especificacion.md, sección 8).
  *
  * REGLA CRITICA del documento:
  *
