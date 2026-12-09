@@ -5,6 +5,7 @@ import type { ProfileAnswers } from "@/features/method/lib/answers";
 import type { EquipmentItem, Inventory } from "@/features/method/lib/equipment";
 import { WEEKDAYS } from "@/features/method/lib/profile";
 import {
+  BODY_FAT_METHOD_LABELS,
   isAnswered,
   isRequired,
   valueOf,
@@ -404,10 +405,21 @@ export function QuestionField({
                   if (m === "no_se") {
                     set("bodyFatPct", undefined);
                     set("bodyFatSource", undefined);
+                    set("bodyFatMethod", undefined);
                     set("bodyFatUnknown", true);
                   } else {
                     set("bodyFatUnknown", false);
                     set("bodyFatSource", m);
+                    // InBody es bioimpedancia; «Lo sé» pregunta de dónde sale.
+                    set(
+                      "bodyFatMethod",
+                      m === "inbody"
+                        ? "bia"
+                        : answers.bodyFatMethod === "bia" &&
+                            answers.bodyFatSource === "inbody"
+                          ? undefined
+                          : answers.bodyFatMethod,
+                    );
                   }
                 }}
               >
@@ -437,6 +449,39 @@ export function QuestionField({
               <span className="qf-unit">%</span>
             </span>
           ) : null}
+          {mode === "manual" && (
+            <div
+              className="qf-grid"
+              role="radiogroup"
+              aria-label="¿De dónde sale?"
+            >
+              {(
+                Object.entries(BODY_FAT_METHOD_LABELS) as [
+                  keyof typeof BODY_FAT_METHOD_LABELS,
+                  string,
+                ][]
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={answers.bodyFatMethod === k}
+                  className="qf-chip"
+                  onClick={() => set("bodyFatMethod", k)}
+                >
+                  {k === "otro"
+                    ? "Otro o a ojo"
+                    : label[0]!.toUpperCase() + label.slice(1)}
+                </button>
+              ))}
+            </div>
+          )}
+          {mode === "manual" && answers.bodyFatMethod !== "dexa" && (
+            <small className="qf-hint">
+              Salvo DEXA, el % es una estimación: cerca de un umbral se elige la
+              fase más prudente.
+            </small>
+          )}
           {mode === "inbody" && (
             <small className="qf-hint">
               El informe completo lo puedes subir después en Progreso.

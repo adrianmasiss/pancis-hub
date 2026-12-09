@@ -20,6 +20,14 @@ import {
 } from "./profile";
 import { SAFETY_QUESTIONS, type SafetyKey } from "./safety";
 
+/** Pregunta 5: de dónde sale el % de grasa (todo menos DEXA es estimación). */
+export const BODY_FAT_METHOD_LABELS = {
+  bia: "bioimpedancia",
+  marina: "cinta, método de la Marina",
+  dexa: "DEXA",
+  otro: "estimado",
+} as const;
+
 export type QuestionnaireKind = "registro" | "rutina" | "dieta" | "extra";
 
 type Choice = { value: string | number | boolean; label: string; sub?: string };
@@ -1054,8 +1062,15 @@ export function describe(
     case "yesno":
       return v === undefined ? null : v ? "Sí" : "No";
     case "bodyfat":
-      if (a.bodyFatPct !== undefined)
-        return `${fmt(a.bodyFatPct, 1)} %${a.bodyFatSource === "inbody" ? " (InBody)" : ""}`;
+      if (a.bodyFatPct !== undefined) {
+        const from =
+          a.bodyFatSource === "inbody"
+            ? "InBody"
+            : a.bodyFatMethod
+              ? BODY_FAT_METHOD_LABELS[a.bodyFatMethod]
+              : null;
+        return `${fmt(a.bodyFatPct, 1)} %${from ? ` (${from})` : ""}`;
+      }
       return a.bodyFatUnknown ? "No lo sé (se estima)" : null;
     case "marks":
       return a.marks?.length

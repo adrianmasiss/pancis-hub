@@ -322,3 +322,48 @@ describe("reglas.json", () => {
     }
   });
 });
+
+describe("BIA-01: % de grasa estimado cerca de un umbral", () => {
+  const VOLUMEN: MethodTargetsInput = {
+    ...EJEMPLO,
+    primaryGoal: "ganancia_muscular",
+    bodyFatPercentage: 11,
+  };
+  const est = (i: MethodTargetsInput): MethodTargetsInput => ({
+    ...i,
+    answers: { ...i.answers, bodyFatIsEstimate: true },
+  });
+
+  it("sin superávit: recomposición en mantenimiento", () => {
+    expect(decidePhase(VOLUMEN).phase).toBe("crecimiento_limpio");
+    const d = decidePhase(est(VOLUMEN));
+    expect(d.phase).toBe("recomposicion");
+    expect(d.rule).toBe("BIA-01");
+    expect(d.notes[0]).toMatch(/estimación/);
+  });
+
+  it("sin déficit agresivo", () => {
+    const listo: MethodTargetsInput = {
+      ...EJEMPLO,
+      bodyFatPercentage: 15,
+      answers: { tracksMacros: true, sleepHours: 8, stress: "bajo" },
+    };
+    expect(decidePhase(listo).alternative).toBe("deficit_agresivo_8_semanas");
+    const d = decidePhase(est(listo));
+    expect(d.phase).toBe("deficit_moderado");
+    expect(d.alternative).toBeNull();
+    expect(d.aggressiveBlocked).toMatch(/estimación/);
+  });
+
+  it("lejos de los umbrales, o con DEXA, no cambia nada", () => {
+    const lejos = { ...EJEMPLO, bodyFatPercentage: 25 };
+    expect(decidePhase(est(lejos))).toEqual(decidePhase(lejos));
+    expect(decidePhase(VOLUMEN)).toEqual(
+      decidePhase({ ...VOLUMEN, answers: { bodyFatIsEstimate: false } }),
+    );
+  });
+
+  it("el umbral sale de reglas.json", () => {
+    expect(reglas.valores.bia_zona_limite_puntos).toBe(3);
+  });
+});

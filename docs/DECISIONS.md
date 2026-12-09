@@ -963,3 +963,22 @@ opcionales de la §6.4). Código en `src/features/method/lib/` (`questionnaire`,
    por lugar en `user_equipment_inventories`. El generador actual recibe los
    6 tipos gruesos que entiende (`coarseEquipment`).
 8. **Única migración: `body_measurements.neck_cm`** (pregunta 19).
+
+**Confirmado por el dueño (2026-12-08):** los puntos 2 (S6 una sola vez), 3,
+4, 5 y 6 tal cual. Además:
+
+9. **Quinto preajuste, «Gimnasio en casa»**: rack, barra olímpica, discos,
+   banco ajustable, mancuernas y barra de dominadas; exactamente esos seis.
+10. **Hoy sin metas de nutrición** muestra «Crea tu plan de nutrición», que
+    lleva al cuestionario de dieta, en vez de cifras vacías (teléfono) o de
+    maqueta (computadora).
+11. **Origen del % de grasa (pregunta 5)** en `method_profile.bodyFatMethod`:
+    bioimpedancia (InBody), cinta con cuello y cintura (método de la Marina),
+    DEXA u otro. Todo menos DEXA, y también sin origen conocido, es una
+    estimación (`bodyFatIsEstimate`) y activa **BIA-01** en `decidePhase`: a
+    menos de `bia_zona_limite_puntos` (3) de un umbral de fase, la fase más
+    prudente, que es sin superávit (recomposición en mantenimiento) y sin
+    déficit agresivo, con una nota para revisarlo en el check-in. No aplica a
+    mujeres (sus umbrales llegan en el paso 4) ni cuando la fase la decide
+    otra regla (derivación, diciembre, reverse diet). La recalibración de
+    metas lo propone con antes y después, como siempre.

@@ -147,6 +147,12 @@ export const methodProfileSchema = z.object({
     .optional(),
   /** Pregunta 5: «No sé» (se estima después con medidas o la guía visual). */
   bodyFatUnknown: z.boolean().optional(),
+  /**
+   * Pregunta 5: de dónde sale el % de grasa. Todo menos DEXA es una
+   * estimación (bioimpedancia, cinta con cuello y cintura —método de la
+   * Marina— u otro) y activa la zona límite de BIA-01 cerca de los umbrales.
+   */
+  bodyFatMethod: z.enum(["bia", "marina", "dexa", "otro"]).optional(),
   /** Pregunta 20: marcas actuales en 2–3 ejercicios. */
   marks: z
     .array(
@@ -361,6 +367,7 @@ export function phaseAnswers(
   stepsCommitment?: boolean;
   currentPhase?: MethodProfile["currentPhase"];
   needsReferral?: boolean;
+  bodyFatIsEstimate?: boolean;
 } {
   const answeredAt = profile.phaseAnsweredAt
     ? Date.parse(profile.phaseAnsweredAt)
@@ -379,6 +386,8 @@ export function phaseAnswers(
     stepsCommitment: profile.stepsCommitment,
     currentPhase: profile.currentPhase,
     needsReferral: needsReferral(profile),
+    // Sin origen conocido también es estimación: lo prudente (BIA-01).
+    bodyFatIsEstimate: profile.bodyFatMethod !== "dexa",
   };
 }
 

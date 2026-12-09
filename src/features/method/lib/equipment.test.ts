@@ -40,6 +40,23 @@ describe("inventario de equipo (§3.4)", () => {
     expect([...n].sort((a, b) => b - a)).toEqual(n);
   });
 
+  it("«Gimnasio en casa» trae exactamente los seis que pidió el dueño", () => {
+    expect(presetItems("gimnasio_casa", catalog).sort()).toEqual([
+      "banco_ajustable",
+      "barra_dominadas",
+      "barra_olimpica",
+      "discos",
+      "mancuernas",
+      "rack_sentadilla",
+    ]);
+    expect(
+      coarseEquipment(
+        [{ items: presetItems("gimnasio_casa", catalog) }],
+        catalog,
+      ),
+    ).toEqual(expect.arrayContaining(["mancuernas", "barra"]));
+  });
+
   it("la respuesta vieja precarga el preajuste equivalente, marcado", () => {
     const inv = inventoryFromLegacy("basico", catalog)!;
     expect(inv).toMatchObject({

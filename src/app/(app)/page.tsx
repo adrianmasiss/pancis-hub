@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { V11CopilotHero } from "@/features/dashboard/components/v11-copilot-hero";
 import { V11IntakeCard } from "@/features/dashboard/components/v11-intake-card";
+import { NutritionPlanCta } from "@/features/dashboard/components/nutrition-plan-cta";
 import {
   V11MacrosCard,
   type MacroItem,
@@ -119,14 +120,21 @@ export default async function DashboardPage() {
       <div className="dashboard-grid">
         <V11CopilotHero index={0} />
         <V11ActivityCard index={1} />
-        <V11MacrosCard macros={macros} index={2} />
-        <V11IntakeCard
-          consumed={consumed}
-          target={target}
-          remaining={remaining}
-          pct={pct}
-          index={3}
-        />
+        {data?.targets ? (
+          <>
+            <V11MacrosCard macros={macros} index={2} />
+            <V11IntakeCard
+              consumed={consumed}
+              target={target}
+              remaining={remaining}
+              pct={pct}
+              index={3}
+            />
+          </>
+        ) : (
+          // Sin metas todavía: se crean con el cuestionario de dieta.
+          <NutritionPlanCta index={2} />
+        )}
         <V11SleepCard index={4} />
       </div>
     </div>

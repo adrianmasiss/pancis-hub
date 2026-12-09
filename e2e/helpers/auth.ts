@@ -15,7 +15,10 @@ import type { Page } from "@playwright/test";
  * latente y solo aparecio cuando la suite llego a ejecutar ese caso.
  */
 export async function esperarAcceso(page: Page): Promise<void> {
+  // El registro trae `email`; el login, `identifier` (correo o usuario).
   await page.waitForFunction(
-    () => document.querySelectorAll('input[name="email"]').length === 1,
+    () =>
+      document.querySelectorAll('input[name="email"], input[name="identifier"]')
+        .length === 1,
   );
 }

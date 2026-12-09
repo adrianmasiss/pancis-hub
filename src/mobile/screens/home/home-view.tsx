@@ -352,85 +352,109 @@ export function HomeView({
         </section>
 
         {/* Nutricion */}
-        <Link
-          href="/nutricion"
-          className="m-card m-press m-home-nutri"
-          aria-label={
-            restantes !== null
-              ? `Nutrición: ${kcal(restantes)} kilocalorías restantes`
-              : "Nutrición de hoy"
-          }
-        >
-          <span className="m-home-row">
+        {baseTarget === null ? (
+          // Sin metas: se crean al confirmar el cuestionario de dieta.
+          <section
+            className="m-card m-home-nutri"
+            aria-labelledby="m-home-nutri-cta"
+          >
             <span className="m-home-card-title">Nutrición</span>
-            <span className="m-home-arrow" aria-hidden="true">
-              <ArrowUpRight size={16} strokeWidth={2.2} />
-            </span>
-          </span>
-          <span className="m-row" style={{ gap: 18 }}>
-            <Ring
-              value={target ? consumed.calories / target : 0}
-              size={116}
-              stroke={10}
-            >
-              <span className="m-num m-home-ring-value">
-                {restantes !== null ? kcal(restantes) : "—"}
+            <div>
+              <h2 id="m-home-nutri-cta" className="m-home-title">
+                Crea tu plan de nutrición
+              </h2>
+              <p className="m-home-sub">
+                Unas preguntas sobre tu objetivo, tus comidas y tu horario.
+              </p>
+            </div>
+            <Link href="/nutricion/generar" className="m-home-go m-press">
+              Empezar
+              <span className="m-home-go-disc" aria-hidden="true">
+                <ArrowUpRight size={16} strokeWidth={2.4} />
               </span>
-              <span className="m-home-ring-label">kcal restantes</span>
-            </Ring>
-            <span className="m-stack" style={{ flex: 1, gap: 10 }}>
-              {MACROS.slice(0, 3).map((m) => {
-                const goal = day.targets?.[m.key] ?? null;
-                return (
-                  <span key={m.key} className="m-stack" style={{ gap: 5 }}>
-                    <span className="m-home-macro">
-                      <span>{m.label}</span>
-                      <span className="m-num">
-                        {gramos(consumed[m.key])}
-                        <small>{goal ? ` / ${gramos(goal)}` : ""} g</small>
+            </Link>
+          </section>
+        ) : (
+          <Link
+            href="/nutricion"
+            className="m-card m-press m-home-nutri"
+            aria-label={
+              restantes !== null
+                ? `Nutrición: ${kcal(restantes)} kilocalorías restantes`
+                : "Nutrición de hoy"
+            }
+          >
+            <span className="m-home-row">
+              <span className="m-home-card-title">Nutrición</span>
+              <span className="m-home-arrow" aria-hidden="true">
+                <ArrowUpRight size={16} strokeWidth={2.2} />
+              </span>
+            </span>
+            <span className="m-row" style={{ gap: 18 }}>
+              <Ring
+                value={target ? consumed.calories / target : 0}
+                size={116}
+                stroke={10}
+              >
+                <span className="m-num m-home-ring-value">
+                  {restantes !== null ? kcal(restantes) : "—"}
+                </span>
+                <span className="m-home-ring-label">kcal restantes</span>
+              </Ring>
+              <span className="m-stack" style={{ flex: 1, gap: 10 }}>
+                {MACROS.slice(0, 3).map((m) => {
+                  const goal = day.targets?.[m.key] ?? null;
+                  return (
+                    <span key={m.key} className="m-stack" style={{ gap: 5 }}>
+                      <span className="m-home-macro">
+                        <span>{m.label}</span>
+                        <span className="m-num">
+                          {gramos(consumed[m.key])}
+                          <small>{goal ? ` / ${gramos(goal)}` : ""} g</small>
+                        </span>
                       </span>
+                      <Bar
+                        value={goal ? consumed[m.key] / goal : 0}
+                        color={m.color}
+                      />
                     </span>
-                    <Bar
-                      value={goal ? consumed[m.key] / goal : 0}
-                      color={m.color}
-                    />
+                  );
+                })}
+              </span>
+            </span>
+            {next ? (
+              <span className="m-home-next">
+                <span className="m-home-next-text">
+                  <span className="m-home-next-label">
+                    Siguiente comida
+                    {next.scheduledTime && (
+                      <span className="m-num">
+                        {" "}
+                        · {next.scheduledTime.slice(0, 5)}
+                      </span>
+                    )}
                   </span>
-                );
-              })}
-            </span>
-          </span>
-          {next ? (
-            <span className="m-home-next">
-              <span className="m-home-next-text">
-                <span className="m-home-next-label">
-                  Siguiente comida
-                  {next.scheduledTime && (
-                    <span className="m-num">
-                      {" "}
-                      · {next.scheduledTime.slice(0, 5)}
-                    </span>
-                  )}
+                  <span className="m-home-next-name">
+                    {mealLabel(next.mealType, next.name)}
+                  </span>
                 </span>
-                <span className="m-home-next-name">
-                  {mealLabel(next.mealType, next.name)}
+                <span className="m-num m-home-next-kcal">
+                  {kcal(next.totals.calories)} kcal
                 </span>
               </span>
-              <span className="m-num m-home-next-kcal">
-                {kcal(next.totals.calories)} kcal
+            ) : meals.length > 0 ? (
+              <span className="m-home-next">
+                <span className="m-home-next-text">
+                  <span className="m-home-next-label">Plan del día</span>
+                  <span className="m-home-next-name">Completo</span>
+                </span>
+                <span className="m-home-next-kcal" aria-hidden="true">
+                  <Check size={14} strokeWidth={3} />
+                </span>
               </span>
-            </span>
-          ) : meals.length > 0 ? (
-            <span className="m-home-next">
-              <span className="m-home-next-text">
-                <span className="m-home-next-label">Plan del día</span>
-                <span className="m-home-next-name">Completo</span>
-              </span>
-              <span className="m-home-next-kcal" aria-hidden="true">
-                <Check size={14} strokeWidth={3} />
-              </span>
-            </span>
-          ) : null}
-        </Link>
+            ) : null}
+          </Link>
+        )}
 
         {/* Agua y peso */}
         <div className="m-home-pair">

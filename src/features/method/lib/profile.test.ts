@@ -38,3 +38,13 @@ describe("phaseAnswers", () => {
     ).toBe(true);
   });
 });
+
+describe("origen del % de grasa", () => {
+  it("todo menos DEXA es estimación (cinta/Marina, bioimpedancia, otro, sin dato)", () => {
+    for (const m of ["bia", "marina", "otro", undefined] as const)
+      expect(phaseAnswers({ bodyFatMethod: m }).bodyFatIsEstimate).toBe(true);
+    expect(phaseAnswers({ bodyFatMethod: "dexa" }).bodyFatIsEstimate).toBe(
+      false,
+    );
+  });
+});

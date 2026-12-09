@@ -81,6 +81,24 @@ describe("formato viejo → formato 2 (sin volver a preguntar)", () => {
     expect(tca.safety?.s6).toBe(true);
   });
 
+  it("S6 se vuelve a preguntar una sola vez: respondida, queda", () => {
+    // Guardado tras responder: formato 2 con S6 y la casilla vieja todavía ahí.
+    const guardado = parseMethodProfile({
+      ...VIEJO,
+      formatVersion: 2,
+      safety: {
+        s1: false,
+        s2: true,
+        s3: false,
+        s4: false,
+        s5: false,
+        s6: false,
+      },
+    });
+    expect(guardado.safety?.s6).toBe(false);
+    expect(upgradeMethodProfile(guardado).safety?.s6).toBe(false);
+  });
+
   it("es idempotente y no pisa respuestas nuevas", () => {
     expect(upgradeMethodProfile(p)).toBe(p);
     const nuevo = parseMethodProfile({

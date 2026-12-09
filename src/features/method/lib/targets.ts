@@ -75,6 +75,11 @@ export type MethodAnswers = {
   currentPhase?: "deficit" | "mantenimiento" | "volumen" | "ninguna";
   /** Embarazo, TCA, medicación o condición médica (Guía §2.3, §9). */
   needsReferral?: boolean;
+  /**
+   * El % de grasa es una estimación (bioimpedancia, cinta/método de la
+   * Marina u otro; todo menos DEXA). Cerca de un umbral aplica BIA-01.
+   */
+  bodyFatIsEstimate?: boolean;
 };
 
 export type MethodTargetsInput = {
@@ -277,6 +282,60 @@ const plain = (
  * un déficit, y después el % de grasa. Se detiene en la primera que aplica.
  */
 export function decidePhase(input: MethodTargetsInput): PhaseDecision {
+  return borderline(input, decidePhaseByRules(input));
+}
+
+/**
+ * BIA-01 (§4.1): un % de grasa estimado a menos de `bia_zona_limite_puntos`
+ * de un umbral de fase es zona límite. Se elige lo más prudente: sin
+ * superávit (recomposición en mantenimiento) y sin déficit agresivo, y se
+ * revisa en el check-in. Solo actúa cuando la fase salió del % de grasa.
+ */
+function borderline(
+  input: MethodTargetsInput,
+  d: PhaseDecision,
+): PhaseDecision {
+  const bf = input.bodyFatPercentage ?? null;
+  if (bf === null || !input.answers?.bodyFatIsEstimate) return d;
+  if (input.biologicalSex === "femenino") return d;
+  if (["SEG-DERIVAR-01", "FASE-DIC-01", "FASE-REV-01"].includes(d.rule))
+    return d;
+  const F = V.fase_grasa_pct;
+  const zone = V.bia_zona_limite_puntos;
+  const thresholds = [
+    F.deficit_sobre,
+    F.agresivo_desde,
+    F.crecimiento_bajo,
+    F.ideal[1] ?? F.agresivo_desde,
+  ];
+  const near = thresholds.find((t) => Math.abs(bf - t) < zone);
+  if (near === undefined) return d;
+  const note = `Tu % de grasa es una estimación y está a menos de ${zone} puntos del umbral de ${near} %: el método elige la fase más prudente y la revisa en el check-in.`;
+  if (d.phase === "crecimiento_limpio")
+    return {
+      ...d,
+      ...RECOMP,
+      rule: "BIA-01",
+      reason: `Con ~${fmt(bf)} % de grasa estimado, cerca del umbral, empezamos en mantenimiento (recomposición) en vez de superávit.`,
+      notes: [note],
+      alternative: null,
+    };
+  if (d.alternative === "deficit_agresivo_8_semanas")
+    return {
+      ...d,
+      rule: "BIA-01",
+      notes: [
+        note,
+        ...d.notes.filter((n) => !n.startsWith("Cumples lo que pide")),
+      ],
+      alternative: null,
+      aggressiveBlocked:
+        "tu % de grasa es una estimación cerca del umbral (BIA-01)",
+    };
+  return { ...d, notes: [...d.notes, note] };
+}
+
+function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
   const today = input.today ?? new Date();
   const bf = input.bodyFatPercentage ?? null;
   const goal = input.primaryGoal;

@@ -24,6 +24,12 @@ export const EQUIPMENT_PRESETS = [
     location: "gimnasio",
   },
   {
+    id: "gimnasio_casa",
+    label: "Gimnasio en casa",
+    sub: "Rack, barra, discos, banco, mancuernas y dominadas",
+    location: "casa",
+  },
+  {
     id: "casa_mancuernas",
     label: "Casa con mancuernas",
     sub: "Mancuernas, banco y bandas",
@@ -103,6 +109,16 @@ const RARO = new Set([
   "maquina_especifica",
 ]);
 
+/** Decisión del dueño (paso 3): exactamente estos seis. */
+const GIMNASIO_CASA = [
+  "rack_sentadilla",
+  "barra_olimpica",
+  "discos",
+  "banco_ajustable",
+  "mancuernas",
+  "barra_dominadas",
+];
+
 const CASA_MANCUERNAS = [
   "mancuernas",
   "banco_ajustable",
@@ -125,9 +141,11 @@ export function presetItems(
       ? catalog.map((c) => c.id).filter((id) => !RARO.has(id))
       : preset === "gimnasio_basico"
         ? BASICO
-        : preset === "casa_mancuernas"
-          ? CASA_MANCUERNAS
-          : PESO_CORPORAL;
+        : preset === "gimnasio_casa"
+          ? GIMNASIO_CASA
+          : preset === "casa_mancuernas"
+            ? CASA_MANCUERNAS
+            : PESO_CORPORAL;
   return list.filter((id) => known.has(id));
 }
 
