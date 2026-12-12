@@ -2,7 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { esperarAcceso } from "./helpers/auth";
 import {
   changeSeededQuantity,
-  createRegisteredUser,
   findUserId,
   seedActiveDiet,
   seedNutritionTarget,
@@ -33,6 +32,8 @@ async function registrarComida(
   c: {
     buscar: string;
     alimento: RegExp;
+    /** Texto que debe mostrar el resultado elegido (lo que se registrará). */
+    muestra?: string;
     gramos?: number;
     tipo: string;
     hora?: string;
@@ -49,11 +50,12 @@ async function registrarComida(
   await dialogo
     .getByRole("textbox", { name: /Buscar alimento/ })
     .fill(c.buscar);
-  await dialogo
+  const resultado = dialogo
     .getByRole("list", { name: "Resultados" })
     .getByRole("button", { name: c.alimento })
-    .first()
-    .click();
+    .first();
+  if (c.muestra) await expect(resultado).toContainText(c.muestra);
+  await resultado.click();
   if (c.gramos)
     await dialogo
       .getByRole("spinbutton", { name: /Gramos de/ })
@@ -199,13 +201,11 @@ test("horarios ordenan el día", async ({ page }) => {
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL("/", { timeout: 20_000 });
 
+  // Hoy, junto al almuerzo y la sustitución «solo hoy»: es la combinación
+  // que tumbaba /nutricion con «Slot failed» (D-E2E-02, ya corregido).
+  const errores: string[] = [];
+  page.on("pageerror", (e) => errores.push(e.message));
   await page.goto("/nutricion");
-
-  // En el día anterior: hoy ya tiene el almuerzo y la sustitución «solo
-  // hoy», y con 3 comidas sueltas más la sustitución /nutricion se rompe
-  // (DEFECTOS_CONOCIDOS, D-E2E-02).
-  await page.getByRole("link", { name: "Día anterior" }).first().click();
-  await expect(page).toHaveURL(/fecha=/);
 
   // Se registra la cena ANTES que la comida de la mañana: si el orden fuera
   // por creación, la cena quedaría primero.
@@ -239,6 +239,12 @@ test("horarios ordenan el día", async ({ page }) => {
   const cena = titulos.findIndex((t) => t.includes("Cena tardía"));
   expect(temprano).toBeGreaterThanOrEqual(0);
   expect(temprano).toBeLessThan(cena);
+
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 3, name: "Cena tardía" }),
+  ).toBeVisible();
+  expect(errores.filter((m) => /Slot failed/.test(m))).toEqual([]);
 });
 
 test("corregir un alimento del catálogo", async ({ page }) => {
@@ -249,9 +255,7 @@ test("corregir un alimento del catálogo", async ({ page }) => {
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL("/", { timeout: 20_000 });
 
-  // La búsqueda por texto de la biblioteca está rota (DEFECTOS_CONOCIDOS,
-  // D-E2E-01), así que se llega a la avena por su grupo.
-  await page.goto("/nutricion/alimentos?grupo=carbohidrato&vista=todos");
+  await page.goto("/nutricion/alimentos?q=avena&vista=todos");
   const abrirFicha = async () => {
     await page
       .getByRole("button", { name: "Ver información — Avena en hojuelas" })
@@ -280,19 +284,13 @@ test("corregir un alimento del catálogo", async ({ page }) => {
   await expect(ficha.getByText(/377/).first()).toBeVisible();
   await page.keyboard.press("Escape");
 
-  // El valor corregido es el que se registra al agregarlo a una comida:
-  // 100 g de avena corregida a 377 kcal. Hace dos días: hoy (almuerzo y
-  // sustitución) y ayer (dos comidas) ya están ocupados, y la receta suma
-  // otra comida hoy (DEFECTOS_CONOCIDOS, D-E2E-02).
+  // El valor corregido es el que se muestra al buscarlo y el que se
+  // registra al agregarlo a una comida: 100 g de avena a 377 kcal.
   await page.goto("/nutricion");
-  for (let i = 0; i < 2; i++) {
-    const url = page.url();
-    await page.getByRole("link", { name: "Día anterior" }).first().click();
-    await expect(page).not.toHaveURL(url);
-  }
   await registrarComida(page, {
     buscar: "avena en hojuelas",
     alimento: /^Avena en hojuelas \d/,
+    muestra: "377 kcal",
     gramos: 100,
     tipo: "Snack",
     nombre: "Avena corregida",
@@ -532,32 +530,24 @@ test("registrar entrenamiento y peso", async ({ page }) => {
 });
 
 test("composición corporal con dos InBody", async ({ page }) => {
-  // Usuaria propia: las mediciones del mismo día no tienen orden estable
-  // (DEFECTOS_CONOCIDOS, D-E2E-04) y el recorrido ya dejó pesos sueltos hoy.
-  // Aquí solo hay dos InBody, en fechas distintas.
-  const correo = `e2e-inbody-${Date.now()}@pancis.local`;
-  await createRegisteredUser(correo, password);
-
+  // La usuaria del recorrido ya registró hoy un peso suelto (67.8 kg). Las
+  // dos InBody van también hoy: con varias mediciones el mismo día manda la
+  // hora de registro (D-E2E-04, ya corregido), así que «anterior» es la
+  // primera InBody y no el peso suelto.
   await page.goto("/login");
   await esperarAcceso(page);
-  await page.getByLabel("Correo o usuario").fill(correo);
+  await page.getByLabel("Correo o usuario").fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL("/", { timeout: 20_000 });
 
   await page.goto("/progreso");
 
-  // Linea base: un mes atras.
-  const baseline = new Date();
-  baseline.setDate(baseline.getDate() - 30);
-  const baselineDate = baseline.toISOString().slice(0, 10);
-
-  // Sin mediciones, el estado vacío repite el botón de la cabecera.
+  // Primera InBody de hoy.
   await page
     .getByRole("button", { name: "Registrar medición" })
     .first()
     .click();
-  await page.getByLabel("Fecha").fill(baselineDate);
   await page.getByRole("button", { name: "InBody", exact: true }).click();
   await page.getByLabel("Peso", { exact: true }).fill("80");
   await page.getByLabel(/Grasa corporal/).fill("24");
@@ -566,7 +556,6 @@ test("composición corporal con dos InBody", async ({ page }) => {
   await expect(page.getByText("Medición guardada.")).toBeVisible();
 
   // Medicion actual: menos grasa y mas musculo.
-  // Sin mediciones, el estado vacío repite el botón de la cabecera.
   await page
     .getByRole("button", { name: "Registrar medición" })
     .first()
@@ -770,9 +759,11 @@ test("bienestar diario e historial de cambios", async ({ page }) => {
 
   // El historial recoge los cambios reales hechos en las pruebas previas,
   // con sus valores anteriores y nuevos.
-  // La sustitución «solo por hoy» no se registra (DEFECTOS_CONOCIDOS,
-  // D-E2E-05); la corrección del alimento sí.
+  // También la sustitución «solo por hoy» (D-E2E-05, ya corregido).
   await page.goto("/historial");
+  await expect(
+    page.getByText("Alimento sustituido solo por un día").first(),
+  ).toBeVisible();
   await expect(page.getByText("Alimento corregido").first()).toBeVisible();
   await expect(page.getByText(/calorias: 389/).first()).toBeVisible();
   await expect(page.getByText(/calorias: 377/).first()).toBeVisible();
@@ -1025,8 +1016,11 @@ test("tema, cierre de sesión y persistencia", async ({ page }) => {
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL("/", { timeout: 20_000 });
+  // El último peso es el de la última InBody (80 kg), registrada hoy después
+  // del peso suelto de 67.8 kg: con mediciones del mismo día manda la hora
+  // de registro (D-E2E-04).
   await page.goto("/progreso");
-  await expect(page.getByText("67.8 kg").first()).toBeVisible();
+  await expect(page.getByText("80 kg").first()).toBeVisible();
   await page.goto("/nutricion");
   await expect(page.getByText("Almuerzo").first()).toBeVisible();
 });

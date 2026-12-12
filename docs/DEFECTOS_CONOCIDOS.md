@@ -243,12 +243,11 @@ recibe 2,0 g/kg de su peso total, que sobreestima. Los valores ya están en
 
 ## Defectos encontrados al poner al día el e2e (2026-12-11, rama arreglo-e2e)
 
-Ninguno se arregló: la tarea era actualizar las pruebas sin tocar la app. Cada
-uno tiene su prueba en `e2e/defectos-conocidos.spec.ts`, que afirma el
-comportamiento correcto. Los deterministas (01, 03, 05) van con `test.fail()`: hoy fallan
-«como se espera», y cuando se arreglen Playwright avisará «pasó
-inesperadamente» (ahí se quita el `test.fail()`). Los intermitentes (02, 04, 06) van con
-`test.fixme()`, que no corre y deja los pasos escritos.
+**LOS SEIS RESUELTOS el 2026-12-12** (rama `arreglo-defectos`). Cada uno tiene
+su prueba en `e2e/defectos-conocidos.spec.ts`, que ya corre sin `test.fail()`
+ni `test.fixme()`: primero se vio fallar y después pasar. Los rodeos del
+recorrido (`flujo-minimo`, `alternative-explorer`) se quitaron. Abajo, en
+cada uno, «Solución aplicada».
 
 ## D-E2E-01 · Buscar texto en la biblioteca rompe la sección
 
@@ -263,8 +262,18 @@ los resultados de OFF. Lo mismo ya se resolvió para `brands`, que sí revisa
 `Array.isArray`.
 
 **Reproducir:** `/nutricion/alimentos?q=avena&vista=todos`.
-**Prueba:** `D-E2E-01` (`test.fail`). El recorrido llega a la avena por su
-grupo (`?grupo=carbohidrato&vista=todos`) para no depender de la búsqueda.
+**Prueba:** `D-E2E-01`.
+
+**Solución aplicada (2026-12-12).** Comprobado contra la API real: el buscador
+nuevo (search-a-licious) manda `categories` y `brands` como **listas**, y
+`categories` con etiquetas (`en:oat-based-drinks`), mientras `categories_tags`
+llega vacío; la API de producto los manda como texto con comas.
+`open-food-facts.ts` lee ahora cada campo con `text()`/`tags()`, que aceptan
+texto, número o lista; las etiquetas se pasan a palabras para el clasificador
+y también deciden si es bebida (100 ml). `normalizeOffProduct` ya no lanza: un
+producto raro se descarta, no tumba la lista. Y `searchExternalFoods` trata a
+un proveedor que lanza como caído: la búsqueda local nunca depende del formato
+de una API ajena. Pruebas unitarias con el formato real.
 
 ## D-E2E-02 · «Slot failed» al renderizar /nutricion
 
@@ -286,10 +295,23 @@ falla. La causa está en algún `asChild` de las filas de comidas (candidatos:
 Es intermitente: con esa receta falló en tres corridas sueltas seguidas y
 pasó dentro del recorrido completo.
 
-**Prueba:** `D-E2E-02` (`test.fixme`, con la receta completa: cambiar a
-`test` para probarla). En el recorrido, «horarios» registra en
-el día anterior y la avena corregida hace dos días, para no juntar esa
-combinación.
+**Prueba:** `D-E2E-02`. El recorrido vuelve a registrar «horarios» y la avena
+corregida hoy, y comprueba que no aparece «Slot failed».
+
+**Causa (2026-12-12).** No eran las filas de comidas sino el selector de fecha
+(`components/shared/date-selector.tsx`): un componente de servidor que le pasa
+un `<Link>` a `Button asChild`, que es de cliente. React Flight puede mandar
+ese hijo en un trozo aparte del streaming, y llega como `react.lazy`; según
+cómo se parta el payload —por eso dependía de cuánto contenido había— llega
+como un lazy que apunta a **otro** lazy. `@radix-ui/react-slot` 1.3.0
+desenvuelve un solo nivel, no ve un elemento y lanza. Se comprobó registrando
+el hijo en el servidor: en las corridas que fallaban era `lazy → lazy → Link`.
+
+**Solución aplicada.** `components/ui/slot-child.ts` (`resolveSlotChild`)
+desenvuelve todos los niveles con `use` antes de entregar el hijo al `Slot`;
+lo usan `Button` y `Badge`, así que cubre cualquier `asChild` con hijos del
+servidor, no solo este. Antes falló en la mayoría de las corridas; después,
+6 de 6 verdes.
 
 ## D-E2E-03 · «Agregar comida» muestra las kcal del catálogo, no la corrección propia
 
@@ -301,7 +323,14 @@ De paso: con «avena» los primeros resultados son batidos de marca y la avena
 base no sale arriba; con «avena en hojuelas» sí. Es calidad de búsqueda, no un
 error, pero se nota.
 
-**Prueba:** `D-E2E-03` (`test.fail`).
+**Prueba:** `D-E2E-03`.
+
+**Solución aplicada (2026-12-12).** `searchFoods` (`nutrition/actions.ts`)
+aplica la corrección de la usuaria con el mismo `applyCorrection` que usa
+`insertMealItem` al registrar. Lo usan también el selector de alimentos, la
+despensa, los ingredientes de recetas y comparar en el teléfono: todos ven
+ahora lo que se registra. El recorrido comprueba «377 kcal» en la lista antes
+de registrar.
 
 ## D-E2E-04 · Mediciones del mismo día sin orden estable
 
@@ -317,8 +346,17 @@ en vez de la grasa 24 % → 20 %. Sembrando las mismas filas en una usuaria
 limpia sale bien, así que no es determinista. El arreglo obvio es desempatar por
 `created_at`.
 
-**Prueba:** `D-E2E-04` (`test.fixme`, descrita). La prueba de composición del
-recorrido usa una usuaria propia y fechas distintas.
+**Prueba:** `D-E2E-04`, ahora determinista: inserta tres mediciones del mismo
+día en orden contrario a su hora de registro.
+
+**Solución aplicada (2026-12-12).** La consulta ordena por `measured_at`,
+`created_at` e `id` (descendente); `MeasurementView` trae `recordedAt`, y
+`buildCompositionReport`, `compositionSeries` y la serie de peso ordenan con
+`oldestFirst` (fecha y luego hora de registro). Ojo: el orden estable de
+`sort` con la lista descendente hacía que, en empates, el «último peso» fuera
+el primero registrado del día; también quedó corregido. La prueba de
+composición del recorrido vuelve a usar la usuaria principal, con su peso
+suelto y las dos InBody el mismo día. Sin migración: `created_at` ya existía.
 
 ## D-E2E-05 · La sustitución «solo hoy» no queda en el historial
 
@@ -329,8 +367,14 @@ la sustitución de alimento. `swapDietItemForDay`
 sustitución en una comida registrada (`swap-actions.ts:271`) sí. Hoy la
 sustitución que más se usa, la del plan «solo hoy», no deja rastro.
 
-**Prueba:** `D-E2E-05` (`test.fail`). El recorrido comprueba el historial con
-la corrección del alimento.
+**Prueba:** `D-E2E-05`.
+
+**Solución aplicada (2026-12-12).** `swapDietItemForDay` registra
+`alimento_sustituido_por_dia` («Alimento sustituido solo por un día») con lo
+que había antes (la sustitución previa de ese día o el alimento del plan), lo
+que quedó y el motivo. La columna `action` no tiene restricción en la base:
+sin migración. Deshacer y omitir «solo hoy» siguen sin registrarse; no
+formaban parte del defecto.
 
 ## D-E2E-06 · Escape en «Agregar alimento» a veces cierra también el comparador
 
@@ -338,8 +382,51 @@ la corrección del alimento.
 debería quedar abierto «Comparar alimentos», y a veces (2 de 4 intentos
 al reproducirlo) se cierran los dos y se pierde lo elegido. Con el botón «Cerrar» no pasa.
 
-**Prueba:** `D-E2E-06` (`test.fixme`, descrita). `alternative-explorer` cierra
-con el botón.
+**Prueba:** `D-E2E-06`: abre y cierra con Escape cuatro veces seguidas.
+
+**Causa (2026-12-12).** `@radix-ui/react-dismissable-layer` 1.1.15 decide al
+renderizar qué capa es la más alta y solo entonces engancha o suelta su oyente
+de Escape. Recién abierta la tarjeta de arriba hay un instante en que el
+oyente activo sigue siendo el del comparador: Escape lo cerraba, y con él la de
+arriba, que vive dentro. El `stopPropagation` de `food-form-dialog.tsx` no
+servía: los dos oyentes están en `document`. Comprobado: con una espera de
+300 ms antes de Escape pasaba incluso sin arreglo.
+
+**Solución aplicada.** En `FocusCardContent`: una tarjeta ignora el Escape que
+nace fuera de ella (el foco está atrapado en la de arriba) y atiende el que
+nace dentro por `onKeyDown`, que no depende de cuándo Radix engancha sus
+oyentes. Se quitó el `stopPropagation`. Los diálogos que no son `FocusCard`
+(`components/ui/dialog.tsx`, `sheet.tsx`) siguen con el comportamiento de
+Radix; no se vio el problema en ellos, pero en teoría podría darse si se
+anidan.
+
+## D-E2E-07 · Tras entrar, la página aparece dos veces por un instante
+
+**Detectado:** 2026-12-12, corriendo el recorrido de la rama `arreglo-defectos`.
+**Gravedad:** baja para la persona (dura un instante y no se ve doble), pero
+vuelve **intermitente el recorrido e2e**. **Sin arreglar.**
+
+Justo después de iniciar sesión, al abrir otra página, por un instante el DOM
+tiene dos copias del contenido: la del servidor (ids `_R_…`) y la que React
+vuelve a renderizar en el cliente (`_r_…`). Una prueba que busca un elemento
+en ese momento choca con el modo estricto de Playwright («resolved to 2
+elements»). Se vio en `/configuracion` (selector «Objetivo»), en `/progreso`
+(«Horas de sueño») y en `/nutricion` («0 de 5 completadas»).
+
+**Es previo a la rama:** midiendo 20 cargas de `/configuracion` con la
+secuencia de la prueba (entrar y, al llegar a «/», ir a la página) sobre el
+build de producción, salió en 5 de 20 con el código de `main` y en 2 de 20
+con la rama. Cargando la página sin el inicio de sesión inmediato no sale
+(0 de 10). Además, incluso sin duplicado, `/configuracion` siempre termina
+con ids de cliente: React no conserva lo hidratado y vuelve a renderizar esa
+parte.
+
+**Por qué no se arregló:** no es ninguno de los D-E2E-01…06 y la causa no
+está localizada (no hay error de servidor ni aviso de hidratación en
+consola). Pista para quien lo retome: buscar qué fuerza el re-render de la
+sección tras hidratar —un proveedor que cambie el árbol al montar, la clase
+de dispositivo, o la navegación del inicio de sesión que aún no terminó
+cuando llega el `goto`—.
 
 ### Lo que no es defecto de la app
 

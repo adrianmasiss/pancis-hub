@@ -10,6 +10,7 @@ import {
 import type { MeasurementSource, PhotoView } from "@/features/progress/schemas";
 import {
   buildCompositionReport,
+  oldestFirst,
   compositionSeries,
   type CompositionReport,
   type CompositionSnapshot,
@@ -38,6 +39,8 @@ export type SegmentView = {
 export type MeasurementView = {
   id: string;
   measuredAt: string;
+  /** Cuándo se registró (created_at): desempata mediciones del mismo día. */
+  recordedAt: string;
   source: MeasurementSource;
   weightKg: number | null;
   bodyFatPercentage: number | null;
@@ -175,7 +178,12 @@ export async function getProgressData(userId: string): Promise<ProgressData> {
       .from("body_measurements")
       .select("*")
       .eq("user_id", userId)
+      // `measured_at` es una fecha sin hora: con varias mediciones el mismo
+      // día, la hora de registro decide cuál es la más reciente, y el id
+      // deja el orden fijo hasta en empates exactos (D-E2E-04).
       .order("measured_at", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(200),
     supabase
       .from("progress_photos")
@@ -225,6 +233,7 @@ export async function getProgressData(userId: string): Promise<ProgressData> {
     (row) => ({
       id: row.id,
       measuredAt: row.measured_at,
+      recordedAt: row.created_at,
       source: row.source as MeasurementSource,
       weightKg: numberOrNull(row.weight_kg),
       bodyFatPercentage: numberOrNull(row.body_fat_percentage),
@@ -271,10 +280,12 @@ export async function getProgressData(userId: string): Promise<ProgressData> {
     }),
   );
 
+  // Se ordena antes de quitar la hora de registro: con dos pesos el mismo
+  // día, el último registrado es el «último peso» (D-E2E-04).
   const weightSeries: DatedValue[] = [...measurements]
     .filter((row) => row.weightKg !== null)
-    .map((row) => ({ date: row.measuredAt, value: row.weightKg! }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort(oldestFirst)
+    .map((row) => ({ date: row.measuredAt, value: row.weightKg! }));
 
   const weeklyChange = windowDifference(weightSeries, 7);
   const monthlyChange = windowDifference(weightSeries, 30);
@@ -296,6 +307,7 @@ export async function getProgressData(userId: string): Promise<ProgressData> {
 
   const snapshots: CompositionSnapshot[] = measurements.map((row) => ({
     measuredAt: row.measuredAt,
+    recordedAt: row.recordedAt,
     source: row.source,
     weightKg: row.weightKg,
     bodyFatPercentage: row.bodyFatPercentage,

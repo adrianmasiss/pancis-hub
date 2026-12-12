@@ -30,6 +30,8 @@ export type PrimaryGoal =
 /** Medicion con lo necesario para el analisis de composicion. */
 export type CompositionSnapshot = {
   measuredAt: string;
+  /** Cuándo se registró. Desempata mediciones del mismo día (D-E2E-04). */
+  recordedAt?: string | null;
   source: string;
   weightKg: number | null;
   bodyFatPercentage: number | null;
@@ -174,6 +176,21 @@ function valueOf(
   return snapshot[metric];
 }
 
+/**
+ * De la más vieja a la más nueva. `measuredAt` es solo la fecha, así que
+ * con varias mediciones el mismo día decide la hora de registro; sin ella,
+ * «actual» y «anterior» dependían del orden en que llegaran (D-E2E-04).
+ */
+export function oldestFirst(
+  a: Pick<CompositionSnapshot, "measuredAt" | "recordedAt">,
+  b: Pick<CompositionSnapshot, "measuredAt" | "recordedAt">,
+): number {
+  return (
+    a.measuredAt.localeCompare(b.measuredAt) ||
+    (a.recordedAt ?? "").localeCompare(b.recordedAt ?? "")
+  );
+}
+
 function daysBetween(fromDate: string, toDate: string): number {
   const from = new Date(`${fromDate}T00:00:00Z`).getTime();
   const to = new Date(`${toDate}T00:00:00Z`).getTime();
@@ -190,9 +207,7 @@ export function buildCompositionReport(
 ): CompositionReport | null {
   if (measurements.length === 0) return null;
 
-  const sorted = [...measurements]
-    .sort((a, b) => a.measuredAt.localeCompare(b.measuredAt))
-    .map(deriveSnapshot);
+  const sorted = [...measurements].sort(oldestFirst).map(deriveSnapshot);
 
   const current = sorted[sorted.length - 1]!;
   const previous = sorted.length > 1 ? sorted[sorted.length - 2]! : null;
@@ -280,7 +295,7 @@ export function compositionSeries(
   metric: CompositionMetric,
 ): { date: string; value: number }[] {
   return [...measurements]
-    .sort((a, b) => a.measuredAt.localeCompare(b.measuredAt))
+    .sort(oldestFirst)
     .map(deriveSnapshot)
     .map((snapshot) => ({ date: snapshot.measuredAt, value: snapshot[metric] }))
     .filter(

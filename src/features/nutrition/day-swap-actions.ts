@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
+import { recordChange } from "@/lib/audit";
 
 /**
  * Sustituciones del plan validas para un solo dia.
@@ -48,6 +49,27 @@ export async function swapDietItemForDay(
   } = await supabase.auth.getUser();
   if (!user) return { error: messages.common.genericError };
 
+  // Lo que había antes, para el historial: la sustitución previa de ese día
+  // si la hay; si no, el alimento del plan. RLS limita ambas a lo propio.
+  const [{ data: planItem }, { data: previousSwap }, { data: newFood }] =
+    await Promise.all([
+      supabase
+        .from("diet_template_items")
+        .select("quantity_g, foods(name)")
+        .eq("id", templateItemId)
+        .maybeSingle(),
+      supabase
+        .from("diet_item_day_swaps")
+        .select("quantity_g, external_name, omitted, foods(name)")
+        .eq("user_id", user.id)
+        .eq("template_item_id", templateItemId)
+        .eq("date", date)
+        .maybeSingle(),
+      foodId
+        ? supabase.from("foods").select("name").eq("id", foodId).maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+
   // upsert sobre (user_id, template_item_id, date): sustituir dos veces el
   // mismo dia reemplaza la anterior en vez de acumular filas.
   const { error } = await supabase.from("diet_item_day_swaps").upsert(
@@ -70,6 +92,36 @@ export async function swapDietItemForDay(
   );
 
   if (error) return { error: messages.common.genericError };
+
+  // «Todo cambio queda registrado» (/historial), también el de solo hoy
+  // (D-E2E-05). Nunca lanza: si el registro falla, la sustitución vale.
+  const previous =
+    previousSwap && !previousSwap.omitted
+      ? {
+          alimento:
+            previousSwap.external_name ?? previousSwap.foods?.name ?? null,
+          cantidad_g: Number(previousSwap.quantity_g),
+        }
+      : planItem
+        ? {
+            alimento: planItem.foods?.name ?? null,
+            cantidad_g: Number(planItem.quantity_g),
+          }
+        : null;
+  await recordChange({
+    actorUserId: user.id,
+    action: "alimento_sustituido_por_dia",
+    entity: "diet_item_day_swaps",
+    entityId: templateItemId,
+    previousValues: previous,
+    newValues: {
+      alimento: external?.name ?? newFood?.name ?? null,
+      cantidad_g: quantityG,
+      fecha: date,
+    },
+    reason: messages.nutrition.daySwapReason,
+    origin: foodId ? "usuario" : "ia",
+  });
 
   revalidatePath("/");
   revalidatePath("/nutricion");

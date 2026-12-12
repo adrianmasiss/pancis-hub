@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+import { useSlotChild } from "@/components/ui/slot-child";
 
 const buttonVariants = cva(
   // Sin rebote ni cambio de escala: la respuesta al toque es un cambio de tono.
@@ -72,6 +73,9 @@ function Button({
     asChild?: boolean;
   }) {
   const Comp = asChild ? Slot.Root : "button";
+  // Con asChild, un hijo que llega «perezoso» desde el servidor se
+  // desenvuelve antes del Slot (ver slot-child.ts, D-E2E-02).
+  const slotChildren = useSlotChild(asChild, props.children);
 
   /**
    * Escribe la posicion del puntero directamente en el estilo del nodo. Se evita
@@ -85,7 +89,9 @@ function Button({
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {slotChildren}
+    </Comp>
   );
 }
 

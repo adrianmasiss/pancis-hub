@@ -320,6 +320,39 @@ describe("normalizeOffProduct", () => {
       normalizeOffProduct({ ...product, nutriments: { proteins_100g: 3 } }),
     ).toBeNull();
   });
+
+  // D-E2E-01: el buscador nuevo manda `categories` y `brands` como listas,
+  // con etiquetas «en:…», y `categories_tags` vacío.
+  it("acepta el formato del buscador nuevo (listas y etiquetas)", () => {
+    const food = normalizeOffProduct({
+      ...product,
+      categories_es: null,
+      brands: ["Dos Pinos", "Otra"],
+      categories: ["en:dairies", "en:milks", "en:whole-milks"],
+      categories_tags: null,
+      quantity: null,
+    });
+    expect(food!.brand).toBe("Dos Pinos");
+    expect(food!.foodGroup).toBe("lacteo");
+    expect(food!.nutritionBasis).toBe("100ml");
+  });
+
+  it("no lanza con datos raros; descarta o ignora el campo", () => {
+    expect(() =>
+      normalizeOffProduct({
+        ...product,
+        categories: { en: "milk" },
+        brands: 42,
+        serving_size: ["1 vaso"],
+        image_front_url: false,
+        last_modified_t: "x",
+      }),
+    ).not.toThrow();
+    expect(
+      normalizeOffProduct({ ...product, code: 7501000111145 })!.externalId,
+    ).toBe("7501000111145");
+    expect(normalizeOffProduct({ ...product, nutriments: "nada" })).toBeNull();
+  });
 });
 
 describe("mergeProviderResults", () => {

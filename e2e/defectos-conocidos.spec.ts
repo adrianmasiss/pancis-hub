@@ -13,11 +13,14 @@ import {
  * Defectos reales de la app encontrados al poner al día el e2e (diciembre
  * 2026), documentados en docs/DEFECTOS_CONOCIDOS.md (D-E2E-01…06).
  *
- * Cada prueba afirma el comportamiento CORRECTO y va marcada con
- * `test.fail()`: hoy falla, y Playwright lo cuenta como esperado. Cuando
- * alguien arregle el defecto, la prueba empezará a pasar, Playwright la
- * marcará como «pasó inesperadamente» y habrá que quitar el `test.fail()`.
- * Así el arreglo queda comprobado y no se olvida.
+ * Todos se corrigieron el 2026-12-12 (rama arreglo-defectos). Cada prueba
+ * afirma el comportamiento correcto y queda como prueba de regresión. Las de
+ * los defectos intermitentes ahora corren: 04 es determinista (mediciones
+ * insertadas en orden contrario a su hora de registro) y 06 casi (repite
+ * cuatro veces el Escape justo al abrir; falló 3 de 3 antes del arreglo).
+ * 02 sigue dependiendo de cómo se parta el payload de React: con la receta
+ * falló en la mayoría de las corridas antes del arreglo (2 de las 3
+ * primeras) y pasó 6 de 6 después.
  */
 
 const env = readFileSync(".env.local", "utf8");
@@ -64,10 +67,6 @@ async function idDe(nombre: string) {
 test("D-E2E-01 · la búsqueda de la biblioteca encuentra alimentos", async ({
   page,
 }) => {
-  test.fail(
-    true,
-    "D-E2E-01: Open Food Facts trae `categories` que no es texto",
-  );
   const { correo } = await nuevaUsuaria("busqueda");
   await entrar(page, correo);
   await page.goto("/nutricion/alimentos?q=avena&vista=todos");
@@ -79,12 +78,9 @@ test("D-E2E-01 · la búsqueda de la biblioteca encuentra alimentos", async ({
   ).toBeVisible();
 });
 
-test.fixme("D-E2E-02 · /nutricion se renderiza con varias comidas sueltas", async ({
+test("D-E2E-02 · /nutricion se renderiza con varias comidas sueltas", async ({
   page,
 }) => {
-  // Intermitente: falló en 3 corridas sueltas y pasó en el recorrido completo,
-  // así que `test.fail()` daría falsos avisos. Queda la receta escrita; para
-  // probarla a mano, cambia `test.fixme` por `test` y corre solo este archivo.
   const { correo, id } = await nuevaUsuaria("comidas");
   await seedNutritionTarget(id, hoy);
   const plantilla = await seedActiveDiet(id);
@@ -144,7 +140,6 @@ test.fixme("D-E2E-02 · /nutricion se renderiza con varias comidas sueltas", asy
 test("D-E2E-03 · la búsqueda de «Agregar comida» muestra la corrección propia", async ({
   page,
 }) => {
-  test.fail(true, "D-E2E-03: los resultados muestran las kcal del catálogo");
   const { correo, id } = await nuevaUsuaria("correccion");
   await seedNutritionTarget(id, hoy);
   const avena = await idDe("Avena en hojuelas");
@@ -174,20 +169,55 @@ test("D-E2E-03 · la búsqueda de «Agregar comida» muestra la corrección prop
   ).toContainText("377 kcal");
 });
 
-// No determinista: depende del orden en que Postgres devuelva los empates.
-// Se describe y no corre.
-test.fixme("D-E2E-04 · el cambio compara con la medición anterior del mismo día", async () => {
-  // getProgressData ordena por `measured_at` (fecha sin hora) sin desempate
-  // y buildCompositionReport vuelve a ordenar por fecha: con varias
-  // mediciones el mismo día, «anterior» y «actual» salen en cualquier orden.
-  // Visto en el recorrido: peso suelto 67.8 kg y dos InBody el mismo día;
-  // el cambio mostró «Peso 67.8 kg -> 80 kg» en vez de grasa 24 % -> 20 %.
+test("D-E2E-04 · el cambio compara con la medición anterior del mismo día", async ({
+  page,
+}) => {
+  // Tres mediciones el mismo día. Se INSERTAN en un orden que contradice su
+  // hora de registro (created_at), para que la prueba no dependa de cómo
+  // devuelva Postgres los empates: el orden correcto lo da created_at.
+  // Visto en el recorrido: el cambio mostró «Peso 67.8 kg -> 80 kg» en vez
+  // de grasa 24 % -> 20 %.
+  const { correo, id } = await nuevaUsuaria("mediciones");
+  const fila = (
+    hora: string,
+    datos: { weight_kg: number; body_fat_percentage?: number },
+    source: "inbody" | "manual",
+  ) => ({
+    user_id: id,
+    measured_at: hoy,
+    source,
+    created_at: `${hoy}T${hora}:00Z`,
+    ...datos,
+  });
+  const { error } = await adminClient()
+    .from("body_measurements")
+    .insert([
+      fila("12:00", { weight_kg: 79, body_fat_percentage: 20 }, "inbody"),
+      fila("08:00", { weight_kg: 67.8 }, "manual"),
+      fila("10:00", { weight_kg: 80, body_fat_percentage: 24 }, "inbody"),
+    ]);
+  expect(error).toBeNull();
+
+  await entrar(page, correo);
+  await page.goto("/progreso");
+  const cambio = page.getByRole("region", {
+    name: "Cambio desde tu medición anterior",
+  });
+  await expect(cambio).toBeVisible();
+  // Actual = InBody de las 12:00 (20 %); anterior = InBody de las 10:00.
+  const grasa = cambio
+    .getByRole("listitem")
+    .filter({ hasText: "Grasa corporal" });
+  await expect(grasa).toContainText("24");
+  await expect(grasa).toContainText("20");
+  await expect(
+    cambio.getByRole("listitem").filter({ hasText: "Peso" }),
+  ).toContainText("80");
 });
 
 test("D-E2E-05 · la sustitución «solo hoy» queda en el historial", async ({
   page,
 }) => {
-  test.fail(true, "D-E2E-05: swapDietItemForDay no llama a recordChange");
   const { correo, id } = await nuevaUsuaria("historial");
   await seedNutritionTarget(id, hoy);
   await seedActiveDiet(id);
@@ -210,11 +240,33 @@ test("D-E2E-05 · la sustitución «solo hoy» queda en el historial", async ({
   // «Todo cambio queda registrado con lo que había antes, lo que quedó
   // después y por qué» (encabezado de /historial).
   await page.goto("/historial");
-  await expect(page.getByText("Alimento sustituido").first()).toBeVisible();
+  await expect(
+    page.getByText("Alimento sustituido solo por un día").first(),
+  ).toBeVisible();
 });
 
-// Intermitente: con `test.fail()` daría falsos avisos. Se describe y no corre.
-test.fixme("D-E2E-06 · Escape en «Agregar alimento» cierra solo ese diálogo", async () => {
-  // Pasos: Nutrición → Intercambiar (Avena) → Agregar alimento → Escape.
-  // Esperado: queda abierto «Comparar alimentos». A veces se cierran los dos.
+test("D-E2E-06 · Escape en «Agregar alimento» cierra solo ese diálogo", async ({
+  page,
+}) => {
+  const { correo, id } = await nuevaUsuaria("escape");
+  await seedNutritionTarget(id, hoy);
+  await seedActiveDiet(id);
+  await entrar(page, correo);
+  await page.goto("/nutricion");
+  await page
+    .getByRole("button", { name: "Intercambiar — Avena en hojuelas" })
+    .click();
+  const comparar = page.getByRole("dialog", { name: "Comparar alimentos" });
+  await expect(comparar).toBeVisible();
+  const agregar = page.getByRole("dialog", { name: "Agregar alimento" });
+  // Varias veces: el fallo era intermitente (2 de 4 al reproducirlo).
+  for (let vez = 0; vez < 4; vez++) {
+    await comparar
+      .getByRole("button", { name: "Agregar alimento", exact: true })
+      .click();
+    await expect(agregar).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(agregar).toHaveCount(0);
+    await expect(comparar).toBeVisible();
+  }
 });

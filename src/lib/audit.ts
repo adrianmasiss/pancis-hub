@@ -14,6 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const AUDIT_ACTIONS = [
   "alimento_sustituido",
+  "alimento_sustituido_por_dia",
   "comida_estado_cambiado",
   "ejercicio_sustituido",
   "ejercicio_sustituido_por_dia",
@@ -68,7 +69,11 @@ export async function recordChange(entry: AuditEntry): Promise<void> {
       origin: entry.origin ?? "usuario",
     });
     if (error) {
-      console.error("[audit] no se pudo registrar el cambio", entry.action, error);
+      console.error(
+        "[audit] no se pudo registrar el cambio",
+        entry.action,
+        error,
+      );
     }
   } catch (error) {
     console.error("[audit] error inesperado", entry.action, error);

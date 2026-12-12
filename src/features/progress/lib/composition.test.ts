@@ -62,6 +62,28 @@ describe("buildCompositionReport", () => {
     }
   });
 
+  // D-E2E-04: el mismo día decide la hora de registro, no el orden de entrada.
+  it("con varias mediciones el mismo dia ordena por hora de registro", () => {
+    const tarde = snapshot({
+      measuredAt: "2026-07-01",
+      recordedAt: "2026-07-01T12:00:00Z",
+      bodyFatPercentage: 20,
+    });
+    const manana = snapshot({
+      measuredAt: "2026-07-01",
+      recordedAt: "2026-07-01T10:00:00Z",
+      bodyFatPercentage: 24,
+    });
+    for (const orden of [
+      [tarde, manana],
+      [manana, tarde],
+    ]) {
+      const report = buildCompositionReport(orden)!;
+      expect(report.current.bodyFatPercentage).toBe(20);
+      expect(report.previous!.bodyFatPercentage).toBe(24);
+    }
+  });
+
   it("compara contra la anterior y contra la linea base", () => {
     const report = buildCompositionReport([
       snapshot({

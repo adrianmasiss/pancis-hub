@@ -48,14 +48,9 @@ export function FoodFormDialog({
           <ActionButton family="add">{t.createFood}</ActionButton>
         )}
       </FocusCardTrigger>
-      <FocusCardContent
-        className="add-food-focus"
-        onEscapeKeyDown={(event) => {
-          // Nested inside another focus card (the swap sheet): close only
-          // this one, not the sheet underneath.
-          event.stopPropagation();
-        }}
-      >
+      {/* Anidada en otra tarjeta (comparar), Escape cierra solo esta: lo
+          resuelve FocusCardContent (D-E2E-06). */}
+      <FocusCardContent className="add-food-focus">
         {open && (
           <AddFoodSheet
             food={food}

@@ -116,13 +116,25 @@ export async function searchExternalFoods(
 
   const perProvider = await Promise.all(
     providers.map(async (provider) => {
-      const cached = await readCache(provider.source, cacheKey);
-      if (cached) return cached;
-      const fresh = await provider.searchFoods(query);
-      // Solo se cachean respuestas utiles: si el proveedor fallo y devolvio
-      // vacio, no se congela ese vacio durante una semana.
-      if (fresh.length > 0) await writeCache(provider.source, cacheKey, fresh);
-      return fresh;
+      /*
+        Un proveedor que lanza se trata como caído. Los proveedores deberían
+        absorber sus errores, pero un dato inesperado de Open Food Facts ya
+        tumbó una vez toda la biblioteca (D-E2E-01): la búsqueda local no
+        puede depender de que una API ajena cumpla su formato.
+      */
+      try {
+        const cached = await readCache(provider.source, cacheKey);
+        if (cached) return cached;
+        const fresh = await provider.searchFoods(query);
+        // Solo se cachean respuestas utiles: si el proveedor fallo y devolvio
+        // vacio, no se congela ese vacio durante una semana.
+        if (fresh.length > 0)
+          await writeCache(provider.source, cacheKey, fresh);
+        return fresh;
+      } catch (error) {
+        console.warn(`[busqueda] ${provider.source} falló`, error);
+        return [];
+      }
     }),
   );
 

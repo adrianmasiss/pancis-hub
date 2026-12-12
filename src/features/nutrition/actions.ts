@@ -470,37 +470,59 @@ export async function searchFoods(
   const { supabase, user } = await requireUser();
   if (!parsed.success || !user) return { error: t.actionFailed };
 
-  const { data, error } = await supabase
-    .from("foods")
-    .select(
-      "id, name, brand, food_group, cooked_state, calories, protein_g, carbohydrate_g, fat_g, fiber_g, image_url, serving_amount, serving_unit, food_portions(id, label, grams)",
-    )
-    .ilike("name", `%${parsed.data.term}%`)
-    .is("deleted_at", null)
-    .order("name")
-    .limit(20);
+  const [{ data, error }, corrections] = await Promise.all([
+    supabase
+      .from("foods")
+      .select(
+        "id, name, brand, food_group, cooked_state, calories, protein_g, carbohydrate_g, fat_g, fiber_g, image_url, serving_amount, serving_unit, food_portions(id, label, grams)",
+      )
+      .ilike("name", `%${parsed.data.term}%`)
+      .is("deleted_at", null)
+      .order("name")
+      .limit(20),
+    getUserFoodCorrections(user.id),
+  ]);
   if (error) return { error: t.actionFailed };
 
+  /*
+    La misma corrección que aplica `insertMealItem` al registrar: lo que la
+    lista muestra tiene que ser exactamente lo que se registra (D-E2E-03).
+  */
   return {
-    results: (data ?? []).map((food) => ({
-      id: food.id,
-      name: food.name,
-      brand: food.brand,
-      foodGroup: food.food_group,
-      cookedState: food.cooked_state,
-      caloriesPer100g: Number(food.calories),
-      proteinPer100g: Number(food.protein_g),
-      carbohydratePer100g: Number(food.carbohydrate_g),
-      fatPer100g: Number(food.fat_g),
-      fiberPer100g: Number(food.fiber_g),
-      portions: (food.food_portions ?? []).map((portion) => ({
-        id: portion.id,
-        label: portion.label,
-        grams: Number(portion.grams),
-      })),
-      imageUrl: food.image_url,
-      defaultServingAmount: Number(food.serving_amount ?? 100),
-      defaultServingUnit: food.serving_unit ?? "g",
-    })),
+    results: (data ?? []).map((food) => {
+      const corrected = applyCorrection(
+        {
+          id: food.id,
+          name: food.name,
+          calories: Number(food.calories),
+          proteinG: Number(food.protein_g),
+          carbohydrateG: Number(food.carbohydrate_g),
+          fatG: Number(food.fat_g),
+          fiberG: Number(food.fiber_g),
+          cookedState: food.cooked_state as "crudo" | "cocido" | null,
+        },
+        corrections.get(food.id),
+      );
+      return {
+        id: food.id,
+        name: corrected.name,
+        brand: food.brand,
+        foodGroup: food.food_group,
+        cookedState: corrected.cookedState,
+        caloriesPer100g: corrected.calories,
+        proteinPer100g: corrected.proteinG,
+        carbohydratePer100g: corrected.carbohydrateG,
+        fatPer100g: corrected.fatG,
+        fiberPer100g: corrected.fiberG,
+        portions: (food.food_portions ?? []).map((portion) => ({
+          id: portion.id,
+          label: portion.label,
+          grams: Number(portion.grams),
+        })),
+        imageUrl: food.image_url,
+        defaultServingAmount: Number(food.serving_amount ?? 100),
+        defaultServingUnit: food.serving_unit ?? "g",
+      };
+    }),
   };
 }

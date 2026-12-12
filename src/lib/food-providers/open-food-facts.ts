@@ -53,30 +53,74 @@ const OFF_FIELDS = [
   "nutriments",
 ].join(",");
 
-type OffNutriments = Record<string, number | string | undefined>;
+type OffNutriments = Record<string, unknown>;
 
+/*
+  Los tipos son los que se han visto, no una garantía. Open Food Facts es
+  colaborativo y sus dos APIs no coinciden: la de productos manda `brands` y
+  `categories` como texto con comas; el buscador nuevo (search-a-licious)
+  los manda como listas, y `categories` llega con etiquetas («en:beverages»)
+  mientras `categories_tags` viene vacío (comprobado el 2026-12-12). Por eso
+  todo campo se lee con `text`/`tags`, que aceptan cualquier forma.
+*/
 export type OffProduct = {
-  code?: string;
-  product_name?: string;
-  product_name_es?: string;
-  generic_name?: string;
-  generic_name_es?: string;
-  /* Texto con comas en el API de productos; lista en el buscador nuevo. */
-  brands?: string | string[];
-  categories?: string;
-  categories_tags?: string[];
-  quantity?: string;
-  product_quantity_unit?: string;
-  categories_es?: string;
-  image_front_url?: string;
-  image_url?: string;
-  last_modified_t?: number;
-  serving_quantity?: number | string;
-  serving_size?: string;
+  code?: unknown;
+  product_name?: unknown;
+  product_name_es?: unknown;
+  generic_name?: unknown;
+  generic_name_es?: unknown;
+  brands?: unknown;
+  categories?: unknown;
+  categories_tags?: unknown;
+  quantity?: unknown;
+  product_quantity_unit?: unknown;
+  categories_es?: unknown;
+  image_front_url?: unknown;
+  image_url?: unknown;
+  last_modified_t?: unknown;
+  serving_quantity?: unknown;
+  serving_size?: unknown;
   nutriments?: OffNutriments;
 };
 
-function num(value: number | string | undefined): number | undefined {
+/** Texto limpio desde texto, número o lista de textos; si no, undefined. */
+function text(value: unknown): string | undefined {
+  if (typeof value === "string") return value.trim() || undefined;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  if (Array.isArray(value)) {
+    const parts = value
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean);
+    return parts.length ? parts.join(", ") : undefined;
+  }
+  return undefined;
+}
+
+/** Lista de valores desde una lista o desde texto separado por comas. */
+function tags(value: unknown): string[] {
+  const list = Array.isArray(value)
+    ? value
+    : typeof value === "string"
+      ? value.split(",")
+      : [];
+  return list
+    .map((item) => (typeof item === "string" ? item.trim() : ""))
+    .filter(Boolean);
+}
+
+/** «en:oat-based-drinks» → «oat based drinks», para el clasificador. */
+function readableTag(tag: string): string {
+  return tag.replace(/^[a-z]{2}:/, "").replace(/-/g, " ");
+}
+
+/** Etiquetas de categoría, vengan de `categories_tags` o de `categories`. */
+function categoryTags(product: Partial<OffProduct>): string[] {
+  const fromTags = tags(product.categories_tags);
+  if (fromTags.length) return fromTags;
+  return tags(product.categories).filter((c) => /^[a-z]{2}:/.test(c));
+}
+
+function num(value: unknown): number | undefined {
   if (typeof value === "number")
     return Number.isFinite(value) ? value : undefined;
   if (typeof value === "string" && value.trim() !== "") {
@@ -95,11 +139,11 @@ function num(value: number | string | undefined): number | undefined {
 export function offNutritionBasis(
   product: Partial<OffProduct>,
 ): "100g" | "100ml" {
-  const quantity = String(product.quantity ?? "").toLowerCase();
-  if (product.product_quantity_unit === "ml") return "100ml";
+  const quantity = (text(product.quantity) ?? "").toLowerCase();
+  if (text(product.product_quantity_unit) === "ml") return "100ml";
   if (/\d\s*(ml|cl|lt?|litros?|fl\.?\s?oz)\b/.test(quantity)) return "100ml";
   if (/\d\s*(g|gr|kg)\b/.test(quantity)) return "100g";
-  const cats = product.categories_tags ?? [];
+  const cats = categoryTags(product);
   const drink = cats.some((c) =>
     /^en:(beverages|milks|plant-based-milks|drinks)/.test(c),
   );
@@ -112,28 +156,45 @@ export function offNutritionBasis(
 function portionsOf(product: OffProduct): NormalizedPortion[] {
   const grams = num(product.serving_quantity);
   if (grams === undefined || grams <= 0) return [];
-  const label = product.serving_size?.trim() || "1 porcion";
-  return [{ label, grams, householdMeasure: product.serving_size ?? null }];
+  const servingSize = text(product.serving_size);
+  const label = servingSize || "1 porcion";
+  return [{ label, grams, householdMeasure: servingSize ?? null }];
 }
 
+/**
+ * Normaliza un producto, o devuelve null si no sirve. Nunca lanza: un dato
+ * raro de un producto no puede tumbar la búsqueda entera (D-E2E-01).
+ */
 export function normalizeOffProduct(raw: unknown): NormalizedFood | null {
+  try {
+    return normalizeOffProductUnsafe(raw);
+  } catch (error) {
+    console.warn("[open-food-facts] producto descartado", error);
+    return null;
+  }
+}
+
+function normalizeOffProductUnsafe(raw: unknown): NormalizedFood | null {
   const product = raw as OffProduct;
   if (!product || typeof product !== "object") return null;
 
-  const code = product.code?.trim();
+  const code = text(product.code);
   if (!code) return null;
 
   // Se prefiere el nombre en espanol cuando la comunidad lo cargo.
   const name = (
-    product.product_name_es?.trim() ||
-    product.product_name?.trim() ||
-    product.generic_name_es?.trim() ||
-    product.generic_name?.trim() ||
+    text(product.product_name_es) ||
+    text(product.product_name) ||
+    text(product.generic_name_es) ||
+    text(product.generic_name) ||
     ""
   ).slice(0, 80);
   if (!name) return null;
 
-  const nutriments = product.nutriments ?? {};
+  const nutriments =
+    product.nutriments && typeof product.nutriments === "object"
+      ? product.nutriments
+      : {};
 
   const kcal = num(nutriments["energy-kcal_100g"]);
   const kj = num(nutriments["energy_100g"]);
@@ -171,22 +232,25 @@ export function normalizeOffProduct(raw: unknown): NormalizedFood | null {
         ? (saltG / 2.5) * 1000
         : null;
 
+  // Las etiquetas («en:breakfast-cereals») se pasan a palabras para que el
+  // clasificador las lea igual que el texto de la API de productos.
+  const categoryList = tags(product.categories);
   const category =
-    product.categories_es?.trim() || product.categories?.trim() || null;
+    text(product.categories_es) ||
+    (categoryList.length
+      ? categoryList.map(readableTag).join(", ")
+      : undefined) ||
+    null;
+  const lastModified = num(product.last_modified_t);
 
   const normalized: NormalizedFood = {
     source: "openfoodfacts",
     externalId: code,
     name,
-    externalName: product.product_name?.trim() || name,
-    brand:
-      (Array.isArray(product.brands)
-        ? product.brands[0]
-        : product.brands?.split(",")[0]
-      )?.trim() || null,
+    externalName: text(product.product_name) || name,
+    brand: tags(product.brands)[0] || null,
     barcode: code,
-    imageUrl:
-      product.image_front_url?.trim() || product.image_url?.trim() || null,
+    imageUrl: text(product.image_front_url) || text(product.image_url) || null,
     foodGroup: inferFoodGroup(name, category, per100g) as FoodGroup,
     cookedState: inferCookedState(name),
     per100g,
@@ -194,8 +258,8 @@ export function normalizeOffProduct(raw: unknown): NormalizedFood | null {
     nutritionBasis: offNutritionBasis(product),
     sugarG: sugar !== undefined ? round1(sugar) : null,
     sodiumMg: sodiumMg !== null ? round1(sodiumMg) : null,
-    sourceUpdatedAt: product.last_modified_t
-      ? new Date(product.last_modified_t * 1000).toISOString()
+    sourceUpdatedAt: lastModified
+      ? new Date(lastModified * 1000).toISOString()
       : null,
     portions: portionsOf(product),
     aliases: deriveAliases(name),

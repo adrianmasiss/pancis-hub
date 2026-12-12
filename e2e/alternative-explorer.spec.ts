@@ -172,12 +172,8 @@ test("cards compactas: explorar, editar y confirmar", async ({ page }) => {
       .last()
       .getByRole("heading", { name: "Agregar alimento" }),
   ).toBeVisible();
-  // Se cierra con su botón: con Escape, a veces se cerraba también el
-  // comparador de debajo (DEFECTOS_CONOCIDOS, D-E2E-06).
-  await page
-    .getByRole("dialog", { name: "Agregar alimento" })
-    .getByRole("button", { name: "Cerrar" })
-    .click();
+  // Escape cierra solo «Agregar alimento»; el comparador sigue abierto.
+  await page.keyboard.press("Escape");
   await expect(
     page.getByRole("dialog", { name: "Agregar alimento" }),
   ).toHaveCount(0);
@@ -309,14 +305,11 @@ test("componentes de comparación: crear, cerrar y comparar", async ({
   await expect(
     page.getByRole("heading", { name: "Agregar alimento" }),
   ).toBeVisible();
-  // Con su botón, no con Escape (DEFECTOS_CONOCIDOS, D-E2E-06).
-  await page
-    .getByRole("dialog", { name: "Agregar alimento" })
-    .getByRole("button", { name: "Cerrar" })
-    .click();
+  await page.keyboard.press("Escape");
   await expect(
     page.getByRole("heading", { name: "Agregar alimento" }),
   ).toHaveCount(0);
+  await expect(dialog).toBeVisible();
   await dialog.locator(".alternative-option").first().click();
   await checkFits(page, "componentes-final");
 });

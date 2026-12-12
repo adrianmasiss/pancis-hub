@@ -1349,6 +1349,7 @@ export const messages = {
   },
   nutrition: {
     title: "Nutrición",
+    daySwapReason: "Sustitución válida solo por este día; el plan no cambia.",
     dayHero: {
       eyebrow: "Plan del día",
       rangeLabel: "El día",
@@ -1867,6 +1868,7 @@ export const messages = {
     },
     actions: {
       alimento_sustituido: "Alimento sustituido",
+      alimento_sustituido_por_dia: "Alimento sustituido solo por un día",
       comida_estado_cambiado: "Estado de comida",
       ejercicio_sustituido: "Ejercicio sustituido",
       ejercicio_sustituido_por_dia: "Ejercicio sustituido solo por un día",
