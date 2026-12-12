@@ -43,15 +43,13 @@ test("registra una comida del plan con la sustitución visible, una sola vez", a
   await seedExternalDietSwap({ userId, templateItemId, date });
 
   await page.goto("/nutricion");
-  await page
-    .getByRole("button", { name: "Sustituir alimentos — Desayuno" })
-    .click();
-  // La sustitucion del dia se afirma sobre la FILA del alimento, no sobre
-  // cualquier texto: desde que la comida plegada resume sus alimentos, el
-  // nombre aparece tambien en ese resumen y `getByText` daba dos nodos.
+  // La comida del plan es una fila con sus alimentos; se despliega si viene
+  // plegada. La sustitución del día se afirma en la lista de esa comida.
+  const ver = page.getByRole("button", { name: "Ver alimentos — Desayuno" });
+  if (await ver.isVisible()) await ver.click();
   await expect(
     page
-      .locator(".nutrition-meal-detail")
+      .getByRole("list", { name: "Alimentos — Desayuno" })
       .getByText("Pancakes caseros", { exact: true }),
   ).toBeVisible();
 
@@ -69,7 +67,7 @@ test("registra una comida del plan con la sustitución visible, una sola vez", a
   }
 
   await page
-    .getByRole("button", { name: "Marcar como comida — Desayuno" })
+    .getByRole("switch", { name: "Marcar como comida — Desayuno" })
     .click();
   await expect(
     page.getByText("Comida registrada en tu diario de hoy."),
@@ -102,8 +100,12 @@ test("registra una comida del plan con la sustitución visible, una sola vez", a
       .getByRole("region", { name: "Resumen del día" })
       .getByText(/1 comida registrada/),
   ).toBeVisible();
+  // Ya registrada: el interruptor de la comida queda marcado.
   await expect(
-    page.getByRole("button", { name: "Marcar como comida — Desayuno" }),
+    page.getByRole("switch", { name: "Registrada — Desayuno" }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("switch", { name: "Marcar como comida — Desayuno" }),
   ).toHaveCount(0);
   expect(
     await readLoggedPlanMeals({ userId, templateMealId, date }),

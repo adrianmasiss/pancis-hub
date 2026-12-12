@@ -136,7 +136,8 @@ test("modelo local, selección de músculos y sesión del día elegido", async (
   await expect(page.locator(".today-eyebrow[data-live]")).toBeVisible({
     timeout: 20000,
   });
-  await expect(page).toHaveURL(/\/entrenamiento$/);
+  // Se queda en Entrenamiento: la vista de la sesión en curso, no otra ruta.
+  await expect(page).toHaveURL(/\/entrenamiento(\?vista=sesion)?$/);
   const { data: sessions } = await adminClient()
     .from("workout_sessions")
     .select("id, workout_plan_day_id")
@@ -207,7 +208,7 @@ test("modelo local, selección de músculos y sesión del día elegido", async (
     page.getByRole("button", { name: "Finalizar entrenamiento" }),
   ).toBeVisible();
   // La página sigue siendo operativa si el archivo 3D no se puede cargar.
-  await page.route("**/anatomy/muscle-body.glb", (route) => route.abort());
+  await page.route("**/anatomy/muscle-body.glb*", (route) => route.abort());
   await page.reload();
   await expect(page.locator('[data-model-status="error"]')).toBeVisible({
     timeout: 20000,
@@ -243,7 +244,7 @@ test("modelo local, selección de músculos y sesión del día elegido", async (
   // First use keeps real actions available without a fabricated routine.
   await adminClient().from("workout_sessions").delete().eq("user_id", userId);
   await adminClient().from("workout_plans").delete().eq("user_id", userId);
-  await page.unroute("**/anatomy/muscle-body.glb");
+  await page.unroute("**/anatomy/muscle-body.glb*");
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Tu primera rutina empieza aquí" }),

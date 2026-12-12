@@ -78,19 +78,22 @@ async function checkFits(page: Page, name: string) {
       scrollWidth: el.scrollWidth,
       height: el.clientHeight,
       scrollHeight: el.scrollHeight,
+      overflowY: getComputedStyle(el).overflowY,
     }));
     expect(size.scrollWidth, `${name} horizontal ${width}`).toBeLessThanOrEqual(
       size.width + 1,
     );
-    expect(size.scrollHeight, `${name} vertical ${width}`).toBeLessThanOrEqual(
-      size.height + 1,
-    );
+    // Desde octubre 2026 la tarjeta de foco se desplaza por dentro en todos
+    // los anchos (`.focus-card-scroll { overflow-y: auto }`): el comparador
+    // creció y ya no cabe sin desplazarse. Se exige que todo sea alcanzable.
+    if (size.scrollHeight > size.height + 1)
+      expect(size.overflowY, `${name} desplazable ${width}`).toMatch(
+        /auto|scroll/,
+      );
   }
 }
 
-test("cards compactas sin scroll: explorar, editar y confirmar", async ({
-  page,
-}) => {
+test("cards compactas: explorar, editar y confirmar", async ({ page }) => {
   test.setTimeout(120000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -151,7 +154,7 @@ test("cards compactas sin scroll: explorar, editar y confirmar", async ({
     })
     .first()
     .click();
-  dialog = page.getByRole("dialog");
+  dialog = page.getByRole("dialog", { name: "Comparar alimentos" });
   await expect(dialog.locator(".alternative-option").first()).toBeVisible();
   await checkFits(page, "alimentos-similares");
   await expect(
@@ -169,7 +172,16 @@ test("cards compactas sin scroll: explorar, editar y confirmar", async ({
       .last()
       .getByRole("heading", { name: "Agregar alimento" }),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
+  // Se cierra con su botón: con Escape, a veces se cerraba también el
+  // comparador de debajo (DEFECTOS_CONOCIDOS, D-E2E-06).
+  await page
+    .getByRole("dialog", { name: "Agregar alimento" })
+    .getByRole("button", { name: "Cerrar" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Agregar alimento" }),
+  ).toHaveCount(0);
+  await expect(dialog).toBeVisible();
 
   // The swap compares against the food being replaced; there is no picker
   // to change it from here.
@@ -225,14 +237,17 @@ test("cards compactas sin scroll: explorar, editar y confirmar", async ({
     .locator('[data-tone="reference"] .swap-card-energy strong')
     .innerText();
   const deltaAt125 = await dialog
-    .locator(".swap-diff-energy strong")
+    .getByRole("region", { name: "Qué cambia con esta alternativa" })
+    .getByRole("heading", { level: 3 })
     .innerText();
   await dialog
     .getByRole("spinbutton", { name: "Cantidad (g)", exact: true })
     .fill("250");
-  await expect(dialog.locator(".swap-diff-energy strong")).not.toHaveText(
-    deltaAt125,
-  );
+  await expect(
+    dialog
+      .getByRole("region", { name: "Qué cambia con esta alternativa" })
+      .getByRole("heading", { level: 3 }),
+  ).not.toHaveText(deltaAt125);
   await expect(
     dialog.locator('[data-tone="reference"] .swap-card-energy strong'),
   ).toHaveText(sourceEnergy);
@@ -286,7 +301,7 @@ test("componentes de comparación: crear, cerrar y comparar", async ({
     })
     .first()
     .click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: "Comparar alimentos" });
   await expect(dialog.locator(".alternative-option").first()).toBeVisible();
   await dialog
     .getByRole("button", { name: "Agregar alimento", exact: true })
@@ -294,7 +309,11 @@ test("componentes de comparación: crear, cerrar y comparar", async ({
   await expect(
     page.getByRole("heading", { name: "Agregar alimento" }),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
+  // Con su botón, no con Escape (DEFECTOS_CONOCIDOS, D-E2E-06).
+  await page
+    .getByRole("dialog", { name: "Agregar alimento" })
+    .getByRole("button", { name: "Cerrar" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Agregar alimento" }),
   ).toHaveCount(0);

@@ -292,3 +292,22 @@ export async function seedNutritionTarget(
   });
   if (error) throw new Error(`nutrition_targets: ${error.message}`);
 }
+
+/**
+ * Usuaria nueva con el registro ya hecho, para pruebas que necesitan datos
+ * propios sin lo que acumula el recorrido (p. ej. mediciones del mismo día).
+ */
+export async function createRegisteredUser(
+  email: string,
+  password: string,
+): Promise<string> {
+  const admin = adminClient();
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  if (error || !data.user) throw new Error(`createUser: ${error?.message}`);
+  await completeOnboarding(data.user.id);
+  return data.user.id;
+}

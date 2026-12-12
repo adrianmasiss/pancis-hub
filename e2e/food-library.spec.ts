@@ -180,6 +180,17 @@ test("Dietly importa un alimento real sin alterar sus nutrientes", async ({
   page,
 }) => {
   test.setTimeout(90000);
+  // Depende de la API pública de Dietly en vivo. Si no responde, la app solo
+  // deja de mostrar sus fichas (lo correcto), y esta prueba no tiene qué
+  // probar: se salta con el motivo en vez de fallar por un tercero.
+  const dietly = await fetch(
+    "https://api.getdietly.com/foods/popular?limit=1&has_image=true",
+    { signal: AbortSignal.timeout(8000) },
+  ).then(
+    (r) => r.status,
+    () => 0,
+  );
+  test.skip(dietly !== 200, `La API de Dietly no responde (HTTP ${dietly}).`);
   await page.goto("/login");
   await page.getByLabel("Correo o usuario").fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
@@ -187,7 +198,7 @@ test("Dietly importa un alimento real sin alterar sus nutrientes", async ({
     .getByRole("button", { name: "Iniciar sesión", exact: true })
     .click();
   await expect(page).toHaveURL("/", { timeout: 20000 });
-  await page.goto("/nutricion/alimentos?origen=dietly");
+  await page.goto("/nutricion/alimentos?origen=dietly&vista=todos");
   const papaya = page
     .locator(".food-library-card")
     .filter({ has: page.getByRole("heading", { name: "Papaya", exact: true }) })

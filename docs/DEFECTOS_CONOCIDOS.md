@@ -238,3 +238,117 @@ el motor todavía no aplica: con mucha grasa (hombres >30 %, mujeres >38 %;
 2,2 g/kg de masa magra (`proteina_grasa_alta_g_kg_masa_magra`). Hoy esa persona
 recibe 2,0 g/kg de su peso total, que sobreestima. Los valores ya están en
 `reglas.json`; falta el código y su prueba.
+
+---
+
+## Defectos encontrados al poner al día el e2e (2026-12-11, rama arreglo-e2e)
+
+Ninguno se arregló: la tarea era actualizar las pruebas sin tocar la app. Cada
+uno tiene su prueba en `e2e/defectos-conocidos.spec.ts`, que afirma el
+comportamiento correcto. Los deterministas (01, 03, 05) van con `test.fail()`: hoy fallan
+«como se espera», y cuando se arreglen Playwright avisará «pasó
+inesperadamente» (ahí se quita el `test.fail()`). Los intermitentes (02, 04, 06) van con
+`test.fixme()`, que no corre y deja los pasos escritos.
+
+## D-E2E-01 · Buscar texto en la biblioteca rompe la sección
+
+**Gravedad:** alta. Toda búsqueda con texto en `/nutricion/alimentos` muestra
+«Algo salió mal».
+
+`normalizeOffProduct` (`src/lib/food-providers/open-food-facts.ts:175`) hace
+`product.categories?.trim()`, pero Open Food Facts devuelve a veces
+`categories` como algo que no es texto. El `TypeError` sube por
+`searchFoods` → `external-queries.ts:121` y tumba la página entera, no solo
+los resultados de OFF. Lo mismo ya se resolvió para `brands`, que sí revisa
+`Array.isArray`.
+
+**Reproducir:** `/nutricion/alimentos?q=avena&vista=todos`.
+**Prueba:** `D-E2E-01` (`test.fail`). El recorrido llega a la avena por su
+grupo (`?grupo=carbohidrato&vista=todos`) para no depender de la búsqueda.
+
+## D-E2E-02 · «Slot failed» al renderizar /nutricion
+
+**Gravedad:** media-alta. En el servidor falla con «Slot failed to slot onto
+its children. Expected a single React element child or `Slottable`.» Casi
+siempre React se recupera renderizando en el cliente; una vez en el recorrido
+quedó la pantalla «Algo salió mal».
+
+**Receta mínima encontrada** (usuaria limpia con meta y la dieta de prueba):
+una sustitución «solo hoy» del alimento del plan **y** tres comidas sueltas el
+mismo día (almuerzo sin nombre ni hora, «Cena tardía» 20:30 y «Desayuno
+temprano» 07:15). Sin la sustitución no falla; con la sustitución y dos de esas
+comidas tampoco. No es solo cuestión de cuántas filas hay: la cuenta explora,
+con un plan de varias comidas, una sustitución y cuatro comidas sueltas, no
+falla. La causa está en algún `asChild` de las filas de comidas (candidatos:
+`meal-card.tsx`, `meal-compare-sheet.tsx`, `recipe-swap-sheet.tsx`,
+`nutrition-actions-menu.tsx`); queda para quien lo arregle.
+
+Es intermitente: con esa receta falló en tres corridas sueltas seguidas y
+pasó dentro del recorrido completo.
+
+**Prueba:** `D-E2E-02` (`test.fixme`, con la receta completa: cambiar a
+`test` para probarla). En el recorrido, «horarios» registra en
+el día anterior y la avena corregida hace dos días, para no juntar esa
+combinación.
+
+## D-E2E-03 · «Agregar comida» muestra las kcal del catálogo, no la corrección propia
+
+**Gravedad:** media. La usuaria corrige la avena a 377 kcal; al registrarla se
+guardan 377 (correcto), pero la lista de resultados del diálogo sigue diciendo
+«Avena en hojuelas 389 kcal/100 g». Muestra un número y registra otro.
+
+De paso: con «avena» los primeros resultados son batidos de marca y la avena
+base no sale arriba; con «avena en hojuelas» sí. Es calidad de búsqueda, no un
+error, pero se nota.
+
+**Prueba:** `D-E2E-03` (`test.fail`).
+
+## D-E2E-04 · Mediciones del mismo día sin orden estable
+
+**Gravedad:** media. `getProgressData` (`src/features/progress/queries.ts:178`)
+ordena por `measured_at`, que es una fecha sin hora, sin desempate; y
+`buildCompositionReport` (`lib/composition.ts:193`) reordena por fecha. Con
+varias mediciones el mismo día, cuál es la «actual» y cuál la «anterior»
+depende de cómo devuelva Postgres los empates.
+
+Visto en el recorrido: un peso suelto de 67.8 kg y dos InBody (24 % y 20 %) el
+mismo día; «Cambio desde tu medición anterior» mostró «Peso 67.8 kg → 80 kg»
+en vez de la grasa 24 % → 20 %. Sembrando las mismas filas en una usuaria
+limpia sale bien, así que no es determinista. El arreglo obvio es desempatar por
+`created_at`.
+
+**Prueba:** `D-E2E-04` (`test.fixme`, descrita). La prueba de composición del
+recorrido usa una usuaria propia y fechas distintas.
+
+## D-E2E-05 · La sustitución «solo hoy» no queda en el historial
+
+**Gravedad:** media. `/historial` dice «Todo cambio queda registrado con lo que
+había antes, lo que quedó después y por qué», y DECISIONS (2026-07-21) incluye
+la sustitución de alimento. `swapDietItemForDay`
+(`src/features/nutrition/day-swap-actions.ts`) no llama a `recordChange`; la
+sustitución en una comida registrada (`swap-actions.ts:271`) sí. Hoy la
+sustitución que más se usa, la del plan «solo hoy», no deja rastro.
+
+**Prueba:** `D-E2E-05` (`test.fail`). El recorrido comprueba el historial con
+la corrección del alimento.
+
+## D-E2E-06 · Escape en «Agregar alimento» a veces cierra también el comparador
+
+**Gravedad:** baja. Nutrición → Intercambiar → «Agregar alimento» → Escape:
+debería quedar abierto «Comparar alimentos», y a veces (2 de 4 intentos
+al reproducirlo) se cierran los dos y se pierde lo elegido. Con el botón «Cerrar» no pasa.
+
+**Prueba:** `D-E2E-06` (`test.fixme`, descrita). `alternative-explorer` cierra
+con el botón.
+
+### Lo que no es defecto de la app
+
+- **Dietly caído.** `api.getdietly.com` responde 525 (error de certificado de
+  su lado). La app lo maneja bien: no muestra fichas de Dietly. La prueba
+  «Dietly importa…» de `food-library` se salta con el motivo mientras no
+  responda. Cuando vuelva, revisar que la ficha «Papaya» de Dietly no se
+  funda con la «Papaya» de la tabla base del método.
+- **La tarjeta de comparar se desplaza por dentro.** Desde octubre
+  `.focus-card-scroll` tiene `overflow-y: auto` en todos los anchos; la prueba
+  «cards compactas sin scroll» suponía lo contrario. Si se quiere volver a una
+  tarjeta que quepa sin desplazarse, es una decisión de diseño.

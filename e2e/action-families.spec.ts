@@ -52,6 +52,17 @@ for (const touch of [false, true]) {
       isMobile: touch,
       viewport: { width: touch ? 390 : 1440, height: 1000 },
     });
+    // Con `isMobile` Chromium manda `sec-ch-ua-mobile: ?1` y la app sirve la
+    // capa de teléfono, que es otra interfaz. Esta prueba mira las familias
+    // de acciones de escritorio con toque (ventana estrecha, movil.css), así
+    // que fija esa vista con la cookie que la app tiene para eso.
+    await context.addCookies([
+      {
+        name: "pc-vista",
+        value: "escritorio",
+        url: `http://localhost:${process.env.E2E_PORT ?? 3000}`,
+      },
+    ]);
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -149,8 +160,17 @@ for (const touch of [false, true]) {
       name: "Editar — Avena en hojuelas",
       exact: true,
     });
-    if (touch) await editFood.tap();
-    else await editFood.click();
+    // En ventanas estrechas las acciones de un alimento se despliegan al
+    // tocar su fila («Acciones — …»); con ratón y ancho están a la vista.
+    const openEditor = async () => {
+      if (!(await editFood.isVisible()))
+        await page
+          .getByRole("button", { name: "Acciones — Avena en hojuelas" })
+          .tap();
+      if (touch) await editFood.tap();
+      else await editFood.click();
+    };
+    await openEditor();
     const editor = page.getByRole("dialog");
     const quantity = editor.getByRole("spinbutton", { name: "Gramos" });
     await expect(quantity).toHaveValue("80");
@@ -173,8 +193,7 @@ for (const touch of [false, true]) {
     if (touch) await saveQuantity.tap();
     else await saveQuantity.click();
     await expect(editor).toBeHidden({ timeout: 30000 });
-    if (touch) await editFood.tap();
-    else await editFood.click();
+    await openEditor();
     await expect(quantity).toHaveValue("90");
     await quantity.fill("80");
     if (touch) await saveQuantity.tap();

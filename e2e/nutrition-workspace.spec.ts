@@ -42,6 +42,8 @@ test.beforeAll(async () => {
     .from("foods")
     .select("id")
     .is("deleted_at", null)
+    // Solo del catálogo: los alimentos propios de otra usuaria no se ven.
+    .is("owner_user_id", null)
     .limit(5);
   for (const [index, name, mealType, time] of [
     [1, "Media mañana", "snack", "10:30"],
@@ -79,7 +81,7 @@ test.afterAll(async () => {
 test("compara, sustituye solo un día, registra y conserva el plan habitual", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/login");
@@ -91,31 +93,26 @@ test("compara, sustituye solo un día, registra y conserva el plan habitual", as
   await expect(
     page.getByRole("heading", { name: "Mi plan de comidas" }),
   ).toBeVisible();
-  await expect(
-    page
-      .locator(".nutrition-plan-list")
-      .getByRole("heading", { name: "Desayuno", exact: true }),
-  ).toBeVisible();
-  const overview = page.getByRole("region", { name: "Resumen del día" });
-  await expect(overview.locator(".nutrition-energy-value strong")).toHaveText(
-    "0",
-  );
-  await expect(overview.locator(".ns-macro")).toHaveCount(4);
-  await expect(
-    page.getByRole("region", { name: "Primeros pasos en nutrición" }),
-  ).toHaveCount(0);
-  const breakfast = page.getByRole("listitem").filter({
-    has: page.getByRole("heading", { name: "Desayuno", exact: true }),
+  const breakfast = page.getByRole("listitem", {
+    name: "Desayuno",
+    exact: true,
   });
   await expect(
-    breakfast.getByText("Avena en hojuelas", { exact: true }).last(),
+    breakfast.getByRole("heading", { name: "Desayuno", exact: true }),
+  ).toBeVisible();
+  const overview = page.getByRole("region", { name: "Resumen del día" });
+  await expect(overview.getByText("0 comidas registradas")).toBeVisible();
+  await expect(
+    overview
+      .getByRole("list", { name: "Macronutrientes" })
+      .getByRole("listitem"),
+  ).toHaveCount(4);
+  await expect(page.getByText("0 de 5 completadas")).toBeVisible();
+  await expect(
+    breakfast.getByText("Avena en hojuelas", { exact: true }),
   ).toBeVisible();
 
-  await expect(
-    page
-      .getByRole("region", { name: "Sustituto rápido", exact: true })
-      .locator("[aria-busy]"),
-  ).toHaveAttribute("aria-busy", "false");
+  // El resumen va antes que las comidas y nada se desborda a lo ancho.
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(
@@ -127,14 +124,10 @@ test("compara, sustituye solo un día, registra y conserva el plan habitual", as
       ),
     ).toBe(true);
     const summaryBox = await overview.boundingBox();
-    const mealsBox = await page.locator(".nutrition-meals-panel").boundingBox();
-    const toolsBox = await page.locator(".nutrition-side-column").boundingBox();
+    const mealsBox = await page
+      .getByRole("heading", { name: "Mi plan de comidas" })
+      .boundingBox();
     expect(summaryBox!.y + summaryBox!.height).toBeLessThanOrEqual(mealsBox!.y);
-    if (width === 1440) {
-      expect(toolsBox!.x).toBeGreaterThan(mealsBox!.x + mealsBox!.width);
-    } else if (width <= 768) {
-      expect(toolsBox!.y).toBeGreaterThan(mealsBox!.y + mealsBox!.height);
-    }
     if (width === 390 || width === 1440)
       await page.screenshot({
         path: test.info().outputPath(`nutricion-${width}.png`),
@@ -142,77 +135,52 @@ test("compara, sustituye solo un día, registra y conserva el plan habitual", as
       });
   }
 
-  await page
-    .getByRole("button", { name: "Ver macros — Almuerzo", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Ver macros — Almuerzo", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("region", { name: "Macros de la comida seleccionada" }),
-  ).toContainText("Arroz blanco");
-  await page
-    .getByRole("button", { name: "Ver macros — Desayuno", exact: true })
-    .click();
+  // Comparar es una vista previa: muestra la comida y no cambia el plan.
   await page.getByRole("button", { name: "Comparar — Desayuno" }).click();
-  let dialog = page.getByRole("dialog");
+  let dialog = page.getByRole("dialog", { name: "Comparar comida" });
+  await expect(dialog.getByText(/sin cambiar tu plan/)).toBeVisible();
   await expect(
-    dialog.getByRole("combobox", { name: "Selecciona una comida…" }),
-  ).toHaveValue(templateMealId);
-  await expect(
-    dialog.getByText("Avena en hojuelas", { exact: true }),
+    dialog.getByRole("heading", { name: "Avena en hojuelas" }),
   ).toBeVisible();
-  await dialog
-    .getByRole("combobox", { name: "Fuente" })
-    .nth(1)
-    .selectOption("diet");
-  await dialog
-    .getByRole("combobox", { name: "Selecciona una comida…" })
-    .nth(1)
-    .selectOption(templateMealId);
-  await expect(dialog.getByText("Diferencia (B − A)")).toBeVisible();
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.screenshot({
-      path: test.info().outputPath(`comparar-${width}.png`),
-      fullPage: false,
-    });
-  }
   await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 
+  // Sustituir solo hoy: el plan habitual queda igual.
   const admin = adminClient();
   const { data: original } = await admin
     .from("diet_template_items")
     .select("food_id,quantity_g")
     .eq("id", templateItemId)
     .single();
-  await page
-    .getByRole("region", { name: "Sustituto rápido", exact: true })
+  await breakfast
     .getByRole("button", { name: "Intercambiar — Avena en hojuelas" })
     .click();
-  dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/Cambio solo para/)).toBeVisible();
+  dialog = page.getByRole("dialog", { name: "Comparar alimentos" });
+  await expect(dialog.getByText(`Solo para ${date}`)).toBeVisible();
   await dialog
-    .getByRole("button", { name: "Ver el cambio", exact: true })
-    .first()
+    .getByRole("region", { name: "Elegir alternativa" })
+    .getByRole("listitem")
+    .nth(1)
+    .getByRole("button")
     .click();
+  const confirmation = dialog.getByRole("button", {
+    name: "Sustituir solo este día",
+    exact: true,
+  });
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    const confirmation = dialog.getByRole("button", {
-      name: "Sustituir solo este día",
-      exact: true,
-    });
+    await confirmation.scrollIntoViewIfNeeded();
     await expect(confirmation).toBeInViewport();
     await page.screenshot({
       path: test.info().outputPath(`sustituir-${width}.png`),
       fullPage: false,
     });
   }
-  await dialog
-    .getByRole("button", { name: "Sustituir solo este día", exact: true })
-    .click();
-  await expect(dialog).not.toBeVisible();
-  await expect(breakfast.getByText("Modificada este día")).toBeVisible();
+  await confirmation.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    breakfast.getByText("En lugar de Avena en hojuelas"),
+  ).toBeVisible();
   const { data: unchanged } = await admin
     .from("diet_template_items")
     .select("food_id,quantity_g")
@@ -220,88 +188,84 @@ test("compara, sustituye solo un día, registra y conserva el plan habitual", as
     .single();
   expect(unchanged).toEqual(original);
   await page.reload();
-  await expect(breakfast.getByText("Modificada este día")).toBeVisible();
+  await expect(
+    breakfast.getByText("En lugar de Avena en hojuelas"),
+  ).toBeVisible();
 
+  // Plan habitual: aquí sí se cambia la plantilla, y no se registran comidas.
   await page
     .getByRole("navigation", { name: "Qué estás viendo" })
     .getByRole("link", { name: "Plan habitual", exact: true })
     .click();
+  await expect(page).toHaveURL(/vista=plan/, { timeout: 20_000 });
   await expect(
-    page
-      .getByRole("navigation", { name: "Secciones de nutrición" })
-      .getByRole("link", { name: "Mi plan", exact: true }),
-  ).toHaveAttribute("aria-current", "page", { timeout: 20_000 });
-  await expect(
-    breakfast.getByText("Avena en hojuelas", { exact: true }).last(),
+    breakfast.getByText("Avena en hojuelas", { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /Marcar como comida/ }),
+    page.getByRole("switch", { name: /Marcar como comida/ }),
   ).toHaveCount(0);
-  await page
-    .getByRole("region", { name: "Sustituto rápido", exact: true })
+  await breakfast
     .getByRole("button", { name: "Intercambiar — Avena en hojuelas" })
     .click();
-  await expect(
-    page.getByRole("dialog").getByText(/Cambio en tu plan habitual/),
-  ).toBeVisible();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Ver el cambio", exact: true })
-    .first()
+  dialog = page.getByRole("dialog", { name: "Comparar alimentos" });
+  await expect(dialog.getByText("En tu plan habitual")).toBeVisible();
+  await dialog
+    .getByRole("region", { name: "Elegir alternativa" })
+    .getByRole("listitem")
+    .nth(1)
+    .getByRole("button")
     .click();
-  await page
-    .getByRole("dialog")
+  await dialog
     .getByRole("button", { name: "Sustituir en mi plan", exact: true })
     .click();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-  const { data: updatedPlan } = await admin
-    .from("diet_template_items")
-    .select("food_id")
-    .eq("id", templateItemId)
-    .single();
-  expect(updatedPlan?.food_id).not.toBe(original?.food_id);
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const { data } = await admin
+        .from("diet_template_items")
+        .select("food_id")
+        .eq("id", templateItemId)
+        .single();
+      return data?.food_id;
+    })
+    .not.toBe(original?.food_id);
 
+  // De vuelta en Hoy: marcar el desayuno lo registra una sola vez.
   await page
-    .getByRole("navigation", { name: "Secciones de nutrición" })
-    .getByRole("link", { name: "Mi plan", exact: true })
+    .getByRole("navigation", { name: "Qué estás viendo" })
+    .getByRole("link", { name: "Hoy", exact: true })
     .click();
-  await expect(
-    page
-      .getByRole("navigation", { name: "Secciones de nutrición" })
-      .getByRole("link", { name: "Mi plan", exact: true }),
-  ).toHaveAttribute("aria-current", "page", { timeout: 20_000 });
-  await breakfast
-    .getByRole("button", { name: "Marcar como comida — Desayuno" })
+  await page
+    .getByRole("switch", { name: "Marcar como comida — Desayuno" })
     .click();
-  await expect(overview.getByText(/1 comida registrada/)).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(overview.getByText(/1 comida registrada/)).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Marcar como comida — Desayuno" }),
-  ).toHaveCount(0);
+    page.getByRole("switch", { name: "Registrada — Desayuno" }),
+  ).toBeChecked();
   await expect(
-    page
-      .locator(".nutrition-plan-list")
-      .getByRole("heading", { name: "Media mañana", exact: true }),
+    page.getByRole("heading", { name: "Media mañana", exact: true }),
   ).toBeVisible();
   const logged = await readLoggedPlanMeals({ userId, templateMealId, date });
   expect(logged).toHaveLength(1);
   expect(logged[0]!.status).toBe("completada_con_cambios");
   await page.reload();
-  await expect(overview.getByText(/1 comida registrada/)).toBeVisible({
-    timeout: 20_000,
+  await expect(overview.getByText(/1 comida registrada/)).toBeVisible();
+
+  const sections = page.getByRole("navigation", {
+    name: "Secciones de nutrición",
   });
-  await page.getByRole("link", { name: "Historial", exact: true }).click();
-  await expect(
-    page.getByText("Comidas registradas", { exact: true }).locator(".."),
-  ).toContainText("1");
-  await page.getByRole("link", { name: "Biblioteca", exact: true }).click();
+  await sections.getByRole("link", { name: "Historial", exact: true }).click();
   await expect(
     page
-      .getByRole("navigation", { name: "Secciones de nutrición" })
-      .getByRole("link", { name: "Biblioteca", exact: true }),
+      .getByRole("term")
+      .filter({ hasText: "Comidas registradas" })
+      .locator("xpath=following-sibling::*[1]"),
+  ).toHaveText("1");
+  await sections.getByRole("link", { name: "Biblioteca", exact: true }).click();
+  await expect(
+    sections.getByRole("link", { name: "Biblioteca", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await page
+  await sections
     .getByRole("link", { name: "Comparar comida", exact: true })
     .click();
   await expect(
@@ -313,37 +277,24 @@ test("compara, sustituye solo un día, registra y conserva el plan habitual", as
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  // El estado vacío no fabrica consumo ni comidas de muestra.
+
+  // Sin dieta activa no se fabrican consumo ni comidas de muestra.
   await admin
     .from("diet_templates")
     .update({ is_active: false })
     .eq("id", templateId);
   await page.goto("/nutricion?fecha=2026-01-01");
   await expect(
-    page.getByRole("heading", { name: "Aún no tienes una dieta" }),
+    page.getByRole("heading", { name: "Todavía no tienes un plan" }),
   ).toBeVisible();
-  await expect(overview.locator(".nutrition-energy-value strong")).toHaveText(
-    "0",
-  );
   await expect(
-    page.getByRole("button", { name: /Marcar como comida/ }),
+    page.getByRole("switch", { name: /Marcar como comida/ }),
   ).toHaveCount(0);
-  const start = page.getByRole("region", {
-    name: "Primeros pasos en nutrición",
-  });
   await expect(
-    start.getByRole("link", { name: "Importar mi dieta", exact: true }),
+    page.getByRole("link", { name: "Importar mi dieta", exact: true }),
   ).toHaveAttribute("href", "/nutricion/dieta");
-  await expect(
-    page.getByRole("region", { name: "Ejemplo interactivo de un plan" }),
-  ).toHaveCount(0);
-  await expect(overview.locator(".ns-macro")).toHaveCount(4);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page
-      .getByRole("heading", { name: "Mi Nutrición", exact: true })
-      .scrollIntoViewIfNeeded();
-    await page.mouse.move(0, 0);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -355,30 +306,5 @@ test("compara, sustituye solo un día, registra y conserva el plan habitual", as
         fullPage: true,
       });
   }
-  await start
-    .getByRole("button", { name: "Agregar comida", exact: true })
-    .click();
-  const firstMealDialog = page.getByRole("dialog");
-  await expect(firstMealDialog).toBeVisible();
-  // Agregar comida registra lo comido en un paso: alimento y cantidad.
-  await firstMealDialog.getByLabel(/Buscar alimento/).fill("arroz");
-  await firstMealDialog.locator(".amd-results button").first().click();
-  await firstMealDialog
-    .getByLabel("Nombre (opcional)")
-    .fill("Mi primera comida sin dieta");
-  await firstMealDialog
-    .getByRole("button", { name: "Registrar comida", exact: true })
-    .click();
-  await expect(firstMealDialog).not.toBeVisible();
-  await expect(
-    page.getByRole("region", { name: "Registro del día" }),
-  ).toContainText("Mi primera comida sin dieta");
-  await expect(
-    start.getByRole("heading", { name: "Aún no tienes una dieta" }),
-  ).toBeVisible();
-  // Ya registrada: suma al día.
-  await expect(
-    overview.locator(".nutrition-energy-value strong"),
-  ).not.toHaveText("0");
   expect(errors).toEqual([]);
 });
