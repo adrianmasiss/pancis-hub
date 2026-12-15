@@ -982,3 +982,73 @@ opcionales de la §6.4). Código en `src/features/method/lib/` (`questionnaire`,
     mujeres (sus umbrales llegan en el paso 4) ni cuando la fase la decide
     otra regla (derivación, diciembre, reverse diet). La recalibración de
     metas lo propone con antes y después, como siempre.
+
+## 2026-12-14 - Paso 4: motor de nutrición
+
+Implementa la sección 4 de la especificación y la guarda de calorías de la
+§9.1 en código determinista, extendiendo `src/features/method/lib/targets.ts`.
+Ningún número nuevo escrito a mano: todo sale de `reglas.json` (2026.12.07.2),
+que no cambió, así que `formula_versions` sigue coincidiendo y **no hubo
+migración**.
+
+1. **Un solo motor.** `targets.ts` (con `reglas.json`). El basal, la edad y
+   los tipos pasaron a `method/lib/energy.ts`; la disponibilidad energética a
+   `method/lib/energy-availability.ts`. Se retiraron `nutrition-targets.ts`
+   (`calculateInitialTargets`, `calculateTdee`, `DEFAULT_FORMULAS`),
+   `formula-queries.ts` (`getNutritionFormulas`) y el
+   `onboarding/lib/energy-availability.ts`, después de trasladar sus pruebas
+   útiles (edad, Mifflin, casos de NUT-008). El umbral «óptimo» de 45 salió:
+   no está en el registro.
+2. **Fase.** Mujeres con los umbrales del coach + 8 puntos
+   (`fase_grasa_pct_mujeres`, FASE-MUJ-01, con nota visible de que es una
+   adaptación nuestra). BIA-01 también para mujeres. Sin % de grasa, una
+   mujer que quiere volumen empieza en recomposición, igual que un hombre.
+3. **Factor.** 1,8 con trabajo físico y entrenos; 1,7 con deporte o carrera,
+   o con más de `pasos_minimos` pasos y más de `dias_pesas_para_factor`
+   entrenos; 1,55 desde `pasos_moderado_min` (7 000) con
+   `dias_pesas_para_factor` entrenos; 1,4 «ligero» en lo demás (D-005).
+4. **Calorías.** El déficit se acota a `deficit_max_pct_mantenimiento` y a
+   `ritmo_max_pct_peso_semana` del peso (las pruebas de extremos mostraron un
+   hombre de 45 kg que con −500 planeaba perder 1,01 %/semana). Piso de la
+   §9.1: basal o `piso_kcal` por sexo, lo que sea mayor.
+5. **Disponibilidad energética (SEG-DE-01)** con las decisiones 5 y 6: masa
+   libre de grasa de cualquier % registrado (con la resta de
+   `masa_magra_estimada_resta_puntos_grasa` si es estimado), gasto con MET
+   del Compendio (pesas por días × minutos de sesión; el deporte solo si su
+   nombre corresponde a un MET, y si no se dice). Bajo 30, **el motor sube
+   las calorías** al mínimo que lo cumple y lo avisa con el antes, el
+   después y la otra opción (entrenar menos). Sin % de grasa no se calcula y
+   se dice.
+6. **Recalibración (CALC-RECAL-01).** `recalibrateMaintenance` usa los días
+   con comidas registradas de las últimas `recalibracion_semanas[1]` semanas
+   (mínimo `recalibracion_semanas[0]` × 7 días) y la tendencia del peso con
+   promedios de `promedio_movil_peso_dias` días (más de un pesaje en cada
+   extremo). Si da menos que el basal, los registros están incompletos y no
+   se usa. La calcula el recálculo de Configuración.
+7. **Proteína.** 2,0 g/kg en todo déficit moderado; con mucha grasa, 2,2 g
+   por kg de masa magra (D-006); tope de 2,4 g/kg y 3,1 g/kg de masa magra.
+   Sin % de grasa, `proteinMayBeOverestimated` (ya no se usa el IMC ≥ 30, que
+   no está en el registro).
+8. **Grasa** 20 % por defecto con preferencia opcional de 20–35 % (pregunta
+   nueva «4.3» en «Para afinar» del cuestionario de dieta,
+   `fatPreferencePct`). **Comidas:** mínimo 3, con 25 g o 0,25 g/kg por
+   comida. **Fibra:** mínimo `fibra_min_g_dia`. **Agua:** 35 ml/kg y, si se
+   conoce la duración de la sesión, + 500–1 000 ml por hora en días de
+   entreno (se muestra; `water_ml` guarda la base).
+9. **Ajustes por día (§4.6)** en `day-adjustments.ts`: deporte extra al
+   50–75 % del gasto (Compendio o reloj) en carbohidratos, y alcohol a
+   7 kcal/g descontado de carbohidratos y grasa sin bajar la grasa del 20 %.
+   Son funciones puras con pruebas; **todavía no tienen pantalla**.
+10. **Tolerancias de la §4.5** en `validatePlan`: calorías ±5 %, proteína
+    animal ±10 g del objetivo (sin pasar el tope), grasa ±5 g (dentro de
+    20–35 %), fibra mínima. `adjustPortions` recorta proteína y grasa
+    sobrantes después de redondear a porciones. La edición por chat usa el
+    piso por sexo y el techo de grasa de 35 % (`plan-edit.ts`).
+11. **Nunca en silencio.** Cada cifra que el motor sube o recorta deja un
+    aviso en `warnings` (con su regla y nivel), que se guarda en
+    `calculation_inputs` y se muestra a la vista en «Plan con el Método AMS»
+    y en la propuesta de recálculo de Configuración (`MethodWarnings`). El
+    ajuste semanal se niega si dejaría las calorías bajo el piso.
+12. **Usuarios actuales:** no se toca ningún objetivo guardado. Si con el
+    motor nuevo sus metas cambian más que el ruido, Configuración les ofrece
+    recalcular con el antes y el después (flujo de siempre).

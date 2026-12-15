@@ -66,7 +66,6 @@ const ACTIVIDAD: {
   value: GoalSettingsInput["activityLevel"];
   label: string;
 }[] = [
-  { value: "sedentario", label: f.sedentary },
   { value: "ligero", label: f.light },
   { value: "moderado", label: f.moderate },
   { value: "alto", label: f.high },

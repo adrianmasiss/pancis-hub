@@ -1,5 +1,6 @@
 "use client";
 
+import { MethodWarnings } from "./method-warnings";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -262,6 +263,7 @@ function Preview({ p, phone }: { p: DietPreview; phone: boolean }) {
           </table>
         </div>
       )}
+      <MethodWarnings warnings={p.warnings} extra={p.warningsExtra} />
       <p>
         Tu objetivo: {fmt(p.targets.calories)} kcal · {fmt(p.targets.proteinG)}{" "}
         g de proteína · {fmt(p.targets.carbohydrateG)} g de carbohidratos ·{" "}

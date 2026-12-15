@@ -32,6 +32,7 @@ import { isPhone } from "@/lib/device";
 import { parseNotificationPrefs } from "@/features/reminders/prefs";
 import { NotificationsScreen } from "@/mobile/screens/profile/notifications";
 import { todayInTimezone } from "@/lib/dates";
+import { normalizeActivityLevel } from "@/features/method/lib/energy";
 import { ProfileMobile } from "@/mobile/screens/profile/profile-mobile";
 import { EditProfileMobile } from "@/mobile/screens/profile/edit-profile";
 
@@ -112,9 +113,9 @@ export default async function SettingsPage({
     primaryGoal:
       (profile?.primary_goal as GoalSettingsInput["primaryGoal"]) ??
       "recomposicion",
+    // D-005: el «sedentario» de julio se muestra como «ligero».
     activityLevel:
-      (profile?.activity_level as GoalSettingsInput["activityLevel"]) ??
-      "moderado",
+      normalizeActivityLevel(profile?.activity_level) ?? "moderado",
   };
   const profileValues = {
     displayName: profile?.display_name ?? "",

@@ -657,6 +657,24 @@ const Q = {
     label: "Bebidas con alcohol por semana",
     input: { type: "number", min: 0, max: 60, unit: "bebidas" },
   },
+  /** §4.3: la grasa va del 20 al 35 % según preferencia y saciedad. */
+  fat: {
+    key: "fatPreferencePct",
+    n: "4.3",
+    label: "¿Qué parte de tus calorías prefieres en grasa?",
+    hint: `El método usa ${Math.round(reglas.valores.grasa_pct * 100)} %. Si te sacia más comer con algo más de grasa, puedes subirla hasta ${Math.round((reglas.valores.grasa_rango_pct[1] ?? reglas.valores.grasa_pct) * 100)} %; los carbohidratos bajan lo mismo.`,
+    input: {
+      type: "number",
+      min: Math.round(
+        (reglas.valores.grasa_rango_pct[0] ?? reglas.valores.grasa_pct) * 100,
+      ),
+      max: Math.round(
+        (reglas.valores.grasa_rango_pct[1] ?? reglas.valores.grasa_pct) * 100,
+      ),
+      unit: "%",
+      placeholder: String(Math.round(reglas.valores.grasa_pct * 100)),
+    },
+  },
   // ────────────────────────── extra (§6.4)
   trainingStyle: {
     key: "trainingStyle",
@@ -859,6 +877,7 @@ export const STEPS: Record<QuestionnaireKind, QuestionStep[]> = {
         Q.budget,
         Q.eatingOut,
         Q.alcohol,
+        Q.fat,
       ],
     },
   ],

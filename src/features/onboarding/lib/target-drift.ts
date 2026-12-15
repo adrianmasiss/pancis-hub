@@ -1,7 +1,7 @@
 /**
  * Cuando los objetivos guardados dejan de corresponder al cuerpo de hoy.
  *
- * `calculateInitialTargets` solo corria en el onboarding: quien bajaba seis
+ * El calculo inicial solo corria en el onboarding: quien bajaba seis
  * kilos seguia comiendo contra el objetivo de su peso de partida y la app
  * nunca se lo decia. Era la mitad viva del defecto D-002.
  *
@@ -12,7 +12,7 @@
  * Funcion pura y sin dependencias de servidor: se prueba sin base de datos.
  */
 
-import type { NutritionTargets } from "@/features/onboarding/lib/nutrition-targets";
+import type { NutritionTargets } from "@/features/method/lib/energy";
 
 /** Las seis cifras que se guardan en `nutrition_targets`. */
 export type TargetSnapshot = Pick<

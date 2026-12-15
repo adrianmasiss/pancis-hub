@@ -271,11 +271,21 @@ function scale(plan: DietPlan, pick: (f: MethodFood) => boolean, k: number) {
 const clamp = (x: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, x));
 
-/** Comidas que cuentan para el mínimo de 4 (las que llevan proteína). */
-export function proteinMeals(plan: DietPlan): PlanMeal[] {
-  return plan.meals.filter(
-    (m) => mealMacros(m).p >= V.proteina_min_por_comida_g,
+/**
+ * Proteína mínima por comida (NUT-COMIDAS-01, §4.4): 25 g o 0,25 g/kg, lo
+ * que sea mayor.
+ */
+export function perMealProteinMin(weightKg?: number): number {
+  return Math.max(
+    V.proteina_min_por_comida_g,
+    weightKg ? Math.round(weightKg * V.proteina_min_por_comida_g_kg) : 0,
   );
+}
+
+/** Comidas que cuentan para el mínimo (las que llevan su proteína). */
+export function proteinMeals(plan: DietPlan, weightKg?: number): PlanMeal[] {
+  const min = perMealProteinMin(weightKg);
+  return plan.meals.filter((m) => mealMacros(m).p >= min);
 }
 
 /**
@@ -292,7 +302,7 @@ export function proteinMeals(plan: DietPlan): PlanMeal[] {
 export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
   const plan: DietPlan = structuredClone(input);
   const maxP = proteinMaxKg(t) * t.weightKg;
-  const minMealP = V.proteina_min_por_comida_g + 1;
+  const minMealP = perMealProteinMin(t.weightKg) + 1;
 
   for (let i = 0; i < 6; i++) {
     // 1. Proteína animal.
@@ -317,12 +327,12 @@ export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
       }
     }
 
-    // 3. Grasa añadida. Se apunta a ~22 % para que el redondeo a porciones
-    // reales no la deje bajo el piso de 20 % (Base científica §3).
-    const fatGoal = Math.max(
-      t.fatG,
-      (t.calories * ((V.grasa_rango_pct[0] ?? 0.2) + 0.02)) / 9,
-    );
+    // 3. Grasa añadida. Se apunta al objetivo (nunca bajo el piso de 20 %)
+    // más media tolerancia, para que el redondeo a porciones reales no la
+    // deje debajo (§4.5, Base científica §3).
+    const fatGoal =
+      Math.max(t.fatG, (t.calories * V.grasa_pct) / 9) +
+      V.tolerancias_dieta.grasa_g / 2;
     const fat = planMacros(plan).f;
     const added = plan.meals
       .flatMap((m) => m.items)
@@ -372,12 +382,13 @@ export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
   const minFiber = (V.fibra_g_por_1000kcal[0] ?? 15) / 1000;
   for (let k = 0; k < 4; k++) {
     const tot = planMacros(plan);
-    if (tot.fiber >= tot.kcal * minFiber + 0.5) break;
+    if (tot.fiber >= Math.max(tot.kcal * minFiber, V.fibra_min_g_dia) + 0.5)
+      break;
     for (const it of plan.meals.flatMap((m) => m.items))
       if (food(it.slug).role === "vegetal") it.grams += 50;
   }
 
-  // Grasa bajo el piso de 20 % (Base científica §3): la plantilla trae poca
+  // Grasa bajo el piso de 20 % (Base científica §3) o bajo su objetivo: la plantilla trae poca
   // grasa añadida. Se suben sus grasas de 5 en 5 g, y si no tiene ninguna se
   // agrega aceite a la comida más grande; el exceso de calorías lo corrige
   // el paso siguiente con los carbohidratos.
@@ -386,7 +397,12 @@ export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
     const m = planMacros(plan);
     return m.kcal > 0 ? ((m.f * 9) / m.kcal) * 100 : 0;
   };
-  for (let k = 0; k < 12 && fatPctOf() < fatFloor; k++) {
+  // También si quedó bajo el objetivo menos su tolerancia (§4.5), que con
+  // una preferencia de más grasa está por encima del piso.
+  const fatShort = () =>
+    fatPctOf() < fatFloor ||
+    planMacros(plan).f < t.fatG - V.tolerancias_dieta.grasa_g + 1;
+  for (let k = 0; k < 12 && fatShort(); k++) {
     const fats = plan.meals
       .flatMap((m) => m.items)
       .filter((x) => food(x.slug).role === "grasa");
@@ -417,6 +433,8 @@ export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
     }
   }
 
+  trimToTolerances(plan, t, minMealP);
+
   // El redondeo mueve las calorías: se corrige con el carbohidrato más grande.
   const diff = t.calories - planMacros(plan).kcal;
   const biggest = plan.meals
@@ -431,6 +449,84 @@ export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
     );
   }
   return plan;
+}
+
+/**
+ * Tolerancias de la §4.5 después de redondear a porciones reales: si la
+ * proteína animal o la grasa quedaron por encima del objetivo más su
+ * tolerancia, se bajan de a una porción (sin dejar una comida bajo su mínimo
+ * de proteína ni la grasa bajo el 20 %). Las calorías que se van las repone
+ * el carbohidrato en el paso siguiente.
+ */
+function trimToTolerances(plan: DietPlan, t: DietTargets, minMealP: number) {
+  const T = V.tolerancias_dieta;
+  const items = () =>
+    plan.meals.flatMap((m) => m.items.map((it) => ({ it, meal: m })));
+  const fatFloorG = (t.calories * V.grasa_pct) / 9;
+
+  for (
+    let k = 0;
+    k < 20 && animalProtein(plan) > t.proteinG + T.proteina_g - 1;
+    k++
+  ) {
+    const candidates = items()
+      .filter(
+        ({ it }) => food(it.slug).animal && food(it.slug).role === "proteina",
+      )
+      .sort((a, b) => itemMacros(b.it).p - itemMacros(a.it).p);
+    let done = false;
+    for (const { it, meal } of candidates) {
+      const before = it.grams;
+      it.grams = roundGrams(it.slug, it.grams - 1);
+      if (it.grams === before) it.grams = roundGrams(it.slug, before - 5);
+      if (it.grams < before && mealMacros(meal).p >= minMealP - 0.5) {
+        done = true;
+        break;
+      }
+      it.grams = before;
+    }
+    if (!done) break;
+  }
+
+  for (let k = 0; k < 20 && planMacros(plan).f > t.fatG + T.grasa_g - 1; k++) {
+    const fats = items()
+      .filter(({ it }) => food(it.slug).role === "grasa" && it.grams > 0)
+      .sort((a, b) => b.it.grams - a.it.grams);
+    const first = fats[0];
+    if (first) {
+      const before = first.it.grams;
+      first.it.grams = roundGrams(first.it.slug, before - 5);
+      if (first.it.grams < before && planMacros(plan).f >= fatFloorG + 0.5)
+        continue;
+      first.it.grams = before;
+    }
+    // Sin grasa añadida que quitar (planes con huevo, lácteos o tofu): la
+    // fuente de proteína más grasa, si la proteína sigue en su tolerancia.
+    const fatty = items()
+      .filter(({ it }) => food(it.slug).role === "proteina")
+      .sort(
+        (a, b) =>
+          food(b.it.slug).per100.f / Math.max(1, food(b.it.slug).per100.p) -
+          food(a.it.slug).per100.f / Math.max(1, food(a.it.slug).per100.p),
+      );
+    let done = false;
+    for (const { it, meal } of fatty) {
+      const before = it.grams;
+      it.grams = roundGrams(it.slug, before - 1);
+      if (it.grams === before) it.grams = roundGrams(it.slug, before - 5);
+      if (
+        it.grams < before &&
+        mealMacros(meal).p >= minMealP - 0.5 &&
+        animalProtein(plan) >= t.proteinG - T.proteina_g + 1 &&
+        planMacros(plan).f >= fatFloorG + 0.5
+      ) {
+        done = true;
+        break;
+      }
+      it.grams = before;
+    }
+    if (!done) break;
+  }
 }
 
 // ------------------------------------------------------------- validador
@@ -474,7 +570,7 @@ export function validatePlan(
   const fatPct = tot.kcal > 0 ? ((tot.f * 9) / tot.kcal) * 100 : 0;
   const fiberPer1000 = tot.kcal > 0 ? (tot.fiber / tot.kcal) * 1000 : 0;
   const kcalOff = t.calories > 0 ? (tot.kcal - t.calories) / t.calories : 0;
-  const withProtein = proteinMeals(plan).length;
+  const withProtein = proteinMeals(plan, t.weightKg).length;
   const minMeals = Math.max(V.comidas_minimas, t.mealsPerDay ?? 0);
   const vegMeals = plan.meals.filter((m) =>
     m.items.some((x) => food(x.slug).role === "vegetal"),
@@ -487,46 +583,57 @@ export function validatePlan(
     .flatMap((m) => m.items)
     .filter((x) => excluded.has(x.slug))
     .map((x) => food(x.slug).name);
-  const fLo = V.grasa_rango_pct[0] ?? 0.2;
-  const fHi = V.grasa_rango_pct[1] ?? 0.3;
+  // Tolerancias de la especificación §4.5 (`tolerancias_dieta`).
+  const T = V.tolerancias_dieta;
+  const [fLo, fHi] = V.grasa_rango_pct as [number, number];
+  const [fiberMin] = V.fibra_g_por_1000kcal as [number, number];
+  const protMax = proteinMaxKg(t) * t.weightKg;
+  const protLo = t.proteinG - T.proteina_g;
+  const protHi = Math.min(t.proteinG + T.proteina_g, protMax);
+  const fatOff = tot.f - t.fatG;
+  const fiberNeed = Math.max((tot.kcal / 1000) * fiberMin, V.fibra_min_g_dia);
 
   return [
     {
       id: "DIET-KCAL-01",
       label: "Calorías",
-      ok: Math.abs(kcalOff) <= 0.05,
-      detail: `${fmt(tot.kcal)} kcal de ${fmt(t.calories)} (${kcalOff >= 0 ? "+" : ""}${fmt(kcalOff * 100, 1)} %; tolerancia ±5 %)`,
+      ok: Math.abs(kcalOff) <= T.kcal_pct,
+      detail: `${fmt(tot.kcal)} kcal de ${fmt(t.calories)} (${kcalOff >= 0 ? "+" : ""}${fmt(kcalOff * 100, 1)} %; tolerancia ±${fmt(T.kcal_pct * 100)} %)`,
       fix: "Ajustar porciones de carbohidrato.",
     },
     {
       id: "DIET-PROT-01",
       label: "Proteína",
-      // Del objetivo (1,6 g/kg, o 2,0 en déficit) a su tope (2,2 o 2,4),
-      // Base científica §2. Se mide la animal: la de cereales y legumbres
-      // sube el total sin contar.
-      ok: aKg >= proteinMinKg(t) * 0.95 - 0.02 && aKg <= proteinMaxKg(t) + 0.05,
-      detail: `${fmt(animal)} g de fuentes animales y whey (${fmt(aKg, 1)} g/kg; va de ${fmt(proteinMinKg(t), 1)} a ${fmt(proteinMaxKg(t), 1)}); ${fmt(tot.p)} g contando cereales y legumbres (${fmt(pKg, 1)} g/kg)`,
+      // El objetivo ± `proteina_g`, sin pasar el tope (2,2 o 2,4 g/kg; Base
+      // científica §2). Se mide la animal: la de cereales y legumbres sube el
+      // total sin contar.
+      ok: animal >= protLo && animal <= protHi,
+      detail: `${fmt(animal)} g de fuentes animales y whey (${fmt(aKg, 1)} g/kg; objetivo ${fmt(t.proteinG)} g ± ${T.proteina_g}); ${fmt(tot.p)} g contando cereales y legumbres (${fmt(pKg, 1)} g/kg)`,
       fix: "Si se pasa, bajar carne y subir carbohidratos; si falta, subir la fuente animal.",
     },
     {
       id: "DIET-GRASA-01",
       label: "Grasa",
-      ok: fatPct >= fLo * 100 - 0.5 && fatPct <= fHi * 100 + 0.5,
-      detail: `${fmt(tot.f)} g (${fmt(fatPct)} % de las calorías; va de ${fLo * 100} a ${fHi * 100} %)`,
+      // El objetivo ± `grasa_g`, y nunca fuera del 20–35 % de las calorías.
+      ok:
+        Math.abs(fatOff) <= T.grasa_g &&
+        fatPct >= fLo * 100 - 0.5 &&
+        fatPct <= fHi * 100 + 0.5,
+      detail: `${fmt(tot.f)} g de ${fmt(t.fatG)} (${fatOff >= 0 ? "+" : ""}${fmt(fatOff)} g; tolerancia ±${T.grasa_g} g) · ${fmt(fatPct)} % de las calorías (va de ${fLo * 100} a ${fHi * 100} %)`,
       fix: "Ajustar aceite, aguacate o maní.",
     },
     {
       id: "DIET-FIBRA-01",
       label: "Fibra",
-      ok: fiberPer1000 >= (V.fibra_g_por_1000kcal[0] ?? 15) - 0.2,
-      detail: `${fmt(tot.fiber)} g (${fmt(fiberPer1000, 1)} g por 1000 kcal; mínimo ${V.fibra_g_por_1000kcal[0] ?? 15})`,
+      ok: tot.fiber >= fiberNeed - 0.5,
+      detail: `${fmt(tot.fiber)} g (${fmt(fiberPer1000, 1)} g por 1000 kcal; mínimo ${fiberMin} por 1000 y ${V.fibra_min_g_dia} g al día)`,
       fix: "Sumar legumbres, papa, fruta o vegetales.",
     },
     {
       id: "DIET-COMIDAS-01",
       label: "Comidas",
       ok: withProtein >= minMeals,
-      detail: `${withProtein} comidas con más de ${V.proteina_min_por_comida_g} g de proteína (mínimo ${minMeals})`,
+      detail: `${withProtein} comidas con al menos ${perMealProteinMin(t.weightKg)} g de proteína (mínimo ${minMeals})`,
       fix: "Redistribuir la proteína entre las comidas.",
     },
     {

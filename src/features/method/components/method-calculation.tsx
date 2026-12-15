@@ -9,7 +9,7 @@ const fmt = (n: number, d = 0) =>
 /**
  * «Cómo se calculó» (Guía §4): la tabla paso · cálculo · resultado, la
  * comparación con y sin la cuota de pasos y, en déficit, la línea de tiempo
- * hasta el 10–12 %. Plegado por defecto: el resultado va primero y esto es
+ * hasta el rango ideal de su sexo. Plegado por defecto: el resultado va primero y esto es
  * el porqué. Toma el color del texto que lo rodea (usa `.method-doc`), así
  * que sirve en el teléfono y en la computadora.
  */
@@ -84,11 +84,13 @@ export function MethodCalculation({ targets: t }: { targets: MethodTargets }) {
 
         {t.timeline && (
           <p>
-            <strong>Hasta el 10–12 %:</strong> tu masa magra es ~
-            {fmt(t.timeline.leanMassKg, 1)} kg, así que el 12 % es ~
-            {fmt(t.timeline.target12Kg, 1)} kg y el 10 % ~
-            {fmt(t.timeline.target10Kg, 1)} kg. Bajando{" "}
-            {fmt(t.timeline.weeklyLossKg.min, 1)}–
+            <strong>
+              Hasta el {t.timeline.idealPct[0]}–{t.timeline.idealPct[1]} %:
+            </strong>{" "}
+            tu masa magra es ~{fmt(t.timeline.leanMassKg, 1)} kg, así que el{" "}
+            {t.timeline.idealPct[1]} % es ~{fmt(t.timeline.target12Kg, 1)} kg y
+            el {t.timeline.idealPct[0]} % ~{fmt(t.timeline.target10Kg, 1)} kg.
+            Bajando {fmt(t.timeline.weeklyLossKg.min, 1)}–
             {fmt(t.timeline.weeklyLossKg.max, 1)} kg por semana son unas{" "}
             {t.timeline.weeks.min}–{t.timeline.weeks.max} semanas. Se revisa
             cada 2 semanas con tu promedio de peso y cintura.

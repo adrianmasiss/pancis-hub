@@ -9,7 +9,7 @@ import { todayInTimezone } from "@/lib/dates";
 import { getWeeklyCheckin } from "./checkin";
 import { applyKcalDelta } from "./lib/adjust";
 import { methodProfileSchema, parseMethodProfile } from "./lib/profile";
-import { PHASE_LABELS, RULES_VERSION } from "./lib/targets";
+import { calorieFloor, PHASE_LABELS, RULES_VERSION } from "./lib/targets";
 import reglas from "./reglas.json";
 
 const FALLO = "No pudimos aplicar el ajuste.";
@@ -90,7 +90,7 @@ export async function applyWeeklyAdjustment(
     .single();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("timezone")
+    .select("timezone, biological_sex")
     .eq("id", user.id)
     .single();
   if (!active) return { error: FALLO };
@@ -104,6 +104,18 @@ export async function applyWeeklyAdjustment(
     delta.macro,
   );
   const prevInputs = (active.calculation_inputs ?? {}) as Record<string, Json>;
+
+  // SEG-BMR-01 (§9.1): un ajuste nunca deja las calorías bajo el piso.
+  const sex = profile?.biological_sex;
+  const bmr = typeof prevInputs.bmr === "number" ? prevInputs.bmr : 0;
+  const floor =
+    sex === "masculino" || sex === "femenino"
+      ? calorieFloor(sex, bmr)
+      : Math.max(bmr, reglas.valores.piso_kcal.hombres);
+  if (delta.kcal < 0 && next.calories < floor)
+    return {
+      error: `Ese ajuste te dejaría en ${next.calories} kcal, bajo tu mínimo seguro de ${floor} kcal. En vez de bajar calorías, sube los pasos o consúltalo con un profesional.`,
+    };
 
   const { error: archiveError } = await supabase
     .from("nutrition_targets")

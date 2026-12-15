@@ -136,3 +136,42 @@ describe("meal prep", () => {
 });
 
 it("passes", () => expect(passes([])).toBe(true));
+
+describe("§4.5 · tolerancias con las metas del motor del paso 4", () => {
+  // calculateMethodTargets de Adrian: 2 000 kcal, 2,0 g/kg (132 g), 20 % de grasa.
+  const PASO4: DietTargets = {
+    calories: 2000,
+    proteinG: 132,
+    fatG: 44,
+    carbohydrateG: 268,
+    weightKg: 66,
+    mealsPerDay: 4,
+  };
+  // Con la preferencia de grasa al 30 %.
+  const GRASA30: DietTargets = { ...PASO4, fatG: 67, carbohydrateG: 217 };
+
+  it.each(DIET_TEMPLATES.map((t) => t.id))(
+    "%s cumple ±5 % kcal, ±10 g P y ±5 g G",
+    (id) => {
+      const t = DIET_TEMPLATES.find((x) => x.id === id)!;
+      for (const targets of [PASO4, GRASA30]) {
+        const plan = dietFromTemplate(t, targets, new Set());
+        expect(
+          failed(validatePlan(plan, targets)),
+          `${id} grasa ${targets.fatG}`,
+        ).toEqual([]);
+      }
+    },
+  );
+
+  it("una comida con 0,25 g/kg: a 120 kg el mínimo por comida es 30 g", () => {
+    const heavy = { ...PASO4, weightKg: 120, proteinG: 240 };
+    const checks = validatePlan(
+      dietFromTemplate(DIET_TEMPLATES[0]!, heavy, new Set()),
+      heavy,
+    );
+    expect(checks.find((c) => c.id === "DIET-COMIDAS-01")?.detail).toMatch(
+      /al menos 30 g/,
+    );
+  });
+});

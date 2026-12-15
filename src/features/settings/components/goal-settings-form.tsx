@@ -68,7 +68,6 @@ export function GoalSettingsForm({
           <SelectField
             label={f.activityLevel}
             options={[
-              { value: "sedentario", label: f.sedentary },
               { value: "ligero", label: f.light },
               { value: "moderado", label: f.moderate },
               { value: "alto", label: f.high },

@@ -171,6 +171,11 @@ export const methodProfileSchema = z.object({
   sleepQuality: z.enum(["buena", "regular", "mala"]).optional(),
   /** Pregunta 28: bebidas por semana. */
   alcoholPerWeek: z.number().int().min(0).max(60).optional(),
+  /**
+   * §4.3: % de las calorías en grasa (dentro de `grasa_rango_pct`). Sin
+   * valor, el del método. El motor lo vuelve a acotar.
+   */
+  fatPreferencePct: z.number().min(0).max(100).optional(),
   // §6.4: preguntas extra, todas opcionales.
   trainingStyle: z.enum(["maquinas", "libre", "mixto"]).optional(),
   sessionStyle: z.enum(["cortas", "largas", "indistinto"]).optional(),
@@ -368,6 +373,10 @@ export function phaseAnswers(
   currentPhase?: MethodProfile["currentPhase"];
   needsReferral?: boolean;
   bodyFatIsEstimate?: boolean;
+  job?: MethodProfile["job"];
+  sessionMinutes?: number;
+  sportDetail?: string;
+  sportDaysPerWeek?: number;
 } {
   const answeredAt = profile.phaseAnsweredAt
     ? Date.parse(profile.phaseAnsweredAt)
@@ -388,6 +397,11 @@ export function phaseAnswers(
     needsReferral: needsReferral(profile),
     // Sin origen conocido también es estimación: lo prudente (BIA-01).
     bodyFatIsEstimate: profile.bodyFatMethod !== "dexa",
+    // Factor 1,8, gasto del ejercicio y agua (paso 4).
+    job: profile.job,
+    sessionMinutes: profile.sessionMinutes,
+    sportDetail: profile.sportDetail,
+    sportDaysPerWeek: profile.sportDaysPerWeek,
   };
 }
 

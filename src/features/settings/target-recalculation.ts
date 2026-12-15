@@ -15,10 +15,18 @@
 import { createClient } from "@/lib/supabase/server";
 import {
   calculateAge,
-  type ActivityLevel,
+  calculateBmr,
+  normalizeActivityLevel,
   type BiologicalSex,
   type PrimaryGoal,
-} from "@/features/onboarding/lib/nutrition-targets";
+} from "@/features/method/lib/energy";
+import {
+  recalibrateMaintenance,
+  type Recalibration,
+} from "@/features/method/lib/recalibration";
+import { isMealConsumed } from "@/features/nutrition/lib/day-overview";
+import { todayInTimezone } from "@/lib/dates";
+import reglas from "@/features/method/reglas.json";
 import {
   diffTargetInputs,
   evaluateTargetDrift,
@@ -54,7 +62,55 @@ export type TargetRecalculation = {
   decision: PhaseDecision;
   /** El cálculo completo: factor, pasos, línea de tiempo y decisiones. */
   method: MethodTargets;
+  /** Mantenimiento real con los registros (CALC-RECAL-01), o por qué no. */
+  recalibration: Recalibration;
 };
+
+const DAY = 86_400_000;
+
+/**
+ * Las calorías consumidas por día y los pesos de la ventana de
+ * recalibración (`recalibracion_semanas`), para `recalibrateMaintenance`.
+ */
+async function recalibrationData(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  today: string,
+) {
+  const weeks = (reglas.valores.recalibracion_semanas as number[])[1] ?? 0;
+  const since = new Date(Date.parse(`${today}T12:00:00Z`) - weeks * 7 * DAY)
+    .toISOString()
+    .slice(0, 10);
+  const [meals, weights] = await Promise.all([
+    supabase
+      .from("meals")
+      .select("date, status, meal_items(calories_snapshot)")
+      .eq("user_id", userId)
+      .is("deleted_at", null)
+      .gte("date", since)
+      .lte("date", today),
+    supabase
+      .from("body_measurements")
+      .select("measured_at, weight_kg")
+      .eq("user_id", userId)
+      .not("weight_kg", "is", null)
+      .gte("measured_at", since),
+  ]);
+  const intake = (meals.data ?? [])
+    .filter((m) => isMealConsumed(m.status))
+    .map((m) => ({
+      date: m.date,
+      kcal: (m.meal_items ?? []).reduce(
+        (s, i) => s + Number(i.calories_snapshot),
+        0,
+      ),
+    }));
+  const points = (weights.data ?? []).map((w) => ({
+    date: w.measured_at.slice(0, 10),
+    kg: Number(w.weight_kg),
+  }));
+  return { intake, weights: points };
+}
 
 /**
  * Objetivos que la app puede proponerse recalcular.
@@ -157,23 +213,35 @@ export async function getTargetRecalculation(
       weightKg: Number(weight.weight_kg),
       heightCm: Number(profile.height_cm),
       ageYears: calculateAge(new Date(`${profile.birth_date}T00:00:00`)),
-      activityLevel: profile.activity_level,
+      // D-005: el «sedentario» de julio se lee como «ligero».
+      activityLevel: normalizeActivityLevel(profile.activity_level) ?? "ligero",
       primaryGoal: profile.primary_goal,
     };
 
     const bodyFat = fatResult.data?.body_fat_percentage;
+    const sex = profile.biological_sex as BiologicalSex;
+    const timezone = profile.timezone ?? "UTC";
+    const mp = parseMethodProfile(profile.method_profile);
+    const recalibration = recalibrateMaintenance({
+      ...(await recalibrationData(supabase, userId, todayInTimezone(timezone))),
+      today: todayInTimezone(timezone),
+      bmr: calculateBmr({ ...inputs, biologicalSex: sex }),
+    });
     const recalculated = calculateMethodTargets({
-      biologicalSex: profile.biological_sex as BiologicalSex,
+      biologicalSex: sex,
       weightKg: inputs.weightKg,
       heightCm: inputs.heightCm,
       ageYears: inputs.ageYears,
-      activityLevel: profile.activity_level as ActivityLevel,
+      activityLevel:
+        normalizeActivityLevel(profile.activity_level) ?? undefined,
       dailySteps: profile.daily_steps,
       trainingDaysPerWeek: profile.training_days_per_week,
       primaryGoal: profile.primary_goal as PrimaryGoal,
       bodyFatPercentage: bodyFat == null ? null : Number(bodyFat),
       mealsPerDay: profile.meals_per_day,
-      answers: phaseAnswers(parseMethodProfile(profile.method_profile)),
+      answers: phaseAnswers(mp),
+      fatPct: mp.fatPreferencePct == null ? null : mp.fatPreferencePct / 100,
+      recalibration,
     });
 
     const proposed: TargetSnapshot = {
@@ -210,9 +278,10 @@ export async function getTargetRecalculation(
       inputs,
       weightMeasuredAt: weight.measured_at,
       safetyFloorApplied: recalculated.safetyFloorApplied,
-      timezone: profile.timezone ?? "UTC",
+      timezone,
       decision: recalculated.decision,
       method: recalculated,
+      recalibration,
     };
   } catch (error) {
     console.error("[objetivos] no se pudo evaluar el recalculo", error);

@@ -272,7 +272,6 @@ export const messages = {
       trainingDays: "Días de entrenamiento por semana",
       trainingType: "Tipo de entrenamiento",
       activityLevel: "Actividad cotidiana",
-      sedentary: "Sedentaria",
       light: "Ligera",
       moderate: "Moderada",
       high: "Alta",
@@ -309,12 +308,6 @@ export const messages = {
       water: "Agua",
       perDay: "por día",
       none: "Sin registrar",
-      /**
-       * NUT-008: antes el piso se aplicaba en silencio y el usuario nunca se
-       * enteraba de que su configuracion era problematica.
-       */
-      safetyFloorApplied:
-        "Tu objetivo se subió a un mínimo de seguridad porque el cálculo daba más bajo. Ojo: ese mínimo no descuenta lo que gastas entrenando, así que si entrenas fuerte podrías quedarte corta o corto aunque el número parezca correcto. Registra tu composición corporal en Progreso y podremos calcularlo bien.",
     },
     errors: {
       required: "Este campo es obligatorio.",
@@ -401,8 +394,6 @@ export const messages = {
       noInputHistory:
         "Este objetivo se guardo antes de que registraramos con que datos se cálculo, así que solo podemos mostrarte las cifras.",
       weightMeasured: "Peso del {date}.",
-      safetyFloor:
-        "La estimación quedaba por debajo de tu metabolismo basal y se subió hasta la guarda. Conviene revisarla con un profesional.",
       estimateNotice:
         "Es una estimación editable, no una prescripción. Puedes ajustarla después en tu plan.",
     },

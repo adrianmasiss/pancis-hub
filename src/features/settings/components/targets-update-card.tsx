@@ -10,6 +10,7 @@ import type { TargetChange } from "@/features/onboarding/lib/target-drift";
 import type { TargetRecalculation } from "@/features/settings/target-recalculation";
 import { messages } from "@/i18n/es-419";
 import { MethodCalculation } from "@/features/method/components/method-calculation";
+import { MethodWarnings } from "@/features/method/components/method-warnings";
 
 const t = messages.settings.targets;
 const s = messages.onboarding.summary;
@@ -22,7 +23,8 @@ const GOAL_LABELS: Record<string, string> = {
 };
 
 const ACTIVITY_LABELS: Record<string, string> = {
-  sedentario: messages.onboarding.fields.sedentary,
+  // Objetivos de julio guardados con «sedentario» (D-005).
+  sedentario: messages.onboarding.fields.light,
   ligero: messages.onboarding.fields.light,
   moderado: messages.onboarding.fields.moderate,
   alto: messages.onboarding.fields.high,
@@ -117,14 +119,8 @@ export function TargetsUpdateCard({
   recalculation: TargetRecalculation;
 }) {
   const [pending, startTransition] = useTransition();
-  const {
-    drift,
-    inputChanges,
-    weightMeasuredAt,
-    safetyFloorApplied,
-    decision,
-    method,
-  } = recalculation;
+  const { drift, inputChanges, weightMeasuredAt, decision, method } =
+    recalculation;
 
   const onApply = () => {
     startTransition(async () => {
@@ -176,11 +172,17 @@ export function TargetsUpdateCard({
           <ComparisonRow label={s.fiber} change={drift.fiberG} unit="g" />
           <ComparisonRow label={s.water} change={drift.waterMl} unit="ml" />
         </dl>
+        {/* §9.1: lo que el cálculo subió o recortó, a la vista y antes de
+            aceptar. Incluye el piso de calorías (SEG-BMR-01). */}
+        <MethodWarnings
+          warnings={method.warnings}
+          extra={
+            method.safety.energyAvailability.status === "sin_datos"
+              ? [method.safety.energyAvailability.reason]
+              : []
+          }
+        />
         <MethodCalculation targets={method} />
-
-        {safetyFloorApplied ? (
-          <p className="text-caution text-xs text-balance">{t.safetyFloor}</p>
-        ) : null}
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/*

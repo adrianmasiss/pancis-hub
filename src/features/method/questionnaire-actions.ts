@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 import { todayInTimezone } from "@/lib/dates";
 import { calculateMethodTargets } from "./lib/targets";
+import { normalizeActivityLevel } from "./lib/energy";
 import reglas from "./reglas.json";
 import {
   ageOn,
@@ -487,8 +488,7 @@ async function profileTimezone(supabase: Supa, userId: string) {
 
 /**
  * La estimación inicial de calorías y macros (§11.3, pasos 2–3), con el
- * motor del método de hoy. Es la misma que calculaba el registro viejo;
- * el paso 4 cambia el motor, no este flujo.
+ * motor del método (desde el paso 4, el único: `targets.ts`).
  */
 async function createInitialTargets(
   supabase: Supa,
@@ -509,8 +509,9 @@ async function createInitialTargets(
   const age = ageOn(a.birthDate);
   const primaryGoal = columns.primary_goal as
     "recomposicion" | "perdida_grasa" | "ganancia_muscular" | "mantenimiento";
+  // D-005: el «sedentario» de julio se lee como «ligero».
   const activityLevel =
-    (columns.activity_level as "ligero" | "moderado" | "alto" | undefined) ??
+    normalizeActivityLevel(columns.activity_level as string | undefined) ??
     "ligero";
   const targets = calculateMethodTargets({
     biologicalSex: a.biologicalSex,
@@ -524,6 +525,7 @@ async function createInitialTargets(
     bodyFatPercentage: a.bodyFatPct ?? null,
     mealsPerDay: a.mealsPerDay,
     answers: phaseAnswers(a),
+    fatPct: a.fatPreferencePct == null ? null : a.fatPreferencePct / 100,
   });
 
   const { error } = await supabase.from("nutrition_targets").insert({
@@ -551,6 +553,10 @@ async function createInitialTargets(
       maintenanceKcal: targets.maintenanceKcal,
       rulesVersion: targets.rulesVersion,
       decisions: targets.decisions,
+      fatPct: targets.fatPct,
+      // §9.1: lo que se subió o recortó, para mostrarlo siempre.
+      warnings: targets.warnings,
+      safety: targets.safety,
     },
     kb_version: targets.rulesVersion,
     source: "estimacion_inicial",

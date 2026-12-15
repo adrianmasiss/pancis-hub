@@ -87,6 +87,7 @@ describe("casos de prueba de la Guía §13", () => {
   it("línea de tiempo: masa magra 55,4, meta 63,0 / 61,6 kg, 8–14 semanas", () => {
     const t = calculateMethodTargets(ADRIAN);
     expect(t.timeline).toEqual({
+      idealPct: [10, 12],
       leanMassKg: 55.4,
       target12Kg: 63,
       target10Kg: 61.6,
@@ -192,15 +193,16 @@ describe("motor de fase (Guía §3)", () => {
     expect(d.notes.join(" ")).toMatch(/% de grasa/);
   });
 
-  it("en mujeres respeta el objetivo y avisa que los umbrales son de hombres", () => {
+  it("en mujeres los umbrales son +8 puntos (FASE-MUJ-01) y lo dice", () => {
     const d = decidePhase({
       ...EJEMPLO,
       biologicalSex: "femenino",
       bodyFatPercentage: 28,
       primaryGoal: "ganancia_muscular",
     });
-    expect(d.phase).toBe("crecimiento_limpio");
-    expect(d.notes.join(" ")).toMatch(/hombres/);
+    // 28 % > 24 %: déficit moderado, nunca superávit.
+    expect(d.phase).toBe("deficit_moderado");
+    expect(d.notes.join(" ")).toMatch(/\+ 8 puntos.*adaptación nuestra/);
   });
 });
 
@@ -292,10 +294,16 @@ describe("calculadora (Guía §4)", () => {
       dailySteps: null,
       bodyFatPercentage: 30,
     });
+    // Basal 1 143: manda el piso de 1 500 kcal para hombres (§9.1).
+    expect(t.bmr).toBe(1143);
     expect(t.safetyFloorApplied).toBe(true);
-    expect(t.calories).toBe(t.bmr);
+    expect(t.calories).toBe(reglas.valores.piso_kcal.hombres);
+    expect(t.safety.floorKcal).toBe(1500);
     expect(t.decisions.find((d) => d.elemento === "calorias")?.regla).toBe(
       "SEG-BMR-01",
+    );
+    expect(t.warnings.find((w) => w.rule === "SEG-BMR-01")?.level).toBe(
+      "alerta",
     );
   });
 
@@ -365,5 +373,394 @@ describe("BIA-01: % de grasa estimado cerca de un umbral", () => {
 
   it("el umbral sale de reglas.json", () => {
     expect(reglas.valores.bia_zona_limite_puntos).toBe(3);
+  });
+});
+
+// ─────────────────────────────────────────── paso 4: especificación §4 y §9.1
+
+const V = reglas.valores;
+/** Lunes de octubre: lejos de diciembre. */
+const BASE: MethodTargetsInput = { ...EJEMPLO, today: OCT };
+
+describe("§13.1 · cálculos", () => {
+  it("hombre de 30 años, 80 kg, 178 cm, factor 1,55: ~1 768 de basal y ~2 700 de mantenimiento", () => {
+    const t = calculateMethodTargets(BASE);
+    expect(t.bmr).toBe(1768);
+    expect(t.activityFactor).toBe(1.55);
+    // 1 768 × 1,55 = 2 740, redondeado a 50.
+    expect(t.maintenanceKcal).toBe(2750);
+    expect(Math.abs(t.maintenanceKcal - 2700)).toBeLessThanOrEqual(50);
+  });
+});
+
+describe("§4.1 · fase de mujeres (FASE-MUJ-01) y BIA-01", () => {
+  const MUJER: MethodTargetsInput = {
+    biologicalSex: "femenino",
+    weightKg: 62,
+    heightCm: 163,
+    ageYears: 27,
+    primaryGoal: "perdida_grasa",
+    dailySteps: 8000,
+    trainingDaysPerWeek: 3,
+    today: OCT,
+  };
+  it.each([
+    [26, "perdida_grasa", "deficit_moderado"],
+    [23, "ganancia_muscular", "recomposicion"],
+    [21, "ganancia_muscular", "crecimiento_limpio"],
+    [21, "mantenimiento", "mantenimiento"],
+    [16, "ganancia_muscular", "crecimiento_limpio"],
+  ] as const)("%i %% de grasa queriendo %s → %s", (bf, goal, phase) => {
+    expect(
+      decidePhase({ ...MUJER, bodyFatPercentage: bf, primaryGoal: goal }).phase,
+    ).toBe(phase);
+  });
+  it("los umbrales son los de los hombres + 8", () => {
+    const H = V.fase_grasa_pct;
+    const M = V.fase_grasa_pct_mujeres;
+    expect(M.deficit_sobre - H.deficit_sobre).toBe(8);
+    expect(M.agresivo_desde - H.agresivo_desde).toBe(8);
+  });
+  it("BIA-01 también para mujeres: 21 % estimado (a 1 punto de 22) no hace superávit", () => {
+    const d = decidePhase({
+      ...MUJER,
+      bodyFatPercentage: 21,
+      primaryGoal: "ganancia_muscular",
+      answers: { bodyFatIsEstimate: true },
+    });
+    expect(d.phase).toBe("recomposicion");
+    expect(d.rule).toBe("BIA-01");
+  });
+  it("la línea de tiempo usa el ideal de su sexo (18–20 %)", () => {
+    const t = calculateMethodTargets({ ...MUJER, bodyFatPercentage: 28 });
+    expect(t.timeline?.idealPct).toEqual([18, 20]);
+  });
+  it("el piso de mujeres es 1 200 kcal", () => {
+    const t = calculateMethodTargets({
+      ...MUJER,
+      weightKg: 45,
+      heightCm: 150,
+      ageYears: 60,
+      bodyFatPercentage: 30,
+    });
+    expect(t.safety.floorKcal).toBe(Math.max(t.bmr, V.piso_kcal.mujeres));
+    expect(t.calories).toBeGreaterThanOrEqual(V.piso_kcal.mujeres);
+  });
+});
+
+describe("§4.2 · factor de actividad (CALC-FACTOR-01, D-005)", () => {
+  const f = (i: Partial<MethodTargetsInput>) =>
+    activityFactor({ ...BASE, ...i }).factor;
+  it("nunca baja de 1,4 ni se llama «sedentario»", () => {
+    const r = activityFactor({
+      ...BASE,
+      dailySteps: 2000,
+      trainingDaysPerWeek: 2,
+    });
+    expect(r.factor).toBe(1.4);
+    expect(r.reason).toMatch(/ligero/);
+    expect(r.reason).not.toMatch(/sedentari/i);
+  });
+  it("moderado (1,55) desde 7 000 pasos con 3–4 entrenos", () => {
+    expect(f({ dailySteps: 6999, trainingDaysPerWeek: 3 })).toBe(1.4);
+    expect(f({ dailySteps: 7000, trainingDaysPerWeek: 3 })).toBe(1.55);
+    expect(f({ dailySteps: 10000, trainingDaysPerWeek: 4 })).toBe(1.55);
+    expect(f({ dailySteps: 7000, trainingDaysPerWeek: 2 })).toBe(1.4);
+  });
+  it("muy activo (1,7): más de 10 000 pasos con 4–5 entrenos, o deporte", () => {
+    expect(f({ dailySteps: 12000, trainingDaysPerWeek: 4 })).toBe(1.7);
+    expect(f({ dailySteps: 12000, trainingDaysPerWeek: 3 })).toBe(1.55);
+    expect(f({ answers: { sport: "deporte" } })).toBe(1.7);
+  });
+  it("trabajo físico más entrenos: 1,8", () => {
+    expect(f({ answers: { job: "fisico" }, trainingDaysPerWeek: 3 })).toBe(1.8);
+    expect(f({ answers: { job: "fisico" }, trainingDaysPerWeek: 0 })).toBe(1.4);
+  });
+  it("con 7 000–9 999 pasos los 10 000 siguen siendo meta del plan", () => {
+    const r = activityFactor({
+      ...BASE,
+      dailySteps: 8000,
+      trainingDaysPerWeek: 3,
+    });
+    expect(r.stepsAreGoal).toBe(true);
+  });
+});
+
+describe("§4.2 punto 4 · recalibración (CALC-RECAL-01)", () => {
+  it("el mantenimiento real reemplaza a la fórmula y se dice", () => {
+    const t = calculateMethodTargets({
+      ...BASE,
+      recalibration: {
+        status: "ok",
+        maintenanceKcal: 2600,
+        avgIntakeKcal: 2300,
+        loggedDays: 18,
+        trendChangeKg: -0.6,
+        trendDays: 14,
+        from: "2026-09-25",
+        to: "2026-10-14",
+      },
+    });
+    expect(t.formulaMaintenanceKcal).toBe(2750);
+    expect(t.maintenanceKcal).toBe(2600);
+    expect(t.calories).toBe(2100);
+    expect(t.steps.find((s) => s.paso === "Mantenimiento real")).toBeTruthy();
+    expect(t.decisions.some((d) => d.regla === "CALC-RECAL-01")).toBe(true);
+    expect(t.warnings.some((w) => w.rule === "CALC-RECAL-01")).toBe(true);
+  });
+  it("si no hay datos suficientes, sigue la fórmula", () => {
+    const t = calculateMethodTargets({
+      ...BASE,
+      recalibration: { status: "insuficiente", reason: "faltan días" },
+    });
+    expect(t.maintenanceKcal).toBe(t.formulaMaintenanceKcal);
+  });
+});
+
+describe("§4.3 · proteína (NUT-PROT-01, D-006)", () => {
+  it("2,0 g/kg en todo déficit moderado, con cualquier % de grasa", () => {
+    for (const bf of [17, 22, 28]) {
+      const t = calculateMethodTargets({ ...BASE, bodyFatPercentage: bf });
+      expect(t.decision.phase).toBe("deficit_moderado");
+      expect(t.proteinG).toBe(Math.round(80 * V.proteina_deficit_g_kg));
+    }
+  });
+  it("mucha grasa (hombre >30 %): 2,2 g por kg de masa magra, no del peso", () => {
+    const t = calculateMethodTargets({
+      ...BASE,
+      weightKg: 110,
+      bodyFatPercentage: 35,
+    });
+    // masa magra 71,5 kg × 2,2 = 157 g, en vez de 2,0 × 110 = 220 g.
+    expect(t.proteinG).toBe(157);
+    expect(t.steps.find((s) => s.paso === "Proteína")?.calculo).toMatch(
+      /masa magra/,
+    );
+    expect(t.warnings.some((w) => w.rule === "NUT-PROT-01")).toBe(true);
+  });
+  it("mujer >38 %: también sobre la masa magra", () => {
+    const M = { ...BASE, biologicalSex: "femenino" as const, weightKg: 90 };
+    expect(
+      calculateMethodTargets({ ...M, bodyFatPercentage: 40 }).proteinG,
+    ).toBe(Math.round(90 * 0.6 * 2.2));
+  });
+  it("con 38 % justo no aplica la excepción, pero sí el tope de 3,1 g/kg de masa magra (§9.1)", () => {
+    const M = { ...BASE, biologicalSex: "femenino" as const, weightKg: 90 };
+    const t = calculateMethodTargets({ ...M, bodyFatPercentage: 38 });
+    // 2,0 × 90 = 180 g, pero 3,1 × 55,8 kg de masa magra = 172,98.
+    expect(t.proteinG).toBe(172);
+    expect(t.proteinRangeG.max).toBe(172);
+  });
+  it("el déficit se acota al ritmo máximo de 1 % del peso por semana", () => {
+    const t = calculateMethodTargets({
+      ...BASE,
+      weightKg: 45,
+      heightCm: 150,
+      answers: { sport: "deporte" },
+    });
+    expect(t.weeklyRatePercent!).toBeLessThanOrEqual(
+      V.ritmo_max_pct_peso_semana,
+    );
+    expect(t.warnings.some((w) => w.rule === "NUT-DEF-01")).toBe(true);
+  });
+  it("sin % de grasa no se puede revisar la excepción y se marca", () => {
+    const t = calculateMethodTargets({ ...BASE, bodyFatPercentage: null });
+    expect(t.proteinMayBeOverestimated).toBe(true);
+  });
+});
+
+describe("§4.3 · grasa 20 % por defecto, 20–35 %", () => {
+  it("por defecto 20 %", () => {
+    const t = calculateMethodTargets(BASE);
+    expect(t.fatPct).toBe(0.2);
+    expect(t.fatG).toBe(Math.round((t.calories * 0.2) / 9));
+  });
+  it("con preferencia, dentro del rango; fuera de él, acotada", () => {
+    expect(calculateMethodTargets({ ...BASE, fatPct: 0.3 }).fatPct).toBe(0.3);
+    expect(calculateMethodTargets({ ...BASE, fatPct: 0.5 }).fatPct).toBe(0.35);
+    expect(calculateMethodTargets({ ...BASE, fatPct: 0.1 }).fatPct).toBe(0.2);
+  });
+  it("más grasa baja los carbohidratos, no la proteína", () => {
+    const a = calculateMethodTargets(BASE);
+    const b = calculateMethodTargets({ ...BASE, fatPct: 0.3 });
+    expect(b.proteinG).toBe(a.proteinG);
+    expect(b.carbohydrateG).toBeLessThan(a.carbohydrateG);
+  });
+});
+
+describe("§4.3 y §4.4 · comidas, fibra y agua", () => {
+  it("mínimo 3 comidas, con 25 g o 0,25 g/kg por comida, lo que sea mayor", () => {
+    expect(calculateMethodTargets(BASE).proteinPerMealMinG).toBe(25);
+    expect(
+      calculateMethodTargets({ ...BASE, weightKg: 120 }).proteinPerMealMinG,
+    ).toBe(30);
+    expect(
+      calculateMethodTargets({ ...BASE, mealsPerDay: 2 }).mealsPerDay,
+    ).toBe(3);
+  });
+  it("fibra de 15–20 g por 1 000 kcal, nunca menos de 25 g", () => {
+    const t = calculateMethodTargets({
+      ...BASE,
+      biologicalSex: "femenino",
+      weightKg: 48,
+      heightCm: 150,
+      bodyFatPercentage: 30,
+    });
+    expect(t.fiberRangeG.min).toBeGreaterThanOrEqual(V.fibra_min_g_dia);
+  });
+  it("agua: 35 ml/kg y + 500–1 000 ml por hora de entreno", () => {
+    const t = calculateMethodTargets({
+      ...BASE,
+      answers: { sessionMinutes: 60 },
+    });
+    expect(t.waterMl).toBe(2800);
+    expect(t.waterTrainingDayMl).toEqual({ min: 3300, max: 3800 });
+    expect(calculateMethodTargets(BASE).waterTrainingDayMl).toBeNull();
+  });
+});
+
+describe("§9.1 · disponibilidad energética (SEG-DE-01)", () => {
+  /** Mujer pequeña, mucho entreno y deporte: la guarda del basal no basta. */
+  const ATLETA: MethodTargetsInput = {
+    biologicalSex: "femenino",
+    weightKg: 52,
+    heightCm: 158,
+    ageYears: 25,
+    primaryGoal: "perdida_grasa",
+    bodyFatPercentage: 26,
+    dailySteps: 4000,
+    trainingDaysPerWeek: 5,
+    answers: {
+      sessionMinutes: 90,
+      sport: "correr",
+      sportDetail: "correr",
+      sportDaysPerWeek: 4,
+    },
+    today: OCT,
+  };
+  it("si queda bajo 30, sube las calorías y avisa con el antes y el después", () => {
+    const t = calculateMethodTargets(ATLETA);
+    const ea = t.safety.energyAvailability;
+    expect(ea.status).toBe("baja");
+    if (ea.status !== "baja") return;
+    expect(ea.valueBefore!).toBeLessThan(
+      V.disponibilidad_energetica_alerta_kcal_kg_mlg,
+    );
+    expect(ea.value).toBeGreaterThanOrEqual(
+      V.disponibilidad_energetica_alerta_kcal_kg_mlg,
+    );
+    expect(t.calories).toBeGreaterThan(ea.raisedFromKcal!);
+    const w = t.warnings.find((x) => x.rule === "SEG-DE-01")!;
+    expect(w.level).toBe("alerta");
+    expect(w.text).toMatch(/entrenar menos/);
+    expect(w.text).toMatch(/no un diagnóstico/);
+    expect(t.decisions.find((d) => d.elemento === "calorias")?.regla).toBe(
+      "SEG-DE-01",
+    );
+  });
+  it("sin % de grasa no se calcula y lo dice", () => {
+    const t = calculateMethodTargets({ ...ATLETA, bodyFatPercentage: null });
+    const ea = t.safety.energyAvailability;
+    expect(ea.status).toBe("sin_datos");
+    expect(ea.status === "sin_datos" && ea.reason).toMatch(/no se adivina/);
+  });
+  it("con poco entreno no hay alerta", () => {
+    const t = calculateMethodTargets({
+      ...BASE,
+      answers: { sessionMinutes: 60 },
+    });
+    expect(t.safety.energyAvailability.status).toBe("ok");
+    expect(t.warnings.some((w) => w.rule === "SEG-DE-01")).toBe(false);
+  });
+});
+
+describe("§13.1 · macros ±1 % y entradas extremas contra la tabla 9.1", () => {
+  const extremos: MethodTargetsInput[] = [];
+  for (const biologicalSex of ["masculino", "femenino"] as const)
+    for (const weightKg of [45, 80, 150])
+      for (const ageYears of [15, 30, 70])
+        for (const bodyFatPercentage of [5, 20, 45, null])
+          for (const primaryGoal of [
+            "perdida_grasa",
+            "ganancia_muscular",
+            "recomposicion",
+            "mantenimiento",
+          ] as const)
+            extremos.push({
+              biologicalSex,
+              weightKg,
+              heightCm: weightKg >= 150 ? 190 : weightKg <= 45 ? 150 : 175,
+              ageYears,
+              bodyFatPercentage,
+              primaryGoal,
+              dailySteps: 6000,
+              trainingDaysPerWeek: 4,
+              answers: {
+                sessionMinutes: 75,
+                sport: "deporte",
+                sportDetail: "fútbol",
+                sportDaysPerWeek: 3,
+              },
+              today: OCT,
+            });
+
+  it.each(
+    extremos.map(
+      (e) =>
+        [
+          e.biologicalSex,
+          e.weightKg,
+          e.ageYears,
+          e.bodyFatPercentage,
+          e.primaryGoal,
+          e,
+        ] as const,
+    ),
+  )("%s %i kg %i años %s %% %s", (_s, _w, _a, _b, _g, input) => {
+    const t = calculateMethodTargets(input);
+    // Macros: P × 4 + C × 4 + G × 9 = calorías ± 1 %.
+    const kcal = t.proteinG * 4 + t.carbohydrateG * 4 + t.fatG * 9;
+    expect(Math.abs(kcal - t.calories) / t.calories).toBeLessThanOrEqual(0.01);
+    // Calorías mínimas.
+    const piso =
+      input.biologicalSex === "femenino"
+        ? V.piso_kcal.mujeres
+        : V.piso_kcal.hombres;
+    expect(t.calories).toBeGreaterThanOrEqual(Math.max(t.bmr, piso));
+    // Disponibilidad energética: nunca bajo 30 cuando se puede calcular.
+    const ea = t.safety.energyAvailability;
+    if (ea.status !== "sin_datos")
+      expect(ea.value).toBeGreaterThanOrEqual(
+        V.disponibilidad_energetica_alerta_kcal_kg_mlg,
+      );
+    // Grasa mínima 20 %.
+    expect((t.fatG * 9) / t.calories).toBeGreaterThanOrEqual(
+      V.grasa_pct - 0.005,
+    );
+    // Proteína: tope de 2,4 g/kg y de 3,1 g/kg de masa magra.
+    expect(t.proteinG).toBeLessThanOrEqual(
+      input.weightKg * V.proteina_deficit_max_g_kg,
+    );
+    if (input.bodyFatPercentage != null)
+      expect(t.proteinG).toBeLessThanOrEqual(
+        input.weightKg *
+          (1 - input.bodyFatPercentage / 100) *
+          V.proteina_tope_g_kg_masa_magra,
+      );
+    // Ritmo de pérdida: no más de ~1 % del peso por semana.
+    if (t.decision.kcalOffset < 0 && t.weeklyRatePercent !== null)
+      expect(t.weeklyRatePercent).toBeLessThanOrEqual(
+        V.ritmo_max_pct_peso_semana,
+      );
+    // Déficit agresivo nunca ofrecido por encima del umbral de su sexo.
+    const lim = input.biologicalSex === "femenino" ? 24 : 16;
+    if (input.bodyFatPercentage != null && input.bodyFatPercentage > lim)
+      expect(t.decision.alternative).toBeNull();
+    // Nada se sube en silencio.
+    if (t.safetyFloorApplied)
+      expect(t.warnings.some((w) => w.rule === "SEG-BMR-01")).toBe(true);
+    // Toda decisión cita una regla que existe.
+    const ids = new Set(RULES.map((r) => r.id));
+    for (const d of t.decisions) expect(ids.has(d.regla)).toBe(true);
   });
 });

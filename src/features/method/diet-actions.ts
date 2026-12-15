@@ -34,8 +34,15 @@ import {
   type DietTargets,
   type Macros,
   type PrepLine,
+  perMealProteinMin,
 } from "./lib/diet";
-import { RULES_VERSION, type MethodPhase } from "./lib/targets";
+import {
+  RULES_VERSION,
+  type MethodPhase,
+  type MethodWarning,
+} from "./lib/targets";
+import reglas from "./reglas.json";
+import { warningsFrom } from "./components/method-warnings";
 
 const MOMENTS = [
   "desayuno",
@@ -100,6 +107,9 @@ export type DietPreview = {
   /** Por qué no se usó la IA, si no se usó. */
   fallbackReason?: string;
   targets: DietTargets;
+  /** Avisos del cálculo de las metas (§9.1): siempre a la vista. */
+  warnings: MethodWarning[];
+  warningsExtra: string[];
   totals: Macros;
   mealTotals: Macros[];
   checks: Check[];
@@ -113,6 +123,8 @@ export type DietPreview = {
 type Ctx = {
   userId: string;
   targets: DietTargets;
+  warnings: MethodWarning[];
+  warningsExtra: string[];
   phase: MethodPhase;
   aggressive: boolean;
   excluded: Set<string>;
@@ -190,6 +202,10 @@ async function loadContext(): Promise<{ error: string } | Ctx> {
   return {
     userId: user.id,
     targets,
+    ...(() => {
+      const w = warningsFrom(target.calculation_inputs);
+      return { warnings: w.warnings, warningsExtra: w.extra };
+    })(),
     phase,
     aggressive: Boolean(inputs.aggressive),
     excluded: excludedFoods(preferences),
@@ -205,8 +221,8 @@ const SYSTEM = `Eres un nutricionista que aplica el Método AMS al pie de la let
 Reglas que no se rompen:
 - Usa SOLO alimentos de la lista "alimentos", por su "id" exacto. Nunca inventes uno.
 - Tú eliges qué alimentos y cuántos gramos; el código suma los macros y ajusta las porciones a los objetivos, así que no escribas calorías ni macros.
-- Al menos 4 comidas, cada una con una fuente de proteína (carne, pescado, huevo, yogur griego o whey) que dé más de 25 g.
-- Carbohidratos altos y de calidad (arroz, papa, camote, avena, frijoles, tortilla, fruta); grasas cerca del 20 % (aceite, aguacate o maní en poca cantidad).
+- Las comidas de "objetivos.comidas", cada una con una fuente de proteína (carne, pescado, huevo, yogur griego o whey) que dé al menos "objetivos.proteinaMinPorComidaG".
+- Carbohidratos altos y de calidad (arroz, papa, camote, avena, frijoles, tortilla, fruta); la grasa cerca de "objetivos.grasaG" (aceite, aguacate o maní en poca cantidad).
 - Vegetales o ensalada en al menos 2 comidas y al menos una fruta.
 - Nada de la lista "noCome".
 - Inspírate en las plantillas del método ("plantillas") para la estructura y los horarios; adapta a cómo cocina, su presupuesto, si come afuera y su horario de entreno.
@@ -227,6 +243,8 @@ function presentation(
     templateName: ctx.template.name,
     why: ctx.why,
     targets: ctx.targets,
+    warnings: ctx.warnings,
+    warningsExtra: ctx.warningsExtra,
     totals: planMacros(plan),
     mealTotals: plan.meals.map(mealMacros),
     checks: validatePlan(plan, ctx.targets, ctx.excluded),
@@ -290,7 +308,11 @@ export async function previewMethodDiet(
       proteinaG: ctx.targets.proteinG,
       carbohidratosG: ctx.targets.carbohydrateG,
       grasaG: ctx.targets.fatG,
-      comidas: Math.max(4, ctx.targets.mealsPerDay ?? 4),
+      comidas: Math.max(
+        reglas.valores.comidas_recomendadas,
+        ctx.targets.mealsPerDay ?? 0,
+      ),
+      proteinaMinPorComidaG: perMealProteinMin(ctx.targets.weightKg),
     },
     plantillaSugerida: { id: ctx.template.id, porQue: ctx.why },
     cocina: ctx.profile.cooking ?? "sin dato",

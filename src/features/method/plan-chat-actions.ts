@@ -12,6 +12,7 @@ import {
   saveDietVersion,
 } from "@/features/nutrition/version-actions";
 import { FOOD_BY_SLUG, METHOD_FOODS } from "./lib/foods";
+import { calorieFloor } from "./lib/targets";
 import {
   applyDaySwaps,
   applyOps,
@@ -104,7 +105,7 @@ async function loadTargets(
   supabase: Supa,
   userId: string,
 ): Promise<PlanTargets | null> {
-  const [{ data: t }, { data: w }] = await Promise.all([
+  const [{ data: t }, { data: w }, { data: prof }] = await Promise.all([
     supabase
       .from("nutrition_targets")
       .select("calories, protein_g, carbohydrate_g, fat_g, calculation_inputs")
@@ -119,16 +120,31 @@ async function loadTargets(
       .order("measured_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("biological_sex")
+      .eq("id", userId)
+      .maybeSingle(),
   ]);
   if (!t || !w?.weight_kg) return null;
   const bmr = (t.calculation_inputs as { bmr?: number } | null)?.bmr;
+  const sex = prof?.biological_sex;
   return {
     calories: t.calories,
     proteinG: Number(t.protein_g),
     carbohydrateG: Number(t.carbohydrate_g),
     fatG: Number(t.fat_g),
     weightKg: Number(w.weight_kg),
-    minKcal: typeof bmr === "number" ? bmr : 1200,
+    // SEG-BMR-01: basal o 1 500/1 200 por sexo, lo que sea mayor. Sin sexo,
+    // el piso más alto (lo prudente).
+    minKcal:
+      sex === "masculino" || sex === "femenino"
+        ? calorieFloor(sex, typeof bmr === "number" ? bmr : 0)
+        : Math.max(
+            typeof bmr === "number" ? bmr : 0,
+            reglas.valores.piso_kcal.hombres,
+            reglas.valores.piso_kcal.mujeres,
+          ),
   };
 }
 

@@ -208,7 +208,14 @@ Se retoma en la Fase 8, junto con `evidence_documents` y `evidence_claims`.
 ## D-005 · El registro antiguo dice «Sedentaria» y usa 1,2
 
 **Detectado:** 2026-12-07, en el paso 2.
-**Gravedad:** media. **Se resuelve en el paso 4** (unificar los motores de nutrición).
+**Gravedad:** media. **RESUELTO el 2026-12-14 (rama `paso-4`).**
+
+**Solución aplicada:** se retiró el motor de julio (`nutrition-targets.ts`,
+con su 1,2). «Sedentaria» salió de Configuración y del perfil del teléfono y
+del esquema `goalSettingsSchema`; el valor `sedentario` que ya esté guardado
+se lee como «ligero» (`normalizeActivityLevel` en `method/lib/energy.ts`). La
+columna y su `check` no se tocaron (no se modifican columnas existentes). El
+factor lo decide `activityFactor` en `targets.ts`: el mínimo es 1,4 «ligero».
 
 El onboarding y los ajustes de julio todavía ofrecen el nivel `sedentario`
 (etiqueta «Sedentaria», `src/i18n/es-419.ts:275`) y lo convierten en un factor
@@ -229,7 +236,13 @@ objetivos de usuarios sin el antes y después que exige AGENTS.md.
 ## D-006 · Excepción de proteína con mucha grasa, pendiente del paso 4
 
 **Detectado:** 2026-12-07, en el paso 2.
-**Gravedad:** media. **Se resuelve en el paso 4.**
+**Gravedad:** media. **RESUELTO el 2026-12-14 (rama `paso-4`).**
+
+**Solución aplicada:** con más de `proteina_grasa_alta_pct` (H 30 %, M 38 %)
+la proteína es 2,2 g por kg de masa magra (de su % de grasa registrado); el
+peso meta no se pregunta todavía, así que no se usa. Además se aplica el tope
+de la §9.1 (3,1 g/kg de masa magra). Pruebas en `targets.test.ts`
+(«§4.3 · proteína»).
 
 Desde el paso 2, el déficit moderado usa 2,0 g/kg para todos (NUT-PROT-01,
 confirmado por el usuario). La especificación (§4.3) tiene una excepción que

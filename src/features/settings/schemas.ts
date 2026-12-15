@@ -26,7 +26,8 @@ export const goalSettingsSchema = z.object({
     ["recomposicion", "perdida_grasa", "ganancia_muscular", "mantenimiento"],
     { error: t.required },
   ),
-  activityLevel: z.enum(["sedentario", "ligero", "moderado", "alto"], {
+  // Sin «sedentario» (D-005): el factor mínimo es 1,4 y se llama «ligero».
+  activityLevel: z.enum(["ligero", "moderado", "alto"], {
     error: t.required,
   }),
 });

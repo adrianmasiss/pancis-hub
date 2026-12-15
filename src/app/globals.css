@@ -9343,3 +9343,32 @@ html[data-carga-envio="pantalla"]
   font-weight: 600;
   font-size: 14px;
 }
+
+/* Avisos del cálculo de nutrición (paso 4, §9.1): siempre a la vista. */
+.method-warnings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.method-warnings > li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border-left: 3px solid color-mix(in oklab, currentColor 30%, transparent);
+  background: color-mix(in oklab, currentColor 6%, transparent);
+}
+.method-warnings > li::before {
+  content: none;
+}
+.method-warnings > li[data-level="alerta"] {
+  border-left-color: var(--caution);
+  background: color-mix(in oklab, var(--caution) 12%, transparent);
+}
+.method-warnings > li[data-level="info"] {
+  opacity: 0.85;
+}

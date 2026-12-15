@@ -13,10 +13,14 @@
  *   al déficit).
  * - Entre 12 y 14 % queriendo perder grasa: déficit hasta el 10–12 % (Guía
  *   §8.3: la transición a reverse diet es al llegar al 10–12 %).
- * - El atleta híbrido va antes que la regla de pasos: con deporte frecuente
- *   el factor es 1,7 aunque también cumpla los pasos.
- * - En mujeres los umbrales de % de grasa no aplican (son de hombres): la
- *   fase sale del objetivo.
+ * - El trabajo físico y el atleta híbrido van antes que la regla de pasos.
+ *
+ * Desde el paso 4 es el único motor de nutrición (auditoría del paso 1,
+ * §1.4): el basal y la edad viven en `energy.ts`, la disponibilidad
+ * energética en `energy-availability.ts` y la recalibración en
+ * `recalibration.ts`. Implementa la especificación §4.1–4.4 y la guarda de
+ * calorías de la §9.1. Nunca corrige en silencio: todo lo que sube o recorta
+ * una cifra deja un aviso en `warnings`.
  *
  * Puro: corre también en el cliente para la vista previa.
  */
@@ -27,7 +31,15 @@ import {
   type BiologicalSex,
   type NutritionTargets,
   type PrimaryGoal,
-} from "@/features/onboarding/lib/nutrition-targets";
+} from "./energy";
+import {
+  calculateEnergyAvailability,
+  EA_ALERT,
+  estimateExercise,
+  fatFreeMass,
+  minimumCaloriesForEnergyAvailability,
+} from "./energy-availability";
+import type { Recalibration } from "./recalibration";
 
 const V = reglas.valores;
 export const RULES_VERSION = reglas.version;
@@ -80,6 +92,13 @@ export type MethodAnswers = {
    * Marina u otro; todo menos DEXA). Cerca de un umbral aplica BIA-01.
    */
   bodyFatIsEstimate?: boolean;
+  /** Pregunta 16: con trabajo físico más entrenos, factor 1,8. */
+  job?: "sentado" | "de_pie" | "fisico";
+  /** Pregunta 11: minutos por sesión (gasto del ejercicio y agua). */
+  sessionMinutes?: number;
+  /** Pregunta 15: el deporte con sus palabras y cuántos días. */
+  sportDetail?: string;
+  sportDaysPerWeek?: number;
 };
 
 export type MethodTargetsInput = {
@@ -101,8 +120,47 @@ export type MethodTargetsInput = {
   /** % de grasa medido o estimado. Sin él, la fase sale del objetivo. */
   bodyFatPercentage?: number | null;
   answers?: MethodAnswers;
+  /**
+   * Grasa como fracción de las calorías, según preferencia y saciedad
+   * (§4.3). Se acota a `grasa_rango_pct`; sin dato, `grasa_pct`.
+   */
+  fatPct?: number | null;
+  /**
+   * Mantenimiento real de `recalibrateMaintenance` (CALC-RECAL-01). Si está
+   * «ok», reemplaza a la fórmula.
+   */
+  recalibration?: Recalibration | null;
   /** Para la regla de diciembre. */
   today?: Date;
+};
+
+/** Un aviso que la interfaz muestra a la vista, no plegado. */
+export type MethodWarning = {
+  rule: RuleId;
+  /** «alerta»: subió o recortó una cifra por seguridad. */
+  level: "alerta" | "aviso" | "info";
+  text: string;
+};
+
+export type EnergyAvailabilityCheck =
+  | {
+      status: "ok" | "baja";
+      /** kcal/kg de masa libre de grasa con las calorías del plan. */
+      value: number;
+      /** El valor antes de subir las calorías, si hubo que subirlas. */
+      valueBefore: number | null;
+      fatFreeMassKg: number;
+      exerciseKcalPerDay: number;
+      /** Calorías antes de subirlas por este chequeo; null si no se tocaron. */
+      raisedFromKcal: number | null;
+      notes: string[];
+    }
+  | { status: "sin_datos"; reason: string };
+
+export type SafetyCheck = {
+  /** Basal o 1 500/1 200 kcal, lo que sea mayor (SEG-BMR-01). */
+  floorKcal: number;
+  energyAvailability: EnergyAvailabilityCheck;
 };
 
 /** Una decisión con su regla y su porqué, para el chat (Guía §16.8). */
@@ -143,6 +201,8 @@ export type StepsScenario = {
 };
 
 export type Timeline = {
+  /** El rango ideal de % de grasa de su sexo (10–12 o 18–20). */
+  idealPct: [number, number];
   leanMassKg: number;
   target12Kg: number;
   target10Kg: number;
@@ -158,10 +218,22 @@ export type MethodTargets = NutritionTargets & {
   /** Sin compromiso de pasos: los pasos pasan a ser una meta del plan. */
   stepsAreGoal: boolean;
   maintenanceKcal: number;
-  /** Fibra como la da el método: 15–20 g por 1000 kcal. */
+  /** El de la fórmula (basal × factor), aunque mande la recalibración. */
+  formulaMaintenanceKcal: number;
+  /** Fibra como la da el método: 15–20 g por 1000 kcal, mínimo 25 g. */
   fiberRangeG: { min: number; max: number };
+  /** Grasa elegida, como fracción de las calorías (20–35 %). */
+  fatPct: number;
   mealsPerDay: number;
   proteinPerMealG: number;
+  /** Mínimo por comida: 25 g o 0,25 g/kg, lo que sea mayor (§4.4). */
+  proteinPerMealMinG: number;
+  /** Agua en días de entreno: + 500–1 000 ml por hora (§4.3). */
+  waterTrainingDayMl: { min: number; max: number } | null;
+  /** Guarda de calorías y disponibilidad energética (§9.1). */
+  safety: SafetyCheck;
+  /** Avisos visibles: nada se sube ni se recorta en silencio. */
+  warnings: MethodWarning[];
   /** Tabla paso · cálculo · resultado que se le muestra a la persona. */
   steps: CalcStep[];
   /** Con y sin la cuota de pasos: motiva a cumplirlos (Guía §4). */
@@ -210,6 +282,24 @@ function decemberNote(today: Date): string | null {
 }
 
 // ─────────────────────────────────────────────────────────── fase
+
+type PhaseThresholds = {
+  deficit_sobre: number;
+  agresivo_desde: number;
+  crecimiento_bajo: number;
+  ideal: number[];
+};
+
+/**
+ * Umbrales de % de grasa de la fase: los del coach para hombres y, para
+ * mujeres, los mismos + 8 puntos (FASE-MUJ-01, adaptación propia, nivel C).
+ */
+export function phaseThresholds(sex: BiologicalSex): PhaseThresholds {
+  return sex === "femenino" ? V.fase_grasa_pct_mujeres : V.fase_grasa_pct;
+}
+
+const womenOffset =
+  V.fase_grasa_pct_mujeres.deficit_sobre - V.fase_grasa_pct.deficit_sobre;
 
 type Base = Pick<PhaseDecision, "phase" | "kcalOffset" | "goal" | "rule">;
 
@@ -282,7 +372,21 @@ const plain = (
  * un déficit, y después el % de grasa. Se detiene en la primera que aplica.
  */
 export function decidePhase(input: MethodTargetsInput): PhaseDecision {
-  return borderline(input, decidePhaseByRules(input));
+  const d = borderline(input, decidePhaseByRules(input));
+  // FASE-MUJ-01: decirlo cuando la fase salió del % de grasa.
+  if (
+    input.biologicalSex === "femenino" &&
+    input.bodyFatPercentage != null &&
+    !["SEG-DERIVAR-01", "FASE-DIC-01", "FASE-REV-01"].includes(d.rule)
+  )
+    return {
+      ...d,
+      notes: [
+        ...d.notes,
+        `Tus umbrales de % de grasa son los del coach + ${womenOffset} puntos, una adaptación nuestra para mujeres (no del coach) que se puede ajustar.`,
+      ],
+    };
+  return d;
 }
 
 /**
@@ -297,10 +401,9 @@ function borderline(
 ): PhaseDecision {
   const bf = input.bodyFatPercentage ?? null;
   if (bf === null || !input.answers?.bodyFatIsEstimate) return d;
-  if (input.biologicalSex === "femenino") return d;
   if (["SEG-DERIVAR-01", "FASE-DIC-01", "FASE-REV-01"].includes(d.rule))
     return d;
-  const F = V.fase_grasa_pct;
+  const F = phaseThresholds(input.biologicalSex);
   const zone = V.bia_zona_limite_puntos;
   const thresholds = [
     F.deficit_sobre,
@@ -340,8 +443,8 @@ function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
   const bf = input.bodyFatPercentage ?? null;
   const goal = input.primaryGoal;
   const a = input.answers ?? {};
-  const F = V.fase_grasa_pct;
-  const idealMax = F.ideal[1] ?? 12;
+  const F = phaseThresholds(input.biologicalSex);
+  const [idealMin, idealMax] = F.ideal as [number, number];
 
   // Guardarraíl (Guía §2.3, §9): antes que cualquier otra regla.
   if (a.needsReferral)
@@ -394,20 +497,6 @@ function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
   const withDic = (notes: string[], b: Base) =>
     b.kcalOffset < 0 && dic ? [...notes, dic] : notes;
 
-  if (input.biologicalSex === "femenino") {
-    const b = byGoal(goal);
-    return plain(
-      b,
-      "Seguimos el objetivo que elegiste con las reglas de calorías y macros del método.",
-      withDic(
-        [
-          "Los umbrales de % de grasa del método son de hombres, así que en tu caso la fase sale de tu objetivo (complemento, no regla del método).",
-        ],
-        b,
-      ),
-    );
-  }
-
   if (bf === null) {
     const b = byGoal(goal);
     // Sin % de grasa no se puede descartar que haya demasiada para un
@@ -415,7 +504,7 @@ function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
     if (b.phase === "crecimiento_limpio")
       return plain(
         RECOMP,
-        "Para ganar músculo con superávit el método exige estar en ~10–14 % de grasa. Sin ese dato empezamos en mantenimiento (recomposición).",
+        `Para ganar músculo con superávit el método exige estar en ~${idealMin}–${F.crecimiento_bajo} % de grasa. Sin ese dato empezamos en mantenimiento (recomposición).`,
         [
           "Registra o estima tu % de grasa para que la fase se decida como manda el método.",
         ],
@@ -496,43 +585,71 @@ function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
 
 // ─────────────────────────────────────────────────────────── factor
 
-/** Factor de actividad de la Guía §4: solo cuenta lo que se compromete. */
+/**
+ * Factor de actividad (CALC-FACTOR-01, especificación §4.2). Solo cuenta lo
+ * que la persona hace o se compromete a hacer (Guía §4):
+ * - 1,8: trabajo físico más entrenos.
+ * - 1,7 (muy activo): deporte o carrera frecuente (atleta híbrido), o más de
+ *   `pasos_minimos` pasos con más de `dias_pesas_para_factor` entrenos (4–5).
+ * - 1,55 (moderado): `pasos_moderado_min` pasos o más y
+ *   `dias_pesas_para_factor` entrenos o más.
+ * - 1,4 (ligero): todo lo demás. Nunca se llama «sedentario» (D-005).
+ * Es una estimación de grupo: a las 2–3 semanas manda la recalibración.
+ */
 export function activityFactor(input: MethodTargetsInput): {
   factor: number;
   reason: string;
   stepsAreGoal: boolean;
 } {
   const F = V.factor_actividad;
-  const sport = input.answers?.sport;
-  if (sport === "deporte" || sport === "correr")
-    return {
-      factor: F.hibrido,
-      reason: `${fmt(F.hibrido, 1)}: atleta híbrido (pesas y deporte o carrera frecuente).`,
-      stepsAreGoal: false,
-    };
+  const a = input.answers ?? {};
+  const days = input.trainingDaysPerWeek ?? 0;
+  const minSteps = stepsMinimum(input.ageYears);
   // Comprometerse a la cuota cuenta como cumplirla (Guía §4).
   const steps = Math.max(
     input.dailySteps ?? 0,
-    input.answers?.stepsCommitment ? stepsMinimum(input.ageYears) : 0,
+    a.stepsCommitment ? minSteps : 0,
   );
-  const days = input.trainingDaysPerWeek ?? 0;
-  const minSteps = stepsMinimum(input.ageYears);
-  if (steps >= minSteps && days >= V.dias_pesas_para_factor)
-    return {
-      factor: F.pasos_y_pesas,
-      reason: `${fmt(F.pasos_y_pesas, 2)}: ${fmt(minSteps)} pasos diarios y ${days} días de pesas.`,
-      stepsAreGoal: false,
-    };
   const [r0, r1] = V.recalibracion_semanas as [number, number];
   const recal = ` Es un punto de partida: a las ${r0}–${r1} semanas se recalibra con tu peso real.`;
+
+  if (a.job === "fisico" && days > 0)
+    return {
+      factor: F.trabajo_fisico,
+      reason: `${fmt(F.trabajo_fisico, 1)}: trabajo físico y ${days} días de pesas.${recal}`,
+      stepsAreGoal: false,
+    };
+  if (a.sport === "deporte" || a.sport === "correr")
+    return {
+      factor: F.hibrido,
+      reason: `${fmt(F.hibrido, 1)} (muy activo): atleta híbrido (pesas y deporte o carrera frecuente).${recal}`,
+      stepsAreGoal: false,
+    };
+  if (steps > V.pasos_minimos && days > V.dias_pesas_para_factor)
+    return {
+      factor: F.hibrido,
+      reason: `${fmt(F.hibrido, 1)} (muy activo): más de ${fmt(V.pasos_minimos)} pasos diarios y ${days} días de pesas.${recal}`,
+      stepsAreGoal: false,
+    };
+  if (steps >= V.pasos_moderado_min && days >= V.dias_pesas_para_factor)
+    return {
+      factor: F.pasos_y_pesas,
+      reason:
+        `${fmt(F.pasos_y_pesas, 2)} (moderado): ~${fmt(steps)} pasos diarios y ${days} días de pesas.` +
+        (steps < minSteps
+          ? ` Llegar a ${fmt(minSteps)} pasos sigue siendo una meta de tu plan.`
+          : "") +
+        recal,
+      stepsAreGoal: steps < minSteps,
+    };
   return {
     factor: F.base,
     reason:
       `${fmt(F.base, 1)} (ligero): ` +
-      (steps >= minSteps
+      (steps >= V.pasos_moderado_min
         ? `los pasos están, pero con menos de ${V.dias_pesas_para_factor} días de pesas no sube el factor.`
         : steps > 0
-          ? `con ~${fmt(steps)} pasos diarios no llegas a la cuota de ${fmt(minSteps)}, así que no se cuentan. Llegar a ${fmt(minSteps)} pasa a ser una meta de tu plan.`
+          ? `con ~${fmt(steps)} pasos diarios no llegas a ${fmt(V.pasos_moderado_min)}, así que no se cuentan. Llegar a ${fmt(minSteps)} pasa a ser una meta de tu plan.`
           : `sin una cuota de pasos no se asume que caminas bastante. Los ${fmt(minSteps)} pasos pasan a ser una meta de tu plan.`) +
       recal,
     stepsAreGoal: steps < minSteps,
@@ -544,8 +661,8 @@ export function activityFactor(input: MethodTargetsInput): {
 /**
  * Proteína por kg (NUT-PROT-01, especificación §4.3): 1,6 g/kg por defecto;
  * en déficit moderado, 2,0; en el agresivo, 2,2. El tope es 2,2, o 2,4 en
- * déficit. La regla de mucha grasa (peso meta o 2,2 g/kg de masa magra) llega
- * con el motor del paso 4.
+ * déficit. La excepción de mucha grasa (peso meta o 2,2 g/kg de masa magra)
+ * la aplica `calculateMethodTargets` (D-006).
  */
 export function proteinPerKg(
   phase: MethodPhase,
@@ -577,12 +694,55 @@ export function stepsMinimum(ageYears?: number | null): number {
     : V.pasos_minimos;
 }
 
-/** Carbohidratos con lo que sobra; la grasa entra a su 20 % exacto. */
-function carbsFor(calories: number, proteinG: number): number {
+/** Grasa elegida dentro de `grasa_rango_pct`; nunca menos del 20 %. */
+export function fatFraction(fatPct?: number | null): number {
+  const [lo, hi] = V.grasa_rango_pct as [number, number];
+  if (fatPct == null || !Number.isFinite(fatPct)) return V.grasa_pct;
+  return Math.min(hi, Math.max(lo, fatPct));
+}
+
+/** Piso de calorías (SEG-BMR-01): basal o 1 500/1 200, lo que sea mayor. */
+export function calorieFloor(sex: BiologicalSex, bmr: number): number {
+  const piso = sex === "femenino" ? V.piso_kcal.mujeres : V.piso_kcal.hombres;
+  return Math.max(Math.round(bmr), piso);
+}
+
+/** Carbohidratos con lo que sobra después de proteína y grasa. */
+function carbsFor(calories: number, proteinG: number, fat: number): number {
   return Math.max(
     0,
-    Math.round((calories - proteinG * 4 - calories * V.grasa_pct) / 4),
+    Math.round((calories - proteinG * 4 - calories * fat) / 4),
   );
+}
+
+/**
+ * Calorías de una fase: mantenimiento + ajuste, con los topes del déficit
+ * moderado (§4.2: no más de `deficit_max_pct_mantenimiento` del
+ * mantenimiento ni de `ritmo_max_pct_peso_semana` del peso por semana) y el
+ * piso de la §9.1.
+ */
+function phaseCalories(
+  maintenanceKcal: number,
+  offset: number,
+  floorKcal: number,
+  weightKg: number,
+): { calories: number; offset: number; capped: boolean; floored: boolean } {
+  const byRate = Math.floor(
+    (((weightKg * V.ritmo_max_pct_peso_semana) / 100) * V.kcal_por_kg_peso) / 7,
+  );
+  const maxDeficit = -Math.min(
+    Math.round(maintenanceKcal * V.deficit_max_pct_mantenimiento),
+    byRate,
+  );
+  const capped = offset < maxDeficit;
+  const used = capped ? maxDeficit : offset;
+  const wanted = maintenanceKcal + used;
+  return {
+    calories: Math.round(Math.max(wanted, floorKcal)),
+    offset: used,
+    capped,
+    floored: wanted < floorKcal,
+  };
 }
 
 function scenario(
@@ -590,14 +750,22 @@ function scenario(
   factor: number,
   offset: number,
   proteinG: number,
+  fat: number,
+  floorKcal: number,
+  weightKg: number,
 ): StepsScenario {
   const maintenanceKcal = round(bmr * factor, V.redondeo_mantenimiento_kcal);
-  const calories = Math.round(Math.max(maintenanceKcal + offset, bmr));
+  const { calories } = phaseCalories(
+    maintenanceKcal,
+    offset,
+    floorKcal,
+    weightKg,
+  );
   return {
     factor,
     maintenanceKcal,
     calories,
-    carbohydrateG: carbsFor(calories, proteinG),
+    carbohydrateG: carbsFor(calories, proteinG, fat),
   };
 }
 
@@ -605,32 +773,193 @@ export function calculateMethodTargets(
   input: MethodTargetsInput & { mealsPerDay?: number | null },
 ): MethodTargets {
   const decision = decidePhase(input);
+  const a = input.answers ?? {};
+  const sex = input.biologicalSex;
   const bmr = calculateBmr(input);
   const { factor, reason: factorReason, stepsAreGoal } = activityFactor(input);
-  const maintenanceKcal = round(bmr * factor, V.redondeo_mantenimiento_kcal);
+  const step = V.redondeo_mantenimiento_kcal;
+  const formulaMaintenanceKcal = round(bmr * factor, step);
+  const warnings: MethodWarning[] = [];
 
-  // Guarda (Guía §9): nunca por debajo del basal sin revisión.
-  const wanted = maintenanceKcal + decision.kcalOffset;
-  const safetyFloorApplied = wanted < bmr;
-  const calories = Math.round(Math.max(wanted, bmr));
+  // ── mantenimiento: la recalibración manda cuando hay datos (CALC-RECAL-01)
+  const recal =
+    input.recalibration?.status === "ok" ? input.recalibration : null;
+  const maintenanceKcal = recal
+    ? recal.maintenanceKcal
+    : formulaMaintenanceKcal;
+  if (recal)
+    warnings.push({
+      rule: "CALC-RECAL-01",
+      level: "info",
+      text: `Tu mantenimiento sale de tus datos reales (${recal.loggedDays} días registrados, ~${fmt(recal.avgIntakeKcal)} kcal de promedio y una tendencia de ${recal.trendChangeKg > 0 ? "+" : ""}${fmt(recal.trendChangeKg, 1)} kg): ${fmt(maintenanceKcal)} kcal en vez de las ${fmt(formulaMaintenanceKcal)} de la fórmula.`,
+    });
 
+  // ── calorías: tope de déficit (§4.2) y piso (§9.1)
+  const floorKcal = calorieFloor(sex, bmr);
+  const phase = phaseCalories(
+    maintenanceKcal,
+    decision.kcalOffset,
+    floorKcal,
+    input.weightKg,
+  );
+  const safetyFloorApplied = phase.floored;
+  let calories = phase.calories;
+  const offsetText =
+    phase.offset === 0
+      ? "sin cambio"
+      : `${phase.offset > 0 ? "+" : "−"} ${Math.abs(phase.offset)}`;
+  if (phase.capped)
+    warnings.push({
+      rule: "NUT-DEF-01",
+      level: "aviso",
+      text: `El déficit del método (${V.deficit_moderado_kcal} kcal) pasaba del ${Math.round(V.deficit_max_pct_mantenimiento * 100)} % de tu mantenimiento o del ${fmt(V.ritmo_max_pct_peso_semana)} % de tu peso por semana, así que se recorta a ${phase.offset} kcal.`,
+    });
+  if (safetyFloorApplied)
+    warnings.push({
+      rule: "SEG-BMR-01",
+      level: "alerta",
+      text: `Tus calorías quedaban en ${fmt(maintenanceKcal + phase.offset)} kcal, por debajo del mínimo seguro de ${fmt(floorKcal)} kcal (tu basal o ${fmt(sex === "femenino" ? V.piso_kcal.mujeres : V.piso_kcal.hombres)} kcal, lo que sea mayor). El plan sube a ${fmt(floorKcal)}. Para bajar más hace falta un profesional.`,
+    });
+
+  // ── disponibilidad energética (SEG-DE-01)
+  const bf = input.bodyFatPercentage ?? null;
+  const ffm = fatFreeMass({
+    weightKg: input.weightKg,
+    bodyFatPct: bf,
+    bodyFatIsEstimate: a.bodyFatIsEstimate,
+  });
+  const exercise = estimateExercise({
+    weightKg: input.weightKg,
+    trainingDaysPerWeek: input.trainingDaysPerWeek,
+    sessionMinutes: a.sessionMinutes,
+    sport: a.sport,
+    sportDetail: a.sportDetail,
+    sportDaysPerWeek: a.sportDaysPerWeek,
+  });
+  let energyAvailability: EnergyAvailabilityCheck;
+  if (!ffm)
+    energyAvailability = {
+      status: "sin_datos",
+      reason:
+        "Sin tu % de grasa no calculamos la disponibilidad energética (calorías que quedan después del ejercicio por kg de masa libre de grasa): no se adivina solo con el peso. Regístralo o estímalo para revisarla.",
+    };
+  else {
+    const before = calculateEnergyAvailability({
+      caloriesTarget: calories,
+      exerciseKcalPerDay: exercise.kcalPerDay,
+      fatFreeMassKg: ffm.kg,
+    })!;
+    let raisedFromKcal: number | null = null;
+    let after = before;
+    if (before.status === "baja") {
+      raisedFromKcal = calories;
+      calories = Math.max(
+        calories,
+        minimumCaloriesForEnergyAvailability(ffm.kg, exercise.kcalPerDay)!,
+      );
+      after = calculateEnergyAvailability({
+        caloriesTarget: calories,
+        exerciseKcalPerDay: exercise.kcalPerDay,
+        fatFreeMassKg: ffm.kg,
+      })!;
+      warnings.push({
+        rule: "SEG-DE-01",
+        level: "alerta",
+        text: `Con ${fmt(raisedFromKcal)} kcal y ~${fmt(exercise.kcalPerDay)} kcal diarias de ejercicio te quedaban ~${fmt(before.value, 1)} kcal por kg de masa libre de grasa, menos de ${EA_ALERT}. El plan sube a ${fmt(calories)} kcal; la otra opción es entrenar menos. Es una señal de alerta, no un diagnóstico: tu masa libre de grasa (~${fmt(ffm.kg, 1)} kg) es aproximada y el umbral se describió en mujeres. Si además duermes mal, pierdes fuerza o tienes poca energía, consúltalo con un profesional.`,
+      });
+    }
+    energyAvailability = {
+      status: before.status === "baja" ? "baja" : "ok",
+      value: after.value,
+      valueBefore: raisedFromKcal === null ? null : before.value,
+      fatFreeMassKg: ffm.kg,
+      exerciseKcalPerDay: exercise.kcalPerDay,
+      raisedFromKcal,
+      notes: exercise.notes,
+    };
+  }
+
+  // ── proteína (NUT-PROT-01; excepción de mucha grasa, D-006)
   const protein = proteinPerKg(decision.phase);
-  const proteinG = Math.round(input.weightKg * protein.kg);
-  const fatG = Math.round((calories * V.grasa_pct) / 9);
-  const carbohydrateG = carbsFor(calories, proteinG);
+  const leanKg = bf !== null ? input.weightKg * (1 - bf / 100) : null;
+  const highFatPct =
+    sex === "femenino"
+      ? V.proteina_grasa_alta_pct.mujeres
+      : V.proteina_grasa_alta_pct.hombres;
+  const highFat = bf !== null && bf > highFatPct;
+  const byWeight = Math.round(input.weightKg * protein.kg);
+  const byLean =
+    highFat && leanKg !== null
+      ? Math.round(leanKg * V.proteina_grasa_alta_g_kg_masa_magra)
+      : null;
+  // Tope de la §9.1: 2,4 g/kg (o 2,2 fuera del déficit) y 3,1 g/kg de masa magra.
+  const capG = Math.floor(
+    Math.min(
+      input.weightKg * protein.maxKg,
+      leanKg !== null ? leanKg * V.proteina_tope_g_kg_masa_magra : Infinity,
+    ),
+  );
+  const proteinG = Math.min(
+    byLean !== null ? Math.min(byLean, byWeight) : byWeight,
+    capG,
+  );
+  if (byLean !== null)
+    warnings.push({
+      rule: "NUT-PROT-01",
+      level: "info",
+      text: `Con más de ${highFatPct} % de grasa, la proteína se calcula sobre tu masa magra (~${fmt(leanKg!, 1)} kg × ${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} g) y no sobre tu peso total, para no inflarla: ${proteinG} g en vez de ${byWeight} g.`,
+    });
+
+  // ── grasa (20 % por defecto, 20–35 %) y carbohidratos
+  const fat = fatFraction(input.fatPct);
+  const fatG = Math.round((calories * fat) / 9);
+  const carbohydrateG = carbsFor(calories, proteinG, fat);
+  const highVolume =
+    (input.trainingDaysPerWeek ?? 0) > V.dias_pesas_para_factor ||
+    a.sport === "deporte" ||
+    a.sport === "correr";
+  const minCarbs = input.weightKg * V.carbohidratos_min_g_kg_alto_volumen;
+  if (highVolume && carbohydrateG < minCarbs)
+    warnings.push({
+      rule: "NUT-CARB-01",
+      level: "aviso",
+      text: `Con tu volumen de entrenamiento, ${carbohydrateG} g de carbohidratos son menos de ${fmt(V.carbohidratos_min_g_kg_alto_volumen, 1)} g/kg. Conviene subir calorías${fat > V.grasa_pct ? " o bajar la grasa al mínimo" : ""}; pregúntale al copiloto.`,
+    });
+
+  // ── fibra, comidas y agua
   const [fMin, fMax] = V.fibra_g_por_1000kcal as [number, number];
+  const fiberMin = Math.max(
+    Math.round((calories / 1000) * fMin),
+    V.fibra_min_g_dia,
+  );
   const fiberRangeG = {
-    min: Math.round((calories / 1000) * fMin),
-    max: Math.round((calories / 1000) * fMax),
+    min: fiberMin,
+    max: Math.max(Math.round((calories / 1000) * fMax), fiberMin),
   };
   const mealsPerDay = Math.max(V.comidas_minimas, input.mealsPerDay ?? 0);
+  const proteinPerMealMinG = Math.max(
+    V.proteina_min_por_comida_g,
+    Math.round(input.weightKg * V.proteina_min_por_comida_g_kg),
+  );
+  const waterMl = Math.round(input.weightKg * V.agua_ml_kg);
+  const [wLo, wHi] = V.agua_extra_ml_por_hora_entreno as [number, number];
+  const hours = a.sessionMinutes ? a.sessionMinutes / 60 : null;
+  const waterTrainingDayMl =
+    hours === null
+      ? null
+      : {
+          min: waterMl + Math.round(hours * wLo),
+          max: waterMl + Math.round(hours * wHi),
+        };
 
   const dailyDelta = calories - maintenanceKcal;
   const weeklyRatePercent =
     dailyDelta === 0
       ? null
       : Math.round(
-          (Math.abs((dailyDelta * 7) / 7700) / input.weightKg) * 100 * 100,
+          (Math.abs((dailyDelta * 7) / V.kcal_por_kg_peso) / input.weightKg) *
+            100 *
+            100,
         ) / 100;
 
   const withSteps = scenario(
@@ -638,16 +967,22 @@ export function calculateMethodTargets(
     V.factor_actividad.pasos_y_pesas,
     decision.kcalOffset,
     proteinG,
+    fat,
+    floorKcal,
+    input.weightKg,
   );
   const withoutSteps = scenario(
     bmr,
     V.factor_actividad.base,
     decision.kcalOffset,
     proteinG,
+    fat,
+    floorKcal,
+    input.weightKg,
   );
 
-  const bf = input.bodyFatPercentage ?? null;
-  const [ideal10, ideal12] = V.fase_grasa_pct.ideal as [number, number];
+  const F = phaseThresholds(sex);
+  const [ideal10, ideal12] = F.ideal as [number, number];
   let timeline: Timeline | null = null;
   if (bf !== null && decision.kcalOffset < 0 && bf > ideal12) {
     const lean = input.weightKg * (1 - bf / 100);
@@ -657,6 +992,7 @@ export function calculateMethodTargets(
     const lossMin = (input.weightKg * rMin) / 100;
     const lossMax = (input.weightKg * rMax) / 100;
     timeline = {
+      idealPct: [ideal10, ideal12],
       leanMassKg: Math.round(lean * 10) / 10,
       target12Kg: Math.round(t12 * 10) / 10,
       target10Kg: Math.round(t10 * 10) / 10,
@@ -671,54 +1007,84 @@ export function calculateMethodTargets(
     };
   }
 
-  const sexo = input.biologicalSex === "femenino" ? "− 161" : "+ 5";
-  const offsetText =
-    decision.kcalOffset === 0
-      ? "sin cambio"
-      : `${decision.kcalOffset > 0 ? "+" : "−"} ${Math.abs(decision.kcalOffset)}`;
+  const sexo = sex === "femenino" ? "− 161" : "+ 5";
+  const ea = energyAvailability;
   const steps: CalcStep[] = [
     {
       paso: "Metabolismo basal",
       calculo: `10 × ${fmt(input.weightKg, 1)} + 6,25 × ${fmt(input.heightCm)} − 5 × ${input.ageYears} ${sexo}`,
       resultado: `${fmt(Math.round(bmr))} kcal`,
     },
-    {
-      paso: "Mantenimiento",
-      calculo: `${fmt(Math.round(bmr))} × ${fmt(factor, 2)}, redondeado a ${V.redondeo_mantenimiento_kcal}`,
-      resultado: `${fmt(maintenanceKcal)} kcal`,
-    },
+    recal
+      ? {
+          paso: "Mantenimiento real",
+          calculo: `${fmt(recal.avgIntakeKcal)} − (${fmt(recal.trendChangeKg, 2)} × ${fmt(V.kcal_por_kg_peso)} ÷ ${fmt(recal.trendDays, 1)}), redondeado a ${step}`,
+          resultado: `${fmt(maintenanceKcal)} kcal`,
+        }
+      : {
+          paso: "Mantenimiento",
+          calculo: `${fmt(Math.round(bmr))} × ${fmt(factor, 2)}, redondeado a ${step}`,
+          resultado: `${fmt(maintenanceKcal)} kcal`,
+        },
     {
       paso: PHASE_LABELS[decision.phase],
-      calculo: `${fmt(maintenanceKcal)} ${offsetText}${safetyFloorApplied ? " (sube al basal)" : ""}`,
+      calculo: `${fmt(maintenanceKcal)} ${offsetText}${safetyFloorApplied ? ` (sube al mínimo de ${fmt(floorKcal)})` : ""}${ea.status === "baja" ? ` (sube a ${fmt(calories)} por disponibilidad energética)` : ""}`,
       resultado: `${fmt(calories)} kcal`,
     },
+    ...(ea.status === "sin_datos"
+      ? []
+      : [
+          {
+            paso: "Disponibilidad energética",
+            calculo: `(${fmt(calories)} − ${fmt(ea.exerciseKcalPerDay)} de ejercicio) ÷ ${fmt(ea.fatFreeMassKg, 1)} kg de masa libre de grasa (aprox.)`,
+            resultado: `~${fmt(ea.value, 1)} kcal/kg (alerta bajo ${EA_ALERT})`,
+          },
+        ]),
     {
       paso: "Proteína",
-      calculo: `${fmt(protein.kg, 1)} × ${fmt(input.weightKg, 1)} kg`,
+      calculo:
+        byLean !== null
+          ? `${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} × ${fmt(leanKg!, 1)} kg de masa magra`
+          : `${fmt(protein.kg, 1)} × ${fmt(input.weightKg, 1)} kg`,
       resultado: `${proteinG} g`,
     },
     {
       paso: "Grasa",
-      calculo: `${Math.round(V.grasa_pct * 100)} % de ${fmt(calories)} ÷ 9`,
+      calculo: `${Math.round(fat * 100)} % de ${fmt(calories)} ÷ 9`,
       resultado: `${fatG} g`,
     },
     {
       paso: "Carbohidratos",
-      calculo: `(${fmt(calories)} − ${proteinG} × 4 − ${fmt(Math.round(calories * V.grasa_pct))}) ÷ 4`,
+      calculo: `(${fmt(calories)} − ${proteinG} × 4 − ${fmt(Math.round(calories * fat))}) ÷ 4`,
       resultado: `${carbohydrateG} g`,
     },
     {
       paso: "Fibra",
-      calculo: `${fMin}–${fMax} g por 1000 kcal`,
+      calculo: `${fMin}–${fMax} g por 1000 kcal, mínimo ${V.fibra_min_g_dia} g`,
       resultado: `${fiberRangeG.min}–${fiberRangeG.max} g`,
     },
     {
       paso: "Comidas",
-      calculo: `mínimo ${V.comidas_minimas}, cada una con más de ${V.proteina_min_por_comida_g} g de proteína`,
-      resultado: `${mealsPerDay} · ~${Math.round(proteinG / mealsPerDay)} g de proteína c/u`,
+      calculo: `mínimo ${V.comidas_minimas}, cada una con al menos ${V.proteina_min_por_comida_g} g de proteína o ${fmt(V.proteina_min_por_comida_g_kg, 2)} g/kg, lo que sea mayor`,
+      resultado: `${mealsPerDay} · ~${Math.round(proteinG / mealsPerDay)} g de proteína c/u (mínimo ${proteinPerMealMinG})`,
+    },
+    {
+      paso: "Agua",
+      calculo: `~${V.agua_ml_kg} ml × ${fmt(input.weightKg, 1)} kg${waterTrainingDayMl ? ` + ${wLo}–${wHi} ml por hora de entreno` : ""} (parámetro de producto)`,
+      resultado: waterTrainingDayMl
+        ? `${fmt(waterMl)} ml; entrenando ${fmt(waterTrainingDayMl.min)}–${fmt(waterTrainingDayMl.max)} ml`
+        : `${fmt(waterMl)} ml`,
     },
   ];
 
+  const calorieRule: RuleId =
+    ea.status === "baja"
+      ? "SEG-DE-01"
+      : safetyFloorApplied
+        ? "SEG-BMR-01"
+        : decision.kcalOffset < 0
+          ? "NUT-DEF-01"
+          : decision.rule;
   const decisions: MethodDecision[] = [
     {
       elemento: "fase",
@@ -726,38 +1092,54 @@ export function calculateMethodTargets(
       regla: decision.rule,
       razon: decision.reason,
     },
+    ...(sex === "femenino" && bf !== null
+      ? [
+          {
+            elemento: "umbrales",
+            valor: `+${womenOffset}`,
+            regla: "FASE-MUJ-01" as RuleId,
+            razon: `Umbrales de % de grasa del coach + ${womenOffset} puntos (adaptación propia, nivel C).`,
+          },
+        ]
+      : []),
     {
       elemento: "factor",
       valor: factor,
       regla: "CALC-FACTOR-01",
       razon: factorReason,
     },
+    ...(recal
+      ? [
+          {
+            elemento: "mantenimiento",
+            valor: maintenanceKcal,
+            regla: "CALC-RECAL-01" as RuleId,
+            razon: `Mantenimiento real con ${recal.loggedDays} días registrados (fórmula: ${fmt(formulaMaintenanceKcal)}).`,
+          },
+        ]
+      : []),
     {
       elemento: "calorias",
       valor: calories,
-      regla: safetyFloorApplied
-        ? "SEG-BMR-01"
-        : decision.kcalOffset < 0
-          ? "NUT-DEF-01"
-          : decision.rule,
-      razon: `Mantenimiento ${fmt(maintenanceKcal)} ${offsetText}${safetyFloorApplied ? "; no baja del basal" : ""}.`,
+      regla: calorieRule,
+      razon: `Mantenimiento ${fmt(maintenanceKcal)} ${offsetText}${safetyFloorApplied ? `; no baja de ${fmt(floorKcal)}` : ""}${ea.status === "baja" ? `; sube por disponibilidad energética` : ""}.`,
     },
     {
       elemento: "proteina",
       valor: proteinG,
       regla: "NUT-PROT-01",
       razon:
-        decision.phase === "deficit_moderado"
-          ? protein.variant
+        byLean !== null
+          ? `${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} g por kg de masa magra: con más de ${highFatPct} % de grasa el peso total la inflaría.`
+          : decision.phase === "deficit_moderado"
             ? `${fmt(protein.kg, 1)} g/kg por ${protein.variant} (la Base científica da 1,9–2,4 en déficit).`
-            : `${fmt(protein.kg, 1)} g/kg, la regla del método; puede subir hasta ${fmt(protein.maxKg, 1)} si cuesta conservar músculo.`
-          : `${fmt(protein.kg, 1)} g/kg, la regla del método (puede llegar a ${fmt(protein.maxKg, 1)}).`,
+            : `${fmt(protein.kg, 1)} g/kg, la regla del método (puede llegar a ${fmt(protein.maxKg, 1)}).`,
     },
     {
       elemento: "grasa",
       valor: fatG,
-      regla: "NUT-GRASA-01",
-      razon: `${Math.round(V.grasa_pct * 100)} % de las calorías.`,
+      regla: fat === V.grasa_pct ? "NUT-GRASA-01" : "DIET-GRASA-01",
+      razon: `${Math.round(fat * 100)} % de las calorías${fat === V.grasa_pct ? "" : `, por tu preferencia (rango ${V.grasa_rango_pct.map((x) => Math.round(x * 100)).join("–")} %)`}.`,
     },
     {
       elemento: "carbohidratos",
@@ -765,38 +1147,46 @@ export function calculateMethodTargets(
       regla: "NUT-CARB-01",
       razon: "Lo que sobra, igual todos los días.",
     },
+    {
+      elemento: "comidas",
+      valor: mealsPerDay,
+      regla: "NUT-COMIDAS-01",
+      razon: `Al menos ${proteinPerMealMinG} g de proteína en cada una.`,
+    },
   ];
-
-  const bmi = input.weightKg / (input.heightCm / 100) ** 2;
 
   return {
     calories,
     proteinG,
-    proteinRangeG: {
-      min: proteinG,
-      max: Math.round(input.weightKg * protein.maxKg),
-    },
+    proteinRangeG: { min: proteinG, max: capG },
     carbohydrateG,
     fatG,
     fiberG: fiberRangeG.min,
     fiberRangeG,
-    waterMl: Math.round(input.weightKg * V.agua_ml_kg),
+    waterMl,
     safetyFloorApplied,
     weeklyRatePercent,
     rateOutsideRecommendedBand:
       weeklyRatePercent !== null &&
       decision.kcalOffset < 0 &&
-      (weeklyRatePercent < 0.5 ||
+      (weeklyRatePercent < V.ritmo_min_pct_peso_semana ||
         weeklyRatePercent > V.ritmo_max_pct_peso_semana),
-    proteinMayBeOverestimated: bmi >= 30,
+    // Sin % de grasa no se puede revisar la excepción de mucha grasa.
+    proteinMayBeOverestimated: bf === null,
     decision,
     bmr: Math.round(bmr),
     activityFactor: factor,
     factorReason,
     stepsAreGoal,
     maintenanceKcal,
+    formulaMaintenanceKcal,
+    fatPct: fat,
     mealsPerDay,
     proteinPerMealG: Math.round(proteinG / mealsPerDay),
+    proteinPerMealMinG,
+    waterTrainingDayMl,
+    safety: { floorKcal, energyAvailability },
+    warnings,
     steps,
     stepsComparison: { withSteps, withoutSteps },
     timeline,

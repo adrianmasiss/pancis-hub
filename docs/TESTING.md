@@ -48,8 +48,17 @@ Pruebas existentes:
 
 - `src/tests/navigation.test.ts`: consistencia navegacion e i18n.
 - `src/tests/empty-state.test.tsx`: render de componentes compartidos.
-- `src/features/onboarding/lib/nutrition-targets.test.ts`: BMR, TDEE,
-  ajustes por objetivo, piso de seguridad y reparto de macros.
+- `src/features/method/lib/targets.test.ts`: motor de nutrición del método
+  (fase por sexo, BIA-01, factor, piso, disponibilidad energética, proteína,
+  grasa, comidas, agua) y las pruebas de la §13.1: cálculo del ejemplo,
+  macros ±1 % y entradas extremas contra la tabla 9.1.
+- `src/features/method/lib/energy.test.ts`: edad y Mifflin-St Jeor
+  (trasladadas del motor de julio, retirado en el paso 4).
+- `src/features/method/lib/energy-availability.test.ts`: SEG-DE-01.
+- `src/features/method/lib/recalibration.test.ts`: CALC-RECAL-01 (21 días,
+  2 200 kcal y −1,5 kg → ~2 750 kcal).
+- `src/features/method/lib/day-adjustments.test.ts`: ajustes por día (§4.6).
+- `src/features/method/lib/diet.test.ts`: tolerancias de la §4.5.
 - `src/features/onboarding/schemas.test.ts`: validaciones Zod del onboarding.
 
 Verificacion de RLS contra el stack local (requiere `supabase start` y seed):

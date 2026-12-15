@@ -41,6 +41,7 @@ export async function applyRecalculatedTargets(): Promise<ApplyTargetsResult> {
     timezone,
     decision,
     method,
+    recalibration,
   } = recalculation;
 
   const { error: archiveError } = await supabase
@@ -72,7 +73,17 @@ export async function applyRecalculatedTargets(): Promise<ApplyTargetsResult> {
         maintenanceKcal: method.maintenanceKcal,
         rulesVersion: method.rulesVersion,
         decisions: method.decisions,
+        fatPct: method.fatPct,
+        warnings: method.warnings,
+        safety: method.safety,
+        ...(recalibration.status === "ok"
+          ? {
+              recalibration,
+              formulaMaintenanceKcal: method.formulaMaintenanceKcal,
+            }
+          : {}),
       },
+      kb_version: method.rulesVersion,
       source: "ajuste_recomendado",
       status: "active",
     })

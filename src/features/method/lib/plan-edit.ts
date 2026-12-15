@@ -44,7 +44,10 @@ export type PlanTargets = {
   carbohydrateG: number;
   fatG: number;
   weightKg: number;
-  /** Piso de seguridad (BMR); sin dato, 1200. */
+  /**
+   * Piso de seguridad (SEG-BMR-01): basal o 1 500/1 200 kcal, lo que sea
+   * mayor. Sin dato, el más alto de `piso_kcal` (lo prudente).
+   */
   minKcal?: number;
 };
 
@@ -239,10 +242,18 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
   const fatPct = tot.kcal ? ((tot.f * 9) / tot.kcal) * 100 : 0;
   const off = t.calories ? (tot.kcal - t.calories) / t.calories : 0;
   const fiberK = tot.kcal ? (tot.fiber / tot.kcal) * 1000 : 0;
+  const perMealMin = Math.max(
+    V.proteina_min_por_comida_g,
+    Math.round(t.weightKg * V.proteina_min_por_comida_g_kg),
+  );
   const mealsWithP = plan.meals.filter(
-    (m) => mealTotals(m).p >= V.proteina_min_por_comida_g,
+    (m) => mealTotals(m).p >= perMealMin,
   ).length;
-  const minKcal = t.minKcal ?? 1200;
+  const minKcal =
+    t.minKcal ?? Math.max(V.piso_kcal.hombres, V.piso_kcal.mujeres);
+  const [fLo, fHi] = (V.grasa_rango_pct as [number, number]).map(
+    (x) => x * 100,
+  ) as [number, number];
   return [
     {
       id: "SEG-BMR-01",
@@ -256,7 +267,7 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
     {
       id: "DIET-KCAL-01",
       label: "Calorías",
-      ok: Math.abs(off) <= 0.05,
+      ok: Math.abs(off) <= V.tolerancias_dieta.kcal_pct,
       detail: `${fmt(tot.kcal)} de ${fmt(t.calories)} kcal (${off >= 0 ? "+" : ""}${fmt(off * 100, 1)} %)`,
     },
     {
@@ -272,12 +283,13 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
     {
       id: "DIET-GRASA-01",
       label: "Grasa",
-      // Base científica §3: nunca por debajo de 20 % de las calorías.
-      ok: fatPct >= 19.5 && fatPct <= 30.5,
+      // Base científica §3: nunca por debajo de 20 % de las calorías; el
+      // techo es el de DIET-GRASA-01 (35 %, decisión 3 del 2026-12-07).
+      ok: fatPct >= fLo - 0.5 && fatPct <= fHi + 0.5,
       value: fatPct,
       tolerance: 1,
-      detail: `${fmt(tot.f)} g (${fmt(fatPct)} %; va de 20 a 30 %)`,
-      guardrail: fatPct < 19.5,
+      detail: `${fmt(tot.f)} g (${fmt(fatPct)} %; va de ${fLo} a ${fHi} %)`,
+      guardrail: fatPct < fLo - 0.5,
     },
     {
       id: "DIET-FIBRA-01",
@@ -289,7 +301,7 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
       id: "DIET-COMIDAS-01",
       label: "Comidas con proteína",
       ok: mealsWithP >= V.comidas_minimas,
-      detail: `${mealsWithP} con más de ${V.proteina_min_por_comida_g} g (mínimo ${V.comidas_minimas})`,
+      detail: `${mealsWithP} con al menos ${perMealMin} g (mínimo ${V.comidas_minimas})`,
     },
   ];
 }

@@ -49,6 +49,11 @@ Dominios iniciales:
 - `academy`
 - `assistant`
 - `settings`
+- `method`: el Método AMS. `method/lib/targets.ts` es el **único motor de
+  nutrición** desde el paso 4 (fase, calorías, macros, comidas, agua y los
+  límites de la §9.1); se apoya en `energy.ts` (basal y edad),
+  `energy-availability.ts` (SEG-DE-01), `recalibration.ts` (CALC-RECAL-01) y
+  `day-adjustments.ts` (§4.6). Lee todos sus números de `reglas.json`.
 
 ### Librerias compartidas
 
