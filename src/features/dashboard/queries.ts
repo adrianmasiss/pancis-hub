@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { adjustedTargetsFor } from "@/features/method/day-adjustment";
+import type { DayAdjustmentView } from "@/features/nutrition/queries";
 import { todayInTimezone } from "@/lib/dates";
 import { isMealConsumed } from "@/features/nutrition/lib/day-overview";
 import {
@@ -97,6 +99,7 @@ export type DashboardData = {
     waterMl: number;
     source: string;
   } | null;
+  dayAdjustment: DayAdjustmentView;
   dietTemplate: DietTemplateView | null;
   consumed: MacroTotals;
   /**
@@ -356,7 +359,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
   // El objetivo diario siempre viene de nutrition_targets (versionado,
   // editable desde el onboarding/configuracion). La dieta importada con IA
   // es un plan de comidas complementario, no reemplaza el objetivo.
-  const targets = targetsResult.data
+  const baseTargets = targetsResult.data
     ? {
         calories: targetsResult.data.calories,
         proteinG: Number(targetsResult.data.protein_g),
@@ -367,6 +370,16 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
         source: targetsResult.data.source,
       }
     : null;
+  // Deporte extra o alcohol de hoy (§4.6): cambian las metas del día.
+  const adjusted = baseTargets
+    ? await adjustedTargetsFor(userId, today, baseTargets)
+    : null;
+  const targets = adjusted?.targets ?? null;
+  const dayAdjustment: DayAdjustmentView = {
+    record: adjusted?.record ?? null,
+    changes: adjusted?.changes ?? [],
+    notes: adjusted?.notes ?? [],
+  };
 
   const loggedTemplateMealIds = new Set(
     (todayPlanMealsResult.data ?? [])
@@ -391,6 +404,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     today,
     primaryGoal: profile?.primary_goal ?? null,
     targets,
+    dayAdjustment,
     dietTemplate,
     consumed,
     plannedTotals,

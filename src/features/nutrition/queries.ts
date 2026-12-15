@@ -1,4 +1,9 @@
 import { cache } from "react";
+import {
+  adjustedTargetsFor,
+  type DayAdjustmentRecord,
+} from "@/features/method/day-adjustment";
+import type { TargetChange } from "@/features/method/lib/day-adjustments";
 import { createClient } from "@/lib/supabase/server";
 import { sortBySchedule } from "@/features/nutrition/lib/meal-schedule";
 import {
@@ -55,6 +60,14 @@ export type DayPlan = {
   remaining: MacroSet | null;
   /** Agua bebida en la fecha (suma de water_logs). */
   waterMl: number;
+  /** Deporte extra o alcohol de ese día (§4.6): ya aplicados en `targets`. */
+  dayAdjustment: DayAdjustmentView;
+};
+
+export type DayAdjustmentView = {
+  record: DayAdjustmentRecord | null;
+  changes: TargetChange[];
+  notes: string[];
 };
 
 const MEAL_ORDER: Record<string, number> = {
@@ -97,99 +110,111 @@ export const getDayPlan = cache(
         .eq("date", date),
     ]);
 
-  if (mealsResult.error || targetsResult.error)
-    throw new Error("No se pudo cargar el registro de nutrición.");
+    if (mealsResult.error || targetsResult.error)
+      throw new Error("No se pudo cargar el registro de nutrición.");
 
-  const meals: MealView[] = (mealsResult.data ?? [])
-    .map((meal) => {
-      const items: MealItemView[] = [...(meal.meal_items ?? [])]
-        .sort((a, b) => a.created_at.localeCompare(b.created_at))
-        .map((item) => ({
-          id: item.id,
-          foodId: item.food_id,
-          foodName: item.foods?.name ?? item.external_name ?? "",
-          foodBrand: item.foods?.brand ?? null,
-          foodGroup: item.foods?.food_group ?? null,
-          imageUrl: item.foods?.image_url ?? null,
-          cookedState: item.foods?.cooked_state ?? null,
-          quantityG: Number(item.quantity_g),
-          servingEquivalence: item.serving_equivalence ?? null,
-          foodPortions: (item.foods?.food_portions ?? []).map(
-            (p: { label: string; grams: number }) => ({
-              label: p.label,
-              grams: Number(p.grams),
-            }),
-          ),
-          macros: {
-            calories: Number(item.calories_snapshot),
-            proteinG: Number(item.protein_snapshot),
-            carbohydrateG: Number(item.carbohydrate_snapshot),
-            fatG: Number(item.fat_snapshot),
-            fiberG: Number(item.fiber_snapshot),
-          },
-          sodiumMg:
-            item.sodium_snapshot_mg === null
-              ? null
-              : Number(item.sodium_snapshot_mg),
-          sugarG:
-            item.sugar_snapshot_g === null
-              ? null
-              : Number(item.sugar_snapshot_g),
-          defaultServingAmount: Number(item.foods?.serving_amount ?? 100),
-          defaultServingUnit: item.foods?.serving_unit ?? "g",
-        }));
-      return {
-        id: meal.id,
-        sourceTemplateMealId: meal.source_template_meal_id,
-        extraOfTemplateMealId: meal.extra_of_template_meal_id,
-        mealType: meal.meal_type as MealType,
-        name: meal.name,
-        status: meal.status as MealStatus,
-        notes: meal.notes,
-        scheduledTime: meal.scheduled_time,
-        createdAt: meal.created_at,
-        items,
-        totals: sumMacros(items.map((item) => item.macros)),
-      };
-    })
-    // El horario manda sobre el tipo de comida: con dos o tres snacks al
-    // dia, la etiqueta ya no distingue cual va antes. Las comidas sin hora
-    // conservan el orden por tipo.
-    .sort((a, b) => {
-      const byTime = sortBySchedule([a, b]);
-      if (a.scheduledTime || b.scheduledTime) {
-        return byTime[0] === a ? -1 : 1;
-      }
-      return (MEAL_ORDER[a.mealType] ?? 9) - (MEAL_ORDER[b.mealType] ?? 9);
-    });
+    const meals: MealView[] = (mealsResult.data ?? [])
+      .map((meal) => {
+        const items: MealItemView[] = [...(meal.meal_items ?? [])]
+          .sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map((item) => ({
+            id: item.id,
+            foodId: item.food_id,
+            foodName: item.foods?.name ?? item.external_name ?? "",
+            foodBrand: item.foods?.brand ?? null,
+            foodGroup: item.foods?.food_group ?? null,
+            imageUrl: item.foods?.image_url ?? null,
+            cookedState: item.foods?.cooked_state ?? null,
+            quantityG: Number(item.quantity_g),
+            servingEquivalence: item.serving_equivalence ?? null,
+            foodPortions: (item.foods?.food_portions ?? []).map(
+              (p: { label: string; grams: number }) => ({
+                label: p.label,
+                grams: Number(p.grams),
+              }),
+            ),
+            macros: {
+              calories: Number(item.calories_snapshot),
+              proteinG: Number(item.protein_snapshot),
+              carbohydrateG: Number(item.carbohydrate_snapshot),
+              fatG: Number(item.fat_snapshot),
+              fiberG: Number(item.fiber_snapshot),
+            },
+            sodiumMg:
+              item.sodium_snapshot_mg === null
+                ? null
+                : Number(item.sodium_snapshot_mg),
+            sugarG:
+              item.sugar_snapshot_g === null
+                ? null
+                : Number(item.sugar_snapshot_g),
+            defaultServingAmount: Number(item.foods?.serving_amount ?? 100),
+            defaultServingUnit: item.foods?.serving_unit ?? "g",
+          }));
+        return {
+          id: meal.id,
+          sourceTemplateMealId: meal.source_template_meal_id,
+          extraOfTemplateMealId: meal.extra_of_template_meal_id,
+          mealType: meal.meal_type as MealType,
+          name: meal.name,
+          status: meal.status as MealStatus,
+          notes: meal.notes,
+          scheduledTime: meal.scheduled_time,
+          createdAt: meal.created_at,
+          items,
+          totals: sumMacros(items.map((item) => item.macros)),
+        };
+      })
+      // El horario manda sobre el tipo de comida: con dos o tres snacks al
+      // dia, la etiqueta ya no distingue cual va antes. Las comidas sin hora
+      // conservan el orden por tipo.
+      .sort((a, b) => {
+        const byTime = sortBySchedule([a, b]);
+        if (a.scheduledTime || b.scheduledTime) {
+          return byTime[0] === a ? -1 : 1;
+        }
+        return (MEAL_ORDER[a.mealType] ?? 9) - (MEAL_ORDER[b.mealType] ?? 9);
+      });
 
-  const consumed = consumedTotals(meals);
+    const consumed = consumedTotals(meals);
 
-  const targets: MacroSet | null = targetsResult.data
-    ? {
-        calories: targetsResult.data.calories,
-        proteinG: Number(targetsResult.data.protein_g),
-        carbohydrateG: Number(targetsResult.data.carbohydrate_g),
-        fatG: Number(targetsResult.data.fat_g),
-        fiberG: Number(targetsResult.data.fiber_g),
-      }
-    : null;
+    const baseTargets: MacroSet | null = targetsResult.data
+      ? {
+          calories: targetsResult.data.calories,
+          proteinG: Number(targetsResult.data.protein_g),
+          carbohydrateG: Number(targetsResult.data.carbohydrate_g),
+          fatG: Number(targetsResult.data.fat_g),
+          fiberG: Number(targetsResult.data.fiber_g),
+        }
+      : null;
+    // Las metas del día llevan su ajuste (deporte extra, alcohol); el objetivo
+    // guardado no cambia.
+    const adjusted = baseTargets
+      ? await adjustedTargetsFor(userId, date, baseTargets)
+      : null;
+    const targets = adjusted?.targets ?? null;
 
-  return {
-    date,
-    meals,
-    totals: consumed,
-    targets,
-    waterMlTarget: targetsResult.data?.water_ml ?? null,
-    remaining: targets ? remainingMacros(targets, consumed) : null,
-    // Si la tabla de agua fallara, el dia no deja de cargar: el agua sale en
-    // cero y el resto de la pantalla sigue siendo verdad.
-    waterMl: (waterResult.data ?? []).reduce(
-      (total, row) => total + Number(row.amount_ml),
-      0,
-    ),
-  };
-});
+    return {
+      date,
+      meals,
+      totals: consumed,
+      targets,
+      waterMlTarget: targetsResult.data?.water_ml ?? null,
+      remaining: targets ? remainingMacros(targets, consumed) : null,
+      dayAdjustment: {
+        record: adjusted?.record ?? null,
+        changes: adjusted?.changes ?? [],
+        notes: adjusted?.notes ?? [],
+      },
+      // Si la tabla de agua fallara, el dia no deja de cargar: el agua sale en
+      // cero y el resto de la pantalla sigue siendo verdad.
+      waterMl: (waterResult.data ?? []).reduce(
+        (total, row) => total + Number(row.amount_ml),
+        0,
+      ),
+    };
+  },
+);
 
 /**
  * El plan de dieta para una fecha, con las sustituciones de ese dia y el
@@ -229,11 +254,7 @@ export const getDietPlanForDate = cache(
         fetchDayMeals(userId, date),
       ]);
 
-    if (
-      templateResult.error ||
-      daySwapsResult.error ||
-      loggedMealsResult.error
-    )
+    if (templateResult.error || daySwapsResult.error || loggedMealsResult.error)
       throw new Error("No se pudo cargar el plan de alimentación.");
 
     return mapDietTemplate({

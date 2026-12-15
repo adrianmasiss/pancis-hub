@@ -125,6 +125,36 @@ describe("gasto del ejercicio (decisión 6, Compendio 2024)", () => {
     ]);
     expect(e.notes.join(" ")).toMatch(/tenis/);
   });
+  it("con la duración del deporte usa esos minutos, no los de las pesas", () => {
+    const e = estimateExercise({
+      weightKg: 70,
+      trainingDaysPerWeek: 3,
+      sessionMinutes: 60,
+      sport: "deporte",
+      sportDetail: "fútbol",
+      sportDaysPerWeek: 2,
+      sportMinutes: 90,
+    });
+    expect(e.activities[1]).toEqual({
+      met: "futbol_casual",
+      minutesPerSession: 90,
+      sessionsPerWeek: 2,
+    });
+    // (3,5×70×1×3 + 7×70×1,5×2) ÷ 7 = 315
+    expect(e.kcalPerDay).toBe(315);
+    expect(e.notes.join(" ")).toMatch(/90 min/);
+  });
+  it("el gasto del reloj reemplaza la estimación y cuenta el extremo alto del 50–75 %", () => {
+    const e = estimateExercise({
+      weightKg: 70,
+      trainingDaysPerWeek: 3,
+      sessionMinutes: 60,
+      watchKcalPerDay: 600,
+    });
+    expect(e.kcalPerDay).toBe(450);
+    expect(e.activities).toEqual([]);
+    expect(e.notes.join(" ")).toMatch(/300–450/);
+  });
   it("un deporte que no se reconoce queda sin estimar, dicho", () => {
     const e = estimateExercise({
       weightKg: 70,

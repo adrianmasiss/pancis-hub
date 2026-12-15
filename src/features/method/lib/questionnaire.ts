@@ -675,6 +675,31 @@ const Q = {
       placeholder: String(Math.round(reglas.valores.grasa_pct * 100)),
     },
   },
+  /** §4.3: con mucha grasa, la proteína puede calcularse con el peso meta. */
+  goalWeight: {
+    key: "goalWeightKg",
+    n: "4.3",
+    label: "Peso meta, si tienes uno",
+    hint: "Opcional. Con mucha grasa, la proteína se calcula con el mayor entre tu peso meta y tu masa magra, para no inflarla ni dejarla baja.",
+    input: { type: "number", min: 30, max: 300, step: 0.1, unit: "kg" },
+  },
+  /** SEG-DE-01: cuánto dura tu deporte, para estimar su gasto. */
+  sportMinutes: {
+    key: "sportMinutes",
+    n: "15",
+    label: "¿Cuánto dura normalmente tu deporte o cardio?",
+    hint: "Opcional. Sin este dato usamos la duración de tu sesión de pesas.",
+    input: { type: "number", min: 10, max: 300, step: 5, unit: "min" },
+    when: hasSport,
+  },
+  /** SEG-DE-01 y decisión 6: el gasto de un reloj o una app cuenta al 50–75 %. */
+  watchKcal: {
+    key: "watchExerciseKcalPerDay",
+    n: "4.6",
+    label: "Gasto del ejercicio que marca tu reloj o app",
+    hint: `Opcional, promedio por día. Los relojes suelen sobreestimar: contamos solo el ${reglas.valores.reloj_cuenta_pct.map((x) => Math.round(x * 100)).join("–")} %. Si lo pones, reemplaza nuestra estimación.`,
+    input: { type: "number", min: 0, max: 3000, step: 10, unit: "kcal" },
+  },
   // ────────────────────────── extra (§6.4)
   trainingStyle: {
     key: "trainingStyle",
@@ -878,6 +903,9 @@ export const STEPS: Record<QuestionnaireKind, QuestionStep[]> = {
         Q.eatingOut,
         Q.alcohol,
         Q.fat,
+        Q.goalWeight,
+        Q.sportMinutes,
+        Q.watchKcal,
       ],
     },
   ],

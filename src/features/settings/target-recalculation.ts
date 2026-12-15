@@ -242,6 +242,7 @@ export async function getTargetRecalculation(
       answers: phaseAnswers(mp),
       fatPct: mp.fatPreferencePct == null ? null : mp.fatPreferencePct / 100,
       recalibration,
+      goalWeightKg: mp.goalWeightKg ?? null,
     });
 
     const proposed: TargetSnapshot = {

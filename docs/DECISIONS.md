@@ -1038,7 +1038,7 @@ migración**.
 9. **Ajustes por día (§4.6)** en `day-adjustments.ts`: deporte extra al
    50–75 % del gasto (Compendio o reloj) en carbohidratos, y alcohol a
    7 kcal/g descontado de carbohidratos y grasa sin bajar la grasa del 20 %.
-   Son funciones puras con pruebas; **todavía no tienen pantalla**.
+   Desde la ronda 2 tienen pantalla en «Hoy» (ver abajo).
 10. **Tolerancias de la §4.5** en `validatePlan`: calorías ±5 %, proteína
     animal ±10 g del objetivo (sin pasar el tope), grasa ±5 g (dentro de
     20–35 %), fibra mínima. `adjustPortions` recorta proteína y grasa
@@ -1052,3 +1052,32 @@ migración**.
 12. **Usuarios actuales:** no se toca ningún objetivo guardado. Si con el
     motor nuevo sus metas cambian más que el ruido, Configuración les ofrece
     recalcular con el antes y el después (flujo de siempre).
+
+### Paso 4 · ronda 2 (respuestas del dueño, 2026-12-14)
+
+1. **Disponibilidad energética:** sigue subiendo las calorías sola, con
+   aviso. El aviso dice que es una medida de prudencia, no un diagnóstico, y
+   que el umbral se estudió sobre todo en mujeres deportistas.
+2. **Ajustes por día en «Hoy»:** «Hice deporte extra» y «Tomé alcohol»
+   (tarjeta `DayAdjustmentCard`, en computadora y teléfono). Cambian solo las
+   metas de ese día y muestran el antes → después; el objetivo guardado no se
+   toca. Se guardan en la tabla nueva `daily_target_adjustments` (una fila
+   por usuario y día, RLS por dueño) y se aplican en `getDayPlan` y
+   `getDashboardData`, así que Nutrición ve las mismas metas. El deporte
+   extra suma el punto medio del 50–75 % en carbohidratos; el alcohol baja
+   las calorías de comida lo que usa (7 kcal/g), de carbohidratos y grasa.
+   Los gramos de alcohol salen de ml × % × 0,789 g/ml (densidad del etanol,
+   constante física como los factores de Atwater). Sin peso registrado, la
+   actividad elegida no se estima y la tarjeta lo dice. El copiloto usará lo
+   mismo en el paso 7.
+3. **Dos preguntas opcionales** en «Para afinar» del cuestionario de dieta
+   (también en Configuración → Método → Tu dieta, que abre el mismo
+   cuestionario): duración habitual del deporte (`sportMinutes`) y gasto del
+   ejercicio de un reloj o app (`watchExerciseKcalPerDay`). Con el reloj se
+   cuenta el 50–75 %, y la disponibilidad energética usa el 75 % (lo
+   prudente); reemplaza la estimación con MET.
+4. **Peso meta** (`goalWeightKg`, opcional, «Para afinar»). Con mucha grasa
+   la proteína es el **mayor** entre peso meta × g/kg de la fase y 2,2 g/kg
+   de masa magra, para que un peso meta muy bajo no la deje baja. Los topes
+   de la §9.1 siguen mandando.
+

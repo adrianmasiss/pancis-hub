@@ -9372,3 +9372,88 @@ html[data-carga-envio="pantalla"]
 .method-warnings > li[data-level="info"] {
   opacity: 0.85;
 }
+
+/* «Hoy» · ajustes por día (paso 4, §4.6): deporte extra y alcohol. */
+.day-adjust {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.day-adjust-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+.day-adjust-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.day-adjust .day-adjust-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.day-adjust .day-adjust-chip:hover {
+  border-color: var(--border-strong);
+}
+.day-adjust .day-adjust-chip[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+}
+.day-adjust-chip:focus-visible,
+.day-adjust-undo button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.day-adjust-changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+}
+.day-adjust-changes > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.day-adjust-changes > li::before {
+  content: none;
+}
+.day-adjust-delta {
+  font-variant-numeric: tabular-nums;
+}
+.day-adjust-delta s {
+  color: var(--muted-foreground);
+}
+.day-adjust-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.day-adjust-undo {
+  display: flex;
+  gap: 14px;
+}
+.day-adjust-undo button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

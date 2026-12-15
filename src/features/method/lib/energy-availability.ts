@@ -173,9 +173,27 @@ export function estimateExercise(input: {
   sport?: "ninguno" | "cardio" | "deporte" | "correr";
   sportDetail?: string;
   sportDaysPerWeek?: number;
+  /** Minutos habituales del deporte; sin dato, los de la sesión de pesas. */
+  sportMinutes?: number | null;
+  /**
+   * Lo que marca un reloj o una app (kcal por día). Si está, reemplaza la
+   * estimación con MET. Cuenta el `reloj_cuenta_pct`; para la alerta se usa
+   * el extremo alto, que la hace saltar antes (lo prudente).
+   */
+  watchKcalPerDay?: number | null;
 }): ExerciseEstimate {
   const activities: ExerciseActivity[] = [];
   const notes: string[] = [];
+  if (input.watchKcalPerDay != null && input.watchKcalPerDay > 0) {
+    const counted = watchKcalCounted(input.watchKcalPerDay);
+    const [lo, hi] = (V.reloj_cuenta_pct as [number, number]).map((x) =>
+      Math.round(x * 100),
+    );
+    notes.push(
+      `El gasto del ejercicio sale de tu reloj o app (~${input.watchKcalPerDay} kcal al día). Contamos el ${lo}–${hi} % (${counted.min}–${counted.max} kcal), porque suelen sobreestimar; para esta alerta usamos ${counted.max}, lo prudente.`,
+    );
+    return { kcalPerDay: counted.max, activities, notes };
+  }
   const days = input.trainingDaysPerWeek ?? 0;
   const minutes = input.sessionMinutes ?? null;
   if (days > 0) {
@@ -194,15 +212,17 @@ export function estimateExercise(input: {
   if (input.sport && input.sport !== "ninguno" && sportDays > 0) {
     const text = `${input.sportDetail ?? ""} ${input.sport === "correr" ? "correr" : ""}`;
     const met = SPORT_WORDS.find(([re]) => re.test(text))?.[1];
-    if (met && minutes) {
+    const sportMinutes = input.sportMinutes ?? minutes;
+    if (met && sportMinutes) {
       activities.push({
         met,
-        minutesPerSession: minutes,
+        minutesPerSession: sportMinutes,
         sessionsPerWeek: sportDays,
       });
       const approx = (V.met_aproximados as Record<string, string>)[met];
+      const name = input.sportDetail?.trim() || "deporte";
       notes.push(
-        `El gasto de tu ${input.sportDetail?.trim() || "deporte"} usa la duración de tu sesión de pesas (MET ${String(V.met[met]).replace(".", ",")}, Compendio 2024)${approx ? `; ${approx.charAt(0).toLowerCase()}${approx.slice(1)}` : "."}`,
+        `El gasto de tu ${name} usa ${input.sportMinutes ? `${input.sportMinutes} min por sesión` : "la duración de tu sesión de pesas (dinos cuánto dura tu deporte para afinarlo)"} (MET ${String(V.met[met]).replace(".", ",")}, Compendio 2024)${approx ? `; ${approx.charAt(0).toLowerCase()}${approx.slice(1)}` : "."}`,
       );
     } else
       notes.push(

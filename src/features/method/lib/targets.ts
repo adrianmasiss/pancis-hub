@@ -99,6 +99,10 @@ export type MethodAnswers = {
   /** Pregunta 15: el deporte con sus palabras y cuántos días. */
   sportDetail?: string;
   sportDaysPerWeek?: number;
+  /** Minutos habituales del deporte (opcional). */
+  sportMinutes?: number;
+  /** kcal diarias de ejercicio de un reloj o una app (opcional). */
+  watchExerciseKcalPerDay?: number;
 };
 
 export type MethodTargetsInput = {
@@ -130,6 +134,11 @@ export type MethodTargetsInput = {
    * «ok», reemplaza a la fórmula.
    */
   recalibration?: Recalibration | null;
+  /**
+   * Peso meta (opcional). Con mucha grasa, la proteína es el mayor entre
+   * peso meta × g/kg de la fase y 2,2 g/kg de masa magra (§4.3).
+   */
+  goalWeightKg?: number | null;
   /** Para la regla de diciembre. */
   today?: Date;
 };
@@ -835,6 +844,8 @@ export function calculateMethodTargets(
     sport: a.sport,
     sportDetail: a.sportDetail,
     sportDaysPerWeek: a.sportDaysPerWeek,
+    sportMinutes: a.sportMinutes,
+    watchKcalPerDay: a.watchExerciseKcalPerDay,
   });
   let energyAvailability: EnergyAvailabilityCheck;
   if (!ffm)
@@ -865,7 +876,7 @@ export function calculateMethodTargets(
       warnings.push({
         rule: "SEG-DE-01",
         level: "alerta",
-        text: `Con ${fmt(raisedFromKcal)} kcal y ~${fmt(exercise.kcalPerDay)} kcal diarias de ejercicio te quedaban ~${fmt(before.value, 1)} kcal por kg de masa libre de grasa, menos de ${EA_ALERT}. El plan sube a ${fmt(calories)} kcal; la otra opción es entrenar menos. Es una señal de alerta, no un diagnóstico: tu masa libre de grasa (~${fmt(ffm.kg, 1)} kg) es aproximada y el umbral se describió en mujeres. Si además duermes mal, pierdes fuerza o tienes poca energía, consúltalo con un profesional.`,
+        text: `Con ${fmt(raisedFromKcal)} kcal y ~${fmt(exercise.kcalPerDay)} kcal diarias de ejercicio te quedaban ~${fmt(before.value, 1)} kcal por kg de masa libre de grasa, menos de ${EA_ALERT}. El plan sube a ${fmt(calories)} kcal; la otra opción es entrenar menos. Es una medida de prudencia, no un diagnóstico: tu masa libre de grasa (~${fmt(ffm.kg, 1)} kg) es aproximada y el umbral se estudió sobre todo en mujeres deportistas. Si además duermes mal, pierdes fuerza o tienes poca energía, consúltalo con un profesional.`,
       });
     }
     energyAvailability = {
@@ -888,10 +899,20 @@ export function calculateMethodTargets(
       : V.proteina_grasa_alta_pct.hombres;
   const highFat = bf !== null && bf > highFatPct;
   const byWeight = Math.round(input.weightKg * protein.kg);
-  const byLean =
+  // Con mucha grasa (D-006 y respuesta del dueño del 2026-12-14): el MAYOR
+  // entre peso meta × g/kg de la fase y 2,2 g/kg de masa magra, para que un
+  // peso meta muy bajo no deje la proteína baja.
+  const leanG =
     highFat && leanKg !== null
       ? Math.round(leanKg * V.proteina_grasa_alta_g_kg_masa_magra)
       : null;
+  const goalKg = input.goalWeightKg ?? null;
+  const goalG =
+    leanG !== null && goalKg !== null && goalKg > 0
+      ? Math.round(goalKg * protein.kg)
+      : null;
+  const byLean = leanG === null ? null : Math.max(leanG, goalG ?? 0);
+  const usesGoal = goalG !== null && leanG !== null && goalG > leanG;
   // Tope de la §9.1: 2,4 g/kg (o 2,2 fuera del déficit) y 3,1 g/kg de masa magra.
   const capG = Math.floor(
     Math.min(
@@ -907,7 +928,7 @@ export function calculateMethodTargets(
     warnings.push({
       rule: "NUT-PROT-01",
       level: "info",
-      text: `Con más de ${highFatPct} % de grasa, la proteína se calcula sobre tu masa magra (~${fmt(leanKg!, 1)} kg × ${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} g) y no sobre tu peso total, para no inflarla: ${proteinG} g en vez de ${byWeight} g.`,
+      text: `Con más de ${highFatPct} % de grasa, la proteína no se calcula sobre tu peso total, para no inflarla: ${usesGoal ? `usa tu peso meta (${fmt(goalKg!, 1)} kg × ${fmt(protein.kg, 1)} g), que da más que tu masa magra × ${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} g` : `usa tu masa magra (~${fmt(leanKg!, 1)} kg × ${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} g)${goalG !== null ? ", que da más que tu peso meta" : ""}`}: ${proteinG} g en vez de ${byWeight} g.`,
     });
 
   // ── grasa (20 % por defecto, 20–35 %) y carbohidratos
@@ -1044,7 +1065,9 @@ export function calculateMethodTargets(
       paso: "Proteína",
       calculo:
         byLean !== null
-          ? `${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} × ${fmt(leanKg!, 1)} kg de masa magra`
+          ? usesGoal
+            ? `${fmt(protein.kg, 1)} × ${fmt(goalKg!, 1)} kg de peso meta (mayor que ${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} × ${fmt(leanKg!, 1)} kg de masa magra)`
+            : `${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} × ${fmt(leanKg!, 1)} kg de masa magra`
           : `${fmt(protein.kg, 1)} × ${fmt(input.weightKg, 1)} kg`,
       resultado: `${proteinG} g`,
     },
@@ -1130,7 +1153,7 @@ export function calculateMethodTargets(
       regla: "NUT-PROT-01",
       razon:
         byLean !== null
-          ? `${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} g por kg de masa magra: con más de ${highFatPct} % de grasa el peso total la inflaría.`
+          ? `${usesGoal ? `${fmt(protein.kg, 1)} g por kg de peso meta` : `${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} g por kg de masa magra`} (el mayor de los dos): con más de ${highFatPct} % de grasa el peso total la inflaría.`
           : decision.phase === "deficit_moderado"
             ? `${fmt(protein.kg, 1)} g/kg por ${protein.variant} (la Base científica da 1,9–2,4 en déficit).`
             : `${fmt(protein.kg, 1)} g/kg, la regla del método (puede llegar a ${fmt(protein.maxKg, 1)}).`,

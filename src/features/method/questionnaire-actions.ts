@@ -526,6 +526,7 @@ async function createInitialTargets(
     mealsPerDay: a.mealsPerDay,
     answers: phaseAnswers(a),
     fatPct: a.fatPreferencePct == null ? null : a.fatPreferencePct / 100,
+    goalWeightKg: a.goalWeightKg ?? null,
   });
 
   const { error } = await supabase.from("nutrition_targets").insert({

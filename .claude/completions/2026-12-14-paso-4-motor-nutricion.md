@@ -23,13 +23,20 @@ Detalle de las decisiones en `docs/DECISIONS.md` (2026-12-14).
   `onboarding/formula-queries.ts`, `onboarding/lib/energy-availability.ts`
   (y sus pruebas, trasladadas).
 
-## Sin migración
+## Ronda 2 (respuestas del dueño)
 
-`reglas.json` no cambió; los datos nuevos viven en `method_profile` y
-`calculation_inputs` (JSON).
+- Tarjeta «Ajustes de hoy» (`method/components/day-adjustment-card.tsx`) en
+  Hoy de computadora y teléfono; acciones en `method/day-adjustment-actions.ts`;
+  lectura en `method/day-adjustment.ts`, aplicada en `getDayPlan` y
+  `getDashboardData`.
+- Preguntas opcionales: peso meta, duración del deporte, gasto del reloj.
+- Proteína con mucha grasa: el mayor entre peso meta y masa magra.
+- Aviso de disponibilidad energética: «medida de prudencia», «mujeres
+  deportistas».
+- e2e nuevo: `e2e/ajustes-del-dia.spec.ts`.
 
-## Pendiente
+## Migración
 
-- Pantalla para los ajustes por día (deporte extra y alcohol).
-- Que el usuario ajuste el gasto del ejercicio (decisión 6).
-- Peso meta para la excepción de mucha grasa.
+`20261214000000_ajustes_del_dia.sql` (tabla `daily_target_adjustments`, RLS
+por dueño). Aplicada en local; **producción espera el «sí» del dueño** y un
+respaldo. `reglas.json` no cambió.

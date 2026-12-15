@@ -33,7 +33,7 @@ const SECTIONS: {
   {
     kind: "dieta",
     title: "Tu dieta",
-    sub: "Objetivo, ritmo, comidas y horario",
+    sub: "Objetivo, ritmo, comidas, horario, peso meta y gasto del ejercicio",
   },
   {
     kind: "extra",

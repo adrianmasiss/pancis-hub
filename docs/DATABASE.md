@@ -24,6 +24,13 @@ Los cuestionarios del paso 3 no cambian el esquema de `profiles`:
 el inventario vive en `user_equipment_inventories` y cada confirmación deja
 una versión en `questionnaire_responses`.
 
+La del paso 4, `20261214000000_ajustes_del_dia.sql`, crea
+`daily_target_adjustments`: lo que la persona marcó en «Hoy» para un día
+(«Hice deporte extra»: `extra_met` + `extra_minutes` o `extra_watch_kcal`;
+«Tomé alcohol»: `alcohol_g`). Una fila por usuario y fecha, RLS por dueño.
+No toca `nutrition_targets`: las metas del día se calculan al leer
+(`adjustedTargetsFor`). Si la tabla falta, las metas salen sin ajuste.
+
 Aplicar todo desde cero:
 
 ```bash

@@ -106,7 +106,127 @@ export function alcoholAdjustment(
     targets,
     exceeds,
     text: exceeds
-      ? `${alcoholG} g de alcohol son ${alcoholKcal} kcal y no caben en tu día sin bajar la grasa del ${Math.round(V.grasa_pct * 100)} % ni tocar la proteína. Mejor menos cantidad.`
-      : `${alcoholG} g de alcohol son ${alcoholKcal} kcal (${V.alcohol_kcal_g} kcal/g): se descuentan de carbohidratos y grasa, nunca de la proteína. Mejor evitarlo en las horas después de entrenar.`,
+      ? `${String(alcoholG).replace(".", ",")} g de alcohol son ${alcoholKcal} kcal y no caben en tu día sin bajar la grasa del ${Math.round(V.grasa_pct * 100)} % ni tocar la proteína. Mejor menos cantidad.`
+      : `${String(alcoholG).replace(".", ",")} g de alcohol son ${alcoholKcal} kcal (${V.alcohol_kcal_g} kcal/g): se descuentan de carbohidratos y grasa, nunca de la proteína. Mejor evitarlo en las horas después de entrenar.`,
   };
+}
+
+// ─────────────────────────────── metas del día en «Hoy»
+
+/** Lo que la persona marcó hoy (tabla `daily_target_adjustments`). */
+export type DayAdjustmentInput = {
+  extraMet?: MetKey | null;
+  extraMinutes?: number | null;
+  extraWatchKcal?: number | null;
+  alcoholG?: number | null;
+};
+
+export type TargetChange = {
+  key: "calories" | "carbohydrateG" | "fatG";
+  label: string;
+  from: number;
+  to: number;
+};
+
+export type AppliedDayAdjustment<T extends DayTargets> = {
+  targets: T;
+  changes: TargetChange[];
+  notes: string[];
+  extra: ExtraActivityAdjustment | null;
+  alcohol: AlcoholAdjustment | null;
+};
+
+const LABELS: Record<TargetChange["key"], string> = {
+  calories: "Calorías de comida",
+  carbohydrateG: "Carbohidratos",
+  fatG: "Grasa",
+};
+
+/**
+ * Las metas de ESE día con sus ajustes. El deporte extra suma el punto medio
+ * del 50–75 % en carbohidratos; el alcohol se descuenta de carbohidratos y
+ * grasa, y también de las calorías de comida (el alcohol ya las usa). La
+ * proteína nunca cambia. El objetivo guardado no se toca.
+ */
+export function applyDayAdjustment<T extends DayTargets>(
+  base: T,
+  adj: DayAdjustmentInput | null,
+  weightKg: number | null,
+): AppliedDayAdjustment<T> {
+  const none = {
+    targets: base,
+    changes: [],
+    notes: [],
+    extra: null,
+    alcohol: null,
+  };
+  if (!adj) return none;
+  let t: T = { ...base };
+  const notes: string[] = [];
+
+  const extra =
+    weightKg && weightKg > 0
+      ? extraActivityAdjustment({
+          weightKg,
+          met: adj.extraMet ?? undefined,
+          minutes: adj.extraMinutes ?? undefined,
+          watchKcal: adj.extraWatchKcal ?? undefined,
+        })
+      : adj.extraWatchKcal
+        ? extraActivityAdjustment({
+            weightKg: 1,
+            watchKcal: adj.extraWatchKcal,
+          })
+        : null;
+  if (extra) {
+    const kcal = Math.round((extra.extraKcal.min + extra.extraKcal.max) / 2);
+    t = {
+      ...t,
+      calories: t.calories + kcal,
+      carbohydrateG: t.carbohydrateG + Math.round(kcal / 4),
+    };
+    notes.push(extra.text);
+  } else if (adj.extraMet && adj.extraMinutes)
+    notes.push(
+      "Sin un peso registrado no podemos estimar el gasto de tu actividad: registra tu peso o usa lo que marca tu reloj.",
+    );
+
+  let alcohol: AlcoholAdjustment | null = null;
+  if (adj.alcoholG && adj.alcoholG > 0) {
+    alcohol = alcoholAdjustment(t, adj.alcoholG);
+    const used = Math.min(
+      alcohol.alcoholKcal,
+      (t.carbohydrateG - alcohol.targets.carbohydrateG) * 4 +
+        (t.fatG - alcohol.targets.fatG) * 9,
+    );
+    t = {
+      ...t,
+      calories: Math.round(t.calories - used),
+      carbohydrateG: alcohol.targets.carbohydrateG,
+      fatG: alcohol.targets.fatG,
+    };
+    notes.push(alcohol.text);
+  }
+
+  const changes = (Object.keys(LABELS) as TargetChange["key"][])
+    .filter((k) => Math.round(t[k]) !== Math.round(base[k]))
+    .map((k) => ({
+      key: k,
+      label: LABELS[k],
+      from: Math.round(base[k]),
+      to: Math.round(t[k]),
+    }));
+  return { targets: t, changes, notes, extra, alcohol };
+}
+
+/**
+ * Densidad del etanol a 20 °C, en g/ml. Constante física (CRC Handbook of
+ * Chemistry and Physics), como los factores de Atwater; no es regla del
+ * método y por eso no vive en `reglas.json`.
+ */
+const ETANOL_G_ML = 0.789;
+
+/** Gramos de alcohol de una bebida: ml × % × densidad del etanol. */
+export function alcoholGrams(ml: number, pct: number, count = 1): number {
+  return Math.round(ml * (pct / 100) * ETANOL_G_ML * count * 10) / 10;
 }

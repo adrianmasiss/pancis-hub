@@ -606,6 +606,42 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_target_adjustments: {
+        Row: {
+          alcohol_g: number | null
+          created_at: string
+          date: string
+          extra_met: string | null
+          extra_minutes: number | null
+          extra_watch_kcal: number | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          alcohol_g?: number | null
+          created_at?: string
+          date: string
+          extra_met?: string | null
+          extra_minutes?: number | null
+          extra_watch_kcal?: number | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          alcohol_g?: number | null
+          created_at?: string
+          date?: string
+          extra_met?: string | null
+          extra_minutes?: number | null
+          extra_watch_kcal?: number | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       diet_item_day_swaps: {
         Row: {
           created_at: string

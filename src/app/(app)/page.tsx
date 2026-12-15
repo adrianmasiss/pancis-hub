@@ -17,6 +17,7 @@ import { isPhone } from "@/lib/device";
 import { ProactiveCard } from "@/features/method/components/proactive-card";
 import { getProactiveMessage } from "@/features/method/proactive-actions";
 import { HomeMobile } from "@/mobile/screens/home/home-mobile";
+import { DayAdjustmentCard } from "@/features/method/components/day-adjustment-card";
 
 /**
  * Hoy, segun el lienzo "Pancis Hub v11".
@@ -114,6 +115,11 @@ export default async function DashboardPage() {
       {proactive && (
         <div className="max-w-2xl">
           <ProactiveCard message={proactive} />
+        </div>
+      )}
+      {data?.targets && (
+        <div className="max-w-2xl">
+          <DayAdjustmentCard adjustment={data.dayAdjustment} />
         </div>
       )}
 

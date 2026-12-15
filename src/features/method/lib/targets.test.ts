@@ -538,6 +538,36 @@ describe("§4.3 · proteína (NUT-PROT-01, D-006)", () => {
     );
     expect(t.warnings.some((w) => w.rule === "NUT-PROT-01")).toBe(true);
   });
+  it("con peso meta: el MAYOR entre peso meta × g/kg y 2,2 g/kg de masa magra", () => {
+    const H = { ...BASE, weightKg: 110, bodyFatPercentage: 35 };
+    // Peso meta 85 kg × 2,0 = 170 g > 157 g de masa magra: manda el peso meta.
+    const alto = calculateMethodTargets({ ...H, goalWeightKg: 85 });
+    expect(alto.proteinG).toBe(170);
+    expect(alto.steps.find((s) => s.paso === "Proteína")?.calculo).toMatch(
+      /peso meta/,
+    );
+    // Un peso meta muy bajo (60 kg × 2,0 = 120 g) no deja la proteína baja.
+    const bajo = calculateMethodTargets({ ...H, goalWeightKg: 60 });
+    expect(bajo.proteinG).toBe(157);
+    // Sin mucha grasa, el peso meta no cambia nada.
+    const normal = calculateMethodTargets({
+      ...BASE,
+      bodyFatPercentage: 22,
+      goalWeightKg: 70,
+    });
+    expect(normal.proteinG).toBe(Math.round(80 * V.proteina_deficit_g_kg));
+  });
+  it("el peso meta tampoco pasa los topes de la §9.1", () => {
+    const t = calculateMethodTargets({
+      ...BASE,
+      weightKg: 110,
+      bodyFatPercentage: 35,
+      goalWeightKg: 105,
+    });
+    // 105 × 2,0 = 210, pero 3,1 × 71,5 kg de masa magra = 221 y 2,4 × 110 = 264.
+    expect(t.proteinG).toBe(210);
+    expect(t.proteinG).toBeLessThanOrEqual(Math.floor(71.5 * 3.1));
+  });
   it("mujer >38 %: también sobre la masa magra", () => {
     const M = { ...BASE, biologicalSex: "femenino" as const, weightKg: 90 };
     expect(
@@ -653,10 +683,21 @@ describe("§9.1 · disponibilidad energética (SEG-DE-01)", () => {
     const w = t.warnings.find((x) => x.rule === "SEG-DE-01")!;
     expect(w.level).toBe("alerta");
     expect(w.text).toMatch(/entrenar menos/);
-    expect(w.text).toMatch(/no un diagnóstico/);
+    expect(w.text).toMatch(/medida de prudencia, no un diagnóstico/);
+    expect(w.text).toMatch(/sobre todo en mujeres deportistas/);
     expect(t.decisions.find((d) => d.elemento === "calorias")?.regla).toBe(
       "SEG-DE-01",
     );
+  });
+  it("el gasto del reloj del perfil entra en el cálculo (al 75 %)", () => {
+    const t = calculateMethodTargets({
+      ...ATLETA,
+      answers: { ...ATLETA.answers, watchExerciseKcalPerDay: 200 },
+    });
+    const ea = t.safety.energyAvailability;
+    expect(ea.status).not.toBe("sin_datos");
+    if (ea.status === "sin_datos") return;
+    expect(ea.exerciseKcalPerDay).toBe(150);
   });
   it("sin % de grasa no se calcula y lo dice", () => {
     const t = calculateMethodTargets({ ...ATLETA, bodyFatPercentage: null });

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DayAdjustmentCard } from "@/features/method/components/day-adjustment-card";
 import { useState, useTransition } from "react";
 import {
   ArrowUpRight,
@@ -454,6 +455,10 @@ export function HomeView({
               </span>
             ) : null}
           </Link>
+        )}
+
+        {day.targets && (
+          <DayAdjustmentCard adjustment={day.dayAdjustment} phone />
         )}
 
         {/* Agua y peso */}

@@ -176,6 +176,12 @@ export const methodProfileSchema = z.object({
    * valor, el del método. El motor lo vuelve a acotar.
    */
   fatPreferencePct: z.number().min(0).max(100).optional(),
+  /** §4.3: peso meta (opcional), para la proteína con mucha grasa. */
+  goalWeightKg: z.number().min(30).max(300).optional(),
+  /** Pregunta 15: minutos habituales del deporte o cardio. */
+  sportMinutes: z.number().int().min(10).max(300).optional(),
+  /** Decisión 6: kcal diarias de ejercicio que marca un reloj o una app. */
+  watchExerciseKcalPerDay: z.number().min(0).max(3000).optional(),
   // §6.4: preguntas extra, todas opcionales.
   trainingStyle: z.enum(["maquinas", "libre", "mixto"]).optional(),
   sessionStyle: z.enum(["cortas", "largas", "indistinto"]).optional(),
@@ -377,6 +383,8 @@ export function phaseAnswers(
   sessionMinutes?: number;
   sportDetail?: string;
   sportDaysPerWeek?: number;
+  sportMinutes?: number;
+  watchExerciseKcalPerDay?: number;
 } {
   const answeredAt = profile.phaseAnsweredAt
     ? Date.parse(profile.phaseAnsweredAt)
@@ -402,6 +410,8 @@ export function phaseAnswers(
     sessionMinutes: profile.sessionMinutes,
     sportDetail: profile.sportDetail,
     sportDaysPerWeek: profile.sportDaysPerWeek,
+    sportMinutes: profile.sportMinutes,
+    watchExerciseKcalPerDay: profile.watchExerciseKcalPerDay,
   };
 }
 
