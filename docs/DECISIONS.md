@@ -1081,3 +1081,89 @@ migración**.
    de masa magra, para que un peso meta muy bajo no la deje baja. Los topes
    de la §9.1 siguen mandando.
 
+
+## 2026-12-14 - Paso 5: motor de rutina (especificación §5 y §6)
+
+**Qué cambió.** La rutina ya no la arma la IA sobre una plantilla: la arma
+código determinista en `src/features/method/lib/routine-engine.ts`, con las
+acciones de la §5.3 en `routine-actions.ts` y los números en `reglas.json`
+(versión 2026.12.14, registro en la migración
+`20261214000100_registro_reglas_2026_12_14.sql`).
+
+1. **Split de 2 a 5 días** (RUT-SPLIT-01). Se quitó el puente del paso 3 que
+   convertía 5 días en 4. Con 5 días, antes de confirmar se sugiere 4 si hay
+   menos de 6 meses de experiencia, sueño bajo, estrés alto o déficit
+   agresivo. Si la persona confirma 5, se respetan sus 5 días con volumen
+   conservador (parte baja del rango).
+2. **Volumen semanal** por grupo según la experiencia, con hasta 2
+   prioridades (RUT-VOLSEM-01). Cuenta con `muscle_groups_v2`: 1 directo,
+   0,5 indirecto, 0,25 no cuenta. Tope de 20 por músculo y de
+   `series_por_sesion_max` por sesión. Abdomen y pantorrilla no tienen meta
+   de series: entran por cobertura. Lo que no cabe en el tiempo elegido se
+   avisa («No cupo todo el volumen…») y la lista 5.7 lo acepta como faltante
+   avisado, no como error.
+3. **Selección en código** (RUT-SELECCION-01). Filtro duro por
+   `equipment_required <@ inventario` y `ai_role`. Excluye `joint_load_v2` =
+   3 en la zona con molestia y penaliza el 2. Puntúa el perfil estirado, la
+   estabilidad y la técnica según la experiencia, los gustos y no repetir en
+   la semana; la confianza A/B desempata. En un gimnasio, el peso corporal y
+   las bandas pierden frente a su versión con carga
+   (`peso_corporal_con_cargas`). Nunca dos ejercicios de la misma familia el
+   mismo día, ni dos veces la misma acción en un día.
+4. **Semilla** (`profiles.plan_seed`). Entre los candidatos a menos de
+   `variacion_semilla_pct` del mejor decide la semilla: la misma persona
+   recibe la misma rutina, y dos personas parecidas reciben ≥25 % de
+   ejercicios distintos (probado con 5 pares).
+5. **Prescripción en rangos** (RUT-RANGOS-01). Se escribe en
+   `target_rir_min/max` y `rest_seconds_min/max`. `target_rir` y
+   `rest_seconds` siguen llenándose por compatibilidad con el RIR más
+   prudente y el descanso mínimo. Sin tempo. Descanso mínimo de 2 min en
+   compuestos y 90 s en aislados. Fallo solo en máquinas y aislados.
+   Duración con 3,5 / 2,5 min por serie. Si alguien edita un RIR o un
+   descanso a mano, manda su valor único y los rangos de esa fila se borran.
+   Las versiones y las copias conservan los rangos.
+6. **La IA solo redacta** (`training/lib/routine-writing.ts`). Hace una
+   llamada al nivel «rápido» con temperatura 0: escribe el «por qué», el
+   nombre y la nota, y en cada hueco puede cambiar a una de sus opciones
+   (mismo hueco, tipo y perfil). Nunca toca los números. Si falla o no hay
+   clave, se guarda la rutina con el «por qué» del código. Ya no se necesita
+   la IA para crear una rutina.
+7. **`checkRoutine`** cubre la lista 5.7: días, frecuencia, redundancia,
+   duración (±10 %; solo falla si se pasa), cobertura, full body seguido
+   (RUT-FULLBODY-01 ya revisa días reales), alta carga del mismo músculo en
+   días seguidos (RUT-CARGA-01), volumen, equipo, lesiones, «por qué» y
+   cardio. Las rutinas guardadas antes (sin etiquetas v2) se revisan con lo
+   que tienen.
+8. **Plantillas R1–R17** quedan como referencia de estilo (se nombra la más
+   cercana en la nota), no como molde.
+9. **Las rutinas guardadas no cambian.** Solo crear o regenerar usa el motor.
+10. **Progresión** (§5.6) en `progression.ts`: doble progresión,
+    estancamiento y fatiga general, como funciones puras. La sesión las
+    mostrará en el paso 6.
+
+**Decisiones propias que el dueño puede cambiar:**
+
+- La lista de grupos grandes (pecho, espalda, cuádriceps, isquios, glúteos).
+- Con lugar «ambos», el inventario es la unión de los dos.
+- No se baja el volumen de pierna por el deporte: no hay un número con
+  fuente para hacerlo.
+
+### Paso 5 · revisión del dueño (2026-12-14)
+
+1. **Dificultad:** lo etiquetado como `avanzado` (p. ej. sissy squat, rodilla
+   = 3) solo sale con 2 años o más de experiencia
+   (`dificultad_avanzada_desde_experiencia`). Con 6–24 meses van la búlgara,
+   la zancada o la prensa. El sissy squat del ejemplo no venía de una falla del
+   filtro de molestias: ese ejemplo no tenía molestia de rodilla, y con ella el
+   filtro ya excluye toda carga 3 (ahora con prueba en 2–5 días, varias
+   semillas y tres inventarios).
+2. **Banco en casa:** el preajuste «Casa con mancuernas» ya no marca el banco;
+   solo cuenta si la persona lo marca. En gimnasio sigue dentro. 14 ejercicios
+   que pedían banco sin tenerlo etiquetado se corrigen en la migración
+   `20261214000200_catalogo_equipo_banco.sql`, y el motor descarta por
+   nombre (banco, predicador, Scott) lo que no pida banco ni máquina si la
+   persona no tiene banco. Un banco ajustable cuenta como banco plano.
+3. **Volumen que no cabe:** un solo aviso con tres opciones: subir los
+   minutos por sesión (con la cifra estimada a 2,5 min por serie), agregar un
+   día (si hay menos de 5) o aceptar un poco menos.
+4. Las decisiones propias del paso 5 quedan aprobadas.

@@ -54,9 +54,14 @@ export type PlanExerciseView = {
   repsMin: number | null;
   repsMax: number | null;
   rir: number | null;
+  /** Rangos del motor (RUT-RANGOS-01); null en rutinas viejas o editadas a mano. */
+  rirMin: number | null;
+  rirMax: number | null;
   rpe: number | null;
   tempo: string | null;
   restSeconds: number | null;
+  restMin: number | null;
+  restMax: number | null;
   notes: string | null;
   /**
    * Si hoy este ejercicio esta sustituido, aqui viaja el original. El plan
@@ -185,9 +190,13 @@ function mapPlanExercises(
     target_reps_min: number | null;
     target_reps_max: number | null;
     target_rir: number | null;
+    target_rir_min?: number | null;
+    target_rir_max?: number | null;
     target_rpe: number | null;
     tempo: string | null;
     rest_seconds: number | null;
+    rest_seconds_min?: number | null;
+    rest_seconds_max?: number | null;
     notes: string | null;
     exercise_catalog: {
       name: string;
@@ -211,6 +220,10 @@ function mapPlanExercises(
       repsMin: row.target_reps_min,
       repsMax: row.target_reps_max,
       rir: row.target_rir !== null ? Number(row.target_rir) : null,
+      rirMin: row.target_rir_min == null ? null : Number(row.target_rir_min),
+      rirMax: row.target_rir_max == null ? null : Number(row.target_rir_max),
+      restMin: row.rest_seconds_min ?? null,
+      restMax: row.rest_seconds_max ?? null,
       rpe: row.target_rpe !== null ? Number(row.target_rpe) : null,
       tempo: row.tempo,
       restSeconds: row.rest_seconds,
@@ -290,7 +303,7 @@ async function getSessionSwaps(
 }
 
 const PLAN_SELECT =
-  "id, name, objective, active, origin, workout_plan_days(id, day_index, name, workout_plan_exercises(id, exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rpe, tempo, rest_seconds, notes, exercise_catalog(name, primary_muscle, secondary_muscles, equipment)))";
+  "id, name, objective, active, origin, workout_plan_days(id, day_index, name, workout_plan_exercises(id, exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rir_min, target_rir_max, target_rpe, tempo, rest_seconds, rest_seconds_min, rest_seconds_max, notes, exercise_catalog(name, primary_muscle, secondary_muscles, equipment)))";
 
 type PlanRow = {
   id: string;
@@ -407,7 +420,7 @@ export async function getSessionDetail(
   const { data: session } = await supabase
     .from("workout_sessions")
     .select(
-      "id, started_at, completed_at, paused_seconds, notes, workout_plans(name), workout_plan_days(name, workout_plan_exercises(id, exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rpe, tempo, rest_seconds, notes, exercise_catalog(name, primary_muscle, secondary_muscles, equipment))), workout_sets(id, exercise_id, set_number, is_warmup, weight_kg, repetitions, rir, rpe, tempo, rest_seconds, notes, created_at, exercise_catalog(name))",
+      "id, started_at, completed_at, paused_seconds, notes, workout_plans(name), workout_plan_days(name, workout_plan_exercises(id, exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rir_min, target_rir_max, target_rpe, tempo, rest_seconds, rest_seconds_min, rest_seconds_max, notes, exercise_catalog(name, primary_muscle, secondary_muscles, equipment))), workout_sets(id, exercise_id, set_number, is_warmup, weight_kg, repetitions, rir, rpe, tempo, rest_seconds, notes, created_at, exercise_catalog(name))",
     )
     .eq("id", sessionId)
     .eq("user_id", userId)

@@ -6,10 +6,18 @@
 
 export const GENERATION_STAGES = [
   { id: "leyendo", label: "Leyendo tu perfil y tus lesiones", weight: 0.06 },
-  { id: "eligiendo", label: "Eligiendo la plantilla del método", weight: 0.06 },
-  { id: "generando", label: "Armando los días con la IA", weight: 0.58 },
-  { id: "revisando", label: "Revisando las reglas del método", weight: 0.08 },
-  { id: "corrigiendo", label: "Corrigiendo lo que no cumplía", weight: 0.16 },
+  {
+    id: "eligiendo",
+    label: "Armando el split, el volumen y los ejercicios",
+    weight: 0.1,
+  },
+  { id: "generando", label: "Explicando por qué cada ejercicio", weight: 0.6 },
+  {
+    id: "revisando",
+    label: "Revisando la lista de control del método",
+    weight: 0.08,
+  },
+  { id: "corrigiendo", label: "Corrigiendo lo que no cumplía", weight: 0.1 },
   { id: "guardando", label: "Guardando tu rutina", weight: 0.06 },
 ] as const;
 
@@ -19,8 +27,8 @@ export function isGenerationStage(s: string): s is GenerationStage {
   return GENERATION_STAGES.some((x) => x.id === s);
 }
 
-/** Sin historial: lo que suele tardar (un intento con Gemini «fino»). */
-export const DEFAULT_ESTIMATE_MS = 75_000;
+/** Sin historial: lo que suele tardar (una llamada a Gemini «rápido» para el «por qué»). */
+export const DEFAULT_ESTIMATE_MS = 40_000;
 /** Más de esto y la función ya se cortó (maxDuration 300 s). */
 export const JOB_STALE_MS = 330_000;
 

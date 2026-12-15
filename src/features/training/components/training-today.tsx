@@ -48,12 +48,13 @@ import type { LiveSet, PlanExerciseView, TrainingOverview } from "../queries";
 import {
   EquipmentIcon,
   capital,
-  descanso,
+  descansoTexto,
   enumerar,
   hace,
   kg,
   musculosDelDia,
   reps,
+  rirTexto,
 } from "./training-ui";
 import "./training-today.css";
 
@@ -677,7 +678,7 @@ function ExerciseRow({
   const delta = last && previous ? last.weightKg - previous.weightKg : null;
   const meta = [
     last ? kg(last.weightKg) : e.equipment,
-    descanso(e.restSeconds),
+    descansoTexto(e),
   ].filter(Boolean);
 
   return (
@@ -755,13 +756,9 @@ function ExerciseRow({
               ))}
             </ol>
           ) : null}
-          {(e.rir !== null || e.tempo || e.notes) && (
+          {(rirTexto(e) || e.tempo || e.notes) && (
             <p className="today-row-notes">
-              {[
-                e.rir !== null ? `RIR ${e.rir}` : null,
-                e.tempo ? `Tempo ${e.tempo}` : null,
-                e.notes,
-              ]
+              {[rirTexto(e), e.tempo ? `Tempo ${e.tempo}` : null, e.notes]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

@@ -32,7 +32,7 @@ export const EQUIPMENT_PRESETS = [
   {
     id: "casa_mancuernas",
     label: "Casa con mancuernas",
-    sub: "Mancuernas, banco y bandas",
+    sub: "Mancuernas y bandas (marca el banco si tienes)",
     location: "casa",
   },
   {
@@ -119,9 +119,10 @@ const GIMNASIO_CASA = [
   "barra_dominadas",
 ];
 
+// Sin banco: en casa el banco solo cuenta si la persona lo marca (decisión
+// del dueño, paso 5).
 const CASA_MANCUERNAS = [
   "mancuernas",
-  "banco_ajustable",
   "bandas_elasticas",
   "minibandas",
   "fitball",
@@ -209,6 +210,57 @@ export function inventoryFromLegacy(
     items: presetItems(preset, catalog),
     derived: true,
   };
+}
+
+/** Lo que un ítem permite además de sí mismo: un banco ajustable se pone plano. */
+const ALSO_SERVES_AS: Record<string, string[]> = {
+  banco_ajustable: ["banco_plano"],
+};
+
+/** El inventario con lo que cada ítem también permite (para filtrar ejercicios). */
+export function expandInventory(items: readonly string[]): string[] {
+  return [
+    ...new Set(items.flatMap((id) => [id, ...(ALSO_SERVES_AS[id] ?? [])])),
+  ];
+}
+
+const BENCHES = new Set([
+  "banco_plano",
+  "banco_ajustable",
+  "banco_declinado",
+  "banco_predicador",
+]);
+
+/**
+ * Protección por nombre: un ejercicio que dice banco, predicador o Scott y
+ * no pide ningún banco ni máquina quedó mal etiquetado; solo vale si hay un
+ * banco en el inventario.
+ */
+export function needsUnlistedBench(
+  e: { name: string; equipment: readonly string[] },
+  machineItems: readonly string[],
+): boolean {
+  return (
+    /\bbanco\b|predicador|scott/i.test(e.name) &&
+    !e.equipment.some((x) => BENCHES.has(x) || machineItems.includes(x))
+  );
+}
+
+export function hasBench(items: Iterable<string>): boolean {
+  for (const id of items) if (BENCHES.has(id)) return true;
+  return false;
+}
+
+/** Grupos de equipo guiado (máquinas y poleas): ahí se permite el fallo (§5.5). */
+const MACHINE_GROUPS = new Set(["poleas", "maquinas_torso", "maquinas_pierna"]);
+
+/** Ids de máquina o polea (más la Smith), para la prescripción del motor. */
+export function machineItemIds(
+  catalog: Pick<EquipmentItem, "id" | "group_id">[],
+): string[] {
+  return catalog
+    .filter((c) => MACHINE_GROUPS.has(c.group_id) || c.id === "smith")
+    .map((c) => c.id);
 }
 
 type Coarse =

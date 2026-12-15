@@ -1,7 +1,8 @@
 /**
- * Del perfil (formato 2) al pedido que entiende el generador de rutinas de
- * hoy (`questionnaireSchema`). Es un puente: el motor del paso 5 leerá el
- * perfil y el inventario directamente.
+ * Del perfil (formato 2) al pedido de rutina (`questionnaireSchema`). El
+ * motor (`routine-engine.ts`) lee además el perfil y el inventario en el
+ * servidor; esto lleva los días, los minutos y el aviso de la §5.1 que se
+ * muestra antes de confirmar.
  */
 import {
   emphasisFrom,
@@ -15,9 +16,7 @@ import {
   type Inventory,
 } from "./equipment";
 import { INJURY_ZONES } from "./profile";
-
-/** El generador de hoy arma hasta 4 días; 5 llega con el motor del paso 5. */
-export const GENERATOR_MAX_DAYS = 4;
+import { clampDays, fiveDaySuggestion } from "./routine-engine";
 
 export type RoutineRequest = {
   daysPerWeek: number;
@@ -50,7 +49,7 @@ export function routineRequestFrom(
     .slice(0, 300);
   return {
     request: {
-      daysPerWeek: Math.min(days, GENERATOR_MAX_DAYS),
+      daysPerWeek: clampDays(days),
       sessionMinutes: a.sessionMinutes ?? 60,
       sport: a.sport ?? "ninguno",
       lagging: laggingFrom(a.priorities),
@@ -59,9 +58,15 @@ export function routineRequestFrom(
       limitations,
       emphasis: emphasisFrom(a.priorities),
     },
+    // §5.1: con 5 días, antes de confirmar se sugiere 4 (o 3–4) si hace
+    // falta. Si confirma igual, se respetan sus 5 días.
     notice:
-      days > GENERATOR_MAX_DAYS
-        ? `Elegiste ${days} días. Por ahora la rutina se arma con ${GENERATOR_MAX_DAYS} días de pesas y el quinto queda para cardio o deporte; la versión de ${days} días llega con el nuevo motor de rutinas.`
+      clampDays(days) === 5
+        ? fiveDaySuggestion({
+            experience: a.experience ?? "menos_6_meses",
+            sleepHours: a.sleepHours,
+            stress: a.stress,
+          })
         : null,
   };
 }

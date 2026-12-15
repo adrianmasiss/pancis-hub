@@ -18,6 +18,11 @@ export type VersionPlanExercise = {
   rpe: number | null;
   tempo: string | null;
   restSeconds: number | null;
+  /** Rangos del motor; faltan en versiones guardadas antes del paso 5. */
+  rirMin?: number | null;
+  rirMax?: number | null;
+  restMin?: number | null;
+  restMax?: number | null;
   notes: string | null;
 };
 

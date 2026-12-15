@@ -140,7 +140,7 @@ export async function savePlanEdits(
     }
     const { data: existing, error: readError } = await supabase
       .from("workout_plan_exercises")
-      .select("id")
+      .select("id, target_rir, rest_seconds")
       .eq("workout_plan_day_id", day.dayId);
     if (readError) return { error: FALLO };
 
@@ -167,10 +167,26 @@ export async function savePlanEdits(
         target_rir: e.rir,
         rest_seconds: e.restSeconds,
       };
+      // Si cambió el RIR o el descanso, manda el valor único y los rangos
+      // del motor se borran; si no, se conservan.
+      const before = (existing ?? []).find((x) => x.id === e.id);
+      const touched =
+        !before ||
+        (before.target_rir === null ? null : Number(before.target_rir)) !==
+          e.rir ||
+        before.rest_seconds !== e.restSeconds;
+      const ranges = touched
+        ? {
+            target_rir_min: null,
+            target_rir_max: null,
+            rest_seconds_min: null,
+            rest_seconds_max: null,
+          }
+        : {};
       const { error } = e.id
         ? await supabase
             .from("workout_plan_exercises")
-            .update(values)
+            .update({ ...values, ...ranges })
             .eq("id", e.id)
             .eq("workout_plan_day_id", day.dayId)
         : await supabase

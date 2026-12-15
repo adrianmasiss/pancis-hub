@@ -73,6 +73,38 @@ export function descanso(seconds: number | null): string | null {
   return s ? `desc. ${m}:${String(s).padStart(2, "0")} min` : `desc. ${m} min`;
 }
 
+type RangeTargets = {
+  rir: number | null;
+  rirMin?: number | null;
+  rirMax?: number | null;
+  restSeconds: number | null;
+  restMin?: number | null;
+  restMax?: number | null;
+};
+
+/** «RIR 1–2» con el rango del motor; si no hay rango, el valor único. */
+export function rirTexto(e: RangeTargets): string | null {
+  if (e.rirMin != null && e.rirMax != null)
+    return e.rirMin === e.rirMax
+      ? `RIR ${e.rirMin}`
+      : `RIR ${e.rirMin}–${e.rirMax}`;
+  return e.rir !== null ? `RIR ${e.rir}` : null;
+}
+
+const mmss = (s: number) =>
+  s % 60
+    ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+    : `${s / 60}`;
+
+/** «desc. 2–3 min» con el rango del motor; si no hay rango, `descanso`. */
+export function descansoTexto(e: RangeTargets): string | null {
+  if (e.restMin != null && e.restMax != null && e.restMin !== e.restMax)
+    return e.restMin >= 60
+      ? `desc. ${mmss(e.restMin)}–${mmss(e.restMax)} min`
+      : `desc. ${e.restMin}–${e.restMax} s`;
+  return descanso(e.restMin ?? e.restSeconds);
+}
+
 /** El icono del equipo: barra y mancuernas, polea, máquina, cuerpo… */
 export function EquipmentIcon({ equipment }: { equipment: string | null }) {
   const e = (equipment ?? "").toLowerCase();

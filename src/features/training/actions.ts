@@ -146,7 +146,7 @@ export async function duplicatePlan(
   const { data: plan } = await supabase
     .from("workout_plans")
     .select(
-      "name, objective, workout_plan_days(day_index, name, workout_plan_exercises(exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rpe, tempo, rest_seconds, notes))",
+      "name, objective, workout_plan_days(day_index, name, workout_plan_exercises(exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rir_min, target_rir_max, target_rpe, tempo, rest_seconds, rest_seconds_min, rest_seconds_max, notes))",
     )
     .eq("id", parsed.data.planId)
     .eq("user_id", user.id)
@@ -192,6 +192,10 @@ export async function duplicatePlan(
             target_rpe: exercise.target_rpe,
             tempo: exercise.tempo,
             rest_seconds: exercise.rest_seconds,
+            target_rir_min: exercise.target_rir_min,
+            target_rir_max: exercise.target_rir_max,
+            rest_seconds_min: exercise.rest_seconds_min,
+            rest_seconds_max: exercise.rest_seconds_max,
             notes: exercise.notes,
           })),
         );
@@ -286,6 +290,11 @@ export async function updatePlanExercise(
       target_rpe: parsed.data.rpe ?? null,
       tempo: parsed.data.tempo || null,
       rest_seconds: parsed.data.restSeconds ?? null,
+      // Editado a mano: manda el valor único; los rangos del motor se borran.
+      target_rir_min: null,
+      target_rir_max: null,
+      rest_seconds_min: null,
+      rest_seconds_max: null,
       notes: parsed.data.notes || null,
     })
     .eq("id", parsed.data.planExerciseId);

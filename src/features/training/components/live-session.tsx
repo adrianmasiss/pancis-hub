@@ -20,7 +20,7 @@ import { triggerHaptic } from "@/lib/haptics";
 import { playRestSound } from "@/lib/rest-sound";
 import type { LiveSet, PlanExerciseView } from "../queries";
 import type { ExerciseHistory } from "../lib/stats";
-import { EquipmentIcon, descanso, kg, numero, reps } from "./training-ui";
+import { EquipmentIcon, descansoTexto, kg, numero, reps } from "./training-ui";
 
 /* ── Reloj ───────────────────────────────────────────────────────────── */
 /* Un solo «ahora» por segundo para toda la pantalla: el reloj de la sesión y
@@ -354,7 +354,7 @@ export function LiveExerciseRow({
               e.daySwap ? `En lugar de ${e.daySwap.name}` : null,
               last?.weightKg ? kg(last.weightKg) : null,
               `${e.sets ?? "—"} × ${reps(e)}`,
-              descanso(e.restSeconds),
+              descansoTexto(e),
             ]
               .filter(Boolean)
               .join(" · ")}
