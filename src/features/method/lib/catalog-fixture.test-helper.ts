@@ -64,7 +64,7 @@ let cached: EngineExercise[] | null = null;
 /** Equipo agregado por migraciones posteriores (20261214000200: bancos). */
 const PATCHES = (() => {
   const sql = readFileSync(
-    join(MIGRATIONS, "20261214000200_catalogo_equipo_banco.sql"),
+    join(MIGRATIONS, "20261214000200_catalogo_equipo_banco_y_pesas.sql"),
     "utf8",
   );
   const m = new Map<string, string[]>();

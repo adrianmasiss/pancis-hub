@@ -20,7 +20,13 @@ import type {
   Weekday,
 } from "./profile";
 import type { MethodPhase } from "./targets";
-import { expandInventory, hasBench, needsUnlistedBench } from "./equipment";
+import {
+  expandInventory,
+  hasBall,
+  hasBench,
+  needsUnlistedBall,
+  needsUnlistedBench,
+} from "./equipment";
 import {
   ACTION,
   EXTRA_ACTIONS,
@@ -752,6 +758,7 @@ export function isValidFor(
     return false;
   if (needsUnlistedBench(e, ctx.input.machineItems) && !hasBench(ctx.inventory))
     return false;
+  if (needsUnlistedBall(e) && !hasBall(ctx.inventory)) return false;
   return true;
 }
 
