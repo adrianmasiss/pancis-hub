@@ -216,7 +216,10 @@ test("modelo local, selección de músculos y sesión del día elegido", async (
   await expect(page.locator(".today-stats")).toBeVisible();
 
   // Finalizar: el día queda hecho esta semana, y repetirlo pregunta antes.
+  // Paso 6: «Finalizar» muestra primero el resumen; «Guardar» cierra.
   await page.getByRole("button", { name: "Finalizar entrenamiento" }).click();
+  await expect(page.getByRole("region", { name: "Resumen" })).toBeVisible();
+  await page.getByRole("button", { name: "Guardar entrenamiento" }).click();
   await expect(page.locator(".today[data-live]")).toHaveCount(0, {
     timeout: 20000,
   });

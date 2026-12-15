@@ -30,6 +30,7 @@ import {
 } from "@/features/method/lib/profile";
 import { notesForPrompt } from "@/features/method/lib/notes-method";
 import { safetyStatus } from "@/features/method/lib/safety";
+import { routineExperience } from "@/features/method/lib/experience";
 import {
   inventoryFromLegacy,
   machineItemIds,
@@ -135,8 +136,11 @@ async function runGeneration(
         equipmentCatalog,
       ));
 
-  const experience =
-    p.experience ?? LEVEL_TO_EXPERIENCE[q.level] ?? "menos_6_meses";
+  // RUT-EXP-01: sin experiencia registrada, la rutina va como principiante.
+  const experience = routineExperience(
+    p.experience,
+    LEVEL_TO_EXPERIENCE[q.level],
+  );
   const injuryZones = p.injuryZones ?? [];
   const seed = profileRow?.plan_seed ?? userId;
 

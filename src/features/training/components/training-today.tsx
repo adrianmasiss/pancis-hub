@@ -28,6 +28,14 @@ import { AiNotice } from "./ai-notice";
 import "./generate-routine.css";
 import { ModelCredit } from "./model-credit";
 import { LiveExerciseRow, SessionClock, TimerProvider } from "./live-session";
+import { SessionNotes } from "./session-notes";
+import {
+  goalFor,
+  setGoalLabel,
+  summaryFor,
+} from "@/features/training/lib/session-goals";
+import type { ExerciseGoal } from "@/features/method/lib/progression";
+import { LoadStepsEditor } from "@/features/method/components/load-steps-editor";
 import {
   deleteSet,
   discardSession,
@@ -96,9 +104,12 @@ const POSTERIORES = new Set([
 export function TrainingToday({
   overview,
   initialDayId,
+  today,
 }: {
   overview: TrainingOverview;
   initialDayId?: string;
+  /** Fecha local de hoy (AAAA-MM-DD): separa «la última vez» de hoy. */
+  today: string;
 }) {
   const titleId = useId();
   const plan = overview.activePlan;
@@ -229,10 +240,23 @@ export function TrainingToday({
   );
   const [finishing, startFinish] = useTransition();
   const [discardArmed, setDiscardArmed] = useState(false);
+  /* Al tocar «Finalizar», primero el resumen (SES-RESUMEN-01). */
+  const [reviewing, setReviewing] = useState(false);
+  const summary = useMemo(
+    () =>
+      reviewing && liveDay
+        ? summaryFor(liveDay.exercises, sets, overview, today)
+        : null,
+    [reviewing, liveDay, sets, overview, today],
+  );
 
   const logFor =
     (e: PlanExerciseView) =>
-    (set: { weightKg: number | null; repetitions: number | null }) => {
+    (set: {
+      weightKg: number | null;
+      repetitions: number | null;
+      rir: number | null;
+    }) => {
       if (!live) return;
       const done = sets.filter(
         (s) => s.exerciseId === e.exerciseId && !s.isWarmup,
@@ -264,6 +288,7 @@ export function TrainingToday({
           isWarmup: false,
           weightKg: set.weightKg ?? undefined,
           repetitions: set.repetitions ?? undefined,
+          rir: set.rir ?? undefined,
           restSeconds: e.restSeconds ?? undefined,
         });
         if (result && "error" in result)
@@ -438,8 +463,20 @@ export function TrainingToday({
           )
         )}
 
+        {live && summary && (
+          <div className="today-summary" role="region" aria-label="Resumen">
+            <p className="today-eyebrow">Resumen de la sesión</p>
+            <p className="today-summary-line">
+              {doneSets} series ·{" "}
+              {new Intl.NumberFormat("es-CR").format(volumen)} kg de volumen ·{" "}
+              <SessionClock startedAt={live.startedAt} />
+            </p>
+            <SessionNotes notes={summary} />
+          </div>
+        )}
+
         <div className="today-actions">
-          {live ? (
+          {live && reviewing ? (
             <button
               type="button"
               className="today-cta"
@@ -456,7 +493,17 @@ export function TrainingToday({
               }
             >
               <Check size={17} strokeWidth={2.4} aria-hidden="true" />
-              {finishing ? "Guardando…" : "Finalizar entrenamiento"}
+              {finishing ? "Guardando…" : "Guardar entrenamiento"}
+            </button>
+          ) : live ? (
+            <button
+              type="button"
+              className="today-cta"
+              disabled={finishing || pendingLog}
+              onClick={() => setReviewing(true)}
+            >
+              <Check size={17} strokeWidth={2.4} aria-hidden="true" />
+              Finalizar entrenamiento
             </button>
           ) : enCurso ? (
             <Link
@@ -480,7 +527,17 @@ export function TrainingToday({
               Tienes una sesión en curso
             </p>
           )}
-          {live && (
+          {live && reviewing && (
+            <button
+              type="button"
+              className="today-discard"
+              disabled={finishing}
+              onClick={() => setReviewing(false)}
+            >
+              Volver al entrenamiento
+            </button>
+          )}
+          {live && !reviewing && (
             <button
               type="button"
               className="today-discard"
@@ -535,6 +592,7 @@ export function TrainingToday({
                   exercise={e}
                   sets={sets.filter((s) => s.exerciseId === e.exerciseId)}
                   history={overview.history[e.exerciseId]}
+                  goal={goalFor(e, overview, today)}
                   open={open === e.id}
                   onToggle={() => toggleExercise(e.id)}
                   onLog={logFor(e)}
@@ -545,6 +603,7 @@ export function TrainingToday({
                   key={e.id}
                   exercise={e}
                   history={overview.history[e.exerciseId]}
+                  goal={goalFor(e, overview, today)}
                   open={open === e.id}
                   onToggle={() => toggleExercise(e.id)}
                 />
@@ -552,6 +611,9 @@ export function TrainingToday({
             )}
           </DayCard>
         ))}
+        {plan && days.length > 0 && (
+          <LoadStepsEditor steps={overview.loadSteps} />
+        )}
         {plan && days.length === 0 && (
           <p className="today-empty">
             Esta rutina todavía no tiene días. Agrégalos desde{" "}
@@ -664,11 +726,13 @@ function DayCard({
 function ExerciseRow({
   exercise: e,
   history,
+  goal,
   open,
   onToggle,
 }: {
   exercise: PlanExerciseView;
   history: TrainingOverview["history"][string] | undefined;
+  goal: ExerciseGoal | null;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -745,13 +809,16 @@ function ExerciseRow({
                 Sin registros todavía: la primera vez marca tu punto de partida.
               </p>
             )}
+            {goal && goal.reason !== "prueba" && (
+              <p className="today-last-goal">{goal.text}</p>
+            )}
           </div>
           {e.sets ? (
             <ol className="today-sets" aria-label="Series previstas">
               {Array.from({ length: e.sets }, (_, i) => (
                 <li key={i}>
                   <span>S{i + 1}</span>
-                  <small>{reps(e)}</small>
+                  <small>{setGoalLabel(goal, i) ?? reps(e)}</small>
                 </li>
               ))}
             </ol>

@@ -1,3 +1,4 @@
+import { LoadStepsEditor } from "@/features/method/components/load-steps-editor";
 import {
   getExerciseLibrary,
   getPlanDetail,
@@ -187,6 +188,7 @@ export async function TrainingMobile({
         <ActiveWorkout
           session={session}
           history={overview.history}
+          coach={overview}
           images={await exerciseImages(ids)}
           imageEnds={await exerciseImageEnds(ids)}
           backHref="/entrenamiento?vista=hoy"
@@ -279,13 +281,20 @@ export async function TrainingMobile({
       ds.flatMap((d) => d.exercises.map((e) => e.exerciseId)),
     );
     body = (
-      <Routines
-        plans={overview.plans}
-        planDays={planDays}
-        images={await exerciseImages([...new Set(ids)])}
-        todayDayId={nextDay?.id ?? null}
-        aiEnabled={aiEnabled}
-      />
+      <>
+        <Routines
+          plans={overview.plans}
+          planDays={planDays}
+          images={await exerciseImages([...new Set(ids)])}
+          todayDayId={nextDay?.id ?? null}
+          aiEnabled={aiEnabled}
+        />
+        {overview.activePlan && (
+          <div className="m-load-steps">
+            <LoadStepsEditor steps={overview.loadSteps} />
+          </div>
+        )}
+      </>
     );
   } else if (tab === "historial") {
     const log = await getTrainingLog(userId);

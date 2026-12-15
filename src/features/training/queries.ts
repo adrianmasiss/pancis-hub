@@ -28,6 +28,11 @@ import {
   type PersonalRecord,
   type RecordEvent,
 } from "@/features/training/lib/stats";
+import type {
+  DatedExerciseSession,
+  LoadSteps,
+} from "@/features/method/lib/progression";
+import { parseMethodProfile } from "@/features/method/lib/profile";
 
 /** Quién escribió la rutina: el coach (importada o a mano) o la IA. */
 export type PlanOrigin = "coach" | "ia";
@@ -133,6 +138,7 @@ export type LiveSet = {
   isWarmup: boolean;
   weightKg: number | null;
   repetitions: number | null;
+  rir: number | null;
 };
 
 /**
@@ -167,6 +173,14 @@ export type TrainingOverview = {
   muscleSets7d: [string, number][];
   /** Última vez y la anterior, por `exerciseId`. */
   history: Record<string, ExerciseHistory>;
+  /**
+   * Las sesiones pasadas de cada ejercicio (sin la que está en curso), con
+   * peso, reps y RIR por serie, de la más vieja a la más nueva: alimentan la
+   * meta de cada serie (§7.1) y el resumen al terminar.
+   */
+  progression: Record<string, DatedExerciseSession[]>;
+  /** Los escalones de carga que eligió la persona (si cambió los de por defecto). */
+  loadSteps: Partial<LoadSteps> | null;
   /** La marca personal más reciente, si la hubo. */
   latestRecord: RecordEvent | null;
   /**
@@ -502,6 +516,7 @@ const getTrainingOverviewCached = cache(
       setsResult,
       daySwaps,
       weekResult,
+      profileResult,
     ] = await Promise.all([
       supabase
         .from("workout_plans")
@@ -519,7 +534,7 @@ const getTrainingOverviewCached = cache(
       supabase
         .from("workout_sessions")
         .select(
-          "id, started_at, workout_plan_day_id, workout_sets(id, exercise_id, set_number, is_warmup, weight_kg, repetitions, created_at)",
+          "id, started_at, workout_plan_day_id, workout_sets(id, exercise_id, set_number, is_warmup, weight_kg, repetitions, rir, created_at)",
         )
         .eq("user_id", userId)
         .is("completed_at", null)
@@ -538,7 +553,7 @@ const getTrainingOverviewCached = cache(
       supabase
         .from("workout_sets")
         .select(
-          "exercise_id, is_warmup, weight_kg, repetitions, created_at, exercise_catalog(name, primary_muscle), workout_sessions!inner(user_id)",
+          "session_id, exercise_id, set_number, is_warmup, weight_kg, repetitions, rir, created_at, exercise_catalog(name, primary_muscle), workout_sessions!inner(user_id)",
         )
         .eq("workout_sessions.user_id", userId)
         // Las más recientes: el tope no puede dejar fuera la última sesión.
@@ -553,6 +568,11 @@ const getTrainingOverviewCached = cache(
         .not("workout_plan_day_id", "is", null)
         .gte("completed_at", weekSince)
         .order("completed_at", { ascending: true }),
+      supabase
+        .from("profiles")
+        .select("method_profile")
+        .eq("id", userId)
+        .maybeSingle(),
     ]);
 
     const liveSwaps = inProgressResult.data?.workout_plan_day_id
@@ -629,6 +649,7 @@ const getTrainingOverviewCached = cache(
                 isWarmup: set.is_warmup,
                 weightKg: set.weight_kg !== null ? Number(set.weight_kg) : null,
                 repetitions: set.repetitions,
+                rir: set.rir !== null ? Number(set.rir) : null,
               })),
           }
         : null,
@@ -660,12 +681,83 @@ const getTrainingOverviewCached = cache(
       records: personalRecords(allSets).slice(0, 5),
       muscleSets7d: [...muscleFrequency(recentSets).entries()],
       history: Object.fromEntries(exerciseHistory(datedSets)),
+      progression: progressionByExercise(
+        setsResult.data ?? [],
+        inProgressResult.data?.id ?? null,
+        timezone,
+      ),
+      loadSteps:
+        parseMethodProfile(profileResult.data?.method_profile).loadSteps ??
+        null,
       latestRecord: latestRecord(datedSets),
       doneThisWeek,
       weekSessions,
     };
   },
 );
+
+/** Cuántas sesiones pasadas por ejercicio viajan a la pantalla. */
+const PROGRESSION_SESSIONS = 6;
+
+/**
+ * Agrupa las series por ejercicio y sesión (sin calentamientos ni la sesión
+ * en curso), con la fecha local de cada una. Solo las últimas
+ * `PROGRESSION_SESSIONS`: la meta mira la última y la anterior, y el
+ * estancamiento, tres.
+ */
+function progressionByExercise(
+  rows: {
+    session_id: string;
+    exercise_id: string;
+    set_number: number;
+    is_warmup: boolean;
+    weight_kg: number | string | null;
+    repetitions: number | null;
+    rir: number | string | null;
+    created_at: string;
+  }[],
+  liveSessionId: string | null,
+  timezone: string,
+): Record<string, DatedExerciseSession[]> {
+  const byExercise = new Map<
+    string,
+    Map<string, { date: string; at: string; sets: typeof rows }>
+  >();
+  for (const r of rows) {
+    if (r.is_warmup || r.session_id === liveSessionId || r.repetitions === null)
+      continue;
+    const sessions = byExercise.get(r.exercise_id) ?? new Map();
+    const s = sessions.get(r.session_id) ?? {
+      date: localDateOf(r.created_at, timezone),
+      at: r.created_at,
+      sets: [],
+    };
+    s.sets.push(r);
+    if (r.created_at < s.at) s.at = r.created_at;
+    sessions.set(r.session_id, s);
+    byExercise.set(r.exercise_id, sessions);
+  }
+  const out: Record<string, DatedExerciseSession[]> = {};
+  for (const [exerciseId, sessions] of byExercise)
+    out[exerciseId] = [...sessions.values()]
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .slice(-PROGRESSION_SESSIONS)
+      .map((s) => ({
+        date: s.date,
+        sets: [...s.sets]
+          .sort(
+            (a, b) =>
+              a.set_number - b.set_number ||
+              a.created_at.localeCompare(b.created_at),
+          )
+          .map((x) => ({
+            kg: x.weight_kg !== null ? Number(x.weight_kg) : 0,
+            reps: x.repetitions ?? 0,
+            rir: x.rir !== null ? Number(x.rir) : null,
+          })),
+      }));
+  return out;
+}
 
 export async function getTrainingOverview(
   userId: string,

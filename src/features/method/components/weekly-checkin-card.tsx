@@ -15,12 +15,13 @@ const fmt = (n: number, d = 1) =>
     maximumFractionDigits: d,
   });
 
-const APPLICABLE = new Set([
-  "subir_kcal",
-  "bajar_kcal",
-  "subir_gasto",
-  "transicion",
-]);
+const n = (x: number) => x.toLocaleString("es-ES");
+
+/** Las escalas 1–5 del check-in (§7.3), con su extremo en palabras. */
+const SCALES = [
+  { key: "hunger", label: "Hambre", low: "poca", high: "mucha" },
+  { key: "stress", label: "Estrés", low: "bajo", high: "alto" },
+] as const;
 
 function fecha(isoDate: string) {
   return new Date(`${isoDate}T12:00:00`).toLocaleDateString("es-ES", {
@@ -44,6 +45,12 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
   const [steps, setSteps] = useState(c.todayLog.steps?.toString() ?? "");
   const [sleep, setSleep] = useState(c.todayLog.sleepHours?.toString() ?? "");
   const [ate, setAte] = useState<boolean | null>(c.todayLog.ateToPlan);
+  const [scale, setScale] = useState<{
+    hunger: number | null;
+    stress: number | null;
+  }>({ hunger: c.todayLog.hunger, stress: c.todayLog.stress });
+  const p = c.proposal;
+  const blocked = p?.kind === "kcal" ? p.blocked : undefined;
 
   const apply = () =>
     start(async () => {
@@ -62,6 +69,8 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
         steps: num(steps) === null ? null : Math.round(num(steps)!),
         sleepHours: num(sleep),
         ateToPlan: ate,
+        hunger: scale.hunger,
+        stress: scale.stress,
       });
       if ("error" in r) toast.error(r.error);
       else {
@@ -82,6 +91,8 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
     i.adherence !== null
       ? `Cumpliste la comida ${Math.round(i.adherence * 100)} % de los días`
       : null,
+    c.hungerAvg !== null ? `Hambre ${fmt(c.hungerAvg)} de 5` : null,
+    c.stressAvg !== null ? `Estrés ${fmt(c.stressAvg)} de 5` : null,
   ].filter(Boolean);
 
   return (
@@ -108,6 +119,46 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
           {a.review && (
             <p className="wk-text">Revisa: {a.review.join(", ")}.</p>
           )}
+          {a.hunger && <p className="wk-text">{a.hunger}</p>}
+          {p && (
+            <dl className="wk-change" aria-label="El cambio que se propone">
+              {p.kind === "pasos" ? (
+                <div>
+                  <dt>Pasos al día</dt>
+                  <dd>
+                    {n(p.before)} <span aria-hidden="true">→</span>
+                    <span className="sr-only">pasa a</span> <b>{n(p.after)}</b>
+                  </dd>
+                </div>
+              ) : (
+                (
+                  [
+                    ["Calorías", "calories", "kcal"],
+                    ["Carbohidratos", "carbohydrateG", "g"],
+                    ["Grasa", "fatG", "g"],
+                  ] as const
+                )
+                  .filter(([, k]) => p.before[k] !== p.after[k])
+                  .map(([label, k, unit]) => (
+                    <div key={k}>
+                      <dt>{label}</dt>
+                      <dd>
+                        {n(p.before[k])} <span aria-hidden="true">→</span>
+                        <span className="sr-only">pasa a</span>{" "}
+                        <b>
+                          {n(p.after[k])} {unit}
+                        </b>
+                      </dd>
+                    </div>
+                  ))
+              )}
+            </dl>
+          )}
+          {blocked && (
+            <p className="wk-text wk-blocked" role="note">
+              {blocked.text} <small>({blocked.rule})</small>
+            </p>
+          )}
         </>
       )}
       <ul className="wk-facts">
@@ -122,16 +173,16 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
           ))}
         </ul>
       )}
-      {c.appliedRecently ? null : APPLICABLE.has(a.action) ? (
+      {c.appliedRecently || !p || blocked ? null : (
         <button
           type="button"
           className="wk-apply"
           disabled={pending}
           onClick={apply}
         >
-          {pending ? "Aplicando…" : "Aplicar el ajuste"}
+          {pending ? "Aplicando…" : "Confirmar el cambio"}
         </button>
-      ) : null}
+      )}
       {!c.appliedRecently && (
         <p className="wk-rule">Regla {a.rule} del Método AMS</p>
       )}
@@ -190,6 +241,40 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
             ))}
           </div>
         </div>
+        {SCALES.map((q) => (
+          <div
+            key={q.key}
+            className="mq-q"
+            role="radiogroup"
+            aria-label={`${q.label} hoy, de 1 (${q.low}) a 5 (${q.high})`}
+          >
+            <span className="mq-label">
+              {q.label}{" "}
+              <small>
+                1 {q.low} · 5 {q.high}
+              </small>
+            </span>
+            <div className="mq-chips">
+              {[1, 2, 3, 4, 5].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={scale[q.key] === v}
+                  className="mq-chip"
+                  onClick={() =>
+                    setScale((x) => ({
+                      ...x,
+                      [q.key]: x[q.key] === v ? null : v,
+                    }))
+                  }
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
         <button type="submit" className="wk-save" disabled={pending}>
           Guardar
         </button>

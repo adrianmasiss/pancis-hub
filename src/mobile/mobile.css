@@ -10067,3 +10067,37 @@ html:not(.dark) .m-card.m-prog-body {
   flex-direction: column;
   gap: 4px;
 }
+
+/* ── Paso 6: meta de hoy y RIR con un toque (especificación §7.1) ───────── */
+.m-goal {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--m-text);
+}
+.m-rir-taps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.m-rir-taps .m-eyebrow {
+  margin-right: 4px;
+}
+.m-rir-taps .m-chip-toggle {
+  height: 34px;
+  min-width: 40px;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.m-rir-taps .m-chip-toggle[aria-checked="true"] {
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+  box-shadow: 0 8px 20px -10px var(--m-accent-line);
+}
+
+/* Escalones de carga (§7.1) bajo las rutinas. */
+.m-load-steps {
+  margin: 16px 16px 24px;
+}

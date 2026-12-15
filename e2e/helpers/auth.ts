@@ -22,3 +22,18 @@ export async function esperarAcceso(page: Page): Promise<void> {
         .length === 1,
   );
 }
+
+/**
+ * Espera a que React tome un campo (hidratado: tiene sus props). Elegir en
+ * un `select` controlado antes de eso deja el valor viejo: la hidratación lo
+ * pisa. `waitForLoadState("load")` no alcanza; esto sí.
+ */
+export async function esperarHidratado(
+  page: import("@playwright/test").Page,
+  selector: string,
+): Promise<void> {
+  await page.waitForFunction((sel) => {
+    const el = document.querySelector(sel);
+    return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+  }, selector);
+}

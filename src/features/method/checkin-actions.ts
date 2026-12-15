@@ -7,18 +7,18 @@ import type { Json } from "@/types/database";
 import { recordChange } from "@/lib/audit";
 import { todayInTimezone } from "@/lib/dates";
 import { getWeeklyCheckin } from "./checkin";
-import { applyKcalDelta } from "./lib/adjust";
 import { methodProfileSchema, parseMethodProfile } from "./lib/profile";
-import { calorieFloor, PHASE_LABELS, RULES_VERSION } from "./lib/targets";
-import reglas from "./reglas.json";
+import { PHASE_LABELS, RULES_VERSION } from "./lib/targets";
 
 const FALLO = "No pudimos aplicar el ajuste.";
 
 /**
- * Aplica el ajuste de la semana (Guía §8.2). Se vuelve a calcular aquí y
- * solo se aplica si coincide con la regla que vio la persona: si sus datos
+ * Aplica el ajuste de la semana (especificación §7.3 y §7.4) después de que
+ * la persona vio el antes y el después y lo confirmó. Se vuelve a calcular
+ * aquí y solo se aplica si coincide con la regla que vio: si sus datos
  * cambiaron entre medio, se le muestra el ajuste nuevo en vez de aplicar el
- * viejo.
+ * viejo. Lo que se aplica es exactamente la propuesta (`proposeChange`), con
+ * el piso y la disponibilidad energética ya revisados.
  */
 export async function applyWeeklyAdjustment(
   input: unknown,
@@ -33,22 +33,25 @@ export async function applyWeeklyAdjustment(
   const checkin = await getWeeklyCheckin(user.id);
   if (!checkin) return { error: "Todavía no tienes objetivos activos." };
   const a = checkin.adjustment;
+  const p = checkin.proposal;
   if (a.rule !== parsed.data.rule)
     return { error: "Tus datos cambiaron: revisa el ajuste nuevo." };
   if (checkin.appliedRecently)
     return { error: "Ya aplicaste un ajuste esta semana." };
+  if (!p) return { error: "Este ajuste no cambia tus objetivos." };
+  if (p.kind === "kcal" && p.blocked) return { error: p.blocked.text };
   const now = new Date().toISOString();
 
-  if (a.action === "subir_gasto" && a.stepsDelta) {
-    const { data: p } = await supabase
+  if (p.kind === "pasos") {
+    const { data: prof } = await supabase
       .from("profiles")
       .select("method_profile")
       .eq("id", user.id)
       .single();
-    const mp = parseMethodProfile(p?.method_profile);
+    const mp = parseMethodProfile(prof?.method_profile);
     const next = methodProfileSchema.parse({
       ...mp,
-      stepsGoal: checkin.stepsGoal + a.stepsDelta,
+      stepsGoal: p.after,
       stepsGoalSince: now,
     });
     const { error } = await supabase
@@ -56,31 +59,23 @@ export async function applyWeeklyAdjustment(
       .update({ method_profile: next })
       .eq("id", user.id);
     if (error) return { error: FALLO };
+    await recordChange({
+      actorUserId: user.id,
+      action: "objetivos_recalculados",
+      entity: "profiles",
+      entityId: user.id,
+      previousValues: { pasos: p.before },
+      newValues: { pasos: p.after },
+      reason: `Check-in semanal (${a.rule}): ${a.title}`,
+      origin: "sistema",
+    });
     revalidatePath("/progreso");
     revalidatePath("/");
     return {
       success: true,
-      message: `Tu meta pasa a ${next.stepsGoal!.toLocaleString("es-ES")} pasos al día.`,
+      message: `Tu meta pasa a ${p.after.toLocaleString("es-ES")} pasos al día.`,
     };
   }
-
-  const delta =
-    a.action === "subir_kcal" || a.action === "bajar_kcal"
-      ? { kcal: a.kcalDelta ?? 0, macro: a.macro ?? "carbohidratos" }
-      : a.action === "transicion" && a.transitionTo === "reverse_diet"
-        ? {
-            kcal: reglas.valores.ajustes.kcal_paso,
-            macro: "carbohidratos" as const,
-          }
-        : a.action === "transicion" && a.transitionTo === "deficit_moderado"
-          ? {
-              kcal:
-                reglas.valores.deficit_moderado_kcal -
-                reglas.valores.crecimiento_limpio_kcal,
-              macro: "carbohidratos" as const,
-            }
-          : null;
-  if (!delta) return { error: "Este ajuste no cambia tus objetivos." };
 
   const { data: active } = await supabase
     .from("nutrition_targets")
@@ -90,32 +85,15 @@ export async function applyWeeklyAdjustment(
     .single();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("timezone, biological_sex")
+    .select("timezone")
     .eq("id", user.id)
     .single();
   if (!active) return { error: FALLO };
-  const next = applyKcalDelta(
-    {
-      calories: active.calories,
-      carbohydrateG: Number(active.carbohydrate_g),
-      fatG: Number(active.fat_g),
-    },
-    delta.kcal,
-    delta.macro,
-  );
+  // La propuesta se calculó sobre estas cifras; si cambiaron, no se aplica.
+  if (active.calories !== p.before.calories)
+    return { error: "Tus objetivos cambiaron: revisa el ajuste nuevo." };
+  const next = p.after;
   const prevInputs = (active.calculation_inputs ?? {}) as Record<string, Json>;
-
-  // SEG-BMR-01 (§9.1): un ajuste nunca deja las calorías bajo el piso.
-  const sex = profile?.biological_sex;
-  const bmr = typeof prevInputs.bmr === "number" ? prevInputs.bmr : 0;
-  const floor =
-    sex === "masculino" || sex === "femenino"
-      ? calorieFloor(sex, bmr)
-      : Math.max(bmr, reglas.valores.piso_kcal.hombres);
-  if (delta.kcal < 0 && next.calories < floor)
-    return {
-      error: `Ese ajuste te dejaría en ${next.calories} kcal, bajo tu mínimo seguro de ${floor} kcal. En vez de bajar calorías, sube los pasos o consúltalo con un profesional.`,
-    };
 
   const { error: archiveError } = await supabase
     .from("nutrition_targets")
@@ -139,13 +117,28 @@ export async function applyWeeklyAdjustment(
       status: "active",
       calculation_inputs: {
         ...prevInputs,
-        phase: a.transitionTo ?? prevInputs.phase ?? null,
+        phase: p.transitionTo ?? prevInputs.phase ?? null,
+        // Salir del agresivo o pasar de fase termina el agresivo.
+        aggressive: p.transitionTo ? false : (prevInputs.aggressive ?? null),
+        // La pausa de dieta guarda a qué volver; cualquier otro cambio de
+        // fase (también retomar) la cierra.
+        ...(a.rule === "AJ-PAUSA-01" && p.transitionTo
+          ? {
+              dietBreak: {
+                since: now,
+                resumePhase: prevInputs.phase ?? "deficit_moderado",
+                resumeKcal: active.calories,
+              },
+            }
+          : p.transitionTo
+            ? { dietBreak: null }
+            : {}),
         rulesVersion: RULES_VERSION,
         weeklyAdjustment: {
           rule: a.rule,
           at: now,
-          kcalDelta: delta.kcal,
-          macro: delta.macro,
+          kcalDelta: p.kcalDelta,
+          macro: p.macro,
           rateKg: a.rateKg,
         },
       },
@@ -180,18 +173,19 @@ export async function applyWeeklyAdjustment(
   revalidatePath("/progreso");
   revalidatePath("/nutricion");
   revalidatePath("/");
-  const sign = delta.kcal > 0 ? "+" : "";
+  const sign = p.kcalDelta > 0 ? "+" : "";
   return {
     success: true,
-    message: a.transitionTo
-      ? `Pasas a ${PHASE_LABELS[a.transitionTo].toLowerCase()}: ${next.calories} kcal.`
-      : `Listo: ${sign}${delta.kcal} kcal, ahora ${next.calories} kcal al día.`,
+    message: p.transitionTo
+      ? `Pasas a ${PHASE_LABELS[p.transitionTo].toLowerCase()}: ${next.calories} kcal.`
+      : `Listo: ${sign}${p.kcalDelta} kcal, ahora ${next.calories} kcal al día.`,
   };
 }
 
 /**
- * Lo que la app pide a diario para el check-in (Guía §8.1): pasos, horas de
- * sueño y si cumplió la comida. Solo escribe esas columnas del día.
+ * Lo que la app pide a diario para el check-in (especificación §7.3): pasos,
+ * horas de sueño, si cumplió la comida, hambre y estrés (1–5). Solo escribe
+ * las columnas que llegan; las que no vienen no se tocan.
  */
 export async function saveDailyMethodLog(
   input: unknown,
@@ -202,6 +196,8 @@ export async function saveDailyMethodLog(
       steps: z.number().int().min(0).max(100000).nullable(),
       sleepHours: z.number().min(0).max(24).nullable(),
       ateToPlan: z.boolean().nullable(),
+      hunger: z.number().int().min(1).max(5).nullable().optional(),
+      stress: z.number().int().min(1).max(5).nullable().optional(),
     })
     .safeParse(input);
   const supabase = await createClient();
@@ -218,6 +214,8 @@ export async function saveDailyMethodLog(
       sleep_hours: d.sleepHours,
       // 5 = cumplió, 2 = no (la escala del check-in diario es 1–5).
       nutrition_adherence: d.ateToPlan === null ? null : d.ateToPlan ? 5 : 2,
+      ...(d.hunger !== undefined ? { hunger: d.hunger } : {}),
+      ...(d.stress !== undefined ? { stress: d.stress } : {}),
     },
     { onConflict: "user_id,date" },
   );

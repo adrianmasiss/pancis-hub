@@ -37,6 +37,8 @@ import { dayTitle } from "@/mobile/screens/training/today";
 import { ESTADO, type WeekDay } from "@/mobile/screens/training/week";
 import type { Insight } from "./insight";
 import { ProactiveCard } from "@/features/method/components/proactive-card";
+import { CoachCards } from "@/features/method/components/coach-cards";
+import type { CoachCardsView } from "@/features/method/coach-cards";
 import type { ProactiveMessage } from "@/features/method/lib/proactive";
 import type { Tone } from "@/features/progress/lib/trends-view";
 import { fechaCorta } from "@/mobile/screens/progress/format";
@@ -164,6 +166,7 @@ export function HomeView({
   weight,
   insight,
   proactive = null,
+  coach = null,
 }: {
   /** Kcal sumadas a la meta por el entreno de hoy (0 si no aplica). */
   extraKcal: number;
@@ -182,6 +185,8 @@ export function HomeView({
   insight: Insight | null;
   /** Aviso del coach del día (Guía §14.5). */
   proactive?: ProactiveMessage | null;
+  /** «Cómo vas» (§7.2): hasta 3 tarjetas por reglas. */
+  coach?: CoachCardsView | null;
 }) {
   const { avatarUrl } = useMobile();
   const u = useUnits();
@@ -532,6 +537,7 @@ export function HomeView({
         </div>
 
         {proactive && <ProactiveCard message={proactive} />}
+        {coach && <CoachCards view={coach} />}
 
         {/* Consejo del copiloto: se oculta si no hay nada relevante */}
         {insight && (

@@ -1,33 +1,21 @@
 {
-  "version": "2026.12.14",
+  "version": "2026.12.15",
   "valores": {
     "proteina_g_kg": 1.6,
     "proteina_max_g_kg": 2.2,
     "grasa_pct": 0.2,
-    "grasa_rango_pct": [
-      0.2,
-      0.35
-    ],
-    "fibra_g_por_1000kcal": [
-      15,
-      20
-    ],
+    "grasa_rango_pct": [0.2, 0.35],
+    "fibra_g_por_1000kcal": [15, 20],
     "deficit_moderado_kcal": -500,
     "deficit_agresivo_kcal": -750,
     "crecimiento_limpio_kcal": 150,
-    "ritmo_max_pct_peso_semana": 1.0,
-    "ritmo_plan_pct_peso_semana": [
-      0.45,
-      0.6
-    ],
+    "ritmo_max_pct_peso_semana": 1,
+    "ritmo_plan_pct_peso_semana": [0.45, 0.6],
     "fase_grasa_pct": {
       "deficit_sobre": 16,
       "agresivo_desde": 14,
       "crecimiento_bajo": 14,
-      "ideal": [
-        10,
-        12
-      ]
+      "ideal": [10, 12]
     },
     "agresivo": {
       "requiere_contar_macros": true,
@@ -53,19 +41,16 @@
     "proteina_min_por_comida_g": 25,
     "agua_ml_kg": 35,
     "ajustes": {
-      "ritmo_min_kg_semana": 0.25,
+      "ritmo_min_pct_semana": 0.25,
       "kcal_paso": 150,
       "pasos_extra": 2500,
       "adherencia_min": 0.85,
-      "crecimiento_ritmo_pct": [
-        0.1,
-        0.5
-      ],
+      "crecimiento_ritmo_pct": [0.1, 0.5],
       "crecimiento_tope_grasa": 15,
       "sueno_alarma_h": 7,
       "perdida_alarma_kg": 1
     },
-    "proteina_deficit_g_kg": 2.0,
+    "proteina_deficit_g_kg": 2,
     "proteina_deficit_max_g_kg": 2.4,
     "proteina_agresivo_g_kg": 2.2,
     "pasos_minimos_60": 8000,
@@ -79,17 +64,11 @@
       "deficit_sobre": 24,
       "agresivo_desde": 22,
       "crecimiento_bajo": 22,
-      "ideal": [
-        18,
-        20
-      ],
+      "ideal": [18, 20],
       "_nota": "Adaptación propia: umbrales del coach + 8 puntos (nivel C, ajustable)"
     },
     "comidas_recomendadas": 4,
-    "dias_pesas_rango": [
-      2,
-      5
-    ],
+    "dias_pesas_rango": [2, 5],
     "dias_5_requiere_meses_experiencia": 6,
     "proteina_grasa_alta_pct": {
       "hombres": 30,
@@ -101,10 +80,7 @@
       "mujeres": 1200
     },
     "disponibilidad_energetica_alerta_kcal_kg_mlg": 30,
-    "bia_error_puntos_grasa": [
-      3,
-      4
-    ],
+    "bia_error_puntos_grasa": [3, 4],
     "bia_zona_limite_puntos": 3,
     "series_semanales_max_prudente": 20,
     "series_por_sesion_max": 8,
@@ -113,10 +89,7 @@
     "pasos_moderado_min": 7000,
     "pasos_ligero_max": 5000,
     "fibra_min_g_dia": 25,
-    "agua_extra_ml_por_hora_entreno": [
-      500,
-      1000
-    ],
+    "agua_extra_ml_por_hora_entreno": [500, 1000],
     "tolerancias_dieta": {
       "kcal_pct": 0.05,
       "proteina_g": 10,
@@ -126,167 +99,68 @@
     "ritmo_min_pct_peso_semana": 0.5,
     "deficit_max_pct_mantenimiento": 0.25,
     "rango_kcal_por_fase_pct": {
-      "recomposicion": [
-        -0.1,
-        0
-      ],
-      "mantenimiento": [
-        -0.05,
-        0.05
-      ],
-      "crecimiento_limpio": [
-        0.05,
-        0.1
-      ]
+      "recomposicion": [-0.1, 0],
+      "mantenimiento": [-0.05, 0.05],
+      "crecimiento_limpio": [0.05, 0.1]
     },
-    "salida_deficit_kcal_paso": [
-      100,
-      200
-    ],
-    "salida_deficit_semanas_paso": [
-      1,
-      2
-    ],
-    "recalibracion_semanas": [
-      2,
-      3
-    ],
+    "salida_deficit_kcal_paso": [100, 200],
+    "salida_deficit_semanas_paso": [1, 2],
+    "recalibracion_semanas": [2, 3],
     "promedio_movil_peso_dias": 7,
     "carbohidratos_min_g_kg_alto_volumen": 2,
-    "gasto_extra_cuenta_pct": [
-      0.5,
-      0.75
-    ],
+    "gasto_extra_cuenta_pct": [0.5, 0.75],
     "alcohol_kcal_g": 7,
     "variedad_max_repeticiones_semana": 3,
     "edad_minima": 18,
     "series_semanales_por_experiencia": {
-      "menos_6_meses": [
-        8,
-        10
-      ],
-      "6_24_meses": [
-        10,
-        14
-      ],
-      "2_5_anos": [
-        12,
-        16
-      ],
-      "mas_5_anos": [
-        12,
-        18
-      ]
+      "menos_6_meses": [8, 10],
+      "6_24_meses": [10, 14],
+      "2_5_anos": [12, 16],
+      "mas_5_anos": [12, 18]
     },
     "series_extra_prioridad": {
-      "menos_6_meses": [
-        2,
-        2
-      ],
-      "6_24_meses": [
-        2,
-        4
-      ],
-      "2_5_anos": [
-        4,
-        4
-      ],
-      "mas_5_anos": [
-        4,
-        4
-      ]
+      "menos_6_meses": [2, 2],
+      "6_24_meses": [2, 4],
+      "2_5_anos": [4, 4],
+      "mas_5_anos": [4, 4]
     },
     "prioridades_max": 2,
     "volumen_ajuste_sueno_estres_pct": -0.2,
     "sueno_bajo_h": 6,
     "series_min_no_prioritario": 6,
     "series_min_deficit_grupos_grandes": 10,
-    "subir_series_cada_semanas": [
-      3,
-      4
-    ],
-    "subir_series_cantidad": [
-      1,
-      2
-    ],
+    "subir_series_cada_semanas": [3, 4],
+    "subir_series_cantidad": [1, 2],
     "minutos_por_serie": {
       "compuesto": 3.5,
       "aislado": 2.5
     },
     "sesion_tolerancia_pct": 0.1,
     "reps": {
-      "compuesto": [
-        6,
-        10
-      ],
-      "compuesto_avanzado": [
-        5,
-        8
-      ],
-      "compuesto_principiante": [
-        8,
-        12
-      ],
-      "fuerza_basico": [
-        3,
-        6
-      ],
-      "aislado": [
-        6,
-        10
-      ],
+      "compuesto": [6, 10],
+      "compuesto_avanzado": [5, 8],
+      "compuesto_principiante": [8, 12],
+      "fuerza_basico": [3, 6],
+      "aislado": [6, 10],
       "brazos_max": 12,
-      "laterales_pantorrilla_abdomen": [
-        10,
-        15
-      ],
-      "rango_total": [
-        5,
-        30
-      ]
+      "laterales_pantorrilla_abdomen": [10, 15],
+      "rango_total": [5, 30]
     },
     "rir": {
-      "base": [
-        0,
-        2
-      ],
-      "principiante_inicio": [
-        2,
-        3
-      ],
-      "principiante_inicio_semanas": [
-        2,
-        4
-      ],
-      "compuesto_pesado": [
-        1,
-        2
-      ],
-      "aislado_maquina": [
-        0,
-        1
-      ],
-      "fuerza": [
-        2,
-        4
-      ]
+      "base": [0, 2],
+      "principiante_inicio": [2, 3],
+      "principiante_inicio_semanas": [2, 4],
+      "compuesto_pesado": [1, 2],
+      "aislado_maquina": [0, 1],
+      "fuerza": [2, 4]
     },
     "descanso_seg": {
-      "compuesto": [
-        180,
-        300
-      ],
-      "aislado": [
-        120,
-        180
-      ],
+      "compuesto": [180, 300],
+      "aislado": [120, 180],
       "minimo_compuesto": 120,
       "minimo_aislado": 90
     },
-    "tempo_equivalente_seg": [
-      0.5,
-      8
-    ],
+    "tempo_equivalente_seg": [0.5, 8],
     "tempo_aviso_seg": 10,
     "progresion": {
       "estancamiento_sesiones": 3,
@@ -295,54 +169,38 @@
       "no_llega_bajar_tras_sesiones": 2,
       "no_llega_bajar_carga_pct": 0.05,
       "regreso_tras_semanas": 2,
-      "regreso_carga_pct": [
-        0.85,
-        0.9
-      ],
-      "incremento_barra_kg": 2.5
+      "regreso_carga_pct": [0.85, 0.9]
     },
     "variacion_semilla_pct": 0.1,
-    "bloque_semanas": [
-      8,
-      12
-    ],
-    "rotacion_ejercicios_por_sesion": [
-      1,
-      2
-    ],
+    "bloque_semanas": [8, 12],
+    "rotacion_ejercicios_por_sesion": [1, 2],
     "frecuencia_min_por_musculo": 2,
     "musculo_descuidado_pct": 0.7,
     "tarjetas_inicio_max": 3,
     "ajuste_dieta_cada_semanas": 2,
     "hambre_alta_semanas": 2,
     "pausa_dieta_tras_semanas_deficit": 12,
-    "creatina_g_dia": [
-      3,
-      5
-    ],
+    "creatina_g_dia": [3, 5],
     "creatina_g_kg": 0.1,
     "cafeina_max_mg_kg": 6,
     "cafeina_max_mg_dia": 400,
-    "cafeina_corte_h_antes_dormir": [
-      8,
-      10
-    ],
+    "cafeina_corte_h_antes_dormir": [8, 10],
     "vitamina_d_ui_dia": 600,
     "vitamina_d_max_ui_dia": 4000,
     "magnesio_suplemento_max_mg": 350,
     "met": {
       "pesas_8_15_reps": 3.5,
-      "pesas_vigoroso": 6.0,
-      "circuito_moderado": 5.0,
-      "intervalos_moderado": 7.0,
+      "pesas_vigoroso": 6,
+      "circuito_moderado": 5,
+      "intervalos_moderado": 7,
       "bici_estatica": 6.8,
-      "eliptica_moderada": 5.0,
+      "eliptica_moderada": 5,
       "caminata_4_8_kmh": 3.8,
       "caminata_5_6_kmh": 4.8,
-      "caminata_inclinada_6_10": 7.0,
+      "caminata_inclinada_6_10": 7,
       "correr_8_kmh": 8.5,
       "correr_9_7_kmh": 9.3,
-      "futbol_casual": 7.0,
+      "futbol_casual": 7,
       "tenis": 6.8,
       "baloncesto": 7.5,
       "padel": 6.8
@@ -367,21 +225,12 @@
     "met_aproximados": {
       "padel": "El Compendio 2024 no tiene pádel: se usa el MET del tenis (15675, 6,8) como aproximación, editable por el usuario."
     },
-    "reloj_cuenta_pct": [
-      0.5,
-      0.75
-    ],
+    "reloj_cuenta_pct": [0.5, 0.75],
     "masa_magra_estimada_resta_puntos_grasa": 4,
     "volumen_fraccion_cuenta_min": 0.5,
     "ejercicios_por_musculo_dia_max": 2,
     "sesion_corta_min": 45,
-    "grupos_grandes": [
-      "pecho",
-      "espalda",
-      "cuadriceps",
-      "isquios",
-      "gluteos"
-    ],
+    "grupos_grandes": ["pecho", "espalda", "cuadriceps", "isquios", "gluteos"],
     "seleccion_ejercicio": {
       "pesos": {
         "perfil": 3,
@@ -415,10 +264,35 @@
       },
       "estilo_maquinas_factor_estabilidad": 2
     },
-    "dificultad_avanzada_desde_experiencia": [
-      "2_5_anos",
-      "mas_5_anos"
-    ]
+    "dificultad_avanzada_desde_experiencia": ["2_5_anos", "mas_5_anos"],
+    "tarjetas_ventana_semanas": 4,
+    "crecimiento_ritmo_pct_por_nivel": {
+      "principiante_semana": [0.25, 0.5],
+      "intermedio_semana": [0.115, 0.25],
+      "avanzado_mes": [0.25, 0.5]
+    },
+    "crecimiento_kcal_paso": 100,
+    "checkin_escala_alta": 4,
+    "checkin_min_registros_semana": 3,
+    "rir_toque_max": 4,
+    "rir_sobre_objetivo_sugerir_subir": 2,
+    "incrementos_carga": {
+      "barra_kg": 2.5,
+      "mancuernas_kg": 2,
+      "maquina_kg": 2.5,
+      "opciones_kg": {
+        "barra": [1.25, 2.5, 5],
+        "mancuernas": [1, 2, 2.5],
+        "maquina": [1, 2.5, 5]
+      },
+      "carga_chica_salto_pct": 0.1,
+      "carga_chica_reps_extra": 2
+    },
+    "regreso_sin_escalon": {
+      "bajar_reps": 2,
+      "bajar_series": 1
+    },
+    "pausa_dieta_semanas": 2
   },
   "registro": {
     "proteina_g_kg": {
@@ -560,7 +434,7 @@
       "unidad": "varios",
       "nivel": "D",
       "tipo": "metodo",
-      "fuente": "Base §9; Especificación §7.4"
+      "fuente": "Base §9; Especificación §7.4 (ritmo mínimo del déficit en % del peso: «menos de ~0,25 % del peso por semana», §7.4)"
     },
     "proteina_deficit_g_kg": {
       "unidad": "g/kg de peso",
@@ -1098,6 +972,66 @@
       "nivel": "D",
       "tipo": "producto",
       "fuente": "Etiqueta difficulty_v2 del catálogo (02-biblioteca-ejercicios, LEEME_metodologia_etiquetas_v2); decisión del dueño 2026-12-14: con menos de 2 años se prefieren variantes no avanzadas (p. ej. búlgara o prensa a una pierna antes que sissy squat)"
+    },
+    "tarjetas_ventana_semanas": {
+      "unidad": "semanas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.2 (rendimiento y constancia, últimas 4 semanas)"
+    },
+    "crecimiento_ritmo_pct_por_nivel": {
+      "unidad": "% del peso (por semana o por mes)",
+      "nivel": "C",
+      "tipo": "metodo",
+      "fuente": "Especificación §4.2 y §7.4 (principiante 0,25–0,5 %/semana, intermedio ~0,25 %/semana, avanzado 0,25–0,5 %/mes). El piso del intermedio (0,115 %/semana = 0,5 %/mes, el tope del avanzado) es una adaptación propia"
+    },
+    "crecimiento_kcal_paso": {
+      "unidad": "kcal",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Especificación §7.4 (crecimiento: +100 / −100 kcal)"
+    },
+    "checkin_escala_alta": {
+      "unidad": "puntos de la escala 1–5",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §6.4 y §7.3 (check-in 1–5): 4 o 5 cuenta como hambre o estrés alto"
+    },
+    "checkin_min_registros_semana": {
+      "unidad": "días con dato por semana",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.2 («no mostrar alarmas por un solo día malo»): una semana cuenta con 3 días o más"
+    },
+    "rir_toque_max": {
+      "unidad": "RIR (el último botón es «4+»)",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.1 (RIR con un toque: 0, 1, 2, 3, 4+)"
+    },
+    "rir_sobre_objetivo_sugerir_subir": {
+      "unidad": "RIR por encima del tope del objetivo",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.1 («si el RIR fue mucho más alto que el objetivo, sugerir subir el peso en la siguiente serie»)"
+    },
+    "incrementos_carga": {
+      "unidad": "kg por escalón; fracción de la carga; reps",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.1 («2,5 kg en barra, siguiente mancuerna o placa»). Decisión del dueño (2026-12-15): parámetros de producto editables por la persona, no evidencia: barra 2,5 kg, mancuernas el siguiente par (2 kg, o 1 kg), máquinas un escalón de la pila (2,5 kg). Con cargas chicas (el escalón es más del 10 % de la carga) se suman hasta 2 reps sobre el tope antes de subir el peso"
+    },
+    "regreso_sin_escalon": {
+      "unidad": "reps; series",
+      "nivel": "D",
+      "tipo": "adaptacion",
+      "fuente": "Decisión del dueño (2026-12-15) sobre Especificación §7.1: si ningún escalón armable queda entre el 85 % y la carga anterior, se mantiene el peso y se bajan 2 reps (o 1 serie si quedaría bajo el piso del rango)"
+    },
+    "pausa_dieta_semanas": {
+      "unidad": "semanas",
+      "nivel": "C",
+      "tipo": "adaptacion",
+      "fuente": "Especificación §7.4 (pausa de dieta en mantenimiento); duración por defecto decidida por el dueño (2026-12-15), con aviso al final para retomar el plan"
     }
   },
   "reglas": [
@@ -1314,9 +1248,9 @@
     {
       "id": "AJ-LENTO-PASOS-01",
       "tipo": "metodo",
-      "texto": "Si baja menos de 0,25 kg por semana con buena adherencia: primero subir el gasto (+2500 pasos).",
-      "fuente": "Guía §8",
-      "desde": "2026-12-01"
+      "texto": "Si baja menos de 0,25 % del peso por semana con buena adherencia: primero subir el gasto (+2500 pasos).",
+      "fuente": "Guía §8; Especificación §7.4",
+      "desde": "2026-12-15"
     },
     {
       "id": "AJ-LENTO-KCAL-01",
@@ -1527,6 +1461,97 @@
       "texto": "Doble progresión: sumar reps dentro del rango; cuando todas las series llegan al tope con el RIR objetivo, subir el peso mínimo y volver al piso. Estancamiento: mismo peso y reps 3 sesiones. Fatiga: rendimiento baja en varios ejercicios 2 sesiones seguidas → descarga con ~40 % menos series.",
       "fuente": "Especificación §5.6",
       "desde": "2026-12-14"
+    },
+    {
+      "id": "SES-META-01",
+      "tipo": "metodo",
+      "texto": "Meta por serie con doble progresión: todas en el tope con el RIR objetivo → un escalón más (barra, mancuernas o máquina, editable) y al piso del rango; con cargas chicas, primero hasta 2 reps sobre el tope; dentro del rango → mismo peso y +1 rep en una serie; bajo el piso → mismo peso, y tras 2 sesiones bajar ~5 %; primera vez → serie de prueba; tras 2+ semanas sin ese ejercicio → el escalón más cercano al 90 % sin bajar del 85 %, y si no hay, el mismo peso con 2 reps menos (o una serie menos).",
+      "fuente": "Especificación §7.1 y §5.6",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "SES-RIR-01",
+      "tipo": "complemento",
+      "texto": "El RIR se registra con un toque (0, 1, 2, 3, 4+). Si queda 2 o más por encima del objetivo, se sugiere subir el peso en la siguiente serie.",
+      "fuente": "Especificación §7.1",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "SES-RESUMEN-01",
+      "tipo": "complemento",
+      "texto": "Al terminar la sesión: duración, volumen, récords (peso × reps o 1RM estimado), qué subió frente a la sesión anterior y qué conviene mantener.",
+      "fuente": "Especificación §7.1",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "INICIO-TARJ-01",
+      "tipo": "complemento",
+      "texto": "Tarjetas del inicio por reglas, máximo 3: rendimiento (1RM estimado, 4 semanas), rendimiento bajando (2+ ejercicios, 2 sesiones), músculo con menos del 70 % de las series que tocaban a esta altura de la semana (lunes a hoy), constancia (4 semanas) y peso frente al ritmo de la fase. Los números salen del código; el modelo solo redacta. Avisa también el fin de una pausa de dieta.",
+      "fuente": "Especificación §7.2",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "AJ-CREC-NIVEL-01",
+      "tipo": "metodo",
+      "texto": "Crecimiento limpio con la tendencia de 2 semanas: si sube menos que la meta de su nivel, +100 kcal; si sube más, −100 kcal.",
+      "fuente": "Especificación §7.4",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "AJ-HAMBRE-01",
+      "tipo": "metodo",
+      "texto": "Hambre alta 2+ semanas seguidas: más volumen de comida (verduras, papa, frutas), más proteína o fibra.",
+      "fuente": "Especificación §7.4",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "AJ-PAUSA-01",
+      "tipo": "metodo",
+      "texto": "Hambre alta 2+ semanas y más de 12 semanas en déficit: proponer una pausa de dieta en mantenimiento de 2 semanas.",
+      "fuente": "Especificación §7.4; Base científica §1",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "AJ-RECOMP-01",
+      "tipo": "metodo",
+      "texto": "Recomposición con el peso estable, la fuerza subiendo y la cintura bajando: no cambiar nada y mostrar que funciona.",
+      "fuente": "Especificación §7.4",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "AJ-TRANS-AGR-01",
+      "tipo": "metodo",
+      "texto": "Al terminar las 8 semanas del déficit agresivo: salir del déficit subiendo calorías de a poco (reverse diet).",
+      "fuente": "Especificación §7.5 y §4.2",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "AJ-TRANS-MANT-01",
+      "tipo": "metodo",
+      "texto": "Reverse diet que ya llegó al mantenimiento: pasar a mantenimiento, o a crecimiento limpio si el % de grasa y el objetivo lo permiten (árbol de la §4.1).",
+      "fuente": "Especificación §7.5 y §4.1",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "BLOQUE-01",
+      "tipo": "metodo",
+      "texto": "Al terminar un bloque de 8–12 semanas de entrenamiento: reporte del bloque (fuerza y medidas) y propuesta de rotar 1–2 ejercicios por sesión o ajustar el volumen; los que progresan se quedan.",
+      "fuente": "Especificación §7.5 y §6.2",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "AJ-PAUSA-FIN-01",
+      "tipo": "metodo",
+      "texto": "Al cumplir las 2 semanas de la pausa de dieta: avisar y proponer retomar la fase y las calorías de antes, con el antes y el después y confirmación.",
+      "fuente": "Especificación §7.4 y §7.5; decisión del dueño (2026-12-15)",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "RUT-EXP-01",
+      "tipo": "complemento",
+      "texto": "Experiencia sin registrar: la rutina se arma como principiante (lo prudente en entrenamiento); el ritmo de crecimiento usa la meta más baja (avanzado).",
+      "fuente": "Decisión del dueño (2026-12-15)",
+      "desde": "2026-12-15"
     }
   ]
 }

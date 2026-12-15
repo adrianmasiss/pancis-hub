@@ -59,6 +59,12 @@ import type {
   SessionSummary,
 } from "@/features/training/queries";
 import type { ExerciseHistory } from "@/features/training/lib/stats";
+import {
+  goalFor,
+  summaryFor,
+  type GoalContext,
+} from "@/features/training/lib/session-goals";
+import { RIR_TAPS, suggestRaise } from "@/features/method/lib/progression";
 import { useNow, mmss } from "@/features/training/components/live-session";
 import { capital, musculo } from "@/features/training/components/training-ui";
 import { triggerHaptic } from "@/lib/haptics";
@@ -156,6 +162,7 @@ function freeExercise(ex: {
 export function ActiveWorkout({
   session,
   history,
+  coach = { progression: {} },
   images,
   imageEnds = {},
   backHref,
@@ -166,6 +173,9 @@ export function ActiveWorkout({
 }: {
   session: SessionDetail;
   history: Record<string, ExerciseHistory>;
+  /** Sesiones pasadas por ejercicio: la meta de cada serie (§7.1). */
+  /** Historial y escalones de carga para la meta de cada serie (§7.1). */
+  coach?: GoalContext;
   images: Record<string, string>;
   /** Foto final de los que no tienen animacion: se alterna con `images`. */
   imageEnds?: Record<string, string>;
@@ -271,6 +281,9 @@ export function ActiveWorkout({
     prev?.last && prev.last.date.slice(0, 10) < today
       ? prev.last
       : prev?.previous;
+  /* La meta de hoy (SES-META-01): de ahí salen los valores sugeridos. */
+  const goalOf = (ex: PlanExerciseView) => goalFor(ex, coach, today);
+  const goal = e ? goalOf(e) : null;
 
   /* ── Valores de la serie actual ── */
   const drafts = progress.drafts;
@@ -279,11 +292,14 @@ export function ActiveWorkout({
   const draftFor = (ex: PlanExerciseView): Draft => {
     const own = drafts[ex.exerciseId];
     if (own) return own;
-    const last = effective(ex.exerciseId).at(-1);
+    const doneSets = effective(ex.exerciseId);
+    const last = doneSets.at(-1);
     const h = history[ex.exerciseId]?.last;
+    const g = goalOf(ex);
+    const target = g?.sets[doneSets.length] ?? g?.sets.at(-1);
     return {
-      kg: last?.weightKg ?? h?.weightKg ?? 0,
-      reps: last?.repetitions ?? ex.repsMax ?? ex.repsMin ?? 10,
+      kg: last?.weightKg ?? target?.kg ?? h?.weightKg ?? 0,
+      reps: target?.reps ?? last?.repetitions ?? ex.repsMax ?? ex.repsMin ?? 10,
       rir: last?.rir ?? ex.rir ?? 2,
     };
   };
@@ -384,6 +400,16 @@ export function ActiveWorkout({
       if (result && "error" in result)
         toast.error("No se guardó la serie. Intenta de nuevo.");
     });
+    // SES-RIR-01: si sobró mucho, la siguiente serie con más peso.
+    if (!isLast && suggestRaise(draft.rir, e.rirMax ?? e.rir))
+      toast("Te sobró bastante: sube el peso en la siguiente serie.");
+    // La siguiente serie parte de su meta; el borrador de esta ya se usó.
+    if (drafts[e.exerciseId])
+      update((p) => {
+        const { [e.exerciseId]: _used, ...rest } = p.drafts;
+        void _used;
+        return { ...p, drafts: rest };
+      });
     if (!isLast) {
       setRest(restFor((e.restSeconds ?? 90) * 1000));
     } else {
@@ -504,6 +530,7 @@ export function ActiveWorkout({
         exercises={exercises}
         sets={sets}
         history={history}
+        notes={summaryFor(exercises, sets, coach, today)}
         elapsedMs={elapsed}
         today={today}
         timezone={timezone}
@@ -615,6 +642,7 @@ export function ActiveWorkout({
 
       {e ? (
         <div className="m-active-body">
+          {goal && <p className="m-goal">{goal.text}</p>}
           <div className="m-set-grid m-eyebrow" aria-hidden="true">
             <span>#</span>
             <span>Peso</span>
@@ -635,8 +663,11 @@ export function ActiveWorkout({
                 : current
                   ? draft
                   : {
-                      kg: before?.weightKg ?? draft.kg,
-                      reps: before?.repetitions ?? draft.reps,
+                      kg: goal?.sets[i]?.kg ?? before?.weightKg ?? draft.kg,
+                      reps:
+                        goal?.sets[i]?.reps ??
+                        before?.repetitions ??
+                        draft.reps,
                       rir: e.rir ?? draft.rir,
                     };
               const tone = set ? "done" : current ? "current" : "future";
@@ -707,6 +738,28 @@ export function ActiveWorkout({
               );
             })}
           </ol>
+          {done.length < rowsCount && (
+            <div
+              className="m-rir-taps"
+              role="radiogroup"
+              aria-label={`RIR de la serie ${done.length + 1}: repeticiones que te quedaron en reserva`}
+            >
+              <span className="m-eyebrow">RIR</span>
+              {RIR_TAPS.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={draft.rir === t.value}
+                  className="m-chip-toggle m-press"
+                  disabled={paused}
+                  onClick={() => setDraft(e, { ...draft, rir: t.value })}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
           <button
             type="button"
             className="m-set-add m-press"
@@ -717,7 +770,11 @@ export function ActiveWorkout({
             Serie
           </button>
           <p className="m-sub" style={{ fontSize: 12, fontWeight: 500 }}>
-            {before ? "En gris, tu sesión anterior. " : ""}
+            {goal
+              ? "En gris, la meta de cada serie. "
+              : before
+                ? "En gris, tu sesión anterior. "
+                : ""}
             Toca un valor de la serie actual para editarlo; desliza una serie a
             la izquierda para borrarla.
           </p>

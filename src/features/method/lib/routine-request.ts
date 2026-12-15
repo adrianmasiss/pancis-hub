@@ -4,6 +4,7 @@
  * servidor; esto lleva los días, los minutos y el aviso de la §5.1 que se
  * muestra antes de confirmar.
  */
+import { routineExperience } from "./experience";
 import {
   emphasisFrom,
   experienceToLevel,
@@ -63,7 +64,7 @@ export function routineRequestFrom(
     notice:
       clampDays(days) === 5
         ? fiveDaySuggestion({
-            experience: a.experience ?? "menos_6_meses",
+            experience: routineExperience(a.experience),
             sleepHours: a.sleepHours,
             stress: a.stress,
           })

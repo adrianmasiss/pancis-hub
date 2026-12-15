@@ -4,6 +4,7 @@ import { getTrainingOverview } from "@/features/training/queries";
 import { createClient } from "@/lib/supabase/server";
 import { addDaysISO, todayInTimezone } from "@/lib/dates";
 import { getProactiveMessage } from "@/features/method/proactive-actions";
+import { getCoachCards } from "@/features/method/coach-cards";
 import { getTrainingAdjustment } from "@/mobile/training-adjustment";
 import { streakDays } from "@/mobile/streak";
 import {
@@ -56,34 +57,44 @@ export async function HomeMobile({
     .maybeSingle();
   const timezone = profile?.timezone ?? "America/Costa_Rica";
   const today = todayInTimezone(timezone);
-  const [day, diet, overview, ajuste, meals, sessions, weights, proactive] =
-    await Promise.all([
-      getDayPlan(userId, today),
-      getDietPlanForDate(userId, today, "day"),
-      getTrainingOverview(userId, { date: today, timezone }),
-      getTrainingAdjustment(userId, today, timezone),
-      supabase
-        .from("meals")
-        .select("date")
-        .eq("user_id", userId)
-        .in("status", ["completada", "completada_con_cambios"])
-        .is("deleted_at", null)
-        .gte("date", addDaysISO(today, -120)),
-      supabase
-        .from("workout_sessions")
-        .select("started_at")
-        .eq("user_id", userId)
-        .not("completed_at", "is", null)
-        .gte("started_at", addDaysISO(today, -120)),
-      supabase
-        .from("body_measurements")
-        .select("measured_at, weight_kg")
-        .eq("user_id", userId)
-        .not("weight_kg", "is", null)
-        .order("measured_at", { ascending: false })
-        .limit(200),
-      getProactiveMessage(userId),
-    ]);
+  const [
+    day,
+    diet,
+    overview,
+    ajuste,
+    meals,
+    sessions,
+    weights,
+    proactive,
+    coach,
+  ] = await Promise.all([
+    getDayPlan(userId, today),
+    getDietPlanForDate(userId, today, "day"),
+    getTrainingOverview(userId, { date: today, timezone }),
+    getTrainingAdjustment(userId, today, timezone),
+    supabase
+      .from("meals")
+      .select("date")
+      .eq("user_id", userId)
+      .in("status", ["completada", "completada_con_cambios"])
+      .is("deleted_at", null)
+      .gte("date", addDaysISO(today, -120)),
+    supabase
+      .from("workout_sessions")
+      .select("started_at")
+      .eq("user_id", userId)
+      .not("completed_at", "is", null)
+      .gte("started_at", addDaysISO(today, -120)),
+    supabase
+      .from("body_measurements")
+      .select("measured_at, weight_kg")
+      .eq("user_id", userId)
+      .not("weight_kg", "is", null)
+      .order("measured_at", { ascending: false })
+      .limit(200),
+    getProactiveMessage(userId),
+    getCoachCards(userId).catch(() => null),
+  ]);
 
   // El dia que toca por orden: el primero que falta esta semana.
   const days = overview.activePlan?.days ?? [];
@@ -168,6 +179,7 @@ export async function HomeMobile({
       weight={weight}
       insight={insight}
       proactive={proactive}
+      coach={coach}
     />
   );
 }

@@ -87,7 +87,11 @@ describe("§4.6 · metas del día en Hoy", () => {
     expect(r.alcohol?.alcoholKcal).toBe(98);
   });
   it("sin peso, la actividad no se estima y lo dice", () => {
-    const r = applyDayAdjustment(DIA, { extraMet: "padel", extraMinutes: 60 }, null);
+    const r = applyDayAdjustment(
+      DIA,
+      { extraMet: "padel", extraMinutes: 60 },
+      null,
+    );
     expect(r.changes).toEqual([]);
     expect(r.notes.join(" ")).toMatch(/Sin un peso registrado/);
   });

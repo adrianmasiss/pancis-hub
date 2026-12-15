@@ -1081,7 +1081,6 @@ migración**.
    de masa magra, para que un peso meta muy bajo no la deje baja. Los topes
    de la §9.1 siguen mandando.
 
-
 ## 2026-12-14 - Paso 5: motor de rutina (especificación §5 y §6)
 
 **Qué cambió.** La rutina ya no la arma la IA sobre una plantilla: la arma
@@ -1179,3 +1178,97 @@ igual que la del banco. La misma migración
 a 4 ejercicios «con peso» sobre la pelota (crunch, giro y flexión lateral →
 mancuernas; curl → balón medicinal). La hiperextensión «con peso» no usa pesa
 según sus instrucciones y queda igual.
+
+## 2026-12-15 - Paso 6: coaching continuo (especificación §7)
+
+Implementa la sección 7 extendiendo lo que existía (`progression.ts`,
+`adjust.ts`, `checkin.ts`). Números nuevos en `reglas.json` 2026.12.15 con su
+registro (migración `20261215000100_registro_reglas_2026_12_15.sql`):
+`tarjetas_ventana_semanas`, `crecimiento_ritmo_pct_por_nivel`,
+`crecimiento_kcal_paso`, `checkin_escala_alta`, `checkin_min_registros_semana`,
+`rir_toque_max`, `rir_sobre_objetivo_sugerir_subir`, `incrementos_carga`,
+`regreso_sin_escalon` y `pausa_dieta_semanas`; `ajustes.ritmo_min_kg_semana`
+pasa a `ajustes.ritmo_min_pct_semana`. Reglas nuevas:
+SES-META-01, SES-RIR-01, SES-RESUMEN-01, INICIO-TARJ-01, AJ-CREC-NIVEL-01,
+AJ-HAMBRE-01, AJ-PAUSA-01, AJ-PAUSA-FIN-01, AJ-RECOMP-01, AJ-TRANS-AGR-01,
+AJ-TRANS-MANT-01, BLOQUE-01 y RUT-EXP-01. Sin columnas nuevas: `workout_sets.rir` y `daily_checkins.hunger`
+y `stress` ya existían.
+
+1. **Meta por serie (§7.1)** en `exerciseGoal` (`progression.ts`), con
+   `nextTarget` para la doble progresión. «En el tope con el RIR objetivo»
+   = reps ≥ tope y RIR ≥ el piso del objetivo (llegar al tope yendo al fallo
+   cuando se pedía dejar 1–2 no sube el peso); sin RIR registrado cuentan
+   las reps. Dentro del rango: mismo peso y +1 rep en la primera serie que no
+   llegó al tope. Bajo el piso: mantener; tras
+   `no_llega_bajar_tras_sesiones` sesiones seguidas con la misma carga,
+   bajar `no_llega_bajar_carga_pct`. Primera vez: serie de prueba en el piso
+   del rango (no se inventa un peso). Regreso tras `regreso_tras_semanas`:
+   de las cargas que se arman bajando escalones desde la anterior, la más
+   cercana al 90 % sin bajar del 85 % (empate: la más baja). Si ninguna cae
+   en ese rango (10 kg con escalones de 2,5), se mantiene el peso y se bajan
+   `regreso_sin_escalon.bajar_reps` reps, o una serie si quedaría bajo el
+   piso del rango (decisión del dueño). Las cargas propuestas siempre se
+   pueden armar.
+2. **Escalones por equipo** (`incrementos_carga`, parámetros de producto,
+   no evidencia): barra 2,5 kg, mancuernas y kettlebell el siguiente par
+   (2 kg), máquinas y poleas un escalón de la pila (2,5 kg); lo demás
+   (lastre en peso corporal) va como barra. La persona los cambia en
+   Entrenamiento («Cuánto sube la carga», `method_profile.loadSteps`) entre
+   `opciones_kg`. Con cargas chicas (el escalón es más de
+   `carga_chica_salto_pct` de la carga) primero se suman hasta
+   `carga_chica_reps_extra` reps sobre el tope y después se sube.
+3. **RIR con un toque** (0, 1, 2, 3, 4+) en computadora y teléfono; se
+   guarda en `workout_sets.rir`. Si queda `rir_sobre_objetivo_sugerir_subir`
+   o más por encima del tope del objetivo, se sugiere subir el peso en la
+   siguiente serie.
+4. **Resumen al terminar** (`sessionSummaryNotes`): récords (peso, reps con
+   el mismo peso o 1RM estimado de Epley), lo que subió frente a la vez
+   anterior y lo que conviene mantener. En computadora «Finalizar» muestra
+   el resumen y «Guardar entrenamiento» cierra; en el teléfono va dentro del
+   resumen que ya existía.
+5. **Tarjetas del inicio (§7.2)** en `home-cards.ts`: rendimiento bajando
+   (`needsDeload`), músculo con menos de `musculo_descuidado_pct` de sus
+   series en los últimos 7 días (con la rutina de 7+ días y al menos una
+   sesión), peso fuera de ritmo, fin de bloque, fuerza que sube (1RM, 4
+   semanas, ≥ 2 ejercicios con una semana entre la primera y la última),
+   peso en rango y constancia; máximo `tarjetas_inicio_max`. El modelo
+   rápido redacta el texto una vez por día y por cambio de datos (se guarda
+   en `method_profile.coachCards`); si su texto trae un número que no estaba,
+   esa tarjeta se queda con el del código. Sin clave de IA, el texto del
+   código. Se ve en las dos interfaces.
+6. **Check-in (§7.3)**: hambre y estrés (1–5) en el registro de hoy;
+   promedio de la semana con `checkin_min_registros_semana` días o más;
+   «alto» = `checkin_escala_alta` o más. El estrés alto sale como alarma.
+7. **Ajustes (§7.4)**: crecimiento con la tendencia de 2 semanas contra la
+   meta del nivel (sin experiencia registrada, el nivel con la meta más
+   baja) y ±`crecimiento_kcal_paso`, cada `ajuste_dieta_cada_semanas`
+   semanas. Hambre alta 2+ semanas: consejo de volumen de comida, proteína y
+   fibra (acompaña a otro ajuste si lo hay); con más de
+   `pausa_dieta_tras_semanas_deficit` semanas en déficit, propone una pausa
+   en mantenimiento de `pausa_dieta_semanas` (2). La pausa guarda en
+   `calculation_inputs.dietBreak` la fase y las calorías de antes; al
+   cumplirla, el check-in y el inicio avisan y proponen retomar
+   (AJ-PAUSA-FIN-01) con antes/después y confirmación. Ritmo mínimo del
+   déficit: `ritmo_min_pct_semana` (0,25 % del peso por semana, §7.4), ya no
+   0,25 kg fijos. Recomposición con fuerza arriba y cintura abajo: no se
+   toca.
+8. **Antes y después siempre** (`proposeChange`): la tarjeta del check-in
+   muestra las cifras antes → después y el botón es «Confirmar el cambio».
+   La acción aplica exactamente esa propuesta y se niega si los objetivos
+   cambiaron entre medio. Un recorte que deje las calorías bajo el piso
+   (SEG-BMR-01) o la disponibilidad energética bajo 30 (SEG-DE-01) llega
+   bloqueado, con la razón y la alternativa; no hay botón.
+9. **Transiciones (§7.5)**: meta de grasa con los umbrales de cada sexo
+   (también el tope del crecimiento: +8 puntos para mujeres, la misma
+   diferencia de FASE-MUJ-01); fin de las 8 semanas del agresivo → reverse
+   diet; reverse diet que llegó al mantenimiento → mantenimiento, o
+   crecimiento limpio si quiere músculo y está bajo `crecimiento_bajo`;
+   fin de bloque de entrenamiento → tarjeta con la propuesta de rotar
+   `rotacion_ejercicios_por_sesion` ejercicios (la rotación se hace desde la
+   rutina, con su propia confirmación).
+10. **Músculo descuidado por semana de calendario**: las series de lunes a
+    hoy contra la parte proporcional de la meta semanal (meta × días
+    transcurridos / 7). El texto lo dice: «a esta altura de la semana llevas
+    1 de 3 series de espalda; tu meta semanal es 12».
+11. **Experiencia sin registrar** (RUT-EXP-01): rutina como principiante;
+    ritmo de crecimiento con la meta de avanzado.
