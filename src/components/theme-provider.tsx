@@ -44,7 +44,6 @@ type ThemeProviderProps = {
 type ThemeContextValue = {
   theme: Theme;
   resolvedTheme: ResolvedTheme;
-  systemTheme: ResolvedTheme;
   setTheme: (theme: Theme) => void;
   /** Una de las ocho paletas del handoff. */
   palette: PaletteName;
@@ -216,16 +215,25 @@ export function ThemeProvider({
     }
   }, []);
 
+  /*
+    El valor cambia SOLO cuando cambia lo que se ve: tema, modo resuelto o
+    paleta. El tema del sistema no va aqui (D-E2E-07): arranca del modo de la
+    cookie y, al montar, el efecto de arriba lo corrige con `matchMedia`. Si
+    ese cambio llegara al contexto —con la preferencia en «claro» u «oscuro»,
+    donde no cambia nada visible— React daria por actualizada la seccion de
+    la pagina que aun viene en streaming, abandonaria su hidratacion y la
+    volveria a renderizar en el cliente; durante un instante convivian esa
+    copia y el fragmento oculto del servidor (`div#S:0`).
+  */
   const value = useMemo<ThemeContextValue>(
     () => ({
       theme,
       resolvedTheme,
-      systemTheme,
       setTheme,
       palette,
       setPalette,
     }),
-    [theme, resolvedTheme, systemTheme, setTheme, palette, setPalette],
+    [theme, resolvedTheme, setTheme, palette, setPalette],
   );
 
   return (
@@ -239,7 +247,6 @@ export function useTheme() {
     return {
       theme: "system" as Theme,
       resolvedTheme: "light" as ResolvedTheme,
-      systemTheme: "light" as ResolvedTheme,
       setTheme: () => {},
       palette: DEFAULT_PALETTE,
       setPalette: () => {},

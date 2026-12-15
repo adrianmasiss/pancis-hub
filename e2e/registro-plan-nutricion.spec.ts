@@ -45,6 +45,11 @@ test("registra una comida del plan con la sustitución visible, una sola vez", a
   await page.goto("/nutricion");
   // La comida del plan es una fila con sus alimentos; se despliega si viene
   // plegada. La sustitución del día se afirma en la lista de esa comida.
+  // `isVisible()` no espera: primero la comida a la vista (la sección puede
+  // seguir un instante en el fragmento oculto del streaming).
+  await expect(
+    page.getByRole("listitem", { name: "Desayuno", exact: true }),
+  ).toBeVisible();
   const ver = page.getByRole("button", { name: "Ver alimentos — Desayuno" });
   if (await ver.isVisible()) await ver.click();
   await expect(

@@ -20,7 +20,8 @@ import {
  * cuatro veces el Escape justo al abrir; falló 3 de 3 antes del arreglo).
  * 02 sigue dependiendo de cómo se parta el payload de React: con la receta
  * falló en la mayoría de las corridas antes del arreglo (2 de las 3
- * primeras) y pasó 6 de 6 después.
+ * primeras) y pasó 6 de 6 después. D-E2E-07 se corrigió el 2026-12-14
+ * (rama arreglo-e2e-07).
  */
 
 const env = readFileSync(".env.local", "utf8");
@@ -268,5 +269,70 @@ test("D-E2E-06 · Escape en «Agregar alimento» cierra solo ese diálogo", asyn
     await page.keyboard.press("Escape");
     await expect(agregar).toHaveCount(0);
     await expect(comparar).toBeVisible();
+  }
+});
+
+/*
+  D-E2E-07: al entrar y abrir otra página, la sección de la página perdía su
+  hidratación y React la volvía a renderizar en el cliente; si el fragmento
+  del servidor llegaba después, por un instante había dos copias (la oculta,
+  `div#S:0`, y la del cliente). Lo disparaba el proveedor del tema al montar:
+  con el sistema en modo claro (el de Playwright), su contexto cambiaba aunque
+  nada visible cambiara.
+
+  La prueba vigila el DOM desde antes del primer byte (MutationObserver) y en
+  cada una de 20 entradas afirma dos cosas: nunca hubo más de un campo
+  «Objetivo», y el campo que pintó el servidor es el que queda (hidratado, no
+  reemplazado). Antes del arreglo la segunda fallaba en ~la mitad de las
+  cargas y la primera en 2–5 de 20; con 20 vueltas no pasa por suerte.
+*/
+test("D-E2E-07 · tras entrar, la página se hidrata una sola vez", async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const { correo } = await nuevaUsuaria("hidratacion");
+  for (let vez = 1; vez <= 20; vez++) {
+    const contexto = await browser.newContext({ locale: "es-419" });
+    const page = await contexto.newPage();
+    await page.addInitScript(() => {
+      const w = window as unknown as {
+        __maximo: number;
+        __primero: Element | null;
+      };
+      w.__maximo = 0;
+      w.__primero = null;
+      const campos = () =>
+        [...document.querySelectorAll("label")]
+          .filter((label) => label.textContent?.trim() === "Objetivo")
+          .map((label) => label.control)
+          .filter((campo): campo is HTMLElement => campo !== null);
+      new MutationObserver(() => {
+        const hallados = campos();
+        w.__maximo = Math.max(w.__maximo, hallados.length);
+        if (!w.__primero && hallados[0]) w.__primero = hallados[0];
+      }).observe(document, { subtree: true, childList: true });
+    });
+    await entrar(page, correo);
+    await page.goto("/configuracion");
+    const objetivo = page.getByLabel("Objetivo");
+    await expect(objetivo).not.toHaveValue("");
+    // La hidratación termina cuando el router de Next queda montado y el
+    // documento ya no recibe trozos: se espera a la carga completa.
+    await page.waitForLoadState("load");
+    const estado = await page.evaluate(() => {
+      const w = window as unknown as {
+        __maximo: number;
+        __primero: Element | null;
+      };
+      return {
+        maximo: w.__maximo,
+        conservado: w.__primero !== null && w.__primero.isConnected,
+      };
+    });
+    expect(estado, `entrada ${vez} de 20`).toEqual({
+      maximo: 1,
+      conservado: true,
+    });
+    await contexto.close();
   }
 });

@@ -43,7 +43,20 @@ export function PlanFoodEditDialog({
   mode: "day" | "plan";
 }) {
   const [open, setOpen] = useState(false);
-  const [grams, setGrams] = useState(item.quantityG);
+  /*
+    Lo que la persona escribió, o `null` si no ha tocado el campo. Sin tocar,
+    el campo muestra la cantidad del plan TAL COMO LLEGA: al guardar, el
+    diálogo se cierra cuando responde la acción, pero el plan refrescado
+    (`revalidatePath`) puede llegar un instante después. Copiar la cantidad al
+    abrir dejaba, si se reabría en ese instante, la cifra vieja fija en el
+    campo —y guardar desde ahí la volvía a escribir—.
+  */
+  const [draft, setDraft] = useState<number | null>(null);
+  const grams = draft ?? item.quantityG;
+  const setGrams = (next: number | ((current: number) => number)) =>
+    setDraft((current) =>
+      typeof next === "function" ? next(current ?? item.quantityG) : next,
+    );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, startTransition] = useTransition();
   /* Un sustituto del asistente no tiene ficha en la biblioteca: sus macros
@@ -57,7 +70,7 @@ export function PlanFoodEditDialog({
   const reset = (next: boolean) => {
     setOpen(next);
     if (next) {
-      setGrams(item.quantityG);
+      setDraft(null);
       setConfirmDelete(false);
     }
   };

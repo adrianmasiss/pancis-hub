@@ -404,7 +404,8 @@ anidan.
 
 **Detectado:** 2026-12-12, corriendo el recorrido de la rama `arreglo-defectos`.
 **Gravedad:** baja para la persona (dura un instante y no se ve doble), pero
-vuelve **intermitente el recorrido e2e**. **Sin arreglar.**
+vuelve **intermitente el recorrido e2e**. **RESUELTO el 2026-12-14** (rama
+`arreglo-e2e-07`). Ver «Causa y solución» al final.
 
 Justo después de iniciar sesión, al abrir otra página, por un instante el DOM
 tiene dos copias del contenido: la del servidor (ids `_R_…`) y la que React
@@ -427,6 +428,75 @@ consola). Pista para quien lo retome: buscar qué fuerza el re-render de la
 sección tras hidratar —un proveedor que cambie el árbol al montar, la clase
 de dispositivo, o la navegación del inicio de sesión que aún no terminó
 cuando llega el `goto`—.
+
+### Causa y solución (2026-12-14)
+
+La copia de más no era una segunda vista montada: era el **fragmento de
+streaming del servidor** (`<div hidden id="S:0">`, en `body`) que todavía no
+se había integrado, mientras el cliente ya había pintado la página por su
+cuenta dentro de `.app-content`. Se ve vigilando el DOM con un
+`MutationObserver` desde antes del primer byte: los `select` pasan de 3 a 6, y
+la mitad cuelga de `div#S:0`.
+
+El cliente la pintaba por su cuenta porque **la sección de la página perdía la
+hidratación**. `ThemeProvider` arrancaba `systemTheme` con el modo de la
+cookie («oscuro») y, al montar, lo corregía con `matchMedia`. Con el sistema
+en modo claro (el de Playwright y el de muchos teléfonos de día), ese cambio
+alteraba el valor del contexto aunque la preferencia fuera «oscuro» y nada
+visible cambiara. Un cambio de contexto que pasa por encima de una sección
+`Suspense` que aún viene en streaming hace que React la dé por actualizada:
+abandona su hidratación y la renderiza en el cliente (ids `_r_…`). Si el
+fragmento del servidor llegaba después, convivían las dos. Por eso salía más
+tras iniciar sesión: el servidor tarda más en esa primera página y la
+sección sigue pendiente cuando monta el proveedor.
+
+Comprobación: con el sistema en modo oscuro, 8 de 8 cargas hidratadas y
+ninguna duplicada; en claro, la mitad re-renderizada y duplicados en 2–3 de 8.
+
+**Arreglo** (`src/components/theme-provider.tsx`): `systemTheme` sale del
+valor del contexto —nadie lo leía—; el contexto solo cambia con el tema, el
+modo resuelto o la paleta, que son lo que se ve. Queda un caso legítimo: con
+la preferencia en «sistema» y el sistema operativo cambiado desde la última
+visita, el modo resuelto sí cambia al montar y la sección se vuelve a pintar;
+eso es un cambio visible y se acepta.
+
+**Prueba:** «D-E2E-07 · tras entrar, la página se hidrata una sola vez» en
+`e2e/defectos-conocidos.spec.ts`. Entra y abre `/configuracion` 20 veces, cada
+una con sesión nueva, y afirma que nunca hubo más de un campo «Objetivo» y que
+el campo que pintó el servidor es el que queda. Antes del arreglo falló 4 de
+4 corridas (ya en la primera entrada); después pasó 60 de 60 entradas.
+
+**Efecto en otras pruebas:** con la hidratación ya correcta, al resolverse un
+`goto` la sección puede seguir 200–330 ms en el fragmento oculto hasta que
+React la revela (React agrupa las revelaciones de `Suspense` en ventanas de
+hasta 300 ms). Antes lo tapaba la copia del cliente. Dos pruebas decidían con
+`isVisible()`, que no espera: `action-families` («familias… (ratón)») tomaba
+el camino del teléfono y fallaba siempre, y `registro-plan-nutricion` podía
+saltarse el clic que despliega la comida. Ahora esperan a que la lista o la
+comida estén a la vista antes de decidir; no hay esperas fijas.
+
+**Otro defecto que salió al correr el recorrido tres veces** (no es parte de
+07): en «Editar — alimento» (`plan-food-edit-dialog.tsx`), el campo de gramos
+copiaba la cantidad del plan al abrir. El diálogo se cierra cuando responde
+la acción, pero el plan refrescado por `revalidatePath` puede llegar un
+instante después; si se reabría en ese instante, el campo quedaba fijo en la
+cifra vieja (guardar 90 g y ver 80) y guardar desde ahí la volvía a escribir.
+Falló 1 de 2 corridas de `action-families`. Ahora, mientras la persona no
+toque el campo, este sigue la cantidad tal como llega; pasó 5 de 5 aislada y
+en las tres corridas completas.
+
+### Lo que se descartó
+
+- **Transiciones de vista** (`experimental.viewTransition`): el navegador
+  anima capturas, no copias del DOM; y el `goto` es una carga de documento.
+- **Layouts de móvil y escritorio:** `isPhone()` se resuelve en el servidor;
+  hay un solo `<main>` en todas las cargas.
+- **`loading.tsx`:** es la frontera `Suspense` afectada, pero no la causa;
+  sin el cambio de contexto se hidrata bien.
+- **La redirección del inicio de sesión:** la navegación a «/» termina antes
+  del `goto`; el inicio de sesión solo hace más lenta la primera página.
+- **El service worker** (que en `localhost` se desregistra y recarga): no
+  hay segunda carga de documento en las mediciones.
 
 ### Lo que no es defecto de la app
 

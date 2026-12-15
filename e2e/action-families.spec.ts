@@ -163,6 +163,13 @@ for (const touch of [false, true]) {
     // En ventanas estrechas las acciones de un alimento se despliegan al
     // tocar su fila («Acciones — …»); con ratón y ancho están a la vista.
     const openEditor = async () => {
+      // `isVisible()` no espera: tras el `goto` la sección de la página puede
+      // seguir unos 300 ms en el fragmento oculto del streaming, hasta que
+      // React la revela. Decidir antes de que la lista esté a la vista
+      // tomaba siempre el camino del teléfono, también con ratón.
+      await expect(
+        page.getByRole("list", { name: "Alimentos — Desayuno" }),
+      ).toBeVisible();
       if (!(await editFood.isVisible()))
         await page
           .getByRole("button", { name: "Acciones — Avena en hojuelas" })
