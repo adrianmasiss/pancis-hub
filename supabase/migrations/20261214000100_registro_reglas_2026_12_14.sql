@@ -393,6 +393,21 @@ BEGIN
   "replaces": []
  },
  {
+  "key": "ams.dificultad_avanzada_desde_experiencia",
+  "value": [
+   "2_5_anos",
+   "mas_5_anos"
+  ],
+  "unit": "tramos de experiencia",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Etiqueta difficulty_v2 del catálogo (02-biblioteca-ejercicios, LEEME_metodologia_etiquetas_v2); decisión del dueño 2026-12-14: con menos de 2 años se prefieren variantes no avanzadas (p. ej. búlgara o prensa a una pierna antes que sissy squat).",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.14",
+  "replaces": []
+ },
+ {
   "key": "ams.disponibilidad_energetica_alerta_kcal_kg_mlg",
   "value": 30,
   "unit": "kcal/kg de masa libre de grasa",

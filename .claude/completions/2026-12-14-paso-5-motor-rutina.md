@@ -30,3 +30,10 @@ Rama `paso-5` (sin unir a main). Especificación §5 y §6.
 
 - Producción: respaldo + migración del registro (esperando el «sí»).
 - Lectura del catálogo de producción denegada: en local hay 926 nombres.
+
+## Revisión del dueño
+
+- Dificultad avanzada solo desde 2 años; banco en casa solo si está marcado;
+  migración `20261214000200` (14 ejercicios con banco); aviso de volumen con
+  opciones. Demo local restaurado (rutina de prueba, trabajo, inventario y
+  respuestas de la prueba borrados; `answeredAt` al 2026-12-02).

@@ -61,6 +61,20 @@ function parseTuple(line: string): unknown[] {
 
 let cached: EngineExercise[] | null = null;
 
+/** Equipo agregado por migraciones posteriores (20261214000200: bancos). */
+const PATCHES = (() => {
+  const sql = readFileSync(
+    join(MIGRATIONS, "20261214000200_catalogo_equipo_banco.sql"),
+    "utf8",
+  );
+  const m = new Map<string, string[]>();
+  for (const [, id, item] of sql.matchAll(
+    /\('([0-9a-f-]{36})', '([a-z_]+)'\)/g,
+  ))
+    m.set(id!, [...(m.get(id!) ?? []), item!]);
+  return m;
+})();
+
 export function loadCatalogV2(): EngineExercise[] {
   if (cached) return cached;
   const sql = readFileSync(
@@ -78,7 +92,10 @@ export function loadCatalogV2(): EngineExercise[] {
       >;
       const json = <T>(x: unknown, fallback: T): T =>
         typeof x === "string" ? (JSON.parse(x) as T) : fallback;
-      const equipment = json<string[]>(r.equipment_required, []);
+      const equipment = [
+        ...json<string[]>(r.equipment_required, []),
+        ...(PATCHES.get(r.id as string) ?? []),
+      ];
       return {
         id: r.id as string,
         name: `${String(r.family_v2).replace(/_/g, " ")} (${equipment.join(", ") || "peso corporal"}) ${String(r.id).slice(0, 4)}`,

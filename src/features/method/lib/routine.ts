@@ -4,6 +4,7 @@
  * (§7.5). El motor que arma la rutina está en `routine-engine.ts`. Puro.
  */
 import reglas from "../reglas.json";
+import { expandInventory } from "./equipment";
 import type { MethodProfile } from "./profile";
 import type { MethodPhase } from "./targets";
 import {
@@ -538,7 +539,7 @@ export function checkRoutine(
   }
 
   if (opts.inventory) {
-    const inv = new Set(opts.inventory);
+    const inv = new Set(expandInventory(opts.inventory));
     const bad = days.flatMap((d) =>
       d.exercises
         .filter((e) => e.equipment && !e.equipment.every((x) => inv.has(x)))

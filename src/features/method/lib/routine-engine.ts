@@ -20,6 +20,7 @@ import type {
   Weekday,
 } from "./profile";
 import type { MethodPhase } from "./targets";
+import { expandInventory, hasBench, needsUnlistedBench } from "./equipment";
 import {
   ACTION,
   EXTRA_ACTIONS,
@@ -742,7 +743,14 @@ export function isValidFor(
   if (action.isolationOnly && isCompound(e)) return false;
   if (ctx.joints.some((j) => (e.jointLoad[j] ?? 0) >= 3)) return false;
   if (avoidedBy(e.name, ctx.injuryRules)) return false;
-  if (isBeginner(ctx.input.experience) && e.difficulty === "avanzado")
+  if (
+    e.difficulty === "avanzado" &&
+    !(V.dificultad_avanzada_desde_experiencia as string[]).includes(
+      ctx.input.experience,
+    )
+  )
+    return false;
+  if (needsUnlistedBench(e, ctx.input.machineItems) && !hasBench(ctx.inventory))
     return false;
   return true;
 }
@@ -1080,7 +1088,7 @@ export function buildRoutine(
   const maxSets = V.series_por_ejercicio.max;
   const ctx: Ctx = {
     input,
-    inventory: new Set(input.inventory),
+    inventory: new Set(expandInventory(input.inventory)),
     machines: new Set(input.machineItems),
     joints: injuredJoints(input.injuryZones),
     injuryRules: injuryRulesFor(
@@ -1296,13 +1304,32 @@ export function buildRoutine(
     };
   }
   const shortByTime: VolumeGroup[] = [];
+  const shortText: string[] = [];
+  let missingSets = 0;
   for (const [g, t] of Object.entries(targets)) {
     const got = finalVolume.get(g) ?? 0;
-    if (got < t.target) shortByTime.push(g as VolumeGroup);
-    if (got < t.target)
-      warnings.push(
-        `No cupo todo el volumen de ${GROUP_LABEL[g as VolumeGroup]} en tu tiempo: quedan ~${round1(got)} series a la semana (objetivo ${t.target}). Con más minutos por sesión o un día más se completa.`,
-      );
+    if (got >= t.target) continue;
+    shortByTime.push(g as VolumeGroup);
+    shortText.push(
+      `${GROUP_LABEL[g as VolumeGroup]} ~${round1(got)} de ${t.target}`,
+    );
+    missingSets += t.target - got;
+  }
+  if (shortByTime.length) {
+    // Lo que falta, repartido en los días, al ritmo de un aislado (§5.2).
+    const extra = Math.ceil(
+      (missingSets * V.minutos_por_serie.aislado) / days.length,
+    );
+    const options = [
+      `subir a unos ${input.sessionMinutes + extra} min por sesión`,
+      days.length < V.dias_pesas_rango[1]!
+        ? `agregar un día (${days.length + 1} en vez de ${days.length})`
+        : null,
+      "aceptar un poco menos de series en esos músculos: la rutina ya está armada así",
+    ].filter(Boolean);
+    warnings.push(
+      `Con ${days.length} días de ${input.sessionMinutes} min no cabe todo el volumen semanal (${shortText.join("; ")}). Opciones: ${options.map((o, i) => `${i + 1}) ${o}`).join("; ")}.`,
+    );
   }
   if (unavailable.size)
     warnings.push(

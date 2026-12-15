@@ -18,7 +18,12 @@ import {
   loadCatalogV2,
   loadEquipmentGroups,
 } from "./catalog-fixture.test-helper";
-import { machineItemIds, presetItems } from "./equipment";
+import {
+  expandInventory,
+  machineItemIds,
+  needsUnlistedBench,
+  presetItems,
+} from "./equipment";
 
 const V = reglas.valores;
 /** Criterio de aceptación de la especificación §13.1 (no es una regla del método). */
@@ -242,4 +247,94 @@ describe("motor de rutina: entradas extremas", () => {
       expect(hard).toEqual([]);
     },
   );
+});
+
+describe("pedidos del dueño (revisión del paso 5)", () => {
+  const all = (r: EngineRoutine) =>
+    r.days.flatMap((d) => d.slots.flatMap((s) => [s.exercise, ...s.options]));
+
+  it("con molestia de rodilla no sale ningún ejercicio con carga 3 en rodilla", () => {
+    for (const daysPerWeek of [2, 3, 4, 5])
+      for (const seed of [1, 2, 3, 918273])
+        for (const inventory of [GYM, HOME, BANDS]) {
+          const r = build({
+            seed,
+            daysPerWeek,
+            inventory,
+            injuryZones: ["rodilla"],
+          });
+          for (const e of all(r))
+            expect(e.jointLoad.rodilla ?? 0).toBeLessThan(3);
+        }
+  });
+
+  it("con menos de 2 años no sale nada etiquetado como avanzado (ni sissy squat)", () => {
+    for (const experience of ["menos_6_meses", "6_24_meses"] as const)
+      for (const seed of [1, 2, 3, 20261214]) {
+        const r = build({ seed, experience, daysPerWeek: 4 });
+        for (const e of all(r)) {
+          expect(e.difficulty).not.toBe("avanzado");
+          expect(e.family).not.toBe("sissy_squat");
+        }
+      }
+  });
+
+  it("en casa con solo mancuernas y bandas, sin banco, nada pide banco", () => {
+    const inventory = ["mancuernas", "bandas_elasticas", "minibandas"];
+    for (const daysPerWeek of [2, 3, 4, 5])
+      for (const seed of [1, 2, 3, 777]) {
+        const r = build({
+          seed,
+          daysPerWeek,
+          inventory,
+          experience: "menos_6_meses",
+        });
+        for (const e of all(r)) {
+          expect(e.equipment.some((x) => x.startsWith("banco"))).toBe(false);
+          expect(e.equipment.every((x) => inventory.includes(x))).toBe(true);
+        }
+      }
+  });
+
+  it("el preajuste de casa con mancuernas ya no marca el banco", () => {
+    expect(HOME).not.toContain("banco_ajustable");
+    expect(HOME).not.toContain("banco_plano");
+  });
+
+  it("un banco ajustable sirve de banco plano", () => {
+    expect(expandInventory(["banco_ajustable"])).toContain("banco_plano");
+    expect(expandInventory(["banco_plano"])).not.toContain("banco_ajustable");
+  });
+
+  it("un ejercicio que dice banco y no lo pide solo vale si hay banco", () => {
+    const e = {
+      name: "Curl martillo en banco inclinado",
+      equipment: ["mancuernas"],
+    };
+    expect(needsUnlistedBench(e, [])).toBe(true);
+    expect(
+      needsUnlistedBench(
+        { ...e, equipment: ["mancuernas", "banco_ajustable"] },
+        [],
+      ),
+    ).toBe(false);
+    expect(
+      needsUnlistedBench(
+        { name: "Remo en banco con polea", equipment: ["polea_baja"] },
+        ["polea_baja"],
+      ),
+    ).toBe(false);
+  });
+
+  it("si no cabe el volumen, el aviso trae las opciones", () => {
+    const r = build({ daysPerWeek: 2, sessionMinutes: 45 });
+    expect(r.shortByTime.length).toBeGreaterThan(0);
+    const w = r.warnings.find((x) => x.includes("Opciones"))!;
+    expect(w).toMatch(/subir a unos \d+ min por sesión/);
+    expect(w).toMatch(/agregar un día \(3 en vez de 2\)/);
+    expect(w).toMatch(/aceptar un poco menos/);
+    const five = build({ daysPerWeek: 5, sessionMinutes: 30 });
+    if (five.shortByTime.length)
+      expect(five.warnings.join(" ")).not.toMatch(/agregar un día/);
+  });
 });

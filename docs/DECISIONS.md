@@ -1147,3 +1147,23 @@ acciones de la §5.3 en `routine-actions.ts` y los números en `reglas.json`
 - Con lugar «ambos», el inventario es la unión de los dos.
 - No se baja el volumen de pierna por el deporte: no hay un número con
   fuente para hacerlo.
+
+### Paso 5 · revisión del dueño (2026-12-14)
+
+1. **Dificultad:** lo etiquetado como `avanzado` (p. ej. sissy squat, rodilla
+   = 3) solo sale con 2 años o más de experiencia
+   (`dificultad_avanzada_desde_experiencia`). Con 6–24 meses van la búlgara,
+   la zancada o la prensa. El sissy squat del ejemplo no venía de una falla del
+   filtro de molestias: ese ejemplo no tenía molestia de rodilla, y con ella el
+   filtro ya excluye toda carga 3 (ahora con prueba en 2–5 días, varias
+   semillas y tres inventarios).
+2. **Banco en casa:** el preajuste «Casa con mancuernas» ya no marca el banco;
+   solo cuenta si la persona lo marca. En gimnasio sigue dentro. 14 ejercicios
+   que pedían banco sin tenerlo etiquetado se corrigen en la migración
+   `20261214000200_catalogo_equipo_banco.sql`, y el motor descarta por
+   nombre (banco, predicador, Scott) lo que no pida banco ni máquina si la
+   persona no tiene banco. Un banco ajustable cuenta como banco plano.
+3. **Volumen que no cabe:** un solo aviso con tres opciones: subir los
+   minutos por sesión (con la cifra estimada a 2,5 min por serie), agregar un
+   día (si hay menos de 5) o aceptar un poco menos.
+4. Las decisiones propias del paso 5 quedan aprobadas.
