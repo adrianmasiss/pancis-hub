@@ -12,7 +12,9 @@ import { weekBoundsISO } from "@/lib/dates";
 import reglas from "../reglas.json";
 import { growthBandPctWeek, growthLevel } from "./adjust";
 import type { Experience } from "./profile";
+import { WEEKDAYS, type Weekday } from "./profile";
 import { epley, needsDeload, type ExerciseSession } from "./progression";
+import { consecutivePairs, DEFAULT_WEEKDAYS } from "./routine";
 import type { MethodPhase, RuleId } from "./targets";
 
 const V = reglas.valores;
@@ -36,6 +38,11 @@ export type CardSession = {
 export type CardPlan = {
   /** Fecha local en que se activó (o creó) la rutina. */
   since: string;
+  /**
+   * Día de la semana (0 = lunes) de cada día del plan, en su orden. La
+   * rutina no los guarda: salen de `planWeekdays`. Sin valor, los del motor.
+   */
+  weekdays?: number[];
   days: {
     id: string;
     name: string;
@@ -167,23 +174,67 @@ function strengthCard(i: CardsInput): CoachCard | null {
   };
 }
 
+/**
+ * En qué días de la semana cae cada día del plan (0 = lunes). La rutina no
+ * guarda el día de la semana, así que se reparte igual que el motor
+ * (`routine-engine.ts`, `schedule`): los días que eligió la persona
+ * (pregunta 10) con menos días seguidos o, si no eligió, los de por defecto.
+ * Null si no hay forma razonable de saberlo (más de 5 días sin elección).
+ */
+export function planWeekdays(
+  n: number,
+  trainingDays: readonly Weekday[] | undefined,
+): number[] | null {
+  if (n < 1) return null;
+  const own = [...new Set(trainingDays ?? [])]
+    .map((d) => WEEKDAYS.findIndex((w) => w.id === d))
+    .filter((i) => i >= 0)
+    .sort((a, b) => a - b);
+  if (own.length >= n) {
+    let best: number[] | null = null;
+    const pick = (from: number, acc: number[]) => {
+      if (acc.length === n) {
+        if (
+          !best ||
+          consecutivePairs(acc).length < consecutivePairs(best).length
+        )
+          best = [...acc];
+        return;
+      }
+      for (let k = from; k < own.length; k++) pick(k + 1, [...acc, own[k]!]);
+    };
+    pick(0, []);
+    return best;
+  }
+  return DEFAULT_WEEKDAYS[n] ?? null;
+}
+
 /** Un músculo con menos del 70 % de sus series de la semana. */
 function neglectedCard(i: CardsInput): CoachCard | null {
   const plan = i.plan;
   if (!plan || daysBetween(plan.since, i.today) < 7) return null;
-  // La semana de lunes a hoy: lo que tocaba a esta altura es la parte
-  // proporcional de la meta semanal de cada músculo.
+  // La semana de lunes a hoy: lo que tocaba a esta altura son las series
+  // de los días de la rutina planeados hasta hoy (no la meta repartida igual
+  // entre 7 días, que avisaba antes de que tocara entrenar ese músculo).
   const bounds = weekBoundsISO(i.today);
   const elapsed = daysBetween(bounds.start, i.today) + 1;
+  const weekdays =
+    plan.weekdays?.length === plan.days.length
+      ? plan.weekdays
+      : planWeekdays(plan.days.length, undefined);
   const week = i.sessions.filter(
     (s) => s.date >= bounds.start && s.date <= i.today,
   );
   if (!week.length) return null;
   const planned = new Map<string, number>();
-  for (const d of plan.days)
+  const dueSoFar = new Map<string, number>();
+  for (const [k, d] of plan.days.entries())
     for (const e of d.exercises)
-      if (e.muscle)
+      if (e.muscle) {
         planned.set(e.muscle, (planned.get(e.muscle) ?? 0) + e.sets);
+        if (weekdays ? weekdays[k]! < elapsed : false)
+          dueSoFar.set(e.muscle, (dueSoFar.get(e.muscle) ?? 0) + e.sets);
+      }
   const done = new Map<string, number>();
   for (const s of week)
     for (const set of s.sets)
@@ -193,7 +244,10 @@ function neglectedCard(i: CardsInput): CoachCard | null {
     .map(([m, n]) => ({
       m,
       n,
-      due: Math.round((n * elapsed) / 7),
+      // Sin días de la semana conocidos, la parte proporcional.
+      due: weekdays
+        ? (dueSoFar.get(m) ?? 0)
+        : Math.round((n * elapsed) / 7),
       d: done.get(m) ?? 0,
     }))
     .filter((x) => x.due >= 1 && x.d / x.due < V.musculo_descuidado_pct)
@@ -217,7 +271,7 @@ function neglectedCard(i: CardsInput): CoachCard | null {
         : `Faltan series de ${label} esta semana`,
     text: `${
       elapsed < 7
-        ? `A esta altura de la semana (de lunes a hoy) llevas ${worst.d} de ${worst.due} series de ${label}; tu meta semanal es ${worst.n}.`
+        ? `Hasta hoy tu rutina tenía ${worst.due} series de ${label} y llevas ${worst.d}; tu meta semanal es ${worst.n}.`
         : `Esta semana llevas ${worst.d} de ${worst.n} series de ${label}.`
     }${next ? ` Tu próximo día con ${label} es «${next.name}»: empieza por esos ejercicios.` : ""}`,
     action: { label: "Ver la rutina", href: "/entrenamiento" },

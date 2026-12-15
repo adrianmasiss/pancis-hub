@@ -5,6 +5,7 @@ import {
   cardsNumbersMatch,
   homeCards,
   numbersIn,
+  planWeekdays,
   type CardSession,
   type CardsInput,
 } from "./home-cards";
@@ -135,9 +136,9 @@ describe("tarjetas del inicio (§7.2, INICIO-TARJ-01)", () => {
     );
   });
 
-  it("músculo descuidado: lo que tocaba de lunes a hoy, con la meta semanal y el próximo día", () => {
-    // Martes 15: van 2 de 7 días. Espalda pide 12 series por semana → a
-    // esta altura tocaban 3 (12 × 2 / 7 ≈ 3).
+  it("músculo descuidado: lo que la rutina tenía planeado de lunes a hoy, con la meta semanal y el próximo día", () => {
+    // Martes 15. Con 2 días el motor usa lunes y jueves: hasta hoy tocaba
+    // solo Upper A (6 series de espalda), no 12 × 2 / 7.
     const plan: CardsInput["plan"] = {
       since: ago(40),
       days: [
@@ -177,8 +178,46 @@ describe("tarjetas del inicio (§7.2, INICIO-TARJ-01)", () => {
       (c) => c.id === "musculo",
     )!;
     expect(card.text).toBe(
-      "A esta altura de la semana (de lunes a hoy) llevas 1 de 3 series de espalda; tu meta semanal es 12. Tu próximo día con espalda es «Upper A»: empieza por esos ejercicios.",
+      "Hasta hoy tu rutina tenía 6 series de espalda y llevas 1; tu meta semanal es 12. Tu próximo día con espalda es «Upper A»: empieza por esos ejercicios.",
     );
+  });
+
+  it("músculo descuidado: no avisa antes del día que toca ese músculo", () => {
+    // Rutina de lunes (pecho) y jueves (piernas). El martes, piernas no
+    // tocaba todavía: repartir 3 series entre 7 días habría avisado.
+    const sessions: CardSession[] = [
+      {
+        date: ago(1),
+        planDayId: "upper",
+        sets: [
+          set("press", "pecho", 80, 8),
+          set("press", "pecho", 80, 8),
+          set("press", "pecho", 80, 8),
+          set("remo", "espalda", 60, 10),
+          set("remo", "espalda", 60, 10),
+          set("remo", "espalda", 60, 10),
+        ],
+      },
+    ];
+    const plan = { ...PLAN!, weekdays: [0, 3] };
+    expect(
+      homeCards({ ...BASE, plan, sessions }).map((c) => c.id),
+    ).not.toContain("musculo");
+    // Con piernas el lunes y pecho el jueves, sí falta piernas.
+    const swapped = { ...PLAN!, weekdays: [3, 0] };
+    const card = homeCards({ ...BASE, plan: swapped, sessions }).find(
+      (c) => c.id === "musculo",
+    )!;
+    expect(card.title).toBe("Esta semana no entrenaste piernas");
+  });
+
+  it("los días de la rutina siguen los que eligió la persona", () => {
+    expect(planWeekdays(2, ["mar", "vie"])).toEqual([1, 4]);
+    // Más días elegidos que días de rutina: los que dejan menos días seguidos.
+    expect(planWeekdays(2, ["lun", "mar", "jue"])).toEqual([0, 3]);
+    // Sin elección, los del motor.
+    expect(planWeekdays(3, undefined)).toEqual([0, 2, 4]);
+    expect(planWeekdays(6, undefined)).toBeNull();
   });
 
   it("músculo descuidado el domingo: la semana completa", () => {

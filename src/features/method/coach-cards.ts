@@ -7,6 +7,7 @@ import { getWeeklyCheckinToday } from "./checkin";
 import {
   cardsKey,
   homeCards,
+  planWeekdays,
   type CardSession,
   type CoachCard,
 } from "./lib/home-cards";
@@ -93,6 +94,8 @@ export async function getCoachCards(
       overview.activePlan && plan.data
         ? {
             since: localDateOf(plan.data.created_at, timezone),
+            weekdays:
+              planWeekdays(days.length, mp.trainingDays) ?? undefined,
             days: days.map((d, k) => ({
               id: d.id,
               name: d.name ?? `Día ${k + 1}`,
