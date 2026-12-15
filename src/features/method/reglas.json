@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.07.2",
+  "version": "2026.12.14",
   "valores": {
     "proteina_g_kg": 1.6,
     "proteina_max_g_kg": 2.2,
@@ -371,7 +371,49 @@
       0.5,
       0.75
     ],
-    "masa_magra_estimada_resta_puntos_grasa": 4
+    "masa_magra_estimada_resta_puntos_grasa": 4,
+    "volumen_fraccion_cuenta_min": 0.5,
+    "ejercicios_por_musculo_dia_max": 2,
+    "sesion_corta_min": 45,
+    "grupos_grandes": [
+      "pecho",
+      "espalda",
+      "cuadriceps",
+      "isquios",
+      "gluteos"
+    ],
+    "seleccion_ejercicio": {
+      "pesos": {
+        "perfil": 3,
+        "estabilidad": 1,
+        "tecnica": 1,
+        "confianza": 1,
+        "gusto": 2,
+        "repetido_semana": 2,
+        "articulacion_carga_2": 3,
+        "alternativa": 1,
+        "imagen": 0.5
+      },
+      "perfil_puntos": {
+        "estirado": 1,
+        "medio": 0.6,
+        "acortado": 0.3,
+        "isometrico": 0.2,
+        "n/a": 0.2
+      },
+      "confianza_puntos": {
+        "A": 1,
+        "B": 0.8,
+        "C": 0.4
+      },
+      "experiencia_factor_estabilidad_tecnica": {
+        "menos_6_meses": 3,
+        "6_24_meses": 1.5,
+        "2_5_anos": 0.5,
+        "mas_5_anos": 0.5
+      },
+      "estilo_maquinas_factor_estabilidad": 2
+    }
   },
   "registro": {
     "proteina_g_kg": {
@@ -1014,6 +1056,37 @@
       "tipo": "producto",
       "fuente": "Especificación §4.1 (error de 3–4 puntos); decisión del 2026-12-07 (extremo prudente)",
       "claim": "NUT-008"
+    },
+    "volumen_fraccion_cuenta_min": {
+      "unidad": "fracción de serie",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §5.2 y §5.4; LEEME de etiquetas v2 (Pelland 2026)",
+      "claim": "BIO-004"
+    },
+    "ejercicios_por_musculo_dia_max": {
+      "unidad": "ejercicios por músculo y sesión",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Especificación §5.4 (regla del coach)"
+    },
+    "sesion_corta_min": {
+      "unidad": "minutos por sesión",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Especificación §5.1 (30–45 min → Full body × 5; R7 express)"
+    },
+    "grupos_grandes": {
+      "unidad": "grupos de volumen",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.2 («en déficit, al menos 10 series en los grupos grandes»); la lista es nuestra"
+    },
+    "seleccion_ejercicio": {
+      "unidad": "pesos internos de puntuación (sin unidad)",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.4 (orden de criterios: hueco, estirado, estabilidad, gustos, no redundante; A/B desempatan). Parámetros del producto: nunca se muestran como evidencia (BIO-002, BIO-009)"
     }
   },
   "reglas": [
@@ -1293,37 +1366,37 @@
     {
       "id": "RUT-FREC-01",
       "tipo": "metodo",
-      "texto": "Cada músculo 2–3 veces por semana.",
-      "fuente": "Base §8; Guía §7.4",
-      "desde": "2026-12-01"
+      "texto": "Cada músculo al menos 2 veces por semana; con hasta 4 días, no más de 3.",
+      "fuente": "Base §8; Especificación §5.7",
+      "desde": "2026-12-14"
     },
     {
       "id": "RUT-REDUND-01",
       "tipo": "metodo",
-      "texto": "1–2 ejercicios por músculo por día, sin dos con la misma función y perfil.",
-      "fuente": "Base §8; Guía §7.4",
-      "desde": "2026-12-01"
+      "texto": "1–2 ejercicios por músculo por día, sin repetir familia de movimiento ni dos con la misma función y perfil.",
+      "fuente": "Base §8; Especificación §5.4 y §5.7",
+      "desde": "2026-12-14"
     },
     {
       "id": "RUT-DURACION-01",
       "tipo": "metodo",
-      "texto": "Sesiones de 45–60 minutos.",
-      "fuente": "Guía §7.4",
-      "desde": "2026-12-01"
+      "texto": "La sesión cabe en el tiempo elegido (±10 %), contando ~3,5 min por serie de compuesto y ~2,5 min por serie de aislado (con el descanso).",
+      "fuente": "Especificación §5.2 y §5.7",
+      "desde": "2026-12-14"
     },
     {
       "id": "RUT-COBERTURA-01",
       "tipo": "metodo",
-      "texto": "La semana cubre empuje horizontal e inclinado, jalón vertical, remo, deltoide medio y posterior, curl y martillo, tríceps cabeza larga y lateral, sentadilla o prensa, bisagra, curl femoral, extensión de rodilla, glúteo o aductores, pantorrilla y abdomen.",
-      "fuente": "Guía §7.4",
-      "desde": "2026-12-01"
+      "texto": "La semana cubre empuje horizontal e inclinado, empuje vertical, jalón vertical, remo, deltoide medio y posterior, curl, martillo, extensión de codo, extensión y flexión de rodilla, bisagra, sentadilla o prensa, pantorrilla y abdomen; aductores y glúteo medio si son prioridad.",
+      "fuente": "Especificación §5.3; Guía §7.4",
+      "desde": "2026-12-14"
     },
     {
       "id": "RUT-FULLBODY-01",
       "tipo": "metodo",
       "texto": "Sin full body dos días seguidos.",
-      "fuente": "Guía §7.4",
-      "desde": "2026-12-01"
+      "fuente": "Guía §7.4; Especificación §5.1",
+      "desde": "2026-12-14"
     },
     {
       "id": "RUT-LESION-01",
@@ -1394,6 +1467,55 @@
       "texto": "Recalibración: tras 2–3 semanas de registros, mantenimiento real = calorías promedio registradas − (cambio de peso en kg × 7 700 / días), con la tendencia del peso (promedio móvil de 7 días). Desde ahí reemplaza a la fórmula.",
       "fuente": "Especificación §4.2; claim NUT-002",
       "desde": "2026-12-07"
+    },
+    {
+      "id": "RUT-CARGA-01",
+      "tipo": "metodo",
+      "texto": "Sin el mismo músculo con alta carga dos días seguidos. Un músculo tiene alta carga cuando es el principal de un ejercicio compuesto ese día.",
+      "fuente": "Especificación §5.1 y §5.7",
+      "desde": "2026-12-14"
+    },
+    {
+      "id": "RUT-SPLIT-01",
+      "tipo": "metodo",
+      "texto": "El split sale del perfil (2 a 5 días): 2 → full body A/B; 3 → full body A/B/C, o torso/pierna/full body con 6+ meses y prioridad de torso; 4 → upper/lower A/B con el énfasis de las prioridades; 5 → full body × 5 con sesiones cortas o principiantes, upper/lower × 2 + énfasis con prioridades, o upper/lower + push/pull/legs. Las plantillas R1–R17 son referencia de estilo, no molde.",
+      "fuente": "Especificación §5.1",
+      "desde": "2026-12-14"
+    },
+    {
+      "id": "RUT-VOLSEM-01",
+      "tipo": "metodo",
+      "texto": "Volumen semanal por músculo según experiencia (parte baja del rango al empezar) y hasta 2 prioridades; −20 % con sueño < 6 h o estrés alto; en déficit, al menos 10 en los grupos grandes; con prioridades, los demás no bajan de 6. Se cuentan series a 0–3 RIR: 1 la directa, 0,5 la indirecta, 0,25 no cuenta. Tope prudente de 20 por músculo y ~8 por sesión. Si no cabe en el tiempo, se queda en lo que cabe y se avisa.",
+      "fuente": "Especificación §5.2; claim BIO-004",
+      "desde": "2026-12-14"
+    },
+    {
+      "id": "RUT-EQUIPO-01",
+      "tipo": "metodo",
+      "texto": "Solo ejercicios cuyo equipo está en el inventario del usuario (equipment_required ⊆ inventario; [] = peso corporal), con rol principal o alternativa para los huecos de volumen.",
+      "fuente": "Especificación §3.4 y §5.4",
+      "desde": "2026-12-14"
+    },
+    {
+      "id": "RUT-SELECCION-01",
+      "tipo": "producto",
+      "texto": "Selección en código: se excluye lo que carga con 3 una articulación con molestia y se penaliza el 2; se puntúa el perfil estirado, la estabilidad y la técnica según la experiencia, los gustos y no repetir en la semana; la confianza A/B desempata. Entre candidatos a menos del 10 % del mejor decide la semilla del usuario. Sin dos ejercicios de la misma familia el mismo día. Las escalas 1–10 son internas.",
+      "fuente": "Especificación §5.4 y §6.2",
+      "desde": "2026-12-14"
+    },
+    {
+      "id": "RUT-PORQUE-01",
+      "tipo": "metodo",
+      "texto": "Cada ejercicio lleva series, reps, RIR y descanso en rango, y su «por qué» corto. La IA solo redacta el «por qué» y puede cambiar un ejercicio por otro igual de válido del mismo hueco; los números salen del código.",
+      "fuente": "Especificación §5 y §5.7",
+      "desde": "2026-12-14"
+    },
+    {
+      "id": "RUT-PROG-01",
+      "tipo": "metodo",
+      "texto": "Doble progresión: sumar reps dentro del rango; cuando todas las series llegan al tope con el RIR objetivo, subir el peso mínimo y volver al piso. Estancamiento: mismo peso y reps 3 sesiones. Fatiga: rendimiento baja en varios ejercicios 2 sesiones seguidas → descarga con ~40 % menos series.",
+      "fuente": "Especificación §5.6",
+      "desde": "2026-12-14"
     }
   ]
 }
