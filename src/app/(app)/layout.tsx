@@ -11,6 +11,8 @@ import {
 } from "@/lib/supabase/server";
 import { resolveAvatarUrl } from "@/lib/storage/avatar-url";
 import { messages } from "@/i18n/es-419";
+import { parseMethodProfile } from "@/features/method/lib/profile";
+import { safetyStatus } from "@/features/method/lib/safety";
 import { RoutineJobWatcher } from "@/features/training/generation/routine-job-watcher";
 import "@/features/training/generation/routine-generation.css";
 
@@ -43,6 +45,19 @@ export default async function AppLayout({
     profile.avatar_storage_path,
   );
   const displayName = profile.display_name ?? user.email ?? "";
+  // Modo sin números (S6, §9.2): el CSS oculta lo marcado con data-numeros.
+  const noNumbers = safetyStatus(
+    parseMethodProfile(profile.method_profile),
+    null,
+  ).noNumbers;
+  const content = (
+    <div
+      data-sin-numeros={noNumbers ? "" : undefined}
+      style={{ display: "contents" }}
+    >
+      {children}
+    </div>
+  );
 
   // Telefono: vista movil propia (src/mobile). Escritorio sigue igual.
   if (await isPhone()) {
@@ -74,7 +89,7 @@ export default async function AppLayout({
             : null
         }
       >
-        {children}
+        {content}
         <RoutineJobWatcher />
         <footer className="sr-only">{messages.legal.disclaimer}</footer>
       </MobileShell>
@@ -87,7 +102,7 @@ export default async function AppLayout({
       email={user.email}
       avatarUrl={avatarUrl}
     >
-      {children}
+      {content}
       <RoutineJobWatcher />
       <footer className="sr-only">{messages.legal.disclaimer}</footer>
     </AppShell>

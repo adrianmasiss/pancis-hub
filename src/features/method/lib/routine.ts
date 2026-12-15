@@ -3,6 +3,7 @@
  * especificación §5.7 (`checkRoutine`) y la semana con pasos y cardio
  * (§7.5). El motor que arma la rutina está en `routine-engine.ts`. Puro.
  */
+import { validateHardLimits, type TrainingCandidate } from "./hard-limits";
 import reglas from "../reglas.json";
 import { expandInventory } from "./equipment";
 import type { MethodProfile } from "./profile";
@@ -301,6 +302,52 @@ function missingActions(
   ).map((a) => a.label);
 }
 
+/**
+ * Series por grupo en la semana y en cada sesión. Con etiquetas v2 cuenta
+ * cada grupo con su fracción (desde `volumen_fraccion_cuenta_min`) en la
+ * semana y solo el trabajo directo (fracción 1) en la sesión; sin ellas,
+ * el grupo de la función AMS.
+ */
+export function routineVolume(days: RoutineDayInput[]): {
+  week: Record<string, number>;
+  sessions: Record<string, number>[];
+} {
+  const week: Record<string, number> = {};
+  const sessions = days.map((d) => {
+    const today: Record<string, number> = {};
+    for (const e of d.exercises) {
+      const groups =
+        isV2(e) && e.groups
+          ? Object.entries(e.groups)
+          : e.fn && GROUP[e.fn]
+            ? [[GROUP[e.fn]!, 1] as [string, number]]
+            : [];
+      for (const [g, f] of groups) {
+        if (f >= R.volumen_fraccion_cuenta_min)
+          week[g] = (week[g] ?? 0) + f * e.sets;
+        if (f >= 1) today[g] = (today[g] ?? 0) + e.sets;
+      }
+    }
+    return today;
+  });
+  for (const g of Object.keys(week)) week[g] = Math.round(week[g]! * 10) / 10;
+  return { week, sessions };
+}
+
+/** Lo que el validador único (§9.1) necesita de una rutina. */
+export function trainingCandidate(
+  days: RoutineDayInput[],
+  specialization?: TrainingCandidate["specialization"],
+): TrainingCandidate {
+  const { week, sessions } = routineVolume(days);
+  return {
+    daysPerWeek: days.length,
+    weeklySets: week,
+    sessionSets: sessions,
+    specialization: specialization ?? null,
+  };
+}
+
 export type CheckOptions = {
   /** Minutos elegidos por sesión (±`sesion_tolerancia_pct`). */
   maxMinutes?: number;
@@ -321,6 +368,8 @@ export type CheckOptions = {
   legPriority?: boolean;
   /** La semana con el cardio (para RUT-CARDIO-01). */
   week?: ReturnType<typeof weeklyPlan>;
+  /** Bloque de especialización de un avanzado (RUT-VOLMAX-01). */
+  specialization?: TrainingCandidate["specialization"];
 };
 
 /**
@@ -418,13 +467,18 @@ export function checkRoutine(
       : [];
   });
 
+  // SEG-VALIDA-01: días y topes de volumen los decide el validador único.
+  const limits = validateHardLimits({
+    person: { sex: null },
+    training: trainingCandidate(days, opts.specialization),
+  }).violations.filter((v) => v.blocking);
+  const daysOk = !limits.some((v) => v.id === "dias_pesas");
   const checks: RoutineCheck[] = [
     {
       id: "RUT-DIAS-01",
       label: "Días de pesas",
-      ok: n >= minDays && n <= maxDays,
-      detail:
-        n >= minDays && n <= maxDays
+      ok: daysOk,
+      detail: daysOk
           ? `${n} días`
           : `${n} días: el método usa ${minDays}–${maxDays}; el resto va a cardio o deporte`,
     },
@@ -493,22 +547,11 @@ export function checkRoutine(
     });
 
   if (opts.volume && v2) {
-    const week = new Map<string, number>();
-    const perSession: string[] = [];
-    for (const d of days) {
-      const today = new Map<string, number>();
-      for (const e of d.exercises)
-        for (const [g, f] of Object.entries(e.groups ?? {})) {
-          if (f >= R.volumen_fraccion_cuenta_min)
-            week.set(g, (week.get(g) ?? 0) + f * e.sets);
-          if (f >= 1) today.set(g, (today.get(g) ?? 0) + e.sets);
-        }
-      for (const [g, s] of today)
-        if (s > R.series_por_sesion_max)
-          perSession.push(
-            `${d.name}: ${s} series de ${GROUP_LABEL[g as VolumeGroup] ?? g}`,
-          );
-    }
+    const { week: weekSets } = routineVolume(days);
+    const week = new Map(Object.entries(weekSets));
+    const perSession = limits
+      .filter((v) => v.id === "volumen_sesion")
+      .map((v) => v.text);
     const off: string[] = [];
     const timeShort: string[] = [];
     const shortOk = new Set(opts.shortByTime ?? []);
@@ -520,7 +563,11 @@ export function checkRoutine(
         (shortOk.has(g) ? timeShort : off).push(
           `${label}: ${sets} (mínimo ${r.min})`,
         );
-      if (s > R.series_semanales_max_prudente)
+      if (
+        limits.some(
+          (v) => v.id === "volumen_semana" && v.text.startsWith(`${g}:`),
+        )
+      )
         off.push(`${label}: ${sets} (tope ${R.series_semanales_max_prudente})`);
     }
     for (const [g, r] of Object.entries(opts.volume))

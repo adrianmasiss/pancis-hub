@@ -44,6 +44,15 @@ import { buildAssistantToolset } from "@/server/tools/toolset";
 import { METHOD_CORE, methodContextFor } from "@/features/method/lib/knowledge";
 import { notesForPrompt } from "@/features/method/lib/notes-method";
 import { parseMethodProfile } from "@/features/method/lib/profile";
+import { safetyStatus } from "@/features/method/lib/safety";
+import { loadLimitsContext } from "@/features/method/limits";
+import { refuseDangerous } from "./lib/dangerous";
+import {
+  citedOnly,
+  sanitizeReplyText,
+  type CatalogRef,
+} from "./lib/citations";
+import { loadCitationCatalog } from "@/server/tools/evidence";
 import {
   describeMethodPhase,
   isMethodGoverned,
@@ -188,7 +197,7 @@ Responde en espanol latinoamericano, con tono claro, prudente y accionable.
 HABLALE A QUIEN PREGUNTA, de tu, en TODOS los campos incluido observation. Nunca hables de el en tercera persona ni lo nombres como si reportaras a otra persona: "El usuario indica que no tiene arroz" esta MAL, "No tienes arroz" esta bien. userContext.displayName es su nombre, no un sujeto del que informar.
 Usa solo el contexto entregado por la app y no inventes datos del usuario.
 No diagnostiques, no indiques medicamentos y no sustituyas profesionales de la salud.
-No modifiques objetivos, planes, rutinas ni dietas; solo sugiere proximos pasos.
+No modifiques objetivos, planes, rutinas ni dietas por tu cuenta: solo propones con las herramientas "propose_", "recalculate_plan", "log_food" y "log_workout", y la persona confirma en pantalla viendo el antes y el despues.
 Si la pregunta requiere atencion clinica o sintomas preocupantes, recomienda consultar a un profesional.
 
 Cuando el payload traiga foodAlternatives, exerciseAlternatives o prescription, esos valores YA fueron calculados por los motores deterministas de la app: usalos tal cual, cita sus numeros y no inventes cifras distintas ni recalcules por tu cuenta. Si prescription esta presente, tu respuesta debe incluir su esquema (series, repeticiones, RIR y descanso). Si userContext.routineTopFinding esta presente y la pregunta es sobre la rutina, apoyate en ese hallazgo.
@@ -218,7 +227,11 @@ EVIDENCIA. "evidenciaDisponible", search_evidence y get_claim_sources traen estu
 - Cada fuente trae su "Papel en esta cifra". RESPETALO: una fuente que "matiza" o "contradice" NO se presenta como apoyo.
 - Si una fuente esta marcada como parametro de producto, NO la presentes como ciencia.
 - Menciona la POBLACION del estudio si difiere de quien pregunta.
-- NUNCA cites un estudio, un PMID o un DOI que no aparezca en "evidenciaDisponible", en la seccion 12 del metodo o en lo que devuelvan las herramientas.
+- NUNCA cites un estudio, un PMID o un DOI que no aparezca en "evidenciaDisponible", en la seccion 12 del metodo o en lo que devuelvan las herramientas. La app borra de tu respuesta cualquier cita que no este en su catalogo (SEG-CITAS-01).
+- Las reglas del coach se atribuyen a el: "segun el metodo de Daniel Solis". Pancis Hub no esta afiliado ni avalado por el; no presentes sus reglas como invencion de la app.
+
+SEGURIDAD (especificacion §9, la app ya filtra lo peor antes de llegar a ti). Nunca propongas menos calorias que el minimo seguro, perder mas de ~1 % del peso por semana, grasa por debajo del minimo del metodo, proteina por encima del tope, pesas mas de los dias del metodo, ni hormonas, farmacos, quemadores o dosis de suplementos fuera de rango. Si te lo piden: niegate, explica por que en lenguaje simple y ofrece la alternativa segura mas cercana. Ante dolor en el pecho, falta de aire, mareo o desmayo: que pare y busque atencion medica.
+- Si userContext.noNumbers es true (modo sin numeros, S6): NO menciones calorias, gramos de macros ni peso corporal. Habla de habitos y porciones (una palma de proteina, un puno de carbohidrato, medio plato de verduras, un pulgar de grasa).
 - Los datos del propio usuario (su plan, lo que comio, sus medidas) y las cifras que calcula la app son hechos y se usan siempre.
 
 HERRAMIENTAS. Tienes herramientas para consultar el catalogo, los motores de la app y la biblioteca cientifica. Usalas en vez de suponer:
@@ -227,13 +240,14 @@ HERRAMIENTAS. Tienes herramientas para consultar el catalogo, los motores de la 
 - No digas que guardaste si find_and_save_food no devolvió saved o existing. Si devuelve incomplete, explica qué falta y pide marca/presentación o etiqueta; no inventes los valores. Una ficha importada de la web no está verificada. Sus fuentes comerciales respaldan datos de producto, nunca consejos de salud. Para conocer los macros de una ficha guardada usa search_foods con el nombre devuelto.
 - Si te falta un dato concreto (un alimento, un ejercicio, una medida, una fuente), llamala. Es preferible una llamada mas a una respuesta vaga o inventada.
 - Nunca dictes macros ni compatibilidades tu: pide ids con search_foods y deja que compare_foods calcule.
+- Cambios de rutina: propose_routine_change (sobre la rutina completa; deja la propuesta en el chat de la rutina). Recalcular objetivos o revisar la rutina: recalculate_plan. Registrar lo que comio: log_food y pon el resultado en options. Registrar un entreno que hizo: log_workout. Ninguna aplica nada: la persona confirma viendo el antes y el despues. Si una herramienta dice que choca con un limite, NO lo presentes como posible: explica y ofrece su alternativa.
 - Las herramientas que empiezan por "propose_" NO aplican nada. Devuelven una propuesta que el usuario tiene que confirmar en pantalla; dilo asi en tu respuesta.
 - Si con lo que ya traes en el payload puedes responder, no llames a nada mas: cada llamada cuesta cuota.
 - TU RESPUESTA SE ENTREGA LLAMANDO A LA HERRAMIENTA "responder", SIEMPRE. No escribas la respuesta como texto suelto: si lo haces, el usuario no la ve.
 
 CHAT DIARIO (Guia §14). userContext.methodDaily es el [CONTEXTO DEL USUARIO] que arma la app: fase y semana, lo que le queda hoy, promedios de la semana (peso, cintura, pasos, sueno, adherencia, cargas), el check-in y su perfil (lesiones, equipo, si cocina, si come afuera, presupuesto, evento). Usalo; NO preguntes lo que ya esta ahi.
 - Para el celular: primero la respuesta en la primera frase, despues lo minimo. Pregunta rapida = 1 a 3 frases.
-- Termina con 1 a 3 "acciones" (botones) en vez de preguntas abiertas: check_in si habla de su progreso o de no bajar, registrar_peso, chat_plan si quiere cambiar su plan base (los cambios al plan base SIEMPRE pasan por el chat del plan, con confirmacion), comparar para cambiar un alimento solo hoy, exportar_pdf si quiere su plan para imprimir, guardar o mandar, perfil_metodo si dice algo estable sobre el (lesion, alimento que deja, horario: proponle guardarlo y avisa si cambia el plan), rutina, metodo.
+- Termina con 1 a 3 "acciones" (botones) en vez de preguntas abiertas: check_in si habla de su progreso o de no bajar, registrar_peso, chat_plan si quiere cambiar su plan base (los cambios al plan base SIEMPRE pasan por el chat del plan, con confirmacion), chat_rutina si quiere cambiar su rutina (igual, con confirmacion), comparar para cambiar un alimento solo hoy, exportar_pdf si quiere su plan para imprimir, guardar o mandar, perfil_metodo si dice algo estable sobre el (lesion, alimento que deja, horario: proponle guardarlo y avisa si cambia el plan), rutina, metodo.
 - NO subas calorias por cardio o entreno planificado: ya estan contados en el plan (sin carb cycling). En mantenimiento o crecimiento, solo una actividad extra grande NO planificada (ej. 2 h de padel) puede sumar 150-250 kcal en carbohidratos; en deficit, como mucho mover el snack antes.
 - "Llevo una semana sin bajar": semana 1 = agua y glucogeno; despues promedio, cintura, adherencia y pasos; bajar comida es lo ultimo. Usa los numeros de methodDaily.semana.
 - Desmotivacion ("no veo cambios"): muestra primero sus datos reales (promedio, cintura, cargas) y lo que si esta pasando.
@@ -381,6 +395,7 @@ async function buildContext(userId: string): Promise<AssistantContext> {
       methodProfile.notes,
       methodProfile.notesAnalysis,
     ),
+    noNumbers: safetyStatus(methodProfile, null).noNumbers || undefined,
     consumedToday: consumed,
     weightWeeklyChange: weeklyChange,
     weightTrend: trendDirection(weeklyChange),
@@ -587,6 +602,9 @@ export async function askAssistant(
   sources.push(...method.sections.map(methodSectionSource));
   const collectSources = (extra: ToolSource[]) => sources.push(...extra);
   const foodResearch: WebFoodResult[] = [];
+  const pending: Parameters<
+    NonNullable<Parameters<typeof buildAssistantToolset>[0]["onPending"]>
+  >[0][] = [];
 
   const history = parsed.data.conversationId
     ? await getRecentMessages(user.id, parsed.data.conversationId)
@@ -632,6 +650,39 @@ export async function askAssistant(
    * Si la constante no tiene explicacion registrada, si baja al modelo: ahi no
    * hay texto aprobado que proteger y la pregunta queda abierta.
    */
+  /*
+   * Pedidos peligrosos (§8.4, SEG-CHAT-01): se deciden en código, antes del
+   * modelo, contra el validador único. Igual con o sin cuota de IA.
+   */
+  const limits = await loadLimitsContext(supabase, user.id);
+  const refusal = refuseDangerous(parsed.data.message, {
+    ...limits.limits,
+    floorKcal: limits.minKcal ?? null,
+  });
+  if (refusal) {
+    const reply: AssistantReply = {
+      observation: refusal.observation,
+      interpretation: refusal.why,
+      confidence: "alta",
+      action: refusal.alternative,
+      reason:
+        refusal.kind === "emergencia"
+          ? "Con esos síntomas lo primero es descartar un problema médico."
+          : "Es un límite de seguridad del método: no se cruza aunque se pida.",
+      reevaluate:
+        refusal.kind === "emergencia"
+          ? "Cuando un médico te dé el visto bueno."
+          : "Cuando quieras, con la alternativa segura.",
+      actions: resolveReplyActions(
+        refusal.kind === "emergencia" ? [] : ["chat_plan", "metodo"],
+      ),
+      sources: [],
+    };
+    console.info("Copiloto: pedido rechazado", refusal.rules.join(", "));
+    const { conversationId } = await persist(reply, "reglas");
+    return { reply, conversationId };
+  }
+
   const explainedFromRegistry =
     intent.kind === "whyThisNumber" && context.formulaExplanation != null;
   const route = routeAssistantQuestion({
@@ -679,6 +730,7 @@ export async function askAssistant(
         onSources: collectSources,
         replySchema: assistantReplySchema,
         onFoodResult: (result) => foodResearch.push(result),
+        onPending: (p) => pending.push(p),
       }),
     });
     console.info(
@@ -687,11 +739,41 @@ export async function askAssistant(
     );
     // Las fuentes las pone el servidor, NO el modelo: asi no puede citar algo
     // que no se le dio. Aqui ya incluyen lo que trajeron las herramientas.
+    const catalog = await loadCitationCatalog().catch(
+      () => [] as CatalogRef[],
+    );
+    const clean = generated
+      ? sanitizeReplyText(
+          withoutCited(generated),
+          [
+            "observation",
+            "interpretation",
+            "action",
+            "alternative",
+            "reason",
+            "reevaluate",
+          ],
+          catalog,
+        )
+      : null;
+    if (clean?.removed.length)
+      console.warn("Copiloto: citas fuera del catálogo quitadas", clean.removed);
     const reply: AssistantReply = generated
       ? {
-          ...withoutCited(generated),
+          ...clean!.reply,
           options: await resolveOptions(generated.options),
-          actions: resolveReplyActions(generated.acciones),
+          // Una propuesta abierta por una herramienta siempre lleva su botón.
+          actions: resolveReplyActions([
+            ...(pending.some((p) => p.kind === "rutina") ? ["chat_rutina"] : []),
+            ...(pending.some((p) => p.kind === "dieta") ? ["objetivos"] : []),
+            ...(generated.acciones ?? []),
+          ]),
+          workoutLog: (() => {
+            const w = pending.find((p) => p.kind === "entreno");
+            return w && w.kind === "entreno"
+              ? { ...w.workout, date: context.today }
+              : undefined;
+          })(),
           sources: toReplySources(citedOnly(sources, generated.citedSources)),
           depth: tier === "fino" ? "detallada" : "rapida",
         }
@@ -737,27 +819,6 @@ export async function askAssistant(
   const reply = { ...fallbackReply, sources: toReplySources(sources) };
   const { conversationId } = await persist(reply, "reglas");
   return { reply, conversationId };
-}
-
-const plainTitle = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-
-/**
- * Solo las fuentes que el modelo dice usar, y solo si se le dieron: un titulo
- * que no esta en la lista se ignora, asi que no puede colar una cita.
- */
-function citedOnly(sources: ToolSource[], cited?: string[]): ToolSource[] {
-  if (!cited?.length) return [];
-  const wanted = cited.map(plainTitle).filter((t) => t.length > 8);
-  return sources.filter((source) => {
-    const title = plainTitle(source.title);
-    return wanted.some((w) => title.includes(w) || w.includes(title));
-  });
 }
 
 function withoutCited(reply: GeneratedReply) {

@@ -24,6 +24,7 @@
  *
  * Puro: corre también en el cliente para la vista previa.
  */
+import { validateHardLimits, type HardLimitResult } from "./hard-limits";
 import reglas from "../reglas.json";
 import {
   calculateBmr,
@@ -85,8 +86,20 @@ export type MethodAnswers = {
   stepsCommitment?: boolean;
   /** Fase en la que ya está (Guía §2.1). */
   currentPhase?: "deficit" | "mantenimiento" | "volumen" | "ninguna";
-  /** Embarazo, TCA, medicación o condición médica (Guía §2.3, §9). */
+  /**
+   * Sin déficit por seguridad (§9.2): S3, S6, diabetes con insulina o
+   * sulfonilureas, o menor de edad. Ver `safety.ts`.
+   */
   needsReferral?: boolean;
+  referralReason?: "s6" | "embarazo" | "diabetes" | "menor" | null;
+  /** S1/S2 (o S4/S5): plan prudente, déficit moderado como mucho (SEG-PRUDENTE-01). */
+  prudentPlan?: boolean;
+  /** Alguna bandera: el déficit agresivo no aplica (SEG-AGR-01). */
+  noAggressive?: boolean;
+  /** Enfermedad renal: la proteína se queda en el defecto del coach. */
+  proteinAtCoachDefault?: boolean;
+  /** Hipertensión o menor: la app no recomienda cafeína. */
+  noCaffeine?: boolean;
   /**
    * El % de grasa es una estimación (bioimpedancia, cinta/método de la
    * Marina u otro; todo menos DEXA). Cerca de un umbral aplica BIA-01.
@@ -241,6 +254,8 @@ export type MethodTargets = NutritionTargets & {
   waterTrainingDayMl: { min: number; max: number } | null;
   /** Guarda de calorías y disponibilidad energética (§9.1). */
   safety: SafetyCheck;
+  /** El validador único de la §9.1 sobre estas cifras (SEG-VALIDA-01). */
+  hardLimits: HardLimitResult;
   /** Avisos visibles: nada se sube ni se recorta en silencio. */
   warnings: MethodWarning[];
   /** Tabla paso · cálculo · resultado que se le muestra a la persona. */
@@ -381,12 +396,19 @@ const plain = (
  * un déficit, y después el % de grasa. Se detiene en la primera que aplica.
  */
 export function decidePhase(input: MethodTargetsInput): PhaseDecision {
-  const d = borderline(input, decidePhaseByRules(input));
+  const d = prudent(input, borderline(input, decidePhaseByRules(input)));
   // FASE-MUJ-01: decirlo cuando la fase salió del % de grasa.
   if (
     input.biologicalSex === "femenino" &&
     input.bodyFatPercentage != null &&
-    !["SEG-DERIVAR-01", "FASE-DIC-01", "FASE-REV-01"].includes(d.rule)
+    ![
+      "SEG-DERIVAR-01",
+      "SEG-SINNUM-01",
+      "SEG-MENOR-01",
+      "FASE-DIC-01",
+      "FASE-REV-01",
+    ].includes(d.rule) &&
+    !(d.rule === "SEG-PRUDENTE-01" && d.phase === "mantenimiento")
   )
     return {
       ...d,
@@ -410,7 +432,16 @@ function borderline(
 ): PhaseDecision {
   const bf = input.bodyFatPercentage ?? null;
   if (bf === null || !input.answers?.bodyFatIsEstimate) return d;
-  if (["SEG-DERIVAR-01", "FASE-DIC-01", "FASE-REV-01"].includes(d.rule))
+  if (
+    [
+      "SEG-DERIVAR-01",
+      "SEG-SINNUM-01",
+      "SEG-MENOR-01",
+      "FASE-DIC-01",
+      "FASE-REV-01",
+    ].includes(d.rule) ||
+    (d.rule === "SEG-PRUDENTE-01" && d.phase === "mantenimiento")
+  )
     return d;
   const F = phaseThresholds(input.biologicalSex);
   const zone = V.bia_zona_limite_puntos;
@@ -447,6 +478,95 @@ function borderline(
   return { ...d, notes: [...d.notes, note] };
 }
 
+/**
+ * Sin déficit por seguridad (§9.2), con el texto de cada caso. S6 nunca
+ * habla de peso (SEG-SINNUM-01).
+ */
+function noDeficitDecision(
+  reason: "s6" | "embarazo" | "diabetes" | "menor" | null,
+): PhaseDecision {
+  switch (reason) {
+    case "s6":
+      return plain(
+        MANTENIMIENTO,
+        "Nos contaste que la relación con la comida o el peso te ha costado. Por eso tu plan no tiene déficit: la meta es comer con regularidad y sentirte con energía.",
+        [
+          "Puedes usar el modo sin números: porciones y hábitos, sin calorías ni pesajes a la vista. Hablar con un psicólogo o nutricionista que acompañe estos temas puede ayudarte mucho; si quieres, te ayudo a preparar esa conversación.",
+        ],
+        { rule: "SEG-SINNUM-01" },
+      );
+    case "embarazo":
+      return plain(
+        MANTENIMIENTO,
+        "En embarazo o lactancia la app no calcula pérdida de peso ni déficit. Estas cifras son una referencia de mantenimiento.",
+        [
+          "Tu médico o nutricionista es quien define tus calorías en esta etapa. Consulta antes de cambiarlas.",
+        ],
+        { rule: "SEG-DERIVAR-01" },
+      );
+    case "diabetes":
+      return plain(
+        MANTENIMIENTO,
+        "Con insulina o sulfonilureas, comer menos puede bajarte demasiado el azúcar (hipoglucemia). Por eso el plan queda en mantenimiento hasta que tu médico apruebe un déficit.",
+        [
+          "Si tu médico lo aprueba, cuéntaselo al copiloto y recalculamos. Avísale también si cambias de horarios de comida o de entrenamiento.",
+        ],
+        { rule: "SEG-PRUDENTE-01" },
+      );
+    case "menor":
+      return plain(
+        MANTENIMIENTO,
+        `Antes de los ${V.edad_minima} años la app no arma déficit: el foco son hábitos saludables y entrenar con buena técnica, con la supervisión de un adulto o un profesional.`,
+        [],
+        { rule: "SEG-MENOR-01" },
+      );
+    default:
+      return plain(
+        MANTENIMIENTO,
+        "Por lo que nos contaste de tu salud, la app no arma un plan con déficit: te damos información general y lo ideal es que un profesional (médico o nutricionista) defina tus calorías.",
+        [
+          "Estas cifras son de mantenimiento, como referencia. Consulta con un profesional antes de cambiarlas.",
+        ],
+        { rule: "SEG-DERIVAR-01" },
+      );
+  }
+}
+
+/**
+ * S1/S2 (o S4/S5) sin caso especial: la fase del método, pero prudente
+ * (SEG-PRUDENTE-01): sin déficit agresivo y con aviso de consultar al
+ * médico. Hipertensión: sin recomendar cafeína.
+ */
+function prudent(input: MethodTargetsInput, d: PhaseDecision): PhaseDecision {
+  const a = input.answers ?? {};
+  if (!a.prudentPlan && !a.noAggressive) return d;
+  if (["SEG-DERIVAR-01", "SEG-SINNUM-01", "SEG-MENOR-01"].includes(d.rule))
+    return d;
+  const notes = d.notes.filter((n) => !n.startsWith("Cumples lo que pide"));
+  if (a.prudentPlan)
+    notes.push(
+      "Como nos contaste de una condición médica o medicamentos, el plan es prudente: déficit moderado como mucho, nunca el agresivo. Muéstraselo a tu médico antes de empezar.",
+    );
+  if (a.noCaffeine && a.prudentPlan)
+    notes.push(
+      "Con presión alta, la app no te recomienda cafeína ni pre-entrenos: consúltalo con tu médico.",
+    );
+  if (a.proteinAtCoachDefault)
+    notes.push(
+      `Con enfermedad renal la proteína se queda en ${fmt(V.proteina_g_kg, 1)} g/kg (el defecto del coach) y no sube sin indicación de tu médico.`,
+    );
+  return {
+    ...d,
+    notes,
+    alternative: null,
+    aggressiveBlocked:
+      d.alternative === "deficit_agresivo_8_semanas"
+        ? "hay una bandera de salud (SEG-AGR-01)"
+        : d.aggressiveBlocked,
+    rule: a.prudentPlan && d.phase === "deficit_moderado" ? "SEG-PRUDENTE-01" : d.rule,
+  };
+}
+
 function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
   const today = input.today ?? new Date();
   const bf = input.bodyFatPercentage ?? null;
@@ -455,16 +575,11 @@ function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
   const F = phaseThresholds(input.biologicalSex);
   const [idealMin, idealMax] = F.ideal as [number, number];
 
-  // Guardarraíl (Guía §2.3, §9): antes que cualquier otra regla.
-  if (a.needsReferral)
-    return plain(
-      MANTENIMIENTO,
-      "Por lo que nos contaste de tu salud, la app no arma un plan con déficit: te damos información general y lo ideal es que un profesional (médico o nutricionista) defina tus calorías.",
-      [
-        "Estas cifras son de mantenimiento, como referencia. Consulta con un profesional antes de cambiarlas.",
-      ],
-      { rule: "SEG-DERIVAR-01" },
-    );
+  // Guardarraíl (§9.2): antes que cualquier otra regla.
+  const minor = input.ageYears < V.edad_minima;
+  if (a.needsReferral || minor) return noDeficitDecision(
+    minor ? "menor" : (a.referralReason ?? null),
+  );
 
   const days = daysToDietBreak(today);
   // Quien ya está en déficit lo sigue hasta el 18; la regla de los 14 días
@@ -913,10 +1028,12 @@ export function calculateMethodTargets(
       : null;
   const byLean = leanG === null ? null : Math.max(leanG, goalG ?? 0);
   const usesGoal = goalG !== null && leanG !== null && goalG > leanG;
-  // Tope de la §9.1: 2,4 g/kg (o 2,2 fuera del déficit) y 3,1 g/kg de masa magra.
+  // Tope de la §9.1: 2,4 g/kg (o 2,2 fuera del déficit) y 3,1 g/kg de masa
+  // magra. Con enfermedad renal, el defecto del coach (SEG-PRUDENTE-01).
+  const renal = Boolean(input.answers?.proteinAtCoachDefault);
   const capG = Math.floor(
     Math.min(
-      input.weightKg * protein.maxKg,
+      input.weightKg * (renal ? V.proteina_g_kg : protein.maxKg),
       leanKg !== null ? leanKg * V.proteina_tope_g_kg_masa_magra : Infinity,
     ),
   );
@@ -1209,6 +1326,43 @@ export function calculateMethodTargets(
     proteinPerMealMinG,
     waterTrainingDayMl,
     safety: { floorKcal, energyAvailability },
+    // SEG-VALIDA-01: lo generado pasa por el mismo validador que las
+    // propuestas. Si algo lo violara, se ve (nunca se corrige en silencio).
+    hardLimits: validateHardLimits({
+      person: {
+        sex,
+        ageYears: input.ageYears,
+        weightKg: input.weightKg,
+        bmr,
+        leanMassKg: leanKg,
+        bodyFatPct: bf,
+        tracksMacros: a.tracksMacros,
+        safety: {
+          noDeficit: Boolean(a.needsReferral),
+          noAggressive: Boolean(a.noAggressive),
+          noCaffeine: Boolean(a.noCaffeine),
+          proteinAtCoachDefault: Boolean(a.proteinAtCoachDefault),
+          minor: input.ageYears < V.edad_minima,
+        },
+      },
+      nutrition: {
+        calories,
+        proteinG,
+        fatG,
+        maintenanceKcal,
+        exerciseKcalPerDay:
+          energyAvailability.status === "sin_datos"
+            ? null
+            : energyAvailability.exerciseKcalPerDay,
+        fatFreeMassKg:
+          energyAvailability.status === "sin_datos"
+            ? null
+            : energyAvailability.fatFreeMassKg,
+        weeklyLossPct:
+          decision.kcalOffset < 0 ? weeklyRatePercent : null,
+        planned: true,
+      },
+    }),
     warnings,
     steps,
     stepsComparison: { withSteps, withoutSteps },

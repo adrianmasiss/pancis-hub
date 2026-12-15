@@ -244,6 +244,7 @@ export function NutritionToday({
         className="m-card m-nutri-sum"
         data-glow=""
         aria-label="Resumen del día"
+        data-numeros=""
       >
         <div className="m-nutri-sum-big">
           <span className="m-num">
@@ -294,6 +295,18 @@ export function NutritionToday({
             );
           })}
         </dl>
+      </section>
+
+      <section
+        className="m-card"
+        data-solo-sin-numeros=""
+        aria-label="Tus hábitos de hoy"
+      >
+        <span className="m-eyebrow">Tus hábitos de hoy</span>
+        <p className="m-sheet-text">
+          En cada comida: una palma de proteína, un puño de carbohidrato, medio
+          plato de verduras y un pulgar de grasa.
+        </p>
       </section>
 
       <section className="m-card" aria-label="Agua">

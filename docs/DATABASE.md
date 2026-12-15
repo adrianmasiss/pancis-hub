@@ -31,6 +31,15 @@ La del paso 4, `20261214000000_ajustes_del_dia.sql`, crea
 No toca `nutrition_targets`: las metas del día se calculan al leer
 (`adjustedTargetsFor`). Si la tabla falta, las metas salen sin ajuste.
 
+`20261216000200_chat_de_la_rutina.sql` (paso 7, especificación §8): el chat
+de la rutina, con el mismo patrón que el de la dieta. `routine_proposals`
+(operaciones de `lib/routine-edit.ts` en `ops`, estado abierta / confirmada /
+descartada, `version_before` y `version_after` de `workout_plan_versions`
+para deshacer, `applied` con el antes y el después, `origin` chat / copiloto /
+recalculo) y `routine_chat_messages`. RLS por dueño en las dos. Solo tablas
+nuevas. `20261216000100_registro_reglas_2026_12_16.sql` siembra las reglas
+SEG-* nuevas y `ritmo_max_semanas_iniciales` en el registro.
+
 Aplicar todo desde cero:
 
 ```bash

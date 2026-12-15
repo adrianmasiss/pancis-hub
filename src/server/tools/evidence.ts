@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatValue, formulaLabel } from "@/lib/evidence/format-value";
 import type { ToolSource } from "@/server/tools/types";
+import type { CatalogRef } from "@/features/assistant/lib/citations";
 import { activeFormulaKey } from "@/features/method/lib/rules-registry";
 
 /**
@@ -228,4 +229,31 @@ export function formatSourcesForPrompt(sources: ToolSource[]): string {
       return partes.filter(Boolean).join("\n");
     })
     .join("\n");
+}
+
+let catalogCache: { at: number; rows: CatalogRef[] } | null = null;
+
+/**
+ * El catálogo de citas (SEG-CITAS-01): todas las fuentes no retractadas de
+ * `research_sources`, que incluye las referencias de la Base científica.
+ * En memoria unos minutos: se revisa en cada respuesta del copiloto.
+ */
+export async function loadCitationCatalog(): Promise<CatalogRef[]> {
+  if (catalogCache && Date.now() - catalogCache.at < 10 * 60 * 1000)
+    return catalogCache.rows;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("research_sources")
+    .select("title, authors, year, doi, pmid, journal")
+    .eq("is_retracted", false);
+  const rows: CatalogRef[] = (data ?? []).map((r) => ({
+    title: r.title,
+    authors: r.authors,
+    year: r.year,
+    doi: r.doi,
+    pmid: r.pmid,
+    journal: r.journal,
+  }));
+  catalogCache = { at: Date.now(), rows };
+  return rows;
 }

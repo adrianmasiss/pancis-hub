@@ -136,14 +136,30 @@ export default async function DashboardPage() {
         <V11ActivityCard index={1} />
         {data?.targets ? (
           <>
-            <V11MacrosCard macros={macros} index={2} />
-            <V11IntakeCard
-              consumed={consumed}
-              target={target}
-              remaining={remaining}
-              pct={pct}
-              index={3}
-            />
+            {/* Modo sin números (S6, §9.2): las cifras se ocultan y queda la
+                fórmula de comida del método. */}
+            <div data-numeros="" style={{ display: "contents" }}>
+              <V11MacrosCard macros={macros} index={2} />
+              <V11IntakeCard
+                consumed={consumed}
+                target={target}
+                remaining={remaining}
+                pct={pct}
+                index={3}
+              />
+            </div>
+            <section
+              className="surface-card p-5"
+              data-solo-sin-numeros=""
+              aria-label="Tus hábitos de hoy"
+            >
+              <p className="label-micro">Tus hábitos de hoy</p>
+              <p className="mt-2 text-[15px] leading-[1.6]">
+                En cada comida: una palma de proteína, un puño de carbohidrato,
+                medio plato de verduras y un pulgar de grasa. Come despacio y
+                para cuando estés satisfecho.
+              </p>
+            </section>
           </>
         ) : (
           // Sin metas todavía: se crean con el cuestionario de dieta.

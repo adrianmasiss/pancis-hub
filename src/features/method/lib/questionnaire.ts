@@ -15,6 +15,7 @@ import {
   INJURY_ZONES,
   PRIORITY_GROUPS,
   SPORTS,
+  MEDICAL_CONDITIONS,
   WEEKDAYS,
   type MethodProfile,
 } from "./profile";
@@ -810,11 +811,49 @@ const SAFETY: Question[] = SAFETY_QUESTIONS.map((s) => ({
   when: s.onlyFemale ? isFemale : undefined,
 }));
 
+/**
+ * Seguimiento de S1/S2 (§9.2): casillas sin detalles, para los casos que
+ * cambian el plan (diabetes con hipoglucemiantes, hipertensión, riñón).
+ */
+const CONDITIONS: Question = {
+  key: "medicalConditions",
+  n: "S1·S2",
+  label: "¿Alguna de estas aplica a ti?",
+  hint: "Solo las que cambian lo que te proponemos. Marca las que apliquen.",
+  input: {
+    type: "multi",
+    options: MEDICAL_CONDITIONS.map((c) => ({
+      value: c.id,
+      label: c.label,
+      ...("hint" in c ? { sub: c.hint } : {}),
+    })),
+    none: "Ninguna de estas",
+  },
+  required: (a) => Boolean(a.safety?.s1 || a.safety?.s2),
+  when: (a) => Boolean(a.safety?.s1 || a.safety?.s2),
+};
+
+/** S6 (§9.2): el modo sin números viene encendido; la persona puede apagarlo. */
+const NO_NUMBERS: Question = {
+  key: "noNumbersMode",
+  n: "S6",
+  label: "¿Prefieres que la app no te muestre calorías ni peso?",
+  hint: "Te guiamos con hábitos y porciones. Puedes cambiarlo cuando quieras.",
+  input: {
+    type: "choice",
+    options: [
+      { value: true, label: "Sí, sin números", sub: "Recomendado" },
+      { value: false, label: "Prefiero ver los números" },
+    ],
+  },
+  when: (a) => a.safety?.s6 === true,
+};
+
 const SAFETY_STEP: QuestionStep = {
   id: "salud",
   title: "Tu salud",
   help: "Solo sí o no. Nadie más lo ve. Un «sí» no te deja fuera: ajusta lo que la app te propone y te sugiere hablarlo con un profesional.",
-  questions: SAFETY,
+  questions: [...SAFETY, CONDITIONS, NO_NUMBERS],
 };
 
 // ───────────────────────────────────────────────────────── momentos (tabla 3.0)
@@ -1150,8 +1189,13 @@ export function summaryFor(
   return STEPS[kind].flatMap((step) => {
     if (step.id === "salud") {
       const qs = visibleQuestions(step, a);
-      const yes = qs.filter((q) => valueOf(q, a) === true).length;
-      const unanswered = qs.filter((q) => !isAnswered(q, a)).length;
+      // Solo S1–S6 cuentan como «sí»; lo opcional (modo sin números) no falta.
+      const yes = qs.filter(
+        (q) => /^s[1-6]$/.test(q.key) && valueOf(q, a) === true,
+      ).length;
+      const unanswered = qs.filter(
+        (q) => isRequired(q, a) && !isAnswered(q, a),
+      ).length;
       return [
         {
           stepId: step.id,

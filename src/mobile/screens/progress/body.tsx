@@ -230,6 +230,7 @@ export function BodyCard({
       className="m-card m-prog-body"
       data-vista={enSegmentos ? "segmentos" : "resumen"}
       aria-labelledby="m-prog-body-t"
+      data-numeros=""
     >
       <div className="m-prog-body-head">
         <h2 id="m-prog-body-t" className="m-prog-body-title">

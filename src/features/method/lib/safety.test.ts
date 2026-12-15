@@ -30,7 +30,10 @@ describe("seguridad S1–S6 (§3.3, §9.2)", () => {
     for (const k of ["s4", "s5"] as const) {
       const s = safetyStatus({ safety: { ...NO, [k]: true } }, "masculino");
       expect(s.routineBlocked).toBe(true);
-      expect(s.noDeficit).toBe(true);
+      // La dieta no se bloquea: plan prudente, sin déficit agresivo.
+      expect(s.noDeficit).toBe(false);
+      expect(s.prudentPlan).toBe(true);
+      expect(s.noAggressive).toBe(true);
       const ok = safetyStatus(
         { safety: { ...NO, [k]: true }, medicalClearanceAt: "2026-12-07" },
         "masculino",
@@ -64,6 +67,71 @@ describe("seguridad S1–S6 (§3.3, §9.2)", () => {
     expect(
       safetyStatus({ medical: { pregnant: true } }, null).routineBlocked,
     ).toBe(true);
+  });
+
+  it("S1/S2 sin caso especial: déficit permitido (moderado), sin el agresivo", () => {
+    const s = safetyStatus(
+      { safety: { ...NO, s2: true }, medicalConditions: ["otra"] },
+      "masculino",
+    );
+    expect(s).toMatchObject({
+      noDeficit: false,
+      prudentPlan: true,
+      noAggressive: true,
+      conditionsMissing: false,
+    });
+    // Sin decir todavía cuál: se pregunta.
+    expect(
+      safetyStatus({ safety: { ...NO, s1: true } }, null).conditionsMissing,
+    ).toBe(true);
+  });
+
+  it("casos especiales de S1/S2 (§9.2)", () => {
+    const st = (c: ("diabetes_hipoglucemiantes" | "hipertension" | "renal")[]) =>
+      safetyStatus({ safety: { ...NO, s1: true }, medicalConditions: c }, null);
+    expect(st(["diabetes_hipoglucemiantes"])).toMatchObject({
+      noDeficit: true,
+      noDeficitReason: "diabetes",
+      prudentPlan: false,
+    });
+    expect(st(["hipertension"])).toMatchObject({
+      noDeficit: false,
+      noCaffeine: true,
+    });
+    expect(st(["renal"])).toMatchObject({
+      noDeficit: false,
+      proteinAtCoachDefault: true,
+    });
+    // Las casillas solo cuentan con S1 o S2.
+    expect(
+      safetyStatus({ safety: NO, medicalConditions: ["renal"] }, null)
+        .proteinAtCoachDefault,
+    ).toBe(false);
+  });
+
+  it("S6: la persona puede apagar el modo sin números, el déficit sigue fuera", () => {
+    const s = safetyStatus(
+      { safety: { ...NO, s6: true }, noNumbersMode: false },
+      null,
+    );
+    expect(s).toMatchObject({
+      offerNoNumbers: true,
+      noNumbers: false,
+      noDeficit: true,
+      noDeficitReason: "s6",
+    });
+  });
+
+  it("menores de 18: sin déficit ni agresivo y sin cafeína (red bajo el bloqueo del registro)", () => {
+    const s = safetyStatus({ safety: NO }, "masculino", 15);
+    expect(s).toMatchObject({
+      minor: true,
+      noDeficit: true,
+      noDeficitReason: "menor",
+      noAggressive: true,
+      noCaffeine: true,
+    });
+    expect(safetyStatus({ safety: NO }, "masculino", 18).minor).toBe(false);
   });
 
   it("marcar S3/S4/S5 de nuevo anula una aprobación anterior", () => {

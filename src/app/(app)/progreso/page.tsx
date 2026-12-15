@@ -142,54 +142,63 @@ export default async function ProgressPage({
         />
       ) : vista === "resumen" ? (
         <>
-          <BodyCompositionCard
-            measurement={ultima}
-            snapshot={data.composition?.current ?? null}
-            fechaLegible={fecha(ultima.measuredAt)}
-          />
+          {/* Modo sin números (S6, §9.2): sin peso a la vista. */}
+          <p className="progress-single-note" data-solo-sin-numeros="">
+            Tus medidas siguen guardadas, pero aquí no te mostramos el peso.
+            Fíjate en cómo te sientes, tu energía y cómo te queda la ropa.
+          </p>
+          <div data-numeros="" style={{ display: "contents" }}>
+            <BodyCompositionCard
+              measurement={ultima}
+              snapshot={data.composition?.current ?? null}
+              fechaLegible={fecha(ultima.measuredAt)}
+            />
 
-          {/* Cambio y tendencia, juntos: los dos responden «cómo voy», uno
+            {/* Cambio y tendencia, juntos: los dos responden «cómo voy», uno
               entre las dos últimas mediciones y otro a lo largo del tiempo.
               En escritorio van lado a lado; en una columna, uno tras otro. */}
-          <div className="progress-pair">
-            {/* Sólo con una medición anterior: sin ella no hay comparación, y
+            <div className="progress-pair">
+              {/* Sólo con una medición anterior: sin ella no hay comparación, y
               una barra contra sí misma dice cero. */}
-            {data.composition?.previous && data.measurements[1] ? (
-              /* Las fechas son las que el INFORME compara —la última y la
+              {data.composition?.previous && data.measurements[1] ? (
+                /* Las fechas son las que el INFORME compara —la última y la
                anterior—, no las de la tarjeta del cuerpo: esa puede estar
                mostrando una medición más vieja por ser la que trae
                composición, y mezclarlas daba un rango al revés. */
-              <InbodyComparison
-                report={data.composition}
-                fechaAnterior={fechaCorta(data.measurements[1].measuredAt)}
-                fechaActual={fechaCorta(data.measurements[0].measuredAt)}
-              />
-            ) : (
-              <p className="progress-single-note">
-                Con una sola medición no hay nada que comparar todavía. La
-                segunda activa el antes y el después.
-              </p>
-            )}
+                <InbodyComparison
+                  report={data.composition}
+                  fechaAnterior={fechaCorta(data.measurements[1].measuredAt)}
+                  fechaActual={fechaCorta(data.measurements[0].measuredAt)}
+                />
+              ) : (
+                <p className="progress-single-note">
+                  Con una sola medición no hay nada que comparar todavía. La
+                  segunda activa el antes y el después.
+                </p>
+              )}
 
-            <section
-              className="v11-card progress-trend-card"
-              aria-labelledby="pt-title"
-            >
-              <header className="progress-card-head">
-                <div>
-                  <h2 id="pt-title">Evolución del peso</h2>
-                  <p className="progress-card-meta">
-                    {data.measurements.length}{" "}
-                    {data.measurements.length === 1 ? "medición" : "mediciones"}{" "}
-                    registradas
-                  </p>
-                </div>
-              </header>
-              <WeightTrendChart
-                daily={data.weightSeries}
-                average={data.weightAverage7}
-              />
-            </section>
+              <section
+                className="v11-card progress-trend-card"
+                aria-labelledby="pt-title"
+              >
+                <header className="progress-card-head">
+                  <div>
+                    <h2 id="pt-title">Evolución del peso</h2>
+                    <p className="progress-card-meta">
+                      {data.measurements.length}{" "}
+                      {data.measurements.length === 1
+                        ? "medición"
+                        : "mediciones"}{" "}
+                      registradas
+                    </p>
+                  </div>
+                </header>
+                <WeightTrendChart
+                  daily={data.weightSeries}
+                  average={data.weightAverage7}
+                />
+              </section>
+            </div>
           </div>
         </>
       ) : vista === "historial" ? (

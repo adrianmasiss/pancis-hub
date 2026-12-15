@@ -83,7 +83,7 @@ export function NutritionSummary({
   const percent = Math.round(eaten * 100);
 
   return (
-    <div className="ns">
+    <div className="ns" data-numeros="">
       {/* Doble bisel: un marco casi invisible con borde especular por fuera
           y la placa negra por dentro, con esquinas concéntricas. */}
       <div

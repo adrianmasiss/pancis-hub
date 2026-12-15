@@ -6,6 +6,7 @@
  * carbohidratos y grasa son los factores de Atwater, los mismos de todo el
  * motor).
  */
+import { validateHardLimits, type LimitPerson, type LimitViolation } from "./hard-limits";
 import reglas from "../reglas.json";
 import type { MetKey } from "./energy-availability";
 
@@ -134,6 +135,8 @@ export type AppliedDayAdjustment<T extends DayTargets> = {
   notes: string[];
   extra: ExtraActivityAdjustment | null;
   alcohol: AlcoholAdjustment | null;
+  /** El día ajustado pasado por el validador único (SEG-VALIDA-01). */
+  violations: LimitViolation[];
 };
 
 const LABELS: Record<TargetChange["key"], string> = {
@@ -152,6 +155,7 @@ export function applyDayAdjustment<T extends DayTargets>(
   base: T,
   adj: DayAdjustmentInput | null,
   weightKg: number | null,
+  person?: LimitPerson,
 ): AppliedDayAdjustment<T> {
   const none = {
     targets: base,
@@ -159,6 +163,7 @@ export function applyDayAdjustment<T extends DayTargets>(
     notes: [],
     extra: null,
     alcohol: null,
+    violations: [],
   };
   if (!adj) return none;
   let t: T = { ...base };
@@ -216,7 +221,26 @@ export function applyDayAdjustment<T extends DayTargets>(
       from: Math.round(base[k]),
       to: Math.round(t[k]),
     }));
-  return { targets: t, changes, notes, extra, alcohol };
+  // SEG-VALIDA-01: el día completo (comida + alcohol) contra la §9.1. El
+  // piso de calorías necesita a la persona; sin ella, solo lo demás.
+  const { violations } = validateHardLimits({
+    person: { sex: null, ...person, weightKg: person?.weightKg ?? weightKg },
+    nutrition: {
+      calories: t.calories + (alcohol?.alcoholKcal ?? 0),
+      fatG: t.fatG,
+      proteinG: t.proteinG,
+    },
+  });
+  return {
+    targets: t,
+    changes,
+    notes,
+    extra,
+    alcohol,
+    violations: person
+      ? violations
+      : violations.filter((v) => v.id !== "calorias_minimas"),
+  };
 }
 
 /**

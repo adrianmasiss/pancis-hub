@@ -396,7 +396,11 @@ export function HomeView({
                 <ArrowUpRight size={16} strokeWidth={2.2} />
               </span>
             </span>
-            <span className="m-row" style={{ gap: 18 }}>
+            <span className="m-sub" data-solo-sin-numeros="">
+              En cada comida: una palma de proteína, un puño de carbohidrato,
+              medio plato de verduras y un pulgar de grasa.
+            </span>
+            <span className="m-row" style={{ gap: 18 }} data-numeros="">
               <Ring
                 value={target ? consumed.calories / target : 0}
                 size={116}
@@ -444,7 +448,7 @@ export function HomeView({
                     {mealLabel(next.mealType, next.name)}
                   </span>
                 </span>
-                <span className="m-num m-home-next-kcal">
+                <span className="m-num m-home-next-kcal" data-numeros="">
                   {kcal(next.totals.calories)} kcal
                 </span>
               </span>
@@ -502,6 +506,7 @@ export function HomeView({
           <section
             className="m-card m-home-weight"
             aria-labelledby="m-home-weight"
+            data-numeros=""
           >
             <h2 id="m-home-weight" className="m-home-small-label">
               Peso

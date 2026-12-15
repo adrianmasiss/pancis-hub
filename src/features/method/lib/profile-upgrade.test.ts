@@ -109,11 +109,23 @@ describe("formato viejo → formato 2 (sin volver a preguntar)", () => {
     expect(nuevo.priorities).toEqual(["pecho"]);
   });
 
-  it("cualquier «sí», viejo o nuevo, deriva (sin déficit)", () => {
-    expect(needsReferral(p)).toBe(true); // medicación (S2)
+  it("sin déficit solo con S3, S6 o diabetes con hipoglucemiantes (§9.2)", () => {
+    // Medicación (S2) sin caso especial: plan prudente, no quita el déficit.
+    expect(needsReferral(p)).toBe(false);
     expect(needsReferral(parseMethodProfile({ safety: { s4: true } }))).toBe(
+      false,
+    );
+    expect(needsReferral(parseMethodProfile({ safety: { s6: true } }))).toBe(
       true,
     );
+    expect(
+      needsReferral(
+        parseMethodProfile({
+          safety: { s2: true },
+          medicalConditions: ["diabetes_hipoglucemiantes"],
+        }),
+      ),
+    ).toBe(true);
     expect(
       needsReferral(
         parseMethodProfile({

@@ -6,6 +6,12 @@
  * alimentos del catálogo y sus macros por 100 g.
  */
 import { z } from "zod";
+import {
+  personFloorKcal,
+  proteinCapG,
+  validateHardLimits,
+  type LimitPerson,
+} from "./hard-limits";
 import reglas from "../reglas.json";
 import { METHOD_FOODS } from "./foods";
 
@@ -49,6 +55,15 @@ export type PlanTargets = {
    * mayor. Sin dato, el más alto de `piso_kcal` (lo prudente).
    */
   minKcal?: number;
+  /**
+   * La persona para el validador único (§9.1): piso, tope de proteína,
+   * disponibilidad energética y banderas. Sin ella, solo `minKcal`.
+   */
+  limits?: LimitPerson;
+  /** Datos de la disponibilidad energética guardados con el objetivo. */
+  energy?: { exerciseKcalPerDay: number; fatFreeMassKg: number } | null;
+  /** Mantenimiento (para el «sin déficit» de la §9.2). */
+  maintenanceKcal?: number | null;
 };
 
 /** Una operación sobre el plan. `comida` es el índice (0…). */
@@ -249,16 +264,73 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
   const mealsWithP = plan.meals.filter(
     (m) => mealTotals(m).p >= perMealMin,
   ).length;
-  const minKcal =
-    t.minKcal ?? Math.max(V.piso_kcal.hombres, V.piso_kcal.mujeres);
+  // SEG-VALIDA-01: los límites duros los decide el validador único; aquí
+  // solo se traducen a la lista de control de la tarjeta.
+  const limits = validateHardLimits({
+    person: {
+      sex: null,
+      ...t.limits,
+      weightKg: t.limits?.weightKg ?? t.weightKg,
+      floorKcal: t.minKcal ?? null,
+    },
+    nutrition: {
+      calories: tot.kcal,
+      proteinG: tot.p,
+      fatG: tot.f,
+      maintenanceKcal: t.maintenanceKcal ?? null,
+      exerciseKcalPerDay: t.energy?.exerciseKcalPerDay ?? null,
+      fatFreeMassKg: t.energy?.fatFreeMassKg ?? null,
+    },
+  });
+  const hit = (id: string) =>
+    limits.violations.find((v) => v.id === id && v.blocking);
+  const minKcal = personFloorKcal({
+    sex: null,
+    ...t.limits,
+    floorKcal: t.minKcal ?? null,
+  });
   const [fLo, fHi] = (V.grasa_rango_pct as [number, number]).map(
     (x) => x * 100,
   ) as [number, number];
+  const cap = proteinCapG({ ...t.limits, sex: null, weightKg: t.weightKg });
+  const extra: PlanCheck[] = [];
+  if (cap !== null)
+    extra.push({
+      id: "SEG-PROT-01",
+      label: "Tope de proteína",
+      ok: !hit("proteina_tope"),
+      value: -tot.p,
+      tolerance: 5,
+      detail: `${fmt(tot.p)} g (tope ${fmt(cap)})`,
+      guardrail: true,
+    });
+  const ea = hit("disponibilidad_energetica");
+  if (t.energy)
+    extra.push({
+      id: "SEG-DE-01",
+      label: "Disponibilidad energética",
+      ok: !ea,
+      value: tot.kcal,
+      tolerance: 50,
+      detail: ea ? ea.text : "Por encima del umbral de alerta",
+      guardrail: true,
+    });
+  const noDeficit = hit("sin_deficit");
+  if (noDeficit)
+    extra.push({
+      id: noDeficit.rule,
+      label: "Sin déficit",
+      ok: false,
+      value: tot.kcal,
+      tolerance: 50,
+      detail: noDeficit.text,
+      guardrail: true,
+    });
   return [
     {
       id: "SEG-BMR-01",
       label: "Mínimo de calorías",
-      ok: tot.kcal >= minKcal,
+      ok: !hit("calorias_minimas"),
       value: tot.kcal,
       tolerance: 50,
       detail: `${fmt(tot.kcal)} kcal (piso ${fmt(minKcal)})`,
@@ -289,7 +361,7 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
       value: fatPct,
       tolerance: 1,
       detail: `${fmt(tot.f)} g (${fmt(fatPct)} %; va de ${fLo} a ${fHi} %)`,
-      guardrail: fatPct < fLo - 0.5,
+      guardrail: Boolean(hit("grasa_minima")),
     },
     {
       id: "DIET-FIBRA-01",
@@ -303,6 +375,7 @@ export function checkPlan(plan: EditPlan, t: PlanTargets): PlanCheck[] {
       ok: mealsWithP >= V.comidas_minimas,
       detail: `${mealsWithP} con al menos ${perMealMin} g (mínimo ${V.comidas_minimas})`,
     },
+    ...extra,
   ];
 }
 

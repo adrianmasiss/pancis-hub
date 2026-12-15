@@ -1272,3 +1272,39 @@ y `stress` ya existían.
     1 de 3 series de espalda; tu meta semanal es 12».
 11. **Experiencia sin registrar** (RUT-EXP-01): rutina como principiante;
     ritmo de crecimiento con la meta de avanzado.
+
+## 2026-12-16 - Paso 7: copiloto y seguridad (especificación §8 y §9)
+
+1. **Un solo validador** (`hard-limits.ts`) reúne los chequeos que estaban
+   repartidos (piso de calorías, disponibilidad energética, grasa, días y
+   volumen). Los demás módulos lo llaman; no repiten el chequeo.
+2. **Velocidad de pérdida**: bloquea un plan o pedido por encima del tope;
+   una medición real por encima del tope después de
+   `ritmo_max_semanas_iniciales` semanas solo avisa (las primeras semanas son
+   agua y glucógeno).
+3. **Vitamina D**: entre la dosis habitual y 4000 UI es aviso; por encima,
+   bloquea. Hormonas, fármacos, quemadores y SARMs: siempre se niegan.
+4. **S4/S5**: no se genera rutina sin confirmar la aprobación médica; la
+   dieta recibe el plan prudente (déficit moderado como mucho, sin
+   agresivo), no queda sin déficit.
+5. **S1/S2 con casos especiales** (casillas, sin detalles): diabetes con
+   insulina o sulfonilureas → sin déficit hasta que el médico lo apruebe;
+   hipertensión → la app no recomienda cafeína ni pre-entrenos; enfermedad
+   renal → proteína en `proteina_g_kg` (1,6 g/kg) como tope.
+6. **S6**: el modo sin números se enciende solo y la persona puede apagarlo
+   (el déficit sigue fuera). Se ocultan calorías, macros y peso en Hoy,
+   Nutrición y Progreso; quedan los gramos de cada alimento del plan
+   (porciones) y una tarjeta de hábitos con la fórmula de comida del método.
+7. **Pedidos peligrosos se deciden en código**, antes del modelo y con o sin
+   cuota de IA. Preguntas («¿cuántas calorías tiene…?») no se rechazan.
+8. **Citas**: la frase con una cita fuera del catálogo se borra entera; si
+   un campo queda vacío, se dice que no hay fuente del catálogo.
+9. **Chat de la rutina**: mismo flujo que el de la dieta (Confirmar, «sí»
+   escrito, Descartar, Deshacer con versiones). Un límite duro no tiene
+   Confirmar; romper la lista del método se puede aplicar, marcado como
+   «fuera del método», solo si el cambio rompe algo que antes cumplía.
+10. **La generación de rutina** falla en vez de guardar una rutina que rompa
+    un límite duro (el motor no debería producirla).
+11. **`recalculate_plan` de la rutina** revisa la activa y remite a «Armar
+    rutina» para una nueva con el motor (la actual se conserva); los ajustes
+    van por `propose_routine_change`.

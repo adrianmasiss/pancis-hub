@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, ChevronDown, Pencil } from "lucide-react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  MessageCircle,
+  Pencil,
+} from "lucide-react";
 import type {
   PlanDayView,
   PlanDetail,
@@ -140,16 +147,27 @@ function RoutineView({
       <RoutineHead
         plan={plan}
         trail={
-          <button
-            type="button"
-            className="m-btn m-press"
-            data-size="sm"
-            onClick={onEdit}
-          >
-            <Haptic />
-            <Pencil size={14} aria-hidden="true" />
-            Editar
-          </button>
+          <span className="m-row" style={{ gap: 6 }}>
+            <Link
+              href="/entrenamiento/chat"
+              className="m-btn m-press"
+              data-size="sm"
+              aria-label="Chat de la rutina"
+            >
+              <MessageCircle size={14} aria-hidden="true" />
+              Chat
+            </Link>
+            <button
+              type="button"
+              className="m-btn m-press"
+              data-size="sm"
+              onClick={onEdit}
+            >
+              <Haptic />
+              <Pencil size={14} aria-hidden="true" />
+              Editar
+            </button>
+          </span>
         }
         sub={[
           `${plan.days.length} ${plan.days.length === 1 ? "día" : "días"}`,

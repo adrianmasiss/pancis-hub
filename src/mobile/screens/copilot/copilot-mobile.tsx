@@ -18,6 +18,7 @@ import {
 } from "@/features/assistant/actions";
 import { FoodResearchResults } from "@/features/assistant/components/food-research-results";
 import { logMeal } from "@/features/nutrition/actions";
+import { WorkoutLogCard } from "@/features/assistant/components/workout-log-card";
 import type {
   AssistantOption,
   AssistantReply,
@@ -409,6 +410,7 @@ function Reply({
       {reply.options?.map((o) => (
         <OptionCard key={o.title} option={o} today={today} />
       ))}
+      {reply.workoutLog && <WorkoutLogCard log={reply.workoutLog} mobile />}
       {reply.actions && reply.actions.length > 0 && (
         <div className="m-row" style={{ gap: 8, flexWrap: "wrap" }}>
           {reply.actions.map((a) => (

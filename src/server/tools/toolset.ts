@@ -14,6 +14,13 @@ import { getSourcesForFormula, searchEvidence } from "@/server/tools/evidence";
 import type { FormulaKey } from "@/features/assistant/lib/grounding";
 import type { ToolSource } from "@/server/tools/types";
 import { importWebFood } from "./import-web-food";
+import {
+  logFood,
+  logWorkout,
+  proposeRoutineChange,
+  recalculatePlan,
+  type PendingWorkout,
+} from "./plan-tools";
 import type { WebFoodResult } from "@/features/foods/lib/web-food";
 import {
   METHOD_SECTION_IDS,
@@ -85,6 +92,10 @@ export type ToolsetDeps = {
   /** Esquema de la respuesta final. Viaja como herramienta, ver abajo. */
   replySchema: z.ZodType;
   onFoodResult?: (result: WebFoodResult) => void;
+  /** Un entreno para confirmar (log_workout) o una propuesta de rutina abierta. */
+  onPending?: (
+    p: { kind: "entreno"; workout: PendingWorkout } | { kind: "rutina" } | { kind: "dieta" },
+  ) => void;
 };
 
 export function buildAssistantToolset({
@@ -93,6 +104,7 @@ export function buildAssistantToolset({
   onSources,
   replySchema,
   onFoodResult,
+  onPending,
 }: ToolsetDeps) {
   let research: { query: string; promise: Promise<WebFoodResult> } | undefined;
   return {
@@ -304,6 +316,88 @@ export function buildAssistantToolset({
           propuesta: proposal.summary,
           loAplica: proposal.appliedBy,
           advertencias: proposal.caveats,
+        };
+      },
+    }),
+
+    propose_routine_change: tool({
+      description:
+        "Propone cambios a la rutina ACTIVA completa: series, repeticiones, cambiar un ejercicio por otro, agregar, quitar o quitar un día. No aplica nada: deja una propuesta abierta en el chat de la rutina con el antes y el después, ya validada con los límites del método; la persona la confirma allí. Devuelve si choca con un límite.",
+      inputSchema: z.object({
+        cambios: z
+          .array(
+            z.object({
+              op: z.enum(["series", "reps", "reemplazar", "agregar", "quitar", "quitar_dia"]),
+              dia: z.number().int().min(1).describe("Día de la rutina, desde 1"),
+              ejercicio: z
+                .string()
+                .optional()
+                .describe("Nombre del ejercicio que cambia (o el que se agrega)"),
+              por: z.string().optional().describe("Al reemplazar: nombre del que entra"),
+              series: z.number().int().min(1).max(20).optional(),
+              repsMin: z.number().int().min(1).max(50).optional(),
+              repsMax: z.number().int().min(1).max(50).optional(),
+            }),
+          )
+          .min(1)
+          .max(10),
+        porque: z.string().max(300).optional(),
+      }),
+      execute: async ({ cambios, porque }) => {
+        const r = await proposeRoutineChange(userId, cambios, porque);
+        if (!("error" in r)) onPending?.({ kind: "rutina" });
+        return r;
+      },
+    }),
+
+    recalculate_plan: tool({
+      description:
+        "Recalcula con el método. tipo=dieta: objetivos de calorías y macros con los datos de hoy, con el antes y el después (la persona confirma en Configuración). tipo=rutina: revisa la rutina activa contra la lista del método y los límites. No aplica nada.",
+      inputSchema: z.object({ tipo: z.enum(["dieta", "rutina"]) }),
+      execute: async ({ tipo }) => {
+        const r = await recalculatePlan(userId, tipo);
+        if (tipo === "dieta" && "estado" in r && r.estado === "propuesta")
+          onPending?.({ kind: "dieta" });
+        return r;
+      },
+    }),
+
+    log_food: tool({
+      description:
+        "Prepara el registro de lo que comió: valida los alimentos (ids de search_foods) y calcula sus calorías. No registra: pon el resultado en options para que la persona lo sume con «Usar».",
+      inputSchema: z.object({
+        alimentos: z
+          .array(z.object({ foodId: z.uuid(), gramos: z.number().positive().max(3000) }))
+          .min(1)
+          .max(8),
+      }),
+      execute: async ({ alimentos }) => logFood(alimentos),
+    }),
+
+    log_workout: tool({
+      description:
+        "Prepara el registro de un entreno que hizo (un ejercicio con sus series). No registra: la app muestra un botón «Registrar» y la persona confirma.",
+      inputSchema: z.object({
+        ejercicio: z.string().min(3),
+        series: z
+          .array(
+            z.object({
+              pesoKg: z.number().min(0).max(500).optional(),
+              reps: z.number().int().min(1).max(100),
+            }),
+          )
+          .min(1)
+          .max(10),
+      }),
+      execute: async ({ ejercicio, series }) => {
+        const r = await logWorkout(ejercicio, series);
+        if ("error" in r) return r;
+        onPending?.({ kind: "entreno", workout: r });
+        return {
+          estado: "pendiente_de_confirmar",
+          loAplica: "La persona lo confirma con el botón «Registrar» debajo de tu respuesta. Tú NO lo registraste.",
+          ejercicio: r.exerciseName,
+          series: r.sets,
         };
       },
     }),

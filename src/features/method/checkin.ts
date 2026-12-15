@@ -17,6 +17,7 @@ import {
   PHASE_LABELS,
   type MethodPhase,
 } from "./lib/targets";
+import { safetyStatus } from "./lib/safety";
 import reglas from "./reglas.json";
 
 const DAY = 86_400_000;
@@ -366,6 +367,13 @@ export async function getWeeklyCheckin(
           }
         : null,
     stepsGoal,
+    person: {
+      sex,
+      ageYears,
+      weightKg: input.weightKg,
+      bmr: inputs.bmr ?? null,
+      safety: safetyStatus(mp, sex, ageYears),
+    },
   });
   return {
     proposal,

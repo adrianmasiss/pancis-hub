@@ -13,6 +13,8 @@ export const REPLY_ACTIONS = {
   perfil_metodo: { label: "Perfil del método", href: "/configuracion/metodo" },
   metodo: { label: "Leer el Método AMS", href: "/evidencia/metodo" },
   rutina: { label: "Ver mi rutina", href: "/entrenamiento" },
+  objetivos: { label: "Revisar mis objetivos", href: "/configuracion" },
+  chat_rutina: { label: "Cambiar mi rutina", href: "/entrenamiento/chat" },
 } as const;
 
 export type ReplyActionKey = keyof typeof REPLY_ACTIONS;

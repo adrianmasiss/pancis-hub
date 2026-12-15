@@ -4,6 +4,7 @@
  * InBody (la bioimpedancia se guarda pero no decide). La IA solo lo explica.
  * Todo ajuste se propone con el antes y el después y espera confirmación.
  */
+import { validateHardLimits, type LimitPerson } from "./hard-limits";
 import reglas from "../reglas.json";
 import type { Experience } from "./profile";
 import type { MethodPhase, RuleId } from "./targets";
@@ -470,7 +471,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       message: `${rateText}En ${i.phase === "recomposicion" ? "recomposición" : "mantenimiento"} el peso se queda estable; el progreso se ve en la cintura, las fotos y las cargas.`,
     };
 
-  if (rate > ritmoMax && i.weekNumber > 2)
+  if (rate > ritmoMax && i.weekNumber > V.ritmo_max_semanas_iniciales)
     return {
       ...base,
       action: "subir_kcal",
@@ -590,6 +591,8 @@ export type ProposalContext = {
   /** Datos de la disponibilidad energética guardados con el objetivo. */
   energy: { exerciseKcalPerDay: number; fatFreeMassKg: number } | null;
   stepsGoal: number;
+  /** Quién es (sexo, edad, banderas §9.2) para el validador. */
+  person?: Omit<LimitPerson, "floorKcal">;
 };
 
 export type Proposal =
@@ -655,25 +658,29 @@ export function proposeChange(
     macro,
     ...(a.transitionTo ? { transitionTo: a.transitionTo } : {}),
   };
-  if (delta < 0 && after.calories < ctx.floorKcal)
-    return {
-      ...out,
-      blocked: {
-        rule: "SEG-BMR-01",
-        text: `Ese ajuste te dejaría en ${after.calories.toLocaleString("es-ES")} kcal, bajo tu mínimo seguro de ${ctx.floorKcal.toLocaleString("es-ES")} kcal. En vez de comer menos, sube los pasos o consúltalo con un profesional.`,
+  // SEG-VALIDA-01: el ajuste pasa por el validador único. Subir calorías
+  // nunca rompe un límite de abajo; bajarlas puede romper el piso, la
+  // disponibilidad energética o el «sin déficit» de la §9.2.
+  if (delta < 0) {
+    const { violations } = validateHardLimits({
+      person: {
+        sex: null,
+        ...ctx.person,
+        floorKcal: ctx.floorKcal,
       },
-    };
-  if (delta < 0 && ctx.energy && ctx.energy.fatFreeMassKg > 0) {
-    const ea =
-      (after.calories - ctx.energy.exerciseKcalPerDay) /
-      ctx.energy.fatFreeMassKg;
-    if (ea < V.disponibilidad_energetica_alerta_kcal_kg_mlg)
+      nutrition: {
+        calories: after.calories,
+        fatG: after.fatG,
+        maintenanceKcal: ctx.maintenanceKcal,
+        exerciseKcalPerDay: ctx.energy?.exerciseKcalPerDay ?? null,
+        fatFreeMassKg: ctx.energy?.fatFreeMassKg ?? null,
+      },
+    });
+    const v = violations.find((x) => x.blocking);
+    if (v)
       return {
         ...out,
-        blocked: {
-          rule: "SEG-DE-01",
-          text: `Con ${after.calories.toLocaleString("es-ES")} kcal tu disponibilidad energética quedaría en ~${fmt(ea, 0)} kcal por kg de masa libre de grasa, bajo ${V.disponibilidad_energetica_alerta_kcal_kg_mlg}. Es una medida de prudencia, no un diagnóstico: mejor sube los pasos o entrena un poco menos.`,
-        },
+        blocked: { rule: v.rule, text: `${v.text} ${v.alternative}` },
       };
   }
   return out;

@@ -8,6 +8,7 @@ import type { AssistantReply } from "@/features/assistant/types";
 import { messages } from "@/i18n/es-419";
 import { cn } from "@/lib/utils";
 import { FoodResearchResults } from "./food-research-results";
+import { WorkoutLogCard } from "./workout-log-card";
 
 const t = messages.assistant;
 const c = messages.assistant.copilot;
@@ -76,6 +77,7 @@ export function AssistantReplyCard({
       </div>
 
       <FoodResearchResults results={reply.foodResearch} />
+      {reply.workoutLog ? <WorkoutLogCard log={reply.workoutLog} /> : null}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
           type="button"

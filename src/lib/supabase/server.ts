@@ -49,7 +49,7 @@ export const getAppProfile = cache(async (userId: string) => {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "display_name, onboarding_completed_at, avatar_storage_path, unit_system, timezone",
+      "display_name, onboarding_completed_at, avatar_storage_path, unit_system, timezone, method_profile",
     )
     .eq("id", userId)
     .maybeSingle();

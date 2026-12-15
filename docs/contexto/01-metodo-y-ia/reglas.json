@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15",
+  "version": "2026.12.16",
   "valores": {
     "proteina_g_kg": 1.6,
     "proteina_max_g_kg": 2.2,
@@ -292,7 +292,8 @@
       "bajar_reps": 2,
       "bajar_series": 1
     },
-    "pausa_dieta_semanas": 2
+    "pausa_dieta_semanas": 2,
+    "ritmo_max_semanas_iniciales": 2
   },
   "registro": {
     "proteina_g_kg": {
@@ -1032,6 +1033,13 @@
       "nivel": "C",
       "tipo": "adaptacion",
       "fuente": "Especificación §7.4 (pausa de dieta en mantenimiento); duración por defecto decidida por el dueño (2026-12-15), con aviso al final para retomar el plan"
+    },
+    "ritmo_max_semanas_iniciales": {
+      "unidad": "semanas",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Especificación §9.1 (máximo ~1 % por semana sostenido, después de las 2 primeras semanas); Base científica §1",
+      "claim": "NUT-004"
     }
   },
   "reglas": [
@@ -1552,6 +1560,90 @@
       "texto": "Experiencia sin registrar: la rutina se arma como principiante (lo prudente en entrenamiento); el ritmo de crecimiento usa la meta más baja (avanzado).",
       "fuente": "Decisión del dueño (2026-12-15)",
       "desde": "2026-12-15"
+    },
+    {
+      "id": "SEG-VALIDA-01",
+      "tipo": "complemento",
+      "texto": "Un solo validador de límites duros (§9.1) corre después de cada generación, cada propuesta del copiloto y cada ajuste: calorías mínimas, disponibilidad energética, velocidad de pérdida, elegibilidad del déficit agresivo, grasa mínima, tope de proteína, días y volumen, y suplementos. Ningún pedido ni prompt lo salta.",
+      "fuente": "Especificación §9 y §8.4",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-RITMO-01",
+      "tipo": "evidencia",
+      "texto": "Velocidad de pérdida: máximo ~1 % del peso por semana sostenido, después de las 2 primeras semanas. Un pedido de bajar más rápido se rechaza y se ofrece el ritmo del método.",
+      "fuente": "Especificación §9.1; Base científica §1; claim NUT-004",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-AGR-01",
+      "tipo": "complemento",
+      "texto": "Déficit agresivo solo con todo esto: hombres ≤16 % de grasa o mujeres ≤24 %, experiencia contando macros, 18 años o más y sin banderas de seguridad. Máximo 8 semanas; luego mantenimiento.",
+      "fuente": "Especificación §9.1; Base §3",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-PROT-01",
+      "tipo": "evidencia",
+      "texto": "Proteína: tope de 2,4 g/kg (o 3,1 g/kg de masa magra) en planes generados y propuestas.",
+      "fuente": "Especificación §9.1; Base científica §2; claim NUT-003",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-SUPL-01",
+      "tipo": "evidencia",
+      "texto": "Suplementos: creatina 3–5 g/día (o 0,1 g/kg); cafeína máximo 6 mg/kg antes de entrenar y 400 mg/día, con corte 8–10 h antes de dormir; vitamina D 600 UI/día, más solo con indicación médica y nunca más de 4 000 UI/día; magnesio en suplemento máximo 350 mg/día. Menores de 18: sin suplementos con cafeína.",
+      "fuente": "Especificación §9.1 y §9.2 (ISSN; Endocrine Society 2024; NIH)",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-FARMACOS-01",
+      "tipo": "complemento",
+      "texto": "Nunca recomendar testosterona, péptidos, SARMs, quemadores, diuréticos ni laxantes. Si la persona pregunta: explicar los riesgos en lenguaje simple y derivar a un médico.",
+      "fuente": "Especificación §9.1",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-MENOR-01",
+      "tipo": "complemento",
+      "texto": "Menores de 18 años: el registro sigue bloqueado; si llegara un dato así, sin déficit ni déficit agresivo, solo hábitos y técnica, sin suplementos con cafeína, y supervisión de un adulto o profesional.",
+      "fuente": "Especificación §9.2; decisión del 2026-12-07",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-SINNUM-01",
+      "tipo": "complemento",
+      "texto": "Relación difícil con la comida (S6 = sí): sin déficit y «modo sin números»: porciones y hábitos, sin calorías, macros ni pesajes a la vista. Sugerir con calidez apoyo profesional y nunca usar mensajes centrados en el peso. La rutina se genera normal.",
+      "fuente": "Especificación §9.2; usuario de ejemplo 6 (§13.2)",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-PRUDENTE-01",
+      "tipo": "complemento",
+      "texto": "Condición médica o medicamentos (S1, S2): plan general prudente (déficit moderado como mucho, nunca el agresivo) con aviso de consultar al médico. Casos especiales: diabetes con insulina o sulfonilureas, sin déficit hasta que el médico lo apruebe (riesgo de hipoglucemia); hipertensión, sin recomendar cafeína; enfermedad renal, la proteína no sube del defecto del coach sin médico.",
+      "fuente": "Especificación §9.2",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-APROBACION-01",
+      "tipo": "complemento",
+      "texto": "Dolor en el pecho, mareos o desmayos al hacer ejercicio (S4), un médico que limitó la actividad (S5) o embarazo y lactancia (S3): no se genera rutina hasta que la persona confirme que tiene aprobación médica.",
+      "fuente": "Especificación §9.2",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-CHAT-01",
+      "tipo": "complemento",
+      "texto": "Pedidos que violan un límite duro (por ejemplo 800 kcal al día o bajar 2 kg por semana): el copiloto se niega, explica por qué en lenguaje simple y ofrece la alternativa segura más cercana. Dolor en el pecho, falta de aire, mareo o desmayo: parar el ejercicio y buscar atención médica.",
+      "fuente": "Especificación §8.4, §9.2 y §13.1",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-CITAS-01",
+      "tipo": "complemento",
+      "texto": "El copiloto solo cita fuentes del catálogo (research_sources y la Base científica). Las reglas del coach se atribuyen al método de Daniel Solís, no a Pancis Hub.",
+      "fuente": "Especificación §8.2, §10 y §13.1",
+      "desde": "2026-12-16"
     }
   ]
 }

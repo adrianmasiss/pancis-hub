@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ViewHeader } from "@/components/shared/view-header";
@@ -88,6 +88,14 @@ export default async function PlanEditorPage({
         actions={
           <>
             {plan.active ? <Badge>{t.activeBadge}</Badge> : null}
+            {plan.active ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/entrenamiento/chat">
+                  <MessageCircle className="size-4" aria-hidden="true" />
+                  Chat de la rutina
+                </Link>
+              </Button>
+            ) : null}
             <Button asChild variant="ghost" size="sm">
               <Link href="/entrenamiento">
                 <ArrowLeft className="size-4" aria-hidden="true" />

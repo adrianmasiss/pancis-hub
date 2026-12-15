@@ -3,11 +3,16 @@
  * (§9.2). Puro: lo usan el registro, los cuestionarios, la generación de la
  * rutina y la de la dieta.
  *
- * En el paso 3 la app guarda las marcas y bloquea lo que corresponde; el
- * validador completo de la §9 (casos especiales de S1/S2, «modo sin
- * números» de S6) es el paso 7.
+ * Paso 7: cada «sí» hace lo que pide la §9.2 (SEG-SINNUM-01,
+ * SEG-PRUDENTE-01, SEG-APROBACION-01, SEG-MENOR-01) en vez de quitar
+ * siempre el déficit. Los límites numéricos los revisa `hard-limits.ts`.
  */
-import type { MethodProfile, SafetyAnswers } from "./profile";
+import reglas from "../reglas.json";
+import type {
+  MedicalCondition,
+  MethodProfile,
+  SafetyAnswers,
+} from "./profile";
 
 export type SafetyKey = keyof SafetyAnswers;
 
@@ -75,9 +80,17 @@ export type SafetyStatus = {
   missing: SafetyKey[];
   /** Algún «sí». */
   anyYes: boolean;
-  /** §9.2: sin déficit (cualquier «sí», más prudente hasta el paso 7). */
+  /**
+   * §9.2: sin déficit. S3 (embarazo o lactancia), S6 (relación difícil con
+   * la comida), diabetes con insulina o sulfonilureas y menores de edad.
+   * S1/S2/S4/S5 sin caso especial reciben el plan prudente, no esto.
+   */
   noDeficit: boolean;
-  /** §9.2, S6: «modo sin números» (lo implementa el paso 7). */
+  /** Por qué no hay déficit (para el texto y la regla). */
+  noDeficitReason: "s6" | "embarazo" | "diabetes" | "menor" | null;
+  /** S6: se ofrece el «modo sin números» (SEG-SINNUM-01). */
+  offerNoNumbers: boolean;
+  /** S6 y la persona no lo apagó: sin calorías, macros ni pesajes a la vista. */
   noNumbers: boolean;
   /** §9.2, S3/S4/S5: entrenar solo con aprobación médica. */
   needsClearance: boolean;
@@ -85,11 +98,30 @@ export type SafetyStatus = {
   cleared: boolean;
   /** No se genera rutina hasta que confirme la aprobación médica. */
   routineBlocked: boolean;
-  /** S1/S2: plan prudente con aviso de consultar al médico. */
+  /**
+   * S1/S2 (y S4/S5 en la dieta): plan general prudente con aviso de
+   * consultar al médico; déficit moderado como mucho (SEG-PRUDENTE-01).
+   */
   prudentPlan: boolean;
+  /** Cualquier bandera o ser menor: el déficit agresivo no aplica (SEG-AGR-01). */
+  noAggressive: boolean;
+  /** Casos especiales de S1/S2 que marcó. */
+  conditions: MedicalCondition[];
+  /** Marcó S1 o S2 y todavía no dijo si aplica un caso especial. */
+  conditionsMissing: boolean;
+  /** Hipertensión o menor de edad: la app no recomienda cafeína. */
+  noCaffeine: boolean;
+  /** Enfermedad renal: la proteína no sube del defecto del coach. */
+  proteinAtCoachDefault: boolean;
+  /** Menor de `edad_minima` (el registro lo bloquea; esto es la red). */
+  minor: boolean;
 };
 
-export function safetyStatus(p: MethodProfile, sex: Sex): SafetyStatus {
+export function safetyStatus(
+  p: MethodProfile,
+  sex: Sex,
+  ageYears?: number | null,
+): SafetyStatus {
   const s = p.safety ?? {};
   const m = p.medical ?? {};
   const yes = (k: SafetyKey) => s[k] === true;
@@ -97,21 +129,41 @@ export function safetyStatus(p: MethodProfile, sex: Sex): SafetyStatus {
   // Las marcas del formato viejo siguen contando hasta que responda las nuevas.
   const s3 = yes("s3") || Boolean(m.pregnant);
   const s6 = yes("s6") || Boolean(m.eatingDisorder);
-  const prudentPlan =
-    yes("s1") || yes("s2") || Boolean(m.condition || m.medication);
+  const s1s2 = yes("s1") || yes("s2") || Boolean(m.condition || m.medication);
   const needsClearance = s3 || yes("s4") || yes("s5");
+  const conditions = s1s2 ? (p.medicalConditions ?? []) : [];
+  const minor =
+    typeof ageYears === "number" && ageYears < reglas.valores.edad_minima;
+  const diabetes = conditions.includes("diabetes_hipoglucemiantes");
+  const noDeficitReason = s6
+    ? "s6"
+    : s3
+      ? "embarazo"
+      : diabetes
+        ? "diabetes"
+        : minor
+          ? "menor"
+          : null;
   const cleared = Boolean(p.medicalClearanceAt);
-  const anyYes = prudentPlan || needsClearance || s6;
+  const anyYes = s1s2 || needsClearance || s6;
   return {
     complete: missing.length === 0,
     missing,
     anyYes,
-    noDeficit: anyYes,
-    noNumbers: s6,
+    noDeficit: noDeficitReason !== null,
+    noDeficitReason,
+    offerNoNumbers: s6,
+    noNumbers: s6 && p.noNumbersMode !== false,
     needsClearance,
     cleared,
     routineBlocked: needsClearance && !cleared,
-    prudentPlan,
+    prudentPlan: noDeficitReason === null && (s1s2 || yes("s4") || yes("s5")),
+    noAggressive: anyYes || minor,
+    conditions,
+    conditionsMissing: s1s2 && p.medicalConditions === undefined,
+    noCaffeine: conditions.includes("hipertension") || minor,
+    proteinAtCoachDefault: conditions.includes("renal"),
+    minor,
   };
 }
 

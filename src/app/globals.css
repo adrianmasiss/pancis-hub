@@ -9646,3 +9646,15 @@ html[data-carga-envio="pantalla"]
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* Modo sin números (S6, especificación §9.2): sin calorías ni peso a la
+   vista; quedan los hábitos y las porciones. El atributo lo pone el layout. */
+[data-solo-sin-numeros] {
+  display: none !important;
+}
+[data-sin-numeros] [data-solo-sin-numeros] {
+  display: revert !important;
+}
+[data-sin-numeros] [data-numeros] {
+  display: none !important;
+}

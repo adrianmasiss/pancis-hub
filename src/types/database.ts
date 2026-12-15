@@ -2767,6 +2767,107 @@ export type Database = {
           },
         ]
       }
+      routine_chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          plan_id: string
+          proposal_id: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          plan_id: string
+          proposal_id?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          plan_id?: string
+          proposal_id?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routine_chat_messages_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "workout_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "routine_chat_messages_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "routine_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      routine_proposals: {
+        Row: {
+          applied: Json | null
+          awaiting_confirmation: boolean
+          created_at: string
+          id: string
+          ops: Json
+          origin: string
+          plan_id: string
+          reason: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          version_after: number | null
+          version_before: number | null
+        }
+        Insert: {
+          applied?: Json | null
+          awaiting_confirmation?: boolean
+          created_at?: string
+          id?: string
+          ops?: Json
+          origin?: string
+          plan_id: string
+          reason?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          version_after?: number | null
+          version_before?: number | null
+        }
+        Update: {
+          applied?: Json | null
+          awaiting_confirmation?: boolean
+          created_at?: string
+          id?: string
+          ops?: Json
+          origin?: string
+          plan_id?: string
+          reason?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          version_after?: number | null
+          version_before?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routine_proposals_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "workout_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_equipment_inventories: {
         Row: {
           created_at: string

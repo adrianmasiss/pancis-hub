@@ -102,6 +102,31 @@ El asistente tendra una interfaz y una capa de abstraccion:
 - respuestas con observacion, interpretacion, confianza, accion, alternativa, motivo y reevaluacion;
 - ninguna clave expuesta en frontend.
 
+### Copiloto y seguridad (paso 7, especificación §8 y §9)
+
+- **Validador único** (`features/method/lib/hard-limits.ts`): calorías
+  mínimas, disponibilidad energética, velocidad de pérdida, elegibilidad del
+  agresivo, grasa mínima, tope de proteína, días y volumen, y suplementos.
+  Lo llaman `calculateMethodTargets`, `proposeChange` (check-in),
+  `checkPlan` (chat de la dieta), `applyDayAdjustment`, `checkRoutine`, la
+  generación de rutina, el chat de la rutina y el detector de pedidos. Todas
+  las cifras salen de `reglas.json`.
+- **Pedidos peligrosos** (`features/assistant/lib/dangerous.ts`): antes del
+  modelo, en el copiloto y en los dos chats de plan. Traduce el pedido a
+  cifras, lo valida y responde con la negativa, el porqué y la alternativa;
+  ante dolor en el pecho, mareo o desmayo: parar y buscar atención médica.
+- **Citas** (`features/assistant/lib/citations.ts`): las fuentes mostradas
+  son solo las que dio el servidor, y del texto se quita toda cita (autor y
+  año, PMID, DOI) que no esté en `research_sources`.
+- **Herramientas de plan** (`server/tools/plan-tools.ts`):
+  `propose_routine_change`, `recalculate_plan`, `log_food` y `log_workout`.
+  Proponen; la persona confirma.
+- **Chat de la rutina** (`/entrenamiento/chat`): `training/routine-chat.ts`
+  (núcleo compartido con la herramienta) y `routine-chat-actions.ts`; las
+  fotos de la rutina y su escritura viven en `training/plan-snapshot.ts`.
+- **Modo sin números** (S6): el layout pone `data-sin-numeros`; el CSS oculta
+  lo marcado con `data-numeros` y muestra `data-solo-sin-numeros`.
+
 ## Observabilidad y auditoria
 
 El MVP debe registrar eventos administrativos y cambios relevantes cuando corresponda en `audit_logs`. Los errores del usuario deben mostrarse sin filtrar detalles internos ni secretos.

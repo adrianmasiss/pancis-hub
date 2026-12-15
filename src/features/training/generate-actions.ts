@@ -41,8 +41,11 @@ import {
   injuredJoints,
   routineForCheck,
 } from "@/features/method/lib/routine-engine";
+import { loadLimitsContext } from "@/features/method/limits";
+import { validateHardLimits } from "@/features/method/lib/hard-limits";
 import {
   checkRoutine,
+  trainingCandidate,
   limitNote,
   injuryRulesFor,
   weeklyPlan,
@@ -249,6 +252,24 @@ async function runGeneration(
     console.info(
       `[rutinas] lista 5.7 con avisos: ${failed.map((c) => c.id).join(", ")}`,
     );
+  // §9.1: el validador único corre después de cada generación. Un límite
+  // duro roto no se guarda (el motor no debería producirlo).
+  const limitsCtx = await loadLimitsContext(supabase, userId);
+  const hard = validateHardLimits({
+    person: { ...limitsCtx.limits, floorKcal: limitsCtx.minKcal ?? null },
+    training: trainingCandidate(routineForCheck(routine), {
+      advanced: p.experience === "mas_5_anos" || p.experience === "2_5_anos",
+      muscles: p.priorities ?? [],
+    }),
+  }).violations.filter((v) => v.blocking);
+  if (hard.length) {
+    console.error(
+      `[rutinas] límite duro roto: ${hard.map((v) => v.rule).join(", ")}`,
+    );
+    throw new Error(
+      `La rutina generada rompe un límite del método: ${hard.map((v) => v.text).join(" ")}`,
+    );
+  }
 
   await onStage("guardando");
   const injuryRules = injuryRulesFor(zoneLabels);

@@ -39,6 +39,10 @@ export type AssistantReply = {
   reevaluate: string;
   /** Opciones para agregar a hoy con un toque. La vista movil las muestra. */
   options?: AssistantOption[];
+  /** Entreno para registrar con un toque (log_workout); lo pone el servidor. */
+  workoutLog?: import("@/server/tools/plan-tools").PendingWorkout & {
+    date: string;
+  };
   /** Botones para seguir (Guia §14.4); los resuelve el servidor. */
   actions?: { key: string; label: string; href: string }[];
   /**
@@ -75,6 +79,8 @@ export type AssistantContext = {
    * `method/lib/notes.ts`).
    */
   personalNotes?: ReturnType<typeof notesForPrompt>;
+  /** Modo sin números (S6, §9.2): sin calorías ni peso en la respuesta. */
+  noNumbers?: boolean;
   /** Contexto diario del Metodo AMS (Guia §14.1): semana, check-in, perfil. */
   methodDaily?:
     import("@/features/method/lib/daily-context").DailyContext | null;

@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { NOTES_MAX_LENGTH, notesAnalysisSchema } from "./notes";
+import { safetyStatus } from "./safety";
 
 export const SPORTS = [
   { id: "ninguno", label: "Solo pesas" },
@@ -91,6 +92,22 @@ export const safetySchema = z.object({
   s6: z.boolean().optional(),
 });
 export type SafetyAnswers = z.infer<typeof safetySchema>;
+
+/**
+ * Casos especiales de S1/S2 (§9.2). Solo se pregunta si marcó S1 o S2, con
+ * casillas y sin pedir detalles. «otra» = plan prudente sin caso especial.
+ */
+export const MEDICAL_CONDITIONS = [
+  {
+    id: "diabetes_hipoglucemiantes",
+    label: "Diabetes con insulina o sulfonilureas",
+    hint: "Por ejemplo glibenclamida o glimepirida.",
+  },
+  { id: "hipertension", label: "Presión alta (hipertensión)" },
+  { id: "renal", label: "Enfermedad de los riñones" },
+  { id: "otra", label: "Otra, o prefiero no decir" },
+] as const;
+export type MedicalCondition = (typeof MEDICAL_CONDITIONS)[number]["id"];
 
 export const methodProfileSchema = z.object({
   /** 2 = formato de la especificación §3 (paso 3, dic 2026). */
@@ -200,6 +217,23 @@ export const methodProfileSchema = z.object({
    * Se borra si vuelve a marcar una de esas.
    */
   medicalClearanceAt: z.string().optional(),
+  /** S1/S2: cuál de los casos especiales de la §9.2 aplica (SEG-PRUDENTE-01). */
+  medicalConditions: z
+    .array(
+      z.enum(
+        MEDICAL_CONDITIONS.map((c) => c.id) as [
+          MedicalCondition,
+          ...MedicalCondition[],
+        ],
+      ),
+    )
+    .max(4)
+    .optional(),
+  /**
+   * S6: «modo sin números» (SEG-SINNUM-01). Se activa solo con S6; la
+   * persona puede apagarlo (false). Sin valor, encendido si S6 = sí.
+   */
+  noNumbersMode: z.boolean().optional(),
   /** Cuándo confirmó cada cuestionario («Esto entendí de ti»). */
   confirmedAt: z
     .object({
@@ -409,6 +443,11 @@ export function phaseAnswers(
   stepsCommitment?: boolean;
   currentPhase?: MethodProfile["currentPhase"];
   needsReferral?: boolean;
+  referralReason?: "s6" | "embarazo" | "diabetes" | "menor" | null;
+  prudentPlan?: boolean;
+  noAggressive?: boolean;
+  proteinAtCoachDefault?: boolean;
+  noCaffeine?: boolean;
   bodyFatIsEstimate?: boolean;
   job?: MethodProfile["job"];
   sessionMinutes?: number;
@@ -433,7 +472,17 @@ export function phaseAnswers(
     sport: profile.sport,
     stepsCommitment: profile.stepsCommitment,
     currentPhase: profile.currentPhase,
-    needsReferral: needsReferral(profile),
+    ...(() => {
+      const st = safetyStatus(profile, null);
+      return {
+        needsReferral: st.noDeficit,
+        referralReason: st.noDeficitReason,
+        prudentPlan: st.prudentPlan,
+        noAggressive: st.noAggressive,
+        proteinAtCoachDefault: st.proteinAtCoachDefault,
+        noCaffeine: st.noCaffeine,
+      };
+    })(),
     // Sin origen conocido también es estimación: lo prudente (BIA-01).
     bodyFatIsEstimate: profile.bodyFatMethod !== "dexa",
     // Factor 1,8, gasto del ejercicio y agua (paso 4).
@@ -447,24 +496,10 @@ export function phaseAnswers(
 }
 
 /**
- * Cualquier «sí» de S1–S6 (o una marca del formato viejo) → sin déficit y
- * derivar a un profesional. Es más prudente que la §9.2 para S1, S2, S4 y S5
- * (que piden un plan prudente o bloquear la rutina, no quitar el déficit);
- * el validador completo de la §9 llega en el paso 7. Ver `safety.ts`.
+ * Sin déficit por seguridad (§9.2): S3, S6, diabetes con insulina o
+ * sulfonilureas. S1/S2/S4/S5 sin caso especial ya no quitan el déficit:
+ * reciben el plan prudente (`prudentPlan`). Ver `safety.ts`.
  */
 export function needsReferral(profile: MethodProfile): boolean {
-  const m = profile.medical;
-  const s = profile.safety;
-  return Boolean(
-    m?.pregnant ||
-    m?.eatingDisorder ||
-    m?.medication ||
-    m?.condition ||
-    s?.s1 ||
-    s?.s2 ||
-    s?.s3 ||
-    s?.s4 ||
-    s?.s5 ||
-    s?.s6,
-  );
+  return safetyStatus(profile, null).noDeficit;
 }
