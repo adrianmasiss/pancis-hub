@@ -280,6 +280,17 @@ export const methodProfileSchema = z.object({
         .max(5),
     })
     .optional(),
+  /**
+   * El escalón de carga por equipo (§7.1), si la persona cambió el de por
+   * defecto (`incrementos_carga`): parámetro de producto, no evidencia.
+   */
+  loadSteps: z
+    .object({
+      barra: z.number().positive().optional(),
+      mancuernas: z.number().positive().optional(),
+      maquina: z.number().positive().optional(),
+    })
+    .optional(),
   answeredAt: z.string().optional(),
   /** Cuándo respondió las preguntas de fase; solo ellas lo actualizan. */
   phaseAnsweredAt: z.string().optional(),

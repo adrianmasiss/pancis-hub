@@ -28,7 +28,11 @@ import {
   type PersonalRecord,
   type RecordEvent,
 } from "@/features/training/lib/stats";
-import type { DatedExerciseSession } from "@/features/method/lib/progression";
+import type {
+  DatedExerciseSession,
+  LoadSteps,
+} from "@/features/method/lib/progression";
+import { parseMethodProfile } from "@/features/method/lib/profile";
 
 /** Quién escribió la rutina: el coach (importada o a mano) o la IA. */
 export type PlanOrigin = "coach" | "ia";
@@ -175,6 +179,8 @@ export type TrainingOverview = {
    * meta de cada serie (§7.1) y el resumen al terminar.
    */
   progression: Record<string, DatedExerciseSession[]>;
+  /** Los escalones de carga que eligió la persona (si cambió los de por defecto). */
+  loadSteps: Partial<LoadSteps> | null;
   /** La marca personal más reciente, si la hubo. */
   latestRecord: RecordEvent | null;
   /**
@@ -510,6 +516,7 @@ const getTrainingOverviewCached = cache(
       setsResult,
       daySwaps,
       weekResult,
+      profileResult,
     ] = await Promise.all([
       supabase
         .from("workout_plans")
@@ -561,6 +568,11 @@ const getTrainingOverviewCached = cache(
         .not("workout_plan_day_id", "is", null)
         .gte("completed_at", weekSince)
         .order("completed_at", { ascending: true }),
+      supabase
+        .from("profiles")
+        .select("method_profile")
+        .eq("id", userId)
+        .maybeSingle(),
     ]);
 
     const liveSwaps = inProgressResult.data?.workout_plan_day_id
@@ -674,6 +686,9 @@ const getTrainingOverviewCached = cache(
         inProgressResult.data?.id ?? null,
         timezone,
       ),
+      loadSteps:
+        parseMethodProfile(profileResult.data?.method_profile).loadSteps ??
+        null,
       latestRecord: latestRecord(datedSets),
       doneThisWeek,
       weekSessions,

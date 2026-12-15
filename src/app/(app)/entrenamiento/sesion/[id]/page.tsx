@@ -49,7 +49,7 @@ export default async function SessionPage({
       <ActiveWorkout
         session={session}
         history={overview.history}
-        progression={overview.progression}
+        coach={overview}
         images={{}}
         backHref="/entrenamiento?vista=hoy"
         today={today}

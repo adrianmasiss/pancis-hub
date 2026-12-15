@@ -365,3 +365,92 @@ describe("propuesta con el antes y el después (§7.3)", () => {
     expect(proposeChange(weeklyAdjustment(BASE), CTX)).toBeNull();
   });
 });
+
+describe("decisiones del dueño (2026-12-15)", () => {
+  const CTX: ProposalContext = {
+    targets: { calories: 2000, carbohydrateG: 200, fatG: 44 },
+    maintenanceKcal: 2300,
+    floorKcal: 1500,
+    energy: null,
+    stepsGoal: 10000,
+  };
+  it("ritmo mínimo del déficit en % del peso: 0,25 % por semana", () => {
+    expect(V.ajustes.ritmo_min_pct_semana).toBe(0.25);
+    // 60 kg: el mínimo es 0,15 kg. Bajar 0,2 kg ya no es «lento».
+    const ok = weeklyAdjustment({
+      ...BASE,
+      weightKg: 60,
+      avgPrevious: 60,
+      avgCurrent: 59.8,
+    });
+    expect(ok.action).toBe("ninguna");
+    // 100 kg: el mínimo es 0,25 kg. Bajar 0,2 kg es lento → primero pasos.
+    const slow = weeklyAdjustment({
+      ...BASE,
+      weightKg: 100,
+      avgPrevious: 100,
+      avgCurrent: 99.8,
+    });
+    expect(slow.rule).toBe("AJ-LENTO-PASOS-01");
+    expect(slow.message).toContain(
+      "Vas más lento de 0,25 kg por semana (0,25 % de tu peso)",
+    );
+  });
+
+  it("pausa de dieta: 2 semanas en mantenimiento y aviso para retomar", () => {
+    expect(V.pausa_dieta_semanas).toBe(2);
+    const pausa = {
+      ...BASE,
+      phase: "mantenimiento" as const,
+      avgCurrent: 66,
+      dietBreak: {
+        weeksIn: 1,
+        resumePhase: "deficit_moderado" as const,
+        resumeKcal: 1850,
+      },
+    };
+    const during = weeklyAdjustment(pausa);
+    expect(during).toMatchObject({ action: "ninguna", rule: "AJ-PAUSA-01" });
+    expect(during.title).toBe("Pausa de dieta: semana 2 de 2");
+
+    const end = weeklyAdjustment({
+      ...pausa,
+      dietBreak: { ...pausa.dietBreak, weeksIn: 2 },
+    });
+    expect(end).toMatchObject({
+      action: "transicion",
+      rule: "AJ-PAUSA-FIN-01",
+      transitionTo: "deficit_moderado",
+    });
+    // Con el antes y el después: de mantenimiento a las calorías de antes.
+    const p = proposeChange(end, {
+      ...CTX,
+      targets: { calories: 2300, carbohydrateG: 250, fatG: 70 },
+    });
+    expect(p).toMatchObject({
+      kind: "kcal",
+      kcalDelta: -450,
+      transitionTo: "deficit_moderado",
+      after: { calories: 1850 },
+    });
+    // Respeta el piso también al retomar.
+    const blocked = proposeChange(end, {
+      ...CTX,
+      targets: { calories: 2300, carbohydrateG: 250, fatG: 70 },
+      floorKcal: 1900,
+    });
+    expect(blocked?.kind === "kcal" && blocked.blocked?.rule).toBe(
+      "SEG-BMR-01",
+    );
+  });
+
+  it("al proponer la pausa, dice cuánto dura", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      weekNumber: V.pausa_dieta_tras_semanas_deficit + 1,
+      hungerHighWeeks: V.hambre_alta_semanas,
+    });
+    expect(a.rule).toBe("AJ-PAUSA-01");
+    expect(a.message).toContain("Una pausa de 2 semanas en mantenimiento");
+  });
+});

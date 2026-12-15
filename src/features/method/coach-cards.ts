@@ -12,6 +12,7 @@ import {
 } from "./lib/home-cards";
 import { parseMethodProfile } from "./lib/profile";
 import reglas from "./reglas.json";
+import { PHASE_LABELS } from "./lib/targets";
 
 const DAY = 86_400_000;
 
@@ -114,6 +115,14 @@ export async function getCoachCards(
         }
       : null,
     muscleLabel: musculo,
+    pauseEnded:
+      checkin?.adjustment.rule === "AJ-PAUSA-FIN-01" &&
+      checkin.adjustment.transitionTo
+        ? {
+            resumeLabel:
+              PHASE_LABELS[checkin.adjustment.transitionTo].toLowerCase(),
+          }
+        : null,
   });
   if (!cards.length) return null;
 

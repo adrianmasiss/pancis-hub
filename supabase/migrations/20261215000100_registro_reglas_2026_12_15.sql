@@ -83,7 +83,7 @@ BEGIN
  {
   "key": "ams.ajustes",
   "value": {
-   "ritmo_min_kg_semana": 0.25,
+   "ritmo_min_pct_semana": 0.25,
    "kcal_paso": 150,
    "pasos_extra": 2500,
    "adherencia_min": 0.85,
@@ -99,7 +99,7 @@ BEGIN
   "claim_ref": null,
   "evidence_grade": "D",
   "is_product_parameter": false,
-  "rationale": "Valor por defecto del Método AMS. Fuente: Base §9; Especificación §7.4.",
+  "rationale": "Valor por defecto del Método AMS. Fuente: Base §9; Especificación §7.4 (ritmo mínimo del déficit en % del peso: «menos de ~0,25 % del peso por semana», §7.4).",
   "limitations": null,
   "kb_version": "2026.12.15",
   "replaces": []
@@ -684,6 +684,41 @@ BEGIN
   "replaces": []
  },
  {
+  "key": "ams.incrementos_carga",
+  "value": {
+   "barra_kg": 2.5,
+   "mancuernas_kg": 2,
+   "maquina_kg": 2.5,
+   "opciones_kg": {
+    "barra": [
+     1.25,
+     2.5,
+     5
+    ],
+    "mancuernas": [
+     1,
+     2,
+     2.5
+    ],
+    "maquina": [
+     1,
+     2.5,
+     5
+    ]
+   },
+   "carga_chica_salto_pct": 0.1,
+   "carga_chica_reps_extra": 2
+  },
+  "unit": "kg por escalón; fracción de la carga; reps",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": true,
+  "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §7.1 («2,5 kg en barra, siguiente mancuerna o placa»). Decisión del dueño (2026-12-15): parámetros de producto editables por la persona, no evidencia: barra 2,5 kg, mancuernas el siguiente par (2 kg, o 1 kg), máquinas un escalón de la pila (2,5 kg). Con cargas chicas (el escalón es más del 10 % de la carga) se suman hasta 2 reps sobre el tope antes de subir el peso.",
+  "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.15",
+  "replaces": []
+ },
+ {
   "key": "ams.kcal_por_kg_peso",
   "value": 7700,
   "unit": "kcal por kg de peso",
@@ -867,6 +902,18 @@ BEGIN
   "replaces": []
  },
  {
+  "key": "ams.pausa_dieta_semanas",
+  "value": 2,
+  "unit": "semanas",
+  "claim_ref": null,
+  "evidence_grade": "C",
+  "is_product_parameter": false,
+  "rationale": "Adaptación propia de Pancis Hub. Fuente: Especificación §7.4 (pausa de dieta en mantenimiento); duración por defecto decidida por el dueño (2026-12-15), con aviso al final para retomar el plan.",
+  "limitations": "Adaptación propia (nivel C): se puede ajustar cuando la valide un profesional.",
+  "kb_version": "2026.12.15",
+  "replaces": []
+ },
+ {
   "key": "ams.pausa_dieta_tras_semanas_deficit",
   "value": 12,
   "unit": "semanas",
@@ -919,8 +966,7 @@ BEGIN
    "regreso_carga_pct": [
     0.85,
     0.9
-   ],
-   "incremento_barra_kg": 2.5
+   ]
   },
   "unit": "varios",
   "claim_ref": null,
@@ -1117,6 +1163,21 @@ BEGIN
   "is_product_parameter": true,
   "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Base §4.",
   "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.15",
+  "replaces": []
+ },
+ {
+  "key": "ams.regreso_sin_escalon",
+  "value": {
+   "bajar_reps": 2,
+   "bajar_series": 1
+  },
+  "unit": "reps; series",
+  "claim_ref": null,
+  "evidence_grade": "D",
+  "is_product_parameter": false,
+  "rationale": "Adaptación propia de Pancis Hub. Fuente: Decisión del dueño (2026-12-15) sobre Especificación §7.1: si ningún escalón armable queda entre el 85 % y la carga anterior, se mantiene el peso y se bajan 2 reps (o 1 serie si quedaría bajo el piso del rango).",
+  "limitations": "Adaptación propia (nivel C): se puede ajustar cuando la valide un profesional.",
   "kb_version": "2026.12.15",
   "replaces": []
  },

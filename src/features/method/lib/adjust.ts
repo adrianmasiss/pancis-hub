@@ -53,6 +53,15 @@ export function growthBandPctWeek(level: GrowthLevel): [number, number] {
 
 export type WeeklyInput = {
   phase: MethodPhase;
+  /**
+   * Pausa de dieta en curso (AJ-PAUSA-01): semanas que lleva, y la fase y
+   * las calorías a las que vuelve al terminar.
+   */
+  dietBreak?: {
+    weeksIn: number;
+    resumePhase: MethodPhase;
+    resumeKcal: number;
+  } | null;
   /** Semanas desde que empezó el objetivo activo (1 = la primera). */
   weekNumber: number;
   weightKg: number;
@@ -121,7 +130,9 @@ export type Adjustment = {
   review?: string[];
   transitionTo?: MethodPhase;
   /** Pasar a crecimiento limpio sobre el mantenimiento (AJ-TRANS-MANT-01). */
-  transitionKcal?: "mantenimiento" | "crecimiento" | "reverse";
+  transitionKcal?: "mantenimiento" | "crecimiento" | "reverse" | "retomar";
+  /** Calorías a las que se vuelve al terminar la pausa de dieta. */
+  resumeKcal?: number;
   /** Consejo de hambre alta que acompaña al ajuste (AJ-HAMBRE-01). */
   hunger?: string;
   /** Kg por semana (positivo = baja). */
@@ -163,7 +174,8 @@ const HUNGER_TEXT =
 export function weeklyAdjustment(i: WeeklyInput): Adjustment {
   const a = baseAdjustment(i);
   const hungry = (i.hungerHighWeeks ?? 0) >= V.hambre_alta_semanas;
-  if (!hungry || a.rule === "AJ-PAUSA-01") return a;
+  if (!hungry || a.rule === "AJ-PAUSA-01" || a.rule === "AJ-PAUSA-FIN-01")
+    return a;
   // Hambre alta sin otro ajuste: es el mensaje principal (AJ-HAMBRE-01).
   if (a.action === "ninguna" || a.action === "sin_datos")
     return {
@@ -200,6 +212,30 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       message:
         "Estás en el diet break de fin de año: se come en mantenimiento y no se ajusta nada hasta el 4 de enero.",
     };
+
+  // Pausa de dieta en curso (AJ-PAUSA-01): `pausa_dieta_semanas` en
+  // mantenimiento y, al terminar, aviso para retomar (AJ-PAUSA-FIN-01).
+  if (i.dietBreak && i.phase === "mantenimiento") {
+    const weeks = V.pausa_dieta_semanas;
+    if (i.dietBreak.weeksIn >= weeks)
+      return {
+        ...base,
+        action: "transicion",
+        rule: "AJ-PAUSA-FIN-01",
+        transitionTo: i.dietBreak.resumePhase,
+        transitionKcal: "retomar",
+        resumeKcal: i.dietBreak.resumeKcal,
+        title: "Terminó tu pausa de dieta",
+        message: `Cumpliste las ${weeks} semanas en mantenimiento. Toca retomar el plan con las calorías de antes de la pausa; confírmalo cuando estés listo.`,
+      };
+    return {
+      ...base,
+      action: "ninguna",
+      rule: "AJ-PAUSA-01",
+      title: `Pausa de dieta: semana ${i.dietBreak.weeksIn + 1} de ${weeks}`,
+      message: `Comes en mantenimiento y no se ajusta nada. Al cumplir ${weeks} semanas te aviso para retomar el plan.`,
+    };
+  }
 
   // Transiciones (§7.5), antes que el ritmo.
   const T = fatThresholds(i.sex);
@@ -274,7 +310,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       transitionTo: "mantenimiento",
       transitionKcal: "mantenimiento",
       title: "Una pausa de dieta te vendría bien",
-      message: `Llevas ${i.weekNumber} semanas en déficit y ${i.hungerHighWeeks} con hambre alta. Una pausa en mantenimiento baja el hambre y te devuelve energía; después retomas el déficit.`,
+      message: `Llevas ${i.weekNumber} semanas en déficit y ${i.hungerHighWeeks} con hambre alta. Una pausa de ${V.pausa_dieta_semanas} semanas en mantenimiento baja el hambre y te devuelve energía; al terminar te aviso para retomar el déficit.`,
     };
 
   if (i.weekNumber <= 1)
@@ -309,9 +345,11 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
 
   const ritmoMax =
     (reglas.valores.ritmo_max_pct_peso_semana / 100) * i.weightKg;
+  // §7.4: «pierde menos de ~0,25 % del peso por semana».
+  const minRate = (A.ritmo_min_pct_semana / 100) * i.weightKg;
 
   if (i.phase === "reverse_diet") {
-    if (rate > -A.ritmo_min_kg_semana)
+    if (rate > -minRate)
       return {
         ...base,
         action: "subir_kcal",
@@ -413,7 +451,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
     i.strengthUp &&
     i.waistChange != null &&
     i.waistChange < 0 &&
-    Math.abs(rate) < A.ritmo_min_kg_semana
+    Math.abs(rate) < minRate
   )
     return {
       ...base,
@@ -443,7 +481,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       message: `${rateText}Es más del 1 % de tu peso por semana (${fmt(ritmoMax, 2)} kg): sube ${A.kcal_paso} kcal en carbohidratos para no perder músculo.`,
     };
 
-  if (rate < A.ritmo_min_kg_semana) {
+  if (rate < minRate) {
     if (i.adherence !== null && i.adherence < A.adherencia_min)
       return {
         ...base,
@@ -460,7 +498,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
         action: "revisar_adherencia",
         rule: "AJ-LENTO-PASOS-01",
         title: "Primero, llega a tu meta de pasos",
-        message: `${rateText}Vas más lento de ${fmt(A.ritmo_min_kg_semana, 2)} kg por semana y caminas ~${i.stepsAvg.toLocaleString("es-ES")} pasos de ${i.stepsGoal.toLocaleString("es-ES")}. Llegar a tu meta es el primer ajuste, antes de comer menos.`,
+        message: `${rateText}Vas más lento de ${fmt(minRate, 2)} kg por semana (${fmt(A.ritmo_min_pct_semana, 2)} % de tu peso) y caminas ~${i.stepsAvg.toLocaleString("es-ES")} pasos de ${i.stepsGoal.toLocaleString("es-ES")}. Llegar a tu meta es el primer ajuste, antes de comer menos.`,
         review: ["pasos diarios"],
       };
     if (!i.extraStepsActive)
@@ -470,7 +508,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
         rule: "AJ-LENTO-PASOS-01",
         stepsDelta: A.pasos_extra,
         title: `Suma ${A.pasos_extra.toLocaleString("es-ES")} pasos al día`,
-        message: `${rateText}Vas más lento de ${fmt(A.ritmo_min_kg_semana, 2)} kg por semana. Antes de comer menos, sube el gasto: tu meta pasa a ${(reglas.valores.pasos_minimos + A.pasos_extra).toLocaleString("es-ES")} pasos.`,
+        message: `${rateText}Vas más lento de ${fmt(minRate, 2)} kg por semana (${fmt(A.ritmo_min_pct_semana, 2)} % de tu peso). Antes de comer menos, sube el gasto: tu meta pasa a ${(reglas.valores.pasos_minimos + A.pasos_extra).toLocaleString("es-ES")} pasos.`,
       };
     return {
       ...base,
@@ -591,7 +629,12 @@ export function proposeChange(
   if (a.action === "subir_kcal" || a.action === "bajar_kcal")
     delta = a.kcalDelta ?? 0;
   else if (a.action === "transicion") {
-    if (a.transitionKcal === "reverse" || a.transitionTo === "reverse_diet")
+    if (a.transitionKcal === "retomar" && a.resumeKcal)
+      delta = a.resumeKcal - now;
+    else if (
+      a.transitionKcal === "reverse" ||
+      a.transitionTo === "reverse_diet"
+    )
       delta = A.kcal_paso;
     else if (a.transitionTo === "deficit_moderado")
       delta = V.deficit_moderado_kcal - V.crecimiento_limpio_kcal;

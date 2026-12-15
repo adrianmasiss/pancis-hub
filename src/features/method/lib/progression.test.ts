@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import reglas from "../reglas.json";
 import {
+  DEFAULT_LOAD_STEPS,
   exerciseGoal,
   isStalled,
+  loadKindOf,
+  loadStepFor,
   needsDeload,
   nextTarget,
   RIR_TAPS,
@@ -14,6 +17,7 @@ import {
 
 const V = reglas.valores;
 const P = V.progresion;
+const IC = V.incrementos_carga;
 const s = (kg: number, ...reps: number[]) => reps.map((r) => ({ kg, reps: r }));
 const day = (date: string, kg: number, ...reps: number[]) => ({
   date,
@@ -35,7 +39,7 @@ describe("doble progresión (§5.6)", () => {
   });
   it("todas las series en el tope → sube el peso mínimo y vuelve al piso", () => {
     expect(nextTarget([s(90, 10, 10, 10)], range)).toMatchObject({
-      kg: 90 + P.incremento_barra_kg,
+      kg: 90 + IC.barra_kg,
       reps: 6,
       action: "subir_peso",
     });
@@ -154,15 +158,59 @@ describe("meta por serie en la sesión (§7.1, SES-META-01)", () => {
     expect(cerca.reason).toBe("sumar_reps");
   });
 
-  it("la carga de regreso nunca pasa del 90 %, se puede armar y no baja más de un escalón del 85 %", () => {
-    for (const kg of [20, 32.5, 47.5, 60, 100, 142.5]) {
-      const r = returnLoad(kg);
-      expect(r).toBeGreaterThan(
-        kg * P.regreso_carga_pct[0]! - P.incremento_barra_kg,
-      );
-      expect(r).toBeLessThanOrEqual(kg * P.regreso_carga_pct[1]! + 1e-9);
-      expect((r / P.incremento_barra_kg) % 1).toBeCloseTo(0);
+  it("la carga de regreso es el escalón más cercano al 90 %, nunca bajo el 85 %", () => {
+    const [lo, hi] = P.regreso_carga_pct as [number, number];
+    for (const [kg, step] of [
+      [20, 2.5],
+      [32.5, 2.5],
+      [47.5, 2.5],
+      [60, 2.5],
+      [100, 2.5],
+      [142.5, 2.5],
+      [24, 2],
+      [40, 2.5],
+    ] as const) {
+      const r = returnLoad(kg, step);
+      if (r === null) continue;
+      expect(r).toBeGreaterThanOrEqual(kg * lo - 1e-9);
+      expect(r).toBeLessThan(kg);
+      // Se arma bajando escalones desde la carga de antes.
+      expect(((kg - r) / step) % 1).toBeCloseTo(0);
+      // Ningún otro escalón del rango queda más cerca del 90 %.
+      for (let x = kg - step; x >= kg * lo - 1e-9; x -= step)
+        expect(Math.abs(r - kg * hi)).toBeLessThanOrEqual(
+          Math.abs(x - kg * hi) + 1e-9,
+        );
     }
+    expect(returnLoad(100)).toBe(90);
+    expect(returnLoad(60)).toBe(55); // 54 → 55 (91,7 %), no 52,5 (87,5 %)
+    // 10 kg: 7,5 sería el 75 %. No hay escalón entre 8,5 y 10.
+    expect(returnLoad(10)).toBeNull();
+  });
+
+  it("regreso sin escalón posible (dominadas con 10 kg): mismo peso, 2 reps menos; nunca 7,5 kg", () => {
+    const dom = { repsMin: 6, repsMax: 10, rirMin: 1, rirMax: 2, sets: 3 };
+    const g = exerciseGoal([day("2026-11-21", 10, 8, 8, 8)], dom, "2026-12-15");
+    expect(g.reason).toBe("regreso");
+    expect(g.sets).toEqual([
+      { kg: 10, reps: 6 },
+      { kg: 10, reps: 6 },
+      { kg: 10, reps: 6 },
+    ]);
+    expect(g.sets.every((x) => x.kg !== 7.5)).toBe(true);
+    expect(g.text).toContain("hoy 10 kg × 6, 2 reps menos que antes");
+
+    // Si 2 reps menos quedaría bajo el piso: una serie menos.
+    const bajo = exerciseGoal(
+      [day("2026-11-21", 10, 7, 7, 7)],
+      dom,
+      "2026-12-15",
+    );
+    expect(bajo.sets).toEqual([
+      { kg: 10, reps: 7 },
+      { kg: 10, reps: 7 },
+    ]);
+    expect(bajo.text).toContain("en 2 series, una menos que antes");
   });
 
   it("primera vez: serie de prueba en el piso del rango, sin peso inventado", () => {
@@ -249,5 +297,60 @@ describe("resumen de la sesión (SES-RESUMEN-01)", () => {
         text: "Sentadilla: quedaste bajo 6 reps; la próxima, 100 kg × 6.",
       },
     ]);
+  });
+});
+
+describe("escalones de carga por equipo (parámetros de producto)", () => {
+  it("barra 2,5 kg, mancuernas 2 kg y máquinas 2,5 kg por defecto", () => {
+    expect(DEFAULT_LOAD_STEPS).toEqual({
+      barra: 2.5,
+      mancuernas: 2,
+      maquina: 2.5,
+    });
+    expect(reglas.registro.incrementos_carga.tipo).toBe("producto");
+    expect(loadKindOf("mancuernas")).toBe("mancuernas");
+    expect(loadKindOf("kettlebell")).toBe("mancuernas");
+    expect(loadKindOf("polea")).toBe("maquina");
+    expect(loadKindOf("maquina")).toBe("maquina");
+    expect(loadKindOf("barra")).toBe("barra");
+    expect(loadKindOf("peso corporal")).toBe("barra");
+    // La persona puede bajar las mancuernas a 1 kg.
+    expect(loadStepFor("mancuernas", { mancuernas: 1 })).toBe(1);
+    expect(loadStepFor("mancuernas", null)).toBe(2);
+  });
+
+  it("sube con el escalón del equipo", () => {
+    const p = { repsMin: 8, repsMax: 12, sets: 2 };
+    const g = exerciseGoal([day("2026-12-12", 30, 12, 12)], p, "2026-12-15", {
+      increment: loadStepFor("polea", null),
+    });
+    expect(g.sets[0]).toEqual({ kg: 32.5, reps: 8 });
+  });
+
+  it("carga chica: primero suma reps sobre el tope y después sube", () => {
+    const p = { repsMin: 8, repsMax: 10, sets: 2 };
+    const step = loadStepFor("mancuernas", null); // 2 kg sobre 10 kg = 20 %
+    const g = exerciseGoal([day("2026-12-12", 10, 10, 10)], p, "2026-12-15", {
+      increment: step,
+    });
+    expect(g.reason).toBe("sumar_reps");
+    expect(g.sets).toEqual([
+      { kg: 10, reps: 11 },
+      { kg: 10, reps: 10 },
+    ]);
+    expect(g.text).toContain("sería un salto del 20 %");
+    const tope = 10 + IC.carga_chica_reps_extra;
+    const listo = exerciseGoal(
+      [day("2026-12-12", 10, tope, tope)],
+      p,
+      "2026-12-15",
+      { increment: step },
+    );
+    expect(listo.reason).toBe("subir_peso");
+    expect(listo.sets[0]).toEqual({ kg: 12, reps: 8 });
+    // Con carga grande, el escalón normal: 90 kg sube sin reps extra.
+    expect(
+      exerciseGoal([day("2026-12-12", 90, 10, 10)], p, "2026-12-15").reason,
+    ).toBe("subir_peso");
   });
 });

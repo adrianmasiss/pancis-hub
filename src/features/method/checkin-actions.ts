@@ -120,6 +120,19 @@ export async function applyWeeklyAdjustment(
         phase: p.transitionTo ?? prevInputs.phase ?? null,
         // Salir del agresivo o pasar de fase termina el agresivo.
         aggressive: p.transitionTo ? false : (prevInputs.aggressive ?? null),
+        // La pausa de dieta guarda a qué volver; cualquier otro cambio de
+        // fase (también retomar) la cierra.
+        ...(a.rule === "AJ-PAUSA-01" && p.transitionTo
+          ? {
+              dietBreak: {
+                since: now,
+                resumePhase: prevInputs.phase ?? "deficit_moderado",
+                resumeKcal: active.calories,
+              },
+            }
+          : p.transitionTo
+            ? { dietBreak: null }
+            : {}),
         rulesVersion: RULES_VERSION,
         weeklyAdjustment: {
           rule: a.rule,

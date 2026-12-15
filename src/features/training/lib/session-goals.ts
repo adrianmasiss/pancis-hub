@@ -6,9 +6,11 @@
  */
 import {
   exerciseGoal,
+  loadStepFor,
   sessionSummaryNotes,
   type DatedExerciseSession,
   type ExerciseGoal,
+  type LoadSteps,
   type Prescription,
   type SessionSummaryNotes,
 } from "@/features/method/lib/progression";
@@ -28,15 +30,23 @@ export function prescriptionOf(e: PlanExerciseView): Prescription | null {
   };
 }
 
+/** Lo que hace falta para la meta: el historial y los escalones de carga. */
+export type GoalContext = {
+  progression: Record<string, DatedExerciseSession[]>;
+  loadSteps?: Partial<LoadSteps> | null;
+};
+
 /** La meta de hoy de un ejercicio del plan, o null si no hay reps que medir. */
 export function goalFor(
   e: PlanExerciseView,
-  progression: Record<string, DatedExerciseSession[]>,
+  ctx: GoalContext,
   today: string,
 ): ExerciseGoal | null {
   const p = prescriptionOf(e);
   if (!p) return null;
-  return exerciseGoal(progression[e.exerciseId] ?? [], p, today);
+  return exerciseGoal(ctx.progression[e.exerciseId] ?? [], p, today, {
+    increment: loadStepFor(e.equipment, ctx.loadSteps),
+  });
 }
 
 /** «92,5 × 6», «× 8» (sin carga) para las fichas de series pendientes. */
@@ -62,7 +72,7 @@ export function summaryFor(
     repetitions: number | null;
     rir?: number | null;
   }[],
-  progression: Record<string, DatedExerciseSession[]>,
+  ctx: GoalContext,
   today: string,
 ): SessionSummaryNotes {
   return sessionSummaryNotes(
@@ -78,8 +88,11 @@ export function summaryFor(
           reps: s.repetitions ?? 0,
           rir: s.rir ?? null,
         })),
-      history: (progression[e.exerciseId] ?? []).filter((x) => x.date < today),
-      goal: goalFor(e, progression, today),
+      history: (ctx.progression[e.exerciseId] ?? []).filter(
+        (x) => x.date < today,
+      ),
+      goal: goalFor(e, ctx, today),
+      increment: loadStepFor(e.equipment, ctx.loadSteps),
       prescription: prescriptionOf(e),
       date: today,
     })),

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { esperarAcceso } from "./helpers/auth";
 import {
+  adminClient,
   createRegisteredUser,
   seedActiveWorkoutPlan,
   seedPastSession,
@@ -34,11 +35,26 @@ async function login(page: Page) {
 test("siembra: rutina y una sesión anterior en el tope del rango", async () => {
   const userId = await createRegisteredUser(email, password);
   const seeded = await seedActiveWorkoutPlan(userId);
-  exerciseName = seeded.exerciseName;
+  // Un ejercicio con barra: el escalón es el de barra (2,5 kg).
+  const admin = adminClient();
+  const { data: barbell } = await admin
+    .from("exercise_catalog")
+    .select("id, name")
+    .eq("primary_muscle", "cuadriceps")
+    .eq("equipment", "barra")
+    .is("deleted_at", null)
+    .order("name")
+    .limit(1)
+    .single();
+  await admin
+    .from("workout_plan_exercises")
+    .update({ exercise_id: barbell!.id })
+    .eq("id", seeded.planExerciseId);
+  exerciseName = barbell!.name;
   await seedPastSession({
     userId,
     planId: seeded.planId,
-    exerciseId: seeded.exerciseId,
+    exerciseId: barbell!.id,
     daysAgo: 3,
     sets: [10, 10, 10, 10].map((reps) => ({ kg: 60, reps, rir: 2 })),
   });

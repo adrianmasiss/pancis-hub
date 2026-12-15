@@ -135,10 +135,57 @@ describe("tarjetas del inicio (§7.2, INICIO-TARJ-01)", () => {
     );
   });
 
-  it("músculo descuidado: menos del 70 % de sus series en 7 días, con el próximo día que lo trabaja", () => {
+  it("músculo descuidado: lo que tocaba de lunes a hoy, con la meta semanal y el próximo día", () => {
+    // Martes 15: van 2 de 7 días. Espalda pide 12 series por semana → a
+    // esta altura tocaban 3 (12 × 2 / 7 ≈ 3).
+    const plan: CardsInput["plan"] = {
+      since: ago(40),
+      days: [
+        {
+          id: "upper",
+          name: "Upper A",
+          exercises: [
+            { muscle: "pecho", sets: 3 },
+            { muscle: "espalda", sets: 6 },
+          ],
+        },
+        {
+          id: "upper-b",
+          name: "Upper B",
+          exercises: [{ muscle: "espalda", sets: 6 }],
+        },
+      ],
+    };
+    const sessions: CardSession[] = [
+      // Sábado de la semana pasada: no cuenta para esta.
+      {
+        date: ago(3),
+        planDayId: "upper-b",
+        sets: Array.from({ length: 6 }, () => set("remo", "espalda", 60, 10)),
+      },
+      {
+        date: ago(1),
+        planDayId: "upper",
+        sets: [
+          set("press", "pecho", 80, 8),
+          set("press", "pecho", 80, 8),
+          set("remo", "espalda", 60, 10),
+        ],
+      },
+    ];
+    const card = homeCards({ ...BASE, plan, sessions }).find(
+      (c) => c.id === "musculo",
+    )!;
+    expect(card.text).toBe(
+      "A esta altura de la semana (de lunes a hoy) llevas 1 de 3 series de espalda; tu meta semanal es 12. Tu próximo día con espalda es «Upper A»: empieza por esos ejercicios.",
+    );
+  });
+
+  it("músculo descuidado el domingo: la semana completa", () => {
+    const sunday = "2026-12-20";
     const sessions: CardSession[] = [
       {
-        date: ago(2),
+        date: "2026-12-16",
         planDayId: "upper",
         sets: [
           set("press", "pecho", 80, 8),
@@ -147,22 +194,11 @@ describe("tarjetas del inicio (§7.2, INICIO-TARJ-01)", () => {
           set("remo", "espalda", 60, 10),
         ],
       },
-      {
-        date: ago(1),
-        planDayId: "lower",
-        sets: [
-          set("sentadilla", "piernas", 100, 6),
-          set("sentadilla", "piernas", 100, 6),
-          set("sentadilla", "piernas", 100, 6),
-        ],
-      },
     ];
-    const card = homeCards({ ...BASE, sessions }).find(
+    const card = homeCards({ ...BASE, today: sunday, sessions }).find(
       (c) => c.id === "musculo",
     )!;
-    expect(card.text).toBe(
-      "En los últimos 7 días llevas 1 de 3 series de espalda. Tu próximo día con espalda es «Upper A»: empieza por esos ejercicios.",
-    );
+    expect(card.text).toMatch(/^Esta semana llevas 0 de 3 series de piernas\./);
   });
 
   it("sin músculo descuidado si la rutina tiene menos de una semana", () => {
@@ -230,6 +266,41 @@ describe("fin de bloque (§7.5, BLOQUE-01)", () => {
     expect(
       homeCards({ ...BASE, sessions: risingMonth() }).map((c) => c.id),
     ).not.toContain("bloque");
+  });
+});
+
+describe("fin de la pausa de dieta (AJ-PAUSA-FIN-01)", () => {
+  it("avisa primero, con a qué fase se vuelve", () => {
+    const cards = homeCards({
+      ...BASE,
+      sessions: risingMonth(),
+      pauseEnded: { resumeLabel: "déficit moderado" },
+    });
+    expect(cards[0]).toMatchObject({ id: "pausa", tone: "atencion" });
+    expect(cards[0]!.text).toContain(
+      `Cumpliste las ${V.pausa_dieta_semanas} semanas en mantenimiento`,
+    );
+    expect(cards[0]!.text).toContain("volver a déficit moderado");
+  });
+});
+
+describe("peso algo lento pero sobre el mínimo del check-in", () => {
+  it("no es alarma: tono neutro", () => {
+    // 80 kg: meta 0,40–0,80; el check-in actúa bajo 0,20. Baja 0,30.
+    const card = homeCards({
+      ...BASE,
+      plan: null,
+      weight: {
+        phase: "deficit_moderado",
+        weekNumber: 5,
+        weightKg: 80,
+        avgPrevious: 80,
+        avgCurrent: 79.7,
+        experience: null,
+      },
+    }).find((c) => c.id === "peso")!;
+    expect(card.tone).toBe("neutro");
+    expect(card.text).toContain("por debajo de 0,20 kg por semana");
   });
 });
 

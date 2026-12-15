@@ -26,3 +26,15 @@ Rama `paso-6` (desde main `f7dfc91`). Sin unir a main.
 ## Pendiente
 
 - Producción: la migración del registro espera el «sí» del dueño (con respaldo).
+
+## Revisión del dueño (2026-12-15)
+
+- Escalones por equipo editables (`incrementos_carga`, producto): barra 2,5,
+  mancuernas 2 (o 1), máquinas 2,5; cargas chicas → reps primero.
+  Editor «Cuánto sube la carga» en Entrenamiento (escritorio) y Rutinas (teléfono).
+- Regreso tras pausa: escalón más cercano al 90 % sin bajar del 85 %; si no hay,
+  mismo peso con 2 reps menos o una serie menos (`regreso_sin_escalon`).
+- Experiencia desconocida: rutina como principiante (`experience.ts`, RUT-EXP-01).
+- Pausa de dieta de 2 semanas con aviso para retomar (AJ-PAUSA-FIN-01).
+- Ritmo mínimo del déficit: 0,25 % del peso por semana.
+- «Cómo vas»: series de lunes a hoy contra lo que tocaba, con la meta semanal.

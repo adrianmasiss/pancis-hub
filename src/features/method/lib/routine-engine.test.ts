@@ -13,6 +13,9 @@ import {
   type EngineRoutine,
 } from "./routine-engine";
 import { ACTION } from "./routine-actions";
+import { growthLevel } from "./adjust";
+import { routineExperience } from "./experience";
+import { volumeTargets } from "./routine-engine";
 import { checkRoutine, weeklyPlan } from "./routine";
 import {
   loadCatalogV2,
@@ -387,5 +390,23 @@ describe("pelota (revisión del dueño)", () => {
     expect(byId.get("1bb8e364-0ca6-42e9-919e-837f38c0f250")).toContain(
       "balon_medicinal",
     );
+  });
+});
+
+describe("experiencia sin registrar (RUT-EXP-01, decisión del dueño)", () => {
+  it("la rutina se arma como principiante; el crecimiento usa la meta de avanzado", () => {
+    expect(routineExperience(null)).toBe("menos_6_meses");
+    expect(routineExperience(undefined, null)).toBe("menos_6_meses");
+    // Lo que respondió en el cuestionario manda sobre el valor por defecto.
+    expect(routineExperience(null, "2_5_anos")).toBe("2_5_anos");
+    expect(growthLevel(null)).toBe("avanzado");
+
+    const unknown = build({ experience: routineExperience(null) });
+    const beginner = build({ experience: "menos_6_meses" });
+    expect(ids(unknown)).toEqual(ids(beginner));
+    expect(
+      volumeTargets({ experience: routineExperience(null), priorities: [] }),
+    ).toEqual(volumeTargets({ experience: "menos_6_meses", priorities: [] }));
+    expect(unknown.days.length).toBeGreaterThan(0);
   });
 });

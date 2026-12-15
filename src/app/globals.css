@@ -8737,6 +8737,94 @@ html[data-carga-envio="pantalla"]
   text-underline-offset: 3px;
 }
 
+/* Escalones de carga (§7.1): plegado, toma el color que lo rodea. */
+.ls {
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, currentColor 12%, transparent);
+  padding: 0 14px;
+}
+.ls[open] {
+  padding-bottom: 12px;
+}
+.ls-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.ls-summary::-webkit-details-marker {
+  display: none;
+}
+.ls-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ls-current {
+  font-size: 12.5px;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+.ls-note {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  opacity: 0.7;
+}
+.ls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 0;
+}
+.ls-row + .ls-row {
+  border-top: 1px solid color-mix(in oklab, currentColor 8%, transparent);
+}
+.ls-label {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ls-hint {
+  font-weight: 400;
+  opacity: 0.6;
+}
+.ls-options {
+  display: flex;
+  gap: 6px;
+}
+.ls-chip {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 15px;
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ls-chip[aria-checked="true"] {
+  border-color: transparent;
+  background: var(--m-accent, var(--primary, #ff5a1f));
+  color: var(--m-on-accent, var(--primary-foreground, #fff));
+  font-weight: 600;
+}
+.ls-chip:focus-visible {
+  outline: 2px solid var(--m-accent, var(--primary, #ff5a1f));
+  outline-offset: 2px;
+}
+.ls-error {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--m-warn, #f5a524);
+}
+
 /* Revisión del método en el editor de rutina del teléfono (§7.4–7.5). */
 .rut-checks summary {
   cursor: pointer;

@@ -238,6 +238,12 @@ export async function getWeeklyCheckin(
   const mp = parseMethodProfile(profile.data?.method_profile);
   const inputs = (active.calculation_inputs ?? {}) as {
     aggressive?: boolean;
+    /** Pausa de dieta en curso (AJ-PAUSA-01). */
+    dietBreak?: {
+      since: string;
+      resumePhase: MethodPhase;
+      resumeKcal: number;
+    } | null;
     maintenanceKcal?: number;
     primaryGoal?: string;
     bmr?: number;
@@ -271,6 +277,15 @@ export async function getWeeklyCheckin(
 
   const input: WeeklyInput = {
     phase,
+    dietBreak: inputs.dietBreak
+      ? {
+          weeksIn: Math.floor(
+            (today.getTime() - Date.parse(inputs.dietBreak.since)) / (7 * DAY),
+          ),
+          resumePhase: inputs.dietBreak.resumePhase,
+          resumeKcal: inputs.dietBreak.resumeKcal,
+        }
+      : null,
     weekNumber,
     weightKg: Number(lastWeight ?? avgCurrent ?? 70),
     avgCurrent,

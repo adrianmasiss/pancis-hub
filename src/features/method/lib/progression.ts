@@ -8,6 +8,7 @@ import reglas from "../reglas.json";
 
 const V = reglas.valores;
 const P = V.progresion;
+const IC = V.incrementos_carga;
 const DAY = 86_400_000;
 
 export type SetLog = { kg: number; reps: number; rir?: number | null };
@@ -27,8 +28,46 @@ export const fmtKg = (kg: number) =>
 /** Epley: 1RM estimado de una serie. */
 export const epley = (kg: number, reps: number) => kg * (1 + reps / 30);
 
-/** El incremento mínimo de carga (§7.1: 2,5 kg en barra). */
-export const MIN_INCREMENT = P.incremento_barra_kg;
+/**
+ * El escalón de carga por tipo de equipo (§7.1: «2,5 kg en barra, siguiente
+ * mancuerna o placa»). Son parámetros de producto que la persona puede
+ * cambiar (`method_profile.loadSteps`), no evidencia.
+ */
+export type LoadKind = "barra" | "mancuernas" | "maquina";
+export type LoadSteps = Record<LoadKind, number>;
+
+export const DEFAULT_LOAD_STEPS: LoadSteps = {
+  barra: IC.barra_kg,
+  mancuernas: IC.mancuernas_kg,
+  maquina: IC.maquina_kg,
+};
+
+/** Las opciones que se ofrecen para cada escalón. */
+export const LOAD_STEP_OPTIONS = IC.opciones_kg as Record<LoadKind, number[]>;
+
+/** El incremento por defecto (barra), para cuando no se sabe el equipo. */
+export const MIN_INCREMENT = IC.barra_kg;
+
+/**
+ * El tipo de escalón según el equipo del catálogo: mancuernas y kettlebell
+ * van por pares; polea y máquina por la pila; lo demás (barra, discos o
+ * lastre en peso corporal) por placas de barra.
+ */
+export function loadKindOf(equipment: string | null | undefined): LoadKind {
+  const e = (equipment ?? "").toLowerCase();
+  if (e.includes("mancuerna") || e.includes("kettlebell")) return "mancuernas";
+  if (e.includes("maquina") || e.includes("máquina") || e.includes("polea"))
+    return "maquina";
+  return "barra";
+}
+
+export function loadStepFor(
+  equipment: string | null | undefined,
+  steps: Partial<LoadSteps> | null | undefined,
+): number {
+  const kind = loadKindOf(equipment);
+  return steps?.[kind] ?? DEFAULT_LOAD_STEPS[kind];
+}
 
 /** Redondea hacia abajo al incremento: una carga que se puede armar. */
 const floorTo = (kg: number, step: number) =>
@@ -45,7 +84,8 @@ const atTop = (s: SetLog, max: number, rirMin?: number | null) =>
 /**
  * Doble progresión (regla del coach): sumar reps dentro del rango; cuando
  * todas las series de la última sesión llegan al tope con el RIR objetivo,
- * subir el peso mínimo (`incremento_barra_kg` salvo otro) y volver al piso.
+ * subir un escalón (`incrementos_carga`, el de barra salvo otro) y volver al
+ * piso.
  */
 export function nextTarget(
   history: readonly ExerciseSession[],
@@ -63,7 +103,7 @@ export function nextTarget(
   const kg = Math.max(...last.map((s) => s.kg));
   const top = last.filter((s) => s.kg === kg);
   if (top.every((s) => atTop(s, range.max, opts.rirMin))) {
-    const next = kg + (opts.increment ?? P.incremento_barra_kg);
+    const next = kg + (opts.increment ?? MIN_INCREMENT);
     return {
       kg: next,
       reps: range.min,
@@ -166,14 +206,26 @@ const daysBetween = (from: string, to: string) =>
   );
 
 /**
- * La carga para retomar tras una pausa: el tope de `regreso_carga_pct` de la
- * anterior, redondeado hacia abajo a algo que se pueda armar. Si en el rango
- * no cabe ninguna carga armable (pesos chicos), queda un escalón por debajo:
- * lo prudente.
+ * La carga para retomar tras una pausa: de las que se arman bajando
+ * escalones desde la anterior, la más cercana al tope de `regreso_carga_pct`
+ * (90 %) sin bajar del piso (85 %); en un empate, la más baja. Null si
+ * ningún escalón cae en ese rango (cargas chicas): entonces se mantiene el
+ * peso y se baja volumen (`regreso_sin_escalon`).
  */
-export function returnLoad(kg: number, step = MIN_INCREMENT): number {
-  const hi = (P.regreso_carga_pct as [number, number])[1];
-  return floorTo(kg * hi, step);
+export function returnLoad(kg: number, step = MIN_INCREMENT): number | null {
+  const [lo, hi] = P.regreso_carga_pct as [number, number];
+  const options: number[] = [];
+  for (let n = 1; kg - n * step >= kg * lo - 1e-9; n++)
+    options.push(Math.round((kg - n * step) * 100) / 100);
+  if (!options.length) return null;
+  const target = kg * hi;
+  return options.reduce((best, x) =>
+    Math.abs(x - target) < Math.abs(best - target) - 1e-9 ||
+    (Math.abs(Math.abs(x - target) - Math.abs(best - target)) < 1e-9 &&
+      x < best)
+      ? x
+      : best,
+  );
 }
 
 /**
@@ -224,14 +276,41 @@ export function exerciseGoal(
       p.repsMin,
       Math.min(p.repsMax, Math.min(...top.map((s) => s.reps))),
     );
-    const back = loaded ? returnLoad(kg, step) : null;
+    if (!loaded)
+      return {
+        reason: "regreso",
+        rule: "SES-META-01",
+        sets: all(null, reps),
+        text: `Retomas después de una pausa: hoy ${reps} reps dejando ${reserve} en reserva.`,
+        last,
+      };
+    const back = returnLoad(kg, step);
+    if (back !== null)
+      return {
+        reason: "regreso",
+        rule: "SES-META-01",
+        sets: all(back, reps),
+        text: `Retomas después de una pausa: hoy ${fmtKg(back)} kg × ${reps} (antes ${fmtKg(kg)} kg) y en las próximas sesiones vuelves a tu carga.`,
+        last,
+      };
+    // Ningún escalón entre el 85 % y la carga de antes: mismo peso, menos
+    // volumen (2 reps menos o, si quedaría bajo el piso, una serie menos).
+    const R = V.regreso_sin_escalon;
+    const fewer = reps - R.bajar_reps;
+    if (fewer >= p.repsMin)
+      return {
+        reason: "regreso",
+        rule: "SES-META-01",
+        sets: all(kg, fewer),
+        text: `Retomas después de una pausa: hoy ${fmtKg(kg)} kg × ${fewer}, ${R.bajar_reps} reps menos que antes (un escalón menos bajaría demasiado la carga), y en las próximas sesiones vuelves a tus reps.`,
+        last,
+      };
+    const n = Math.max(1, count - R.bajar_series);
     return {
       reason: "regreso",
       rule: "SES-META-01",
-      sets: all(back, reps),
-      text: loaded
-        ? `Retomas después de una pausa: hoy ${fmtKg(back!)} kg × ${reps} (antes ${fmtKg(kg)} kg) y en las próximas sesiones vuelves a tu carga.`
-        : `Retomas después de una pausa: hoy ${reps} reps dejando ${reserve} en reserva.`,
+      sets: Array.from({ length: n }, () => ({ kg, reps })),
+      text: `Retomas después de una pausa: hoy ${fmtKg(kg)} kg × ${reps} en ${n === 1 ? "1 serie" : `${n} series`}, ${R.bajar_series === 1 ? "una" : R.bajar_series} menos que antes (un escalón menos bajaría demasiado la carga), y en las próximas sesiones vuelves a tus series.`,
       last,
     };
   }
@@ -251,6 +330,33 @@ export function exerciseGoal(
         text: `Llegaste al tope (${before}): hoy suma algo de carga o una variante más difícil y vuelve a ${p.repsMin}.`,
         last,
       };
+    // Carga chica: el escalón es un salto grande; primero se suman reps
+    // sobre el tope (hasta `carga_chica_reps_extra`) y después se sube.
+    if (step / kg > IC.carga_chica_salto_pct) {
+      const ceiling = p.repsMax + IC.carga_chica_reps_extra;
+      if (!top.every((s) => atTop(s, ceiling, p.rirMin))) {
+        const sets = Array.from({ length: count }, (_, i) => ({
+          kg,
+          reps: Math.max(
+            p.repsMin,
+            Math.min(ceiling, (last.sets[i] ?? last.sets.at(-1)!).reps),
+          ),
+        }));
+        const k = Math.max(
+          0,
+          sets.findIndex((x) => x.reps < ceiling),
+        );
+        sets[k] = { kg, reps: Math.min(ceiling, sets[k]!.reps + 1) };
+        const which = k === 0 ? "la primera serie" : `la serie ${k + 1}`;
+        return {
+          reason: "sumar_reps",
+          rule: "SES-META-01",
+          sets,
+          text: `Hoy te toca ${fmtKg(kg)} kg × ${sets[k]!.reps} en ${which} porque ${before}: subir ${fmtKg(step)} kg sería un salto del ${Math.round((step / kg) * 100)} %, así que primero sumas reps (hasta ${ceiling}).`,
+          last,
+        };
+      }
+    }
     return {
       reason: "subir_peso",
       rule: "SES-META-01",
@@ -349,6 +455,8 @@ export type SummaryExercise = {
   /** Sesiones anteriores del ejercicio (sin la de hoy). */
   history: readonly DatedExerciseSession[];
   goal: ExerciseGoal | null;
+  /** El escalón de carga del ejercicio (por su equipo). */
+  increment?: number;
   /** La prescripción, para decir la meta de la próxima vez. */
   prescription: Prescription | null;
   /** Fecha local de la sesión (AAAA-MM-DD). */
@@ -443,6 +551,7 @@ export function sessionSummaryNotes(
         [...e.history, { date: e.date, sets }],
         p,
         tomorrow,
+        { increment: e.increment },
       ).sets[0]!;
       const target =
         next.kg !== null && next.kg > 0

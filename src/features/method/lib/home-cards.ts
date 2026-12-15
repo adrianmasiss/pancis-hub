@@ -8,6 +8,7 @@
  * Nunca alarma por un día malo: todo se mide por semanas o por sesiones
  * seguidas. Puro: recibe los datos y la fecha.
  */
+import { weekBoundsISO } from "@/lib/dates";
 import reglas from "../reglas.json";
 import { growthBandPctWeek, growthLevel } from "./adjust";
 import type { Experience } from "./profile";
@@ -60,6 +61,8 @@ export type CardsInput = {
   } | null;
   /** «espalda» a partir del valor guardado. */
   muscleLabel: (m: string) => string;
+  /** La pausa de dieta terminó (AJ-PAUSA-FIN-01): a qué fase se vuelve. */
+  pauseEnded?: { resumeLabel: string } | null;
 };
 
 export type CardId =
@@ -68,7 +71,8 @@ export type CardId =
   | "peso"
   | "rendimiento"
   | "constancia"
-  | "bloque";
+  | "bloque"
+  | "pausa";
 
 export type CoachCard = {
   id: CardId;
@@ -167,7 +171,13 @@ function strengthCard(i: CardsInput): CoachCard | null {
 function neglectedCard(i: CardsInput): CoachCard | null {
   const plan = i.plan;
   if (!plan || daysBetween(plan.since, i.today) < 7) return null;
-  const week = i.sessions.filter((s) => daysBetween(s.date, i.today) < 7);
+  // La semana de lunes a hoy: lo que tocaba a esta altura es la parte
+  // proporcional de la meta semanal de cada músculo.
+  const bounds = weekBoundsISO(i.today);
+  const elapsed = daysBetween(bounds.start, i.today) + 1;
+  const week = i.sessions.filter(
+    (s) => s.date >= bounds.start && s.date <= i.today,
+  );
   if (!week.length) return null;
   const planned = new Map<string, number>();
   for (const d of plan.days)
@@ -180,9 +190,14 @@ function neglectedCard(i: CardsInput): CoachCard | null {
       if (set.reps > 0) done.set(set.muscle, (done.get(set.muscle) ?? 0) + 1);
   const worst = [...planned.entries()]
     .filter(([, n]) => n > 0)
-    .map(([m, n]) => ({ m, n, d: done.get(m) ?? 0 }))
-    .filter((x) => x.d / x.n < V.musculo_descuidado_pct)
-    .sort((a, b) => a.d / a.n - b.d / b.n || b.n - a.n)[0];
+    .map(([m, n]) => ({
+      m,
+      n,
+      due: Math.round((n * elapsed) / 7),
+      d: done.get(m) ?? 0,
+    }))
+    .filter((x) => x.due >= 1 && x.d / x.due < V.musculo_descuidado_pct)
+    .sort((a, b) => a.d / a.due - b.d / b.due || b.n - a.n)[0];
   if (!worst) return null;
   // El próximo día de la rutina (en su orden) que trabaja ese músculo.
   const start = Math.max(
@@ -200,7 +215,11 @@ function neglectedCard(i: CardsInput): CoachCard | null {
       worst.d === 0
         ? `Esta semana no entrenaste ${label}`
         : `Faltan series de ${label} esta semana`,
-    text: `En los últimos 7 días llevas ${worst.d} de ${worst.n} series de ${label}.${next ? ` Tu próximo día con ${label} es «${next.name}»: empieza por esos ejercicios.` : ""}`,
+    text: `${
+      elapsed < 7
+        ? `A esta altura de la semana (de lunes a hoy) llevas ${worst.d} de ${worst.due} series de ${label}; tu meta semanal es ${worst.n}.`
+        : `Esta semana llevas ${worst.d} de ${worst.n} series de ${label}.`
+    }${next ? ` Tu próximo día con ${label} es «${next.name}»: empieza por esos ejercicios.` : ""}`,
     action: { label: "Ver la rutina", href: "/entrenamiento" },
   };
 }
@@ -267,6 +286,17 @@ function weightCard(i: CardsInput): CoachCard | null {
       : `Bajaste ${fmt(Math.abs(change), 2)} kg esta semana`;
   const goal = `la meta es ${fmt(lo, 2)}–${fmt(hi, 2)} kg por semana`;
   const inRange = rate >= lo && rate <= hi;
+  // En déficit, algo más lento que la meta pero sobre el mínimo del
+  // check-in (§7.4, ~0,25 % por semana): no es alarma.
+  const adjustMin = (V.ajustes.ritmo_min_pct_semana / 100) * w.weightKg;
+  if (losing && !inRange && rate >= adjustMin && rate < lo)
+    return {
+      id: "peso",
+      rule: "INICIO-TARJ-01",
+      tone: "neutro",
+      title: "Tu peso baja algo lento",
+      text: `${verb}; ${goal}. El check-in solo propone cambios por debajo de ${fmt(adjustMin, 2)} kg por semana: sigue con el plan.`,
+    };
   return {
     id: "peso",
     rule: "INICIO-TARJ-01",
@@ -278,6 +308,19 @@ function weightCard(i: CardsInput): CoachCard | null {
     action: inRange
       ? undefined
       : { label: "Ver mi check-in", href: "/progreso" },
+  };
+}
+
+/** Terminó la pausa de dieta (AJ-PAUSA-FIN-01): aviso para retomar el plan. */
+function pauseCard(i: CardsInput): CoachCard | null {
+  if (!i.pauseEnded) return null;
+  return {
+    id: "pausa",
+    rule: "AJ-PAUSA-FIN-01",
+    tone: "atencion",
+    title: "Terminó tu pausa de dieta",
+    text: `Cumpliste las ${V.pausa_dieta_semanas} semanas en mantenimiento. En tu check-in está la propuesta para volver a ${i.pauseEnded.resumeLabel}, con las calorías de antes y de después: decides tú.`,
+    action: { label: "Ver mi check-in", href: "/progreso" },
   };
 }
 
@@ -311,12 +354,13 @@ function blockCard(i: CardsInput): CoachCard | null {
 export function homeCards(i: CardsInput): CoachCard[] {
   const weight = weightCard(i);
   const ordered = [
+    pauseCard(i),
     dropCard(i),
     neglectedCard(i),
     weight?.tone === "atencion" ? weight : null,
     blockCard(i),
     strengthCard(i),
-    weight?.tone === "bien" ? weight : null,
+    weight?.tone === "bien" || weight?.tone === "neutro" ? weight : null,
     consistencyCard(i),
   ].filter((c): c is CoachCard => c !== null);
   return ordered.slice(0, V.tarjetas_inicio_max);

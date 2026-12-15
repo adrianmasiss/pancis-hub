@@ -41,7 +41,7 @@
     "proteina_min_por_comida_g": 25,
     "agua_ml_kg": 35,
     "ajustes": {
-      "ritmo_min_kg_semana": 0.25,
+      "ritmo_min_pct_semana": 0.25,
       "kcal_paso": 150,
       "pasos_extra": 2500,
       "adherencia_min": 0.85,
@@ -169,8 +169,7 @@
       "no_llega_bajar_tras_sesiones": 2,
       "no_llega_bajar_carga_pct": 0.05,
       "regreso_tras_semanas": 2,
-      "regreso_carga_pct": [0.85, 0.9],
-      "incremento_barra_kg": 2.5
+      "regreso_carga_pct": [0.85, 0.9]
     },
     "variacion_semilla_pct": 0.1,
     "bloque_semanas": [8, 12],
@@ -276,7 +275,24 @@
     "checkin_escala_alta": 4,
     "checkin_min_registros_semana": 3,
     "rir_toque_max": 4,
-    "rir_sobre_objetivo_sugerir_subir": 2
+    "rir_sobre_objetivo_sugerir_subir": 2,
+    "incrementos_carga": {
+      "barra_kg": 2.5,
+      "mancuernas_kg": 2,
+      "maquina_kg": 2.5,
+      "opciones_kg": {
+        "barra": [1.25, 2.5, 5],
+        "mancuernas": [1, 2, 2.5],
+        "maquina": [1, 2.5, 5]
+      },
+      "carga_chica_salto_pct": 0.1,
+      "carga_chica_reps_extra": 2
+    },
+    "regreso_sin_escalon": {
+      "bajar_reps": 2,
+      "bajar_series": 1
+    },
+    "pausa_dieta_semanas": 2
   },
   "registro": {
     "proteina_g_kg": {
@@ -418,7 +434,7 @@
       "unidad": "varios",
       "nivel": "D",
       "tipo": "metodo",
-      "fuente": "Base §9; Especificación §7.4"
+      "fuente": "Base §9; Especificación §7.4 (ritmo mínimo del déficit en % del peso: «menos de ~0,25 % del peso por semana», §7.4)"
     },
     "proteina_deficit_g_kg": {
       "unidad": "g/kg de peso",
@@ -998,6 +1014,24 @@
       "nivel": "D",
       "tipo": "producto",
       "fuente": "Especificación §7.1 («si el RIR fue mucho más alto que el objetivo, sugerir subir el peso en la siguiente serie»)"
+    },
+    "incrementos_carga": {
+      "unidad": "kg por escalón; fracción de la carga; reps",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.1 («2,5 kg en barra, siguiente mancuerna o placa»). Decisión del dueño (2026-12-15): parámetros de producto editables por la persona, no evidencia: barra 2,5 kg, mancuernas el siguiente par (2 kg, o 1 kg), máquinas un escalón de la pila (2,5 kg). Con cargas chicas (el escalón es más del 10 % de la carga) se suman hasta 2 reps sobre el tope antes de subir el peso"
+    },
+    "regreso_sin_escalon": {
+      "unidad": "reps; series",
+      "nivel": "D",
+      "tipo": "adaptacion",
+      "fuente": "Decisión del dueño (2026-12-15) sobre Especificación §7.1: si ningún escalón armable queda entre el 85 % y la carga anterior, se mantiene el peso y se bajan 2 reps (o 1 serie si quedaría bajo el piso del rango)"
+    },
+    "pausa_dieta_semanas": {
+      "unidad": "semanas",
+      "nivel": "C",
+      "tipo": "adaptacion",
+      "fuente": "Especificación §7.4 (pausa de dieta en mantenimiento); duración por defecto decidida por el dueño (2026-12-15), con aviso al final para retomar el plan"
     }
   },
   "reglas": [
@@ -1214,9 +1248,9 @@
     {
       "id": "AJ-LENTO-PASOS-01",
       "tipo": "metodo",
-      "texto": "Si baja menos de 0,25 kg por semana con buena adherencia: primero subir el gasto (+2500 pasos).",
-      "fuente": "Guía §8",
-      "desde": "2026-12-01"
+      "texto": "Si baja menos de 0,25 % del peso por semana con buena adherencia: primero subir el gasto (+2500 pasos).",
+      "fuente": "Guía §8; Especificación §7.4",
+      "desde": "2026-12-15"
     },
     {
       "id": "AJ-LENTO-KCAL-01",
@@ -1431,7 +1465,7 @@
     {
       "id": "SES-META-01",
       "tipo": "metodo",
-      "texto": "Meta por serie con doble progresión: todas en el tope con el RIR objetivo → peso mínimo más y al piso del rango; dentro del rango → mismo peso y +1 rep en una serie; bajo el piso → mismo peso, y tras 2 sesiones bajar ~5 %; primera vez → serie de prueba; tras 2+ semanas sin ese ejercicio → 85–90 % de la carga anterior.",
+      "texto": "Meta por serie con doble progresión: todas en el tope con el RIR objetivo → un escalón más (barra, mancuernas o máquina, editable) y al piso del rango; con cargas chicas, primero hasta 2 reps sobre el tope; dentro del rango → mismo peso y +1 rep en una serie; bajo el piso → mismo peso, y tras 2 sesiones bajar ~5 %; primera vez → serie de prueba; tras 2+ semanas sin ese ejercicio → el escalón más cercano al 90 % sin bajar del 85 %, y si no hay, el mismo peso con 2 reps menos (o una serie menos).",
       "fuente": "Especificación §7.1 y §5.6",
       "desde": "2026-12-15"
     },
@@ -1452,7 +1486,7 @@
     {
       "id": "INICIO-TARJ-01",
       "tipo": "complemento",
-      "texto": "Tarjetas del inicio por reglas, máximo 3: rendimiento (1RM estimado, 4 semanas), rendimiento bajando (2+ ejercicios, 2 sesiones), músculo con menos del 70 % de sus series de la semana, constancia (4 semanas) y peso frente al ritmo de la fase. Los números salen del código; el modelo solo redacta.",
+      "texto": "Tarjetas del inicio por reglas, máximo 3: rendimiento (1RM estimado, 4 semanas), rendimiento bajando (2+ ejercicios, 2 sesiones), músculo con menos del 70 % de las series que tocaban a esta altura de la semana (lunes a hoy), constancia (4 semanas) y peso frente al ritmo de la fase. Los números salen del código; el modelo solo redacta. Avisa también el fin de una pausa de dieta.",
       "fuente": "Especificación §7.2",
       "desde": "2026-12-15"
     },
@@ -1473,7 +1507,7 @@
     {
       "id": "AJ-PAUSA-01",
       "tipo": "metodo",
-      "texto": "Hambre alta 2+ semanas y más de 12 semanas en déficit: proponer una pausa de dieta en mantenimiento.",
+      "texto": "Hambre alta 2+ semanas y más de 12 semanas en déficit: proponer una pausa de dieta en mantenimiento de 2 semanas.",
       "fuente": "Especificación §7.4; Base científica §1",
       "desde": "2026-12-15"
     },
@@ -1503,6 +1537,20 @@
       "tipo": "metodo",
       "texto": "Al terminar un bloque de 8–12 semanas de entrenamiento: reporte del bloque (fuerza y medidas) y propuesta de rotar 1–2 ejercicios por sesión o ajustar el volumen; los que progresan se quedan.",
       "fuente": "Especificación §7.5 y §6.2",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "AJ-PAUSA-FIN-01",
+      "tipo": "metodo",
+      "texto": "Al cumplir las 2 semanas de la pausa de dieta: avisar y proponer retomar la fase y las calorías de antes, con el antes y el después y confirmación.",
+      "fuente": "Especificación §7.4 y §7.5; decisión del dueño (2026-12-15)",
+      "desde": "2026-12-15"
+    },
+    {
+      "id": "RUT-EXP-01",
+      "tipo": "complemento",
+      "texto": "Experiencia sin registrar: la rutina se arma como principiante (lo prudente en entrenamiento); el ritmo de crecimiento usa la meta más baja (avanzado).",
+      "fuente": "Decisión del dueño (2026-12-15)",
       "desde": "2026-12-15"
     }
   ]

@@ -59,12 +59,12 @@ import type {
   SessionSummary,
 } from "@/features/training/queries";
 import type { ExerciseHistory } from "@/features/training/lib/stats";
-import { goalFor, summaryFor } from "@/features/training/lib/session-goals";
 import {
-  RIR_TAPS,
-  suggestRaise,
-  type DatedExerciseSession,
-} from "@/features/method/lib/progression";
+  goalFor,
+  summaryFor,
+  type GoalContext,
+} from "@/features/training/lib/session-goals";
+import { RIR_TAPS, suggestRaise } from "@/features/method/lib/progression";
 import { useNow, mmss } from "@/features/training/components/live-session";
 import { capital, musculo } from "@/features/training/components/training-ui";
 import { triggerHaptic } from "@/lib/haptics";
@@ -162,7 +162,7 @@ function freeExercise(ex: {
 export function ActiveWorkout({
   session,
   history,
-  progression = {},
+  coach = { progression: {} },
   images,
   imageEnds = {},
   backHref,
@@ -174,7 +174,8 @@ export function ActiveWorkout({
   session: SessionDetail;
   history: Record<string, ExerciseHistory>;
   /** Sesiones pasadas por ejercicio: la meta de cada serie (§7.1). */
-  progression?: Record<string, DatedExerciseSession[]>;
+  /** Historial y escalones de carga para la meta de cada serie (§7.1). */
+  coach?: GoalContext;
   images: Record<string, string>;
   /** Foto final de los que no tienen animacion: se alterna con `images`. */
   imageEnds?: Record<string, string>;
@@ -281,7 +282,7 @@ export function ActiveWorkout({
       ? prev.last
       : prev?.previous;
   /* La meta de hoy (SES-META-01): de ahí salen los valores sugeridos. */
-  const goalOf = (ex: PlanExerciseView) => goalFor(ex, progression, today);
+  const goalOf = (ex: PlanExerciseView) => goalFor(ex, coach, today);
   const goal = e ? goalOf(e) : null;
 
   /* ── Valores de la serie actual ── */
@@ -529,7 +530,7 @@ export function ActiveWorkout({
         exercises={exercises}
         sets={sets}
         history={history}
-        notes={summaryFor(exercises, sets, progression, today)}
+        notes={summaryFor(exercises, sets, coach, today)}
         elapsedMs={elapsed}
         today={today}
         timezone={timezone}

@@ -10096,3 +10096,8 @@ html:not(.dark) .m-card.m-prog-body {
   color: var(--m-on-accent);
   box-shadow: 0 8px 20px -10px var(--m-accent-line);
 }
+
+/* Escalones de carga (§7.1) bajo las rutinas. */
+.m-load-steps {
+  margin: 16px 16px 24px;
+}

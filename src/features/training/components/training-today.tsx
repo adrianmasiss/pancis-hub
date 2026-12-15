@@ -35,6 +35,7 @@ import {
   summaryFor,
 } from "@/features/training/lib/session-goals";
 import type { ExerciseGoal } from "@/features/method/lib/progression";
+import { LoadStepsEditor } from "@/features/method/components/load-steps-editor";
 import {
   deleteSet,
   discardSession,
@@ -244,9 +245,9 @@ export function TrainingToday({
   const summary = useMemo(
     () =>
       reviewing && liveDay
-        ? summaryFor(liveDay.exercises, sets, overview.progression, today)
+        ? summaryFor(liveDay.exercises, sets, overview, today)
         : null,
-    [reviewing, liveDay, sets, overview.progression, today],
+    [reviewing, liveDay, sets, overview, today],
   );
 
   const logFor =
@@ -591,7 +592,7 @@ export function TrainingToday({
                   exercise={e}
                   sets={sets.filter((s) => s.exerciseId === e.exerciseId)}
                   history={overview.history[e.exerciseId]}
-                  goal={goalFor(e, overview.progression, today)}
+                  goal={goalFor(e, overview, today)}
                   open={open === e.id}
                   onToggle={() => toggleExercise(e.id)}
                   onLog={logFor(e)}
@@ -602,7 +603,7 @@ export function TrainingToday({
                   key={e.id}
                   exercise={e}
                   history={overview.history[e.exerciseId]}
-                  goal={goalFor(e, overview.progression, today)}
+                  goal={goalFor(e, overview, today)}
                   open={open === e.id}
                   onToggle={() => toggleExercise(e.id)}
                 />
@@ -610,6 +611,9 @@ export function TrainingToday({
             )}
           </DayCard>
         ))}
+        {plan && days.length > 0 && (
+          <LoadStepsEditor steps={overview.loadSteps} />
+        )}
         {plan && days.length === 0 && (
           <p className="today-empty">
             Esta rutina todavía no tiene días. Agrégalos desde{" "}
