@@ -485,6 +485,16 @@ Falló 1 de 2 corridas de `action-families`. Ahora, mientras la persona no
 toque el campo, este sigue la cantidad tal como llega; pasó 5 de 5 aislada y
 en las tres corridas completas.
 
+El mismo patrón (copiar la cantidad a `useState` al montar) estaba en
+`meal-item-row.tsx`, `ingredient-list.tsx` y la fila de ingrediente del
+teléfono (`recipe-detail.tsx`). Ahí, si la cantidad cambiaba por otro camino
+—un intercambio que reescribe la misma fila, el refresco tras guardar, otra
+pestaña—, el campo seguía con la cifra vieja, aparecía «Guardar» y guardar la
+reescribía. Los cuatro usan ahora `useDraft` (`src/hooks/use-draft.ts`): lo
+escrito vale mientras el dato del que partió no cambie; si cambia, gana el
+dato. Cada uno tiene su prueba unitaria; las de «cambia por otro camino»
+fallan con la copia al montar.
+
 ### Lo que se descartó
 
 - **Transiciones de vista** (`experimental.viewTransition`): el navegador

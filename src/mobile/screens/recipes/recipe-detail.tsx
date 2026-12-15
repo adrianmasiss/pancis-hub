@@ -38,6 +38,7 @@ import type {
 } from "@/features/recipes/queries";
 import { messages } from "@/i18n/es-419";
 import { todayLocalISO } from "@/lib/dates";
+import { useDraft } from "@/hooks/use-draft";
 import { triggerHaptic } from "@/lib/haptics";
 import { BackButton } from "@/mobile/ui/back-button";
 import { Stepper } from "@/mobile/ui/controls";
@@ -60,7 +61,9 @@ function Ingredient({
   ingredient: RecipeIngredientView;
   editable: boolean;
 }) {
-  const [qty, setQty] = useState(String(ingredient.quantityG));
+  // Sigue la cantidad guardada (ver useDraft): una copia fija se quedaba con
+  // la cifra vieja si el ingrediente cambiaba por otro camino.
+  const [qty, setQty] = useDraft(String(ingredient.quantityG));
   const [pending, startTransition] = useTransition();
   const changed = Number(qty) !== ingredient.quantityG;
   const save = () => {
@@ -849,3 +852,5 @@ export function RecipeDetailMobile({ recipe }: { recipe: RecipeDetail }) {
 /* La foto chica se reutiliza en la lista; aqui solo para que el import no
    quede sin uso cuando la receta no tiene imagen. */
 export { RecipePhoto };
+/** Exportada para su prueba: la cantidad sigue al dato (useDraft). */
+export { Ingredient as IngredientRowMobile };

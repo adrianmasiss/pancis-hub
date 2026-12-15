@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
+import { useDraft } from "@/hooks/use-draft";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/ui/action";
@@ -28,7 +29,9 @@ export function MealItemRow({
   dayTotals?: MacroSet;
   dayTargets?: MacroSet | null;
 }) {
-  const [quantity, setQuantity] = useState(String(item.quantityG));
+  // Sigue la cantidad guardada: un intercambio o el refresco tras guardar la
+  // cambian, y una copia fija dejaba «Guardar» con la cifra vieja.
+  const [quantity, setQuantity] = useDraft(String(item.quantityG));
   const [pending, startTransition] = useTransition();
   const changed = Number(quantity) !== item.quantityG;
 

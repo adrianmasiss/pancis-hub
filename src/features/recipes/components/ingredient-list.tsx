@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import { Search, Trash2 } from "lucide-react";
+import { useDraft } from "@/hooks/use-draft";
 import { toast } from "sonner";
 import { ActionButton } from "@/components/ui/action";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,9 @@ function IngredientRow({
   ingredient: RecipeIngredientView;
   editable: boolean;
 }) {
-  const [quantity, setQuantity] = useState(String(ingredient.quantityG));
+  // Sigue la cantidad guardada (ver useDraft): una copia fija se quedaba con
+  // la cifra vieja si el ingrediente cambiaba por otro camino.
+  const [quantity, setQuantity] = useDraft(String(ingredient.quantityG));
   const [pending, startTransition] = useTransition();
   const changed = Number(quantity) !== ingredient.quantityG;
 
