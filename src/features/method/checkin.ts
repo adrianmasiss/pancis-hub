@@ -1,14 +1,22 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { parseMethodProfile } from "./lib/profile";
 import {
   epley,
   loadsDownTwoWeeks,
+  proposeChange,
   weeklyAdjustment,
   weeklyAverage,
   type Adjustment,
+  type Proposal,
   type WeeklyInput,
 } from "./lib/adjust";
-import { stepsMinimum, PHASE_LABELS, type MethodPhase } from "./lib/targets";
+import {
+  calorieFloor,
+  stepsMinimum,
+  PHASE_LABELS,
+  type MethodPhase,
+} from "./lib/targets";
 import reglas from "./reglas.json";
 
 const DAY = 86_400_000;
@@ -16,7 +24,12 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export type WeeklyCheckin = {
   adjustment: Adjustment;
+  /** El cambio con el antes y el después; null si el ajuste no cambia nada. */
+  proposal: Proposal | null;
   input: WeeklyInput;
+  /** Promedios 1–5 de la semana del check-in (§7.3); null sin datos. */
+  hungerAvg: number | null;
+  stressAvg: number | null;
   /** Ya se aplicó un ajuste hace menos de 7 días: no se propone otro. */
   appliedRecently: { what: string; nextOn: string } | null;
   stepsGoal: number;
@@ -39,8 +52,26 @@ export type WeeklyCheckin = {
     steps: number | null;
     sleepHours: number | null;
     ateToPlan: boolean | null;
+    hunger: number | null;
+    stress: number | null;
   };
 };
+
+const V = reglas.valores;
+
+/** Promedio de una escala 1–5 si hay registros suficientes en la semana. */
+function scaleAvg(values: number[]): number | null {
+  if (values.length < V.checkin_min_registros_semana) return null;
+  return values.reduce((t, x) => t + x, 0) / values.length;
+}
+
+/** ¿La mayoría de los días de la semana marcó «alto» (4 o 5)? */
+function mostlyHigh(values: number[]): boolean {
+  return (
+    values.length >= V.checkin_min_registros_semana &&
+    values.filter((x) => x >= V.checkin_escala_alta).length > values.length / 2
+  );
+}
 
 /**
  * Junta los datos de la semana (Guía §8.1) y corre el motor de ajustes.
@@ -81,9 +112,11 @@ export async function getWeeklyCheckin(
         .maybeSingle(),
       supabase
         .from("daily_checkins")
-        .select("date, sleep_hours, energy, nutrition_adherence, steps")
+        .select(
+          "date, sleep_hours, energy, nutrition_adherence, steps, hunger, stress",
+        )
         .eq("user_id", userId)
-        .gte("date", iso(new Date(today.getTime() - 7 * DAY))),
+        .gte("date", since21),
       supabase
         .from("meals")
         .select("date, status")
@@ -99,7 +132,7 @@ export async function getWeeklyCheckin(
         .gte("started_at", since21),
       supabase
         .from("profiles")
-        .select("method_profile, birth_date")
+        .select("method_profile, birth_date, biological_sex")
         .eq("id", userId)
         .single(),
     ]);
@@ -139,8 +172,25 @@ export async function getWeeklyCheckin(
       ? Number(waist.at(-1)!.waist_cm) - Number(waist[0]!.waist_cm)
       : null;
 
-  // Bienestar de la semana.
-  const ck = checkins.data ?? [];
+  // Bienestar: la semana del check-in y, para el hambre, las 3 últimas.
+  const ageOf = (date: string) =>
+    (today.getTime() - Date.parse(`${date}T12:00:00`)) / DAY;
+  const ck21 = checkins.data ?? [];
+  const ck = ck21.filter((c) => ageOf(c.date) < 7);
+  const hungerOfWeek = (from: number) =>
+    ck21.flatMap((c) =>
+      c.hunger !== null && ageOf(c.date) >= from && ageOf(c.date) < from + 7
+        ? [c.hunger]
+        : [],
+    );
+  // Semanas seguidas con hambre alta, contando desde la más reciente.
+  let hungerHighWeeks = 0;
+  for (const from of [0, 7, 14]) {
+    const avg = scaleAvg(hungerOfWeek(from));
+    if (avg === null || avg < V.checkin_escala_alta) break;
+    hungerHighWeeks += 1;
+  }
+  const stresses = ck.flatMap((c) => (c.stress !== null ? [c.stress] : []));
   const sleeps = ck.flatMap((c) =>
     c.sleep_hours !== null ? [Number(c.sleep_hours)] : [],
   );
@@ -178,7 +228,33 @@ export async function getWeeklyCheckin(
     }
   }
 
+  // ¿Subió la fuerza? Mejor 1RM de hace 2–3 semanas contra el de esta.
+  const [w0, , w2] = weekMaps;
+  const common = [...w2.keys()].filter((k) => w0.has(k));
+  const strengthUp =
+    common.length >= 2 &&
+    common.filter((k) => w2.get(k)! > w0.get(k)!).length > common.length / 2;
+
   const mp = parseMethodProfile(profile.data?.method_profile);
+  const inputs = (active.calculation_inputs ?? {}) as {
+    aggressive?: boolean;
+    maintenanceKcal?: number;
+    primaryGoal?: string;
+    bmr?: number;
+    safety?: {
+      energyAvailability?: {
+        status?: string;
+        exerciseKcalPerDay?: number;
+        fatFreeMassKg?: number;
+      };
+      floorKcal?: number;
+    };
+  };
+  const sex =
+    profile.data?.biological_sex === "masculino" ||
+    profile.data?.biological_sex === "femenino"
+      ? profile.data.biological_sex
+      : null;
   // 10 000 pasos del método; 8000 desde los 60 años (Base científica §6).
   const birth = profile.data?.birth_date
     ? Date.parse(profile.data.birth_date)
@@ -210,8 +286,19 @@ export async function getWeeklyCheckin(
       ? sleeps.reduce((s, x) => s + x, 0) / sleeps.length
       : null,
     lowEnergy:
-      energies.length >= 3 &&
+      energies.length >= V.checkin_min_registros_semana &&
       energies.filter((e) => e <= 2).length > energies.length / 2,
+    stressHigh: mostlyHigh(stresses),
+    hungerHighWeeks,
+    sex,
+    aggressive: Boolean(inputs.aggressive),
+    experience: mp.experience ?? null,
+    primaryGoal: inputs.primaryGoal ?? null,
+    avgTwoWeeksAgo: avgOlder,
+    calories: active.calories,
+    maintenanceKcal: inputs.maintenanceKcal ?? null,
+    strengthUp,
+    waistChange,
     fastLossSustained:
       fastLoss(avgPrevious, avgCurrent) && fastLoss(avgOlder, avgPrevious),
     bodyFatPct:
@@ -220,7 +307,10 @@ export async function getWeeklyCheckin(
         : null,
   };
 
-  // Un ajuste por semana: si ya se aplicó uno hace menos de 7 días, esperar.
+  // Un ajuste por semana (en crecimiento, cada `ajuste_dieta_cada_semanas`):
+  // si ya se aplicó uno hace menos, esperar.
+  const waitDays =
+    phase === "crecimiento_limpio" ? V.ajuste_dieta_cada_semanas * 7 : 7;
   const lastAdj = (active.calculation_inputs ?? {}) as {
     weeklyAdjustment?: { rule: string; at: string };
   };
@@ -231,11 +321,41 @@ export async function getWeeklyCheckin(
     mp.stepsGoalSince ? { what: "pasos", at: mp.stepsGoalSince } : null,
   ]
     .filter((x) => x !== null)
-    .filter((x) => today.getTime() - Date.parse(x.at) < 7 * DAY)
+    .filter((x) => today.getTime() - Date.parse(x.at) < waitDays * DAY)
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
 
   const mine = ck.find((c) => c.date === todayIso);
+  const adjustment = weeklyAdjustment(input);
+  const targetsNow = {
+    calories: active.calories,
+    carbohydrateG: Number(active.carbohydrate_g),
+    fatG: Number(active.fat_g),
+  };
+  const ea = inputs.safety?.energyAvailability;
+  const proposal = proposeChange(adjustment, {
+    targets: targetsNow,
+    maintenanceKcal: inputs.maintenanceKcal ?? null,
+    floorKcal: inputs.safety?.floorKcal
+      ? Math.max(
+          inputs.safety.floorKcal,
+          sex ? calorieFloor(sex, inputs.bmr ?? 0) : 0,
+        )
+      : sex
+        ? calorieFloor(sex, inputs.bmr ?? 0)
+        : Math.max(inputs.bmr ?? 0, V.piso_kcal.hombres),
+    energy:
+      ea?.exerciseKcalPerDay != null && ea.fatFreeMassKg
+        ? {
+            exerciseKcalPerDay: ea.exerciseKcalPerDay,
+            fatFreeMassKg: ea.fatFreeMassKg,
+          }
+        : null,
+    stepsGoal,
+  });
   return {
+    proposal,
+    hungerAvg: scaleAvg(hungerOfWeek(0)),
+    stressAvg: scaleAvg(stresses),
     phaseLabel: PHASE_LABELS[phase],
     phase,
     phaseStart: start,
@@ -254,8 +374,10 @@ export async function getWeeklyCheckin(
         mine?.nutrition_adherence != null
           ? mine.nutrition_adherence >= 4
           : null,
+      hunger: mine?.hunger ?? null,
+      stress: mine?.stress ?? null,
     },
-    adjustment: weeklyAdjustment(input),
+    adjustment,
     input,
     appliedRecently: recent
       ? {
@@ -268,10 +390,14 @@ export async function getWeeklyCheckin(
       ? Math.round(steps.reduce((s, x) => s + x, 0) / steps.length)
       : null,
     waistChange,
-    targets: {
-      calories: active.calories,
-      carbohydrateG: Number(active.carbohydrate_g),
-      fatG: Number(active.fat_g),
-    },
+    targets: targetsNow,
   };
 }
+
+/**
+ * El check-in de hoy, una sola vez por petición: el aviso del coach y las
+ * tarjetas del inicio lo leen en la misma pantalla.
+ */
+export const getWeeklyCheckinToday = cache((userId: string, todayIso: string) =>
+  getWeeklyCheckin(userId, todayIso),
+);

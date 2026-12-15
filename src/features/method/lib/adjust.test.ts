@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
+import reglas from "../reglas.json";
 import {
   applyKcalDelta,
+  growthBandPctWeek,
+  growthLevel,
   loadsDownTwoWeeks,
+  proposeChange,
   weeklyAdjustment,
   weeklyAverage,
+  type ProposalContext,
   type WeeklyInput,
 } from "./adjust";
+
+const V = reglas.valores;
 
 const BASE: WeeklyInput = {
   phase: "deficit_moderado",
@@ -131,5 +138,230 @@ describe("ayudas", () => {
     expect(loadsDownTwoWeeks([m(100, 120), m(95, 125), m(90, 110)])).toBe(
       false,
     );
+  });
+});
+
+describe("paso 6: reglas de la §7.4 y transiciones de la §7.5", () => {
+  const GROW: WeeklyInput = {
+    ...BASE,
+    phase: "crecimiento_limpio",
+    weightKg: 72,
+    bodyFatPct: 12,
+    experience: "menos_6_meses",
+    avgTwoWeeksAgo: 72,
+  };
+
+  it("niveles de crecimiento: principiante 0,25–0,5 %/sem; avanzado 0,25–0,5 %/mes", () => {
+    expect(growthLevel("menos_6_meses")).toBe("principiante");
+    expect(growthLevel("6_24_meses")).toBe("intermedio");
+    expect(growthLevel("mas_5_anos")).toBe("avanzado");
+    expect(growthBandPctWeek("principiante")).toEqual([0.25, 0.5]);
+    const [lo, hi] = growthBandPctWeek("avanzado");
+    expect(lo * (365.25 / 12 / 7)).toBeCloseTo(0.25);
+    expect(hi * (365.25 / 12 / 7)).toBeCloseTo(0.5);
+  });
+
+  it("crecimiento: sube menos que la meta de su nivel → +100 kcal", () => {
+    // 72 → 72,1 en 2 semanas = ~0,07 %/sem: bajo el 0,25 % del principiante.
+    const a = weeklyAdjustment({ ...GROW, avgCurrent: 72.1 });
+    expect(a).toMatchObject({
+      action: "subir_kcal",
+      rule: "AJ-CREC-NIVEL-01",
+      kcalDelta: V.crecimiento_kcal_paso,
+    });
+  });
+
+  it("crecimiento: sube más de lo planeado → −100 kcal; el mismo ritmo en un avanzado ya es mucho", () => {
+    // 72 → 72,4 en 2 semanas = ~0,28 %/sem.
+    const principiante = weeklyAdjustment({ ...GROW, avgCurrent: 72.4 });
+    expect(principiante.action).toBe("ninguna");
+    const avanzado = weeklyAdjustment({
+      ...GROW,
+      avgCurrent: 72.4,
+      experience: "2_5_anos",
+    });
+    expect(avanzado).toMatchObject({
+      action: "bajar_kcal",
+      kcalDelta: -V.crecimiento_kcal_paso,
+    });
+  });
+
+  it("crecimiento sin el promedio de hace 2 semanas: no decide", () => {
+    expect(weeklyAdjustment({ ...GROW, avgTwoWeeksAgo: null }).action).toBe(
+      "sin_datos",
+    );
+  });
+
+  it("hambre alta 2+ semanas: más volumen de comida, sin tocar calorías", () => {
+    const a = weeklyAdjustment({ ...BASE, hungerHighWeeks: 2 });
+    expect(a).toMatchObject({ action: "revisar_hambre", rule: "AJ-HAMBRE-01" });
+    expect(a.kcalDelta).toBeUndefined();
+    // Una sola semana no alcanza.
+    expect(weeklyAdjustment({ ...BASE, hungerHighWeeks: 1 }).action).toBe(
+      "ninguna",
+    );
+  });
+
+  it("hambre alta con otro ajuste: el ajuste manda y el consejo lo acompaña", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      avgCurrent: 65.1,
+      hungerHighWeeks: 3,
+    });
+    expect(a.action).toBe("subir_kcal");
+    expect(a.hunger).toContain("volumen de comida");
+  });
+
+  it("hambre alta y más de 12 semanas en déficit → pausa de dieta en mantenimiento", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      weekNumber: V.pausa_dieta_tras_semanas_deficit + 1,
+      hungerHighWeeks: 2,
+    });
+    expect(a).toMatchObject({
+      action: "transicion",
+      rule: "AJ-PAUSA-01",
+      transitionTo: "mantenimiento",
+    });
+  });
+
+  it("fin de las 8 semanas del agresivo → reverse diet", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      aggressive: true,
+      weekNumber: V.agresivo.semanas + 1,
+    });
+    expect(a).toMatchObject({
+      rule: "AJ-TRANS-AGR-01",
+      transitionTo: "reverse_diet",
+    });
+    expect(
+      weeklyAdjustment({ ...BASE, aggressive: true, weekNumber: 8 }).rule,
+    ).not.toBe("AJ-TRANS-AGR-01");
+  });
+
+  it("reverse diet que llegó al mantenimiento → mantenimiento, o crecimiento si quiere músculo y está definido", () => {
+    const rev = {
+      ...BASE,
+      phase: "reverse_diet" as const,
+      calories: 2600,
+      maintenanceKcal: 2600,
+    };
+    expect(weeklyAdjustment(rev)).toMatchObject({
+      rule: "AJ-TRANS-MANT-01",
+      transitionTo: "mantenimiento",
+    });
+    expect(
+      weeklyAdjustment({
+        ...rev,
+        bodyFatPct: 12,
+        primaryGoal: "ganancia_muscular",
+      }).transitionTo,
+    ).toBe("crecimiento_limpio");
+    expect(weeklyAdjustment({ ...rev, calories: 2400 }).rule).toBe("AJ-REV-01");
+  });
+
+  it("mujeres: la meta de grasa del déficit usa sus umbrales (+8)", () => {
+    const woman = { ...BASE, sex: "femenino" as const, bodyFatPct: 19 };
+    expect(weeklyAdjustment(woman).rule).toBe("AJ-TRANS-REV-01");
+    expect(weeklyAdjustment({ ...BASE, bodyFatPct: 19 }).rule).not.toBe(
+      "AJ-TRANS-REV-01",
+    );
+  });
+
+  it("recomposición con fuerza arriba y cintura abajo: no se toca", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      phase: "recomposicion",
+      avgCurrent: 66,
+      avgPrevious: 66.05,
+      strengthUp: true,
+      waistChange: -1.5,
+    });
+    expect(a).toMatchObject({ action: "ninguna", rule: "AJ-RECOMP-01" });
+  });
+
+  it("el estrés alto sale como alarma", () => {
+    expect(weeklyAdjustment({ ...BASE, stressHigh: true }).alarms).toEqual(
+      expect.arrayContaining([expect.stringContaining("estrés")]),
+    );
+  });
+});
+
+describe("propuesta con el antes y el después (§7.3)", () => {
+  const CTX: ProposalContext = {
+    targets: { calories: 2000, carbohydrateG: 200, fatG: 44 },
+    maintenanceKcal: 2500,
+    floorKcal: 1500,
+    energy: null,
+    stepsGoal: 10000,
+  };
+
+  it("bajar calorías: antes y después de los carbohidratos", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      avgCurrent: 66,
+      extraStepsActive: true,
+    });
+    const p = proposeChange(a, CTX);
+    expect(p).toMatchObject({
+      kind: "kcal",
+      before: CTX.targets,
+      after: { calories: 1850, carbohydrateG: 163, fatG: 44 },
+    });
+    expect(p && "blocked" in p && p.blocked).toBeFalsy();
+  });
+
+  it("nunca bajo el piso: la propuesta llega bloqueada con su regla", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      avgCurrent: 66,
+      extraStepsActive: true,
+    });
+    const p = proposeChange(a, { ...CTX, floorKcal: 1900 });
+    expect(p?.kind === "kcal" && p.blocked?.rule).toBe("SEG-BMR-01");
+  });
+
+  it("nunca bajo la disponibilidad energética de alerta", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      avgCurrent: 66,
+      extraStepsActive: true,
+    });
+    // (1850 − 500) / 50 = 27 < 30.
+    const p = proposeChange(a, {
+      ...CTX,
+      energy: { exerciseKcalPerDay: 500, fatFreeMassKg: 50 },
+    });
+    expect(p?.kind === "kcal" && p.blocked?.rule).toBe("SEG-DE-01");
+  });
+
+  it("pasos: antes y después de la meta", () => {
+    const a = weeklyAdjustment({ ...BASE, avgCurrent: 66 });
+    expect(proposeChange(a, CTX)).toEqual({
+      kind: "pasos",
+      rule: "AJ-LENTO-PASOS-01",
+      before: 10000,
+      after: 10000 + V.ajustes.pasos_extra,
+    });
+  });
+
+  it("pausa de dieta: sube hasta el mantenimiento", () => {
+    const a = weeklyAdjustment({
+      ...BASE,
+      weekNumber: 20,
+      hungerHighWeeks: 2,
+    });
+    const p = proposeChange(a, CTX);
+    expect(p).toMatchObject({
+      kind: "kcal",
+      kcalDelta: 500,
+      transitionTo: "mantenimiento",
+      after: { calories: 2500 },
+    });
+  });
+
+  it("sin cambio que proponer: null", () => {
+    expect(proposeChange(weeklyAdjustment(BASE), CTX)).toBeNull();
   });
 });

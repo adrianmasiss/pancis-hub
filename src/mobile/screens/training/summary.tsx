@@ -8,6 +8,8 @@ import type {
 } from "@/features/training/queries";
 import type { ExerciseHistory } from "@/features/training/lib/stats";
 import { mmss } from "@/features/training/components/live-session";
+import { SessionNotes } from "@/features/training/components/session-notes";
+import type { SessionSummaryNotes } from "@/features/method/lib/progression";
 import { Stat } from "@/mobile/ui/display";
 import { useUnits } from "@/mobile/units";
 import { WeekStrip } from "./week";
@@ -30,6 +32,7 @@ export function WorkoutSummary({
   exercises,
   sets,
   history,
+  notes,
   elapsedMs,
   today,
   timezone,
@@ -43,6 +46,8 @@ export function WorkoutSummary({
   exercises: PlanExerciseView[];
   sets: LoggedSet[];
   history: Record<string, ExerciseHistory>;
+  /** Récords, lo que subió y lo que conviene mantener (SES-RESUMEN-01). */
+  notes: SessionSummaryNotes;
   elapsedMs: number;
   today: string;
   timezone: string;
@@ -123,6 +128,13 @@ export function WorkoutSummary({
             />
           </div>
         </div>
+
+        <section className="m-card" aria-labelledby="m-sum-notes">
+          <h2 id="m-sum-notes" className="m-section">
+            Lo que deja la sesión
+          </h2>
+          <SessionNotes notes={notes} />
+        </section>
 
         <section className="m-card" aria-labelledby="m-sum-week">
           <h2 id="m-sum-week" className="m-section">

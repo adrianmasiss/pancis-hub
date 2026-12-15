@@ -187,6 +187,7 @@ export async function TrainingMobile({
         <ActiveWorkout
           session={session}
           history={overview.history}
+          progression={overview.progression}
           images={await exerciseImages(ids)}
           imageEnds={await exerciseImageEnds(ids)}
           backHref="/entrenamiento?vista=hoy"

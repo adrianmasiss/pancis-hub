@@ -8325,6 +8325,31 @@ html[data-carga-envio="pantalla"]
   content: "! ";
   font-weight: 700;
 }
+/* Paso 6: el antes → después de la propuesta y su bloqueo (§7.3, §9.1). */
+.wk .wk-change {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 2px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.wk .wk-change > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wk .wk-change dt {
+  opacity: 0.72;
+}
+.wk .wk-change dd {
+  margin: 0;
+}
+.wk .wk-blocked {
+  color: var(--m-warn, #f5a524);
+}
+.wk .wk-blocked small {
+  opacity: 0.75;
+}
 .wk-apply.wk-apply,
 .wk-save.wk-save {
   align-self: flex-start;
@@ -8634,6 +8659,82 @@ html[data-carga-envio="pantalla"]
   border: 0;
   padding: 0 4px;
   height: auto;
+}
+
+/* «Cómo vas» del inicio (especificación §7.2): una lista en un panel, con
+   un punto por tono (bien = acento, atención = ámbar). */
+.cc {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 16px 6px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, currentColor 14%, transparent);
+  background: color-mix(in oklab, currentColor 4%, transparent);
+}
+.cc-eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.cc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cc-item {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+}
+.cc-item + .cc-item {
+  border-top: 1px solid color-mix(in oklab, currentColor 10%, transparent);
+}
+.cc-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: color-mix(in oklab, currentColor 35%, transparent);
+}
+.cc-item[data-tone="bien"] .cc-dot {
+  background: var(--m-accent, var(--primary, #ff5a1f));
+}
+.cc-item[data-tone="atencion"] .cc-dot {
+  background: var(--m-warn, #f5a524);
+}
+.cc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cc-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.cc-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  opacity: 0.82;
+}
+.cc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Revisión del método en el editor de rutina del teléfono (§7.4–7.5). */

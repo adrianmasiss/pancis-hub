@@ -20,6 +20,12 @@ import { triggerHaptic } from "@/lib/haptics";
 import { playRestSound } from "@/lib/rest-sound";
 import type { LiveSet, PlanExerciseView } from "../queries";
 import type { ExerciseHistory } from "../lib/stats";
+import { setGoalLabel } from "../lib/session-goals";
+import {
+  RIR_TAPS,
+  suggestRaise,
+  type ExerciseGoal,
+} from "@/features/method/lib/progression";
 import { EquipmentIcon, descansoTexto, kg, numero, reps } from "./training-ui";
 
 /* ── Reloj ───────────────────────────────────────────────────────────── */
@@ -280,6 +286,7 @@ export function LiveExerciseRow({
   exercise: e,
   sets,
   history,
+  goal,
   open,
   onToggle,
   onLog,
@@ -288,9 +295,15 @@ export function LiveExerciseRow({
   exercise: PlanExerciseView;
   sets: LiveSet[];
   history: ExerciseHistory | undefined;
+  /** La meta de hoy (§7.1); null si el ejercicio va por tiempo. */
+  goal: ExerciseGoal | null;
   open: boolean;
   onToggle: () => void;
-  onLog: (set: { weightKg: number | null; repetitions: number | null }) => void;
+  onLog: (set: {
+    weightKg: number | null;
+    repetitions: number | null;
+    rir: number | null;
+  }) => void;
   onUndo: (set: LiveSet) => void;
 }) {
   const panelId = useId();
@@ -302,19 +315,31 @@ export function LiveExerciseRow({
   const last = effective.at(-1);
   const seconds = workSeconds(e);
 
-  /* De dónde parte el contador: lo de la serie anterior de hoy; si no, lo de
-     la última vez; si no, cero y el objetivo de repeticiones. */
+  /* De dónde parte el contador: la meta de la serie que toca (§7.1); si no
+     hay, lo de la serie anterior de hoy, lo de la última vez o cero. */
+  const goalAt = (i: number) => goal?.sets[i] ?? goal?.sets.at(-1) ?? null;
   const [weight, setWeight] = useState(
-    last?.weightKg ?? history?.last?.weightKg ?? 0,
+    last?.weightKg ?? goalAt(doneCount)?.kg ?? history?.last?.weightKg ?? 0,
   );
   const [count, setCount] = useState(
-    last?.repetitions ?? e.repsMax ?? e.repsMin ?? 10,
+    goalAt(doneCount)?.reps ??
+      last?.repetitions ??
+      e.repsMax ??
+      e.repsMin ??
+      10,
   );
+  const [rir, setRir] = useState<number | null>(null);
+  const [raise, setRaise] = useState(false);
   const [armed, setArmed] = useState<string | null>(null);
 
   const log = (repetitions: number | null) => {
-    onLog({ weightKg: weight > 0 ? weight : null, repetitions });
+    onLog({ weightKg: weight > 0 ? weight : null, repetitions, rir });
     triggerHaptic("success");
+    /* SES-RIR-01: si sobró mucho, la siguiente serie con más peso. */
+    setRaise(suggestRaise(rir, e.rirMax ?? e.rir));
+    setRir(null);
+    const nextGoal = goalAt(doneCount + 1);
+    if (nextGoal) setCount(nextGoal.reps);
     const isLast = planned > 0 && doneCount + 1 >= planned;
     if (!isLast)
       timer?.start({
@@ -398,10 +423,41 @@ export function LiveExerciseRow({
               </div>
             )}
           </div>
-          {history?.last && (
-            <p className="live-hint">
-              La última vez: {kg(history.last.weightKg)} ×{" "}
-              {history.last.repetitions}
+          {seconds === null && (
+            <div
+              className="live-rir"
+              role="radiogroup"
+              aria-label="RIR: repeticiones que te quedaron en reserva"
+            >
+              <span>RIR</span>
+              {RIR_TAPS.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={rir === t.value}
+                  onClick={() => setRir(rir === t.value ? null : t.value)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {goal ? (
+            <p className="live-hint" data-goal="">
+              {goal.text}
+            </p>
+          ) : (
+            history?.last && (
+              <p className="live-hint">
+                La última vez: {kg(history.last.weightKg)} ×{" "}
+                {history.last.repetitions}
+              </p>
+            )
+          )}
+          {raise && !complete && (
+            <p className="live-hint" data-raise="" role="status">
+              Te sobró bastante: sube el peso en la siguiente serie.
             </p>
           )}
           {seconds !== null ? (
@@ -479,7 +535,7 @@ export function LiveExerciseRow({
                       data-next={isNext && pendiente ? "" : undefined}
                     >
                       <span>S{i + 1}</span>
-                      <small>{reps(e)}</small>
+                      <small>{setGoalLabel(goal, i) ?? reps(e)}</small>
                     </span>
                   )}
                 </li>

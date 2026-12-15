@@ -260,6 +260,26 @@ export const methodProfileSchema = z.object({
   proactive: z.boolean().optional(),
   /** Día (YYYY-MM-DD) en que cerró el aviso: no vuelve hasta mañana. */
   proactiveSeen: z.string().optional(),
+  /**
+   * El texto de las tarjetas del inicio que redactó el modelo rápido
+   * (§7.2), para no llamarlo en cada visita. `key` cambia si cambia algún
+   * dato de las tarjetas; entonces se redacta de nuevo.
+   */
+  coachCards: z
+    .object({
+      date: z.string(),
+      key: z.string(),
+      items: z
+        .array(
+          z.object({
+            id: z.string().max(40),
+            title: z.string().max(120),
+            text: z.string().max(400),
+          }),
+        )
+        .max(5),
+    })
+    .optional(),
   answeredAt: z.string().optional(),
   /** Cuándo respondió las preguntas de fase; solo ellas lo actualizan. */
   phaseAnsweredAt: z.string().optional(),

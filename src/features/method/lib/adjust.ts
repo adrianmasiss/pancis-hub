@@ -1,13 +1,55 @@
 /**
- * Check-in semanal y motor de ajustes del Método AMS (Guía §8.2 y §8.3), en
- * código. Decide con el promedio semanal de peso, no con el InBody (§8.1:
- * la bioimpedancia se guarda pero no decide). La IA solo lo explica.
+ * Check-in semanal y motor de ajustes del Método AMS (especificación §7.3,
+ * §7.4 y §7.5), en código. Decide con el promedio semanal de peso, no con el
+ * InBody (la bioimpedancia se guarda pero no decide). La IA solo lo explica.
+ * Todo ajuste se propone con el antes y el después y espera confirmación.
  */
 import reglas from "../reglas.json";
+import type { Experience } from "./profile";
 import type { MethodPhase, RuleId } from "./targets";
 
-const A = reglas.valores.ajustes;
-const IDEAL_MAX = reglas.valores.fase_grasa_pct.ideal[1] ?? 12;
+const V = reglas.valores;
+const A = V.ajustes;
+const F = V.fase_grasa_pct;
+const FM = V.fase_grasa_pct_mujeres;
+
+/** Umbrales de grasa por sexo (FASE-MUJ-01: las mujeres, +8 puntos). */
+function fatThresholds(sex: WeeklyInput["sex"]) {
+  const women = sex === "femenino";
+  // El tope del crecimiento no tiene tabla para mujeres: se le suma la misma
+  // diferencia que separa los umbrales de déficit (FASE-MUJ-01).
+  const offset = women ? FM.deficit_sobre - F.deficit_sobre : 0;
+  return {
+    idealMax: (women ? FM.ideal : F.ideal)[1]!,
+    ideal: (women ? FM.ideal : F.ideal) as number[],
+    growthBelow: women ? FM.crecimiento_bajo : F.crecimiento_bajo,
+    growthTop: A.crecimiento_tope_grasa + offset,
+  };
+}
+
+export type GrowthLevel = "principiante" | "intermedio" | "avanzado";
+
+/** La experiencia del cuestionario, en los tres niveles de la §7.4. */
+export function growthLevel(e: Experience | null | undefined): GrowthLevel {
+  if (e === "menos_6_meses") return "principiante";
+  if (e === "6_24_meses") return "intermedio";
+  if (e === "2_5_anos" || e === "mas_5_anos") return "avanzado";
+  // Sin dato, el nivel con la meta más baja: lo prudente en superávit.
+  return "avanzado";
+}
+
+/** Semanas de un mes de calendario (365,25 días / 12 / 7). */
+const WEEKS_PER_MONTH = 365.25 / 12 / 7;
+
+/** La meta de subida por semana, en % del peso, según el nivel (§7.4). */
+export function growthBandPctWeek(level: GrowthLevel): [number, number] {
+  const G = V.crecimiento_ritmo_pct_por_nivel;
+  if (level === "principiante")
+    return G.principiante_semana as [number, number];
+  if (level === "intermedio") return G.intermedio_semana as [number, number];
+  const [lo, hi] = G.avanzado_mes as [number, number];
+  return [lo / WEEKS_PER_MONTH, hi / WEEKS_PER_MONTH];
+}
 
 export type WeeklyInput = {
   phase: MethodPhase;
@@ -35,6 +77,25 @@ export type WeeklyInput = {
   /** Perdió más de 1 kg por semana dos semanas seguidas. */
   fastLossSustained: boolean;
   bodyFatPct: number | null;
+  /* ── Paso 6 (todos opcionales: sin el dato, la regla no se activa) ── */
+  sex?: "masculino" | "femenino" | null;
+  /** Déficit agresivo de 8 semanas (FASE-AGR-01). */
+  aggressive?: boolean;
+  experience?: Experience | null;
+  primaryGoal?: string | null;
+  /** Promedio de 7 días de hace 2 semanas: la tendencia de 2 semanas (§7.4). */
+  avgTwoWeeksAgo?: number | null;
+  /** Semanas seguidas (hasta hoy) con hambre alta en el check-in. */
+  hungerHighWeeks?: number;
+  /** Estrés alto la mayoría de los días de la semana. */
+  stressHigh?: boolean;
+  /** Calorías del objetivo activo y su mantenimiento estimado. */
+  calories?: number | null;
+  maintenanceKcal?: number | null;
+  /** La fuerza (1RM estimado) subió en la mayoría de los ejercicios. */
+  strengthUp?: boolean;
+  /** Cambio de cintura en el periodo (cm; negativo = bajó). */
+  waistChange?: number | null;
 };
 
 export type AdjustmentAction =
@@ -45,6 +106,7 @@ export type AdjustmentAction =
   | "bajar_kcal"
   | "revisar_adherencia"
   | "subir_gasto"
+  | "revisar_hambre"
   | "transicion";
 
 export type Adjustment = {
@@ -58,6 +120,10 @@ export type Adjustment = {
   stepsDelta?: number;
   review?: string[];
   transitionTo?: MethodPhase;
+  /** Pasar a crecimiento limpio sobre el mantenimiento (AJ-TRANS-MANT-01). */
+  transitionKcal?: "mantenimiento" | "crecimiento" | "reverse";
+  /** Consejo de hambre alta que acompaña al ajuste (AJ-HAMBRE-01). */
+  hunger?: string;
   /** Kg por semana (positivo = baja). */
   rateKg: number | null;
   alarms: string[];
@@ -80,6 +146,10 @@ export function alarms(i: WeeklyInput): string[] {
     );
   if (i.lowEnergy)
     out.push("Te has sentido sin energía la mayoría de los días.");
+  if (i.stressHigh)
+    out.push(
+      "Tu estrés estuvo alto la mayoría de los días: cuida el sueño y no sumes más déficit ni más volumen esta semana.",
+    );
   if (i.fastLossSustained)
     out.push(
       `Estás bajando más de ${A.perdida_alarma_kg} kg por semana de forma sostenida.`,
@@ -87,7 +157,27 @@ export function alarms(i: WeeklyInput): string[] {
   return out;
 }
 
+const HUNGER_TEXT =
+  "Llevas 2 semanas o más con hambre alta: suma volumen de comida (verduras, papa, frutas) y prioriza la proteína y la fibra en cada comida.";
+
 export function weeklyAdjustment(i: WeeklyInput): Adjustment {
+  const a = baseAdjustment(i);
+  const hungry = (i.hungerHighWeeks ?? 0) >= V.hambre_alta_semanas;
+  if (!hungry || a.rule === "AJ-PAUSA-01") return a;
+  // Hambre alta sin otro ajuste: es el mensaje principal (AJ-HAMBRE-01).
+  if (a.action === "ninguna" || a.action === "sin_datos")
+    return {
+      ...a,
+      action: "revisar_hambre",
+      rule: "AJ-HAMBRE-01",
+      title: "Mucha hambre: más volumen, no menos comida",
+      message: `${a.action === "ninguna" ? a.message + " " : ""}${HUNGER_TEXT}`,
+      review: ["verduras y papa", "frutas", "proteína en cada comida", "fibra"],
+    };
+  return { ...a, hunger: HUNGER_TEXT };
+}
+
+function baseAdjustment(i: WeeklyInput): Adjustment {
   const alarmList = alarms(i);
   const rate =
     i.avgCurrent !== null && i.avgPrevious !== null
@@ -111,21 +201,33 @@ export function weeklyAdjustment(i: WeeklyInput): Adjustment {
         "Estás en el diet break de fin de año: se come en mantenimiento y no se ajusta nada hasta el 4 de enero.",
     };
 
-  // Transiciones (§8.3), antes que el ritmo.
+  // Transiciones (§7.5), antes que el ritmo.
+  const T = fatThresholds(i.sex);
   const inDeficit = i.phase === "deficit_moderado";
-  if (inDeficit && i.bodyFatPct !== null && i.bodyFatPct <= IDEAL_MAX)
+  if (inDeficit && i.bodyFatPct !== null && i.bodyFatPct <= T.idealMax)
     return {
       ...base,
       action: "transicion",
       rule: "AJ-TRANS-REV-01",
       transitionTo: "reverse_diet",
+      transitionKcal: "reverse",
       title: "Llegaste a tu meta de grasa",
       message: `Con ${fmt(i.bodyFatPct)} % de grasa toca dejar el déficit: reverse diet (subir calorías por escalones, casi todo en carbohidratos) y después crecimiento limpio.`,
+    };
+  if (inDeficit && i.aggressive && i.weekNumber > V.agresivo.semanas)
+    return {
+      ...base,
+      action: "transicion",
+      rule: "AJ-TRANS-AGR-01",
+      transitionTo: "reverse_diet",
+      transitionKcal: "reverse",
+      title: `Terminaron tus ${V.agresivo.semanas} semanas de déficit agresivo`,
+      message: `El déficit agresivo dura ${V.agresivo.semanas} semanas fijas. Toca salir subiendo calorías de a poco (reverse diet), casi todo en carbohidratos, hasta tu nuevo mantenimiento.`,
     };
   if (
     i.phase === "crecimiento_limpio" &&
     i.bodyFatPct !== null &&
-    i.bodyFatPct >= A.crecimiento_tope_grasa
+    i.bodyFatPct >= T.growthTop
   )
     return {
       ...base,
@@ -133,7 +235,46 @@ export function weeklyAdjustment(i: WeeklyInput): Adjustment {
       rule: "AJ-TRANS-CREC-01",
       transitionTo: "deficit_moderado",
       title: "Toca un bloque corto de déficit",
-      message: `Llegaste a ${fmt(i.bodyFatPct)} % de grasa en crecimiento: un bloque corto de déficit te devuelve al 10–12 %.`,
+      message: `Llegaste a ${fmt(i.bodyFatPct)} % de grasa en crecimiento: un bloque corto de déficit te devuelve al ${T.ideal[0]}–${T.ideal[1]} %.`,
+    };
+  if (
+    i.phase === "reverse_diet" &&
+    i.calories != null &&
+    i.maintenanceKcal != null &&
+    i.calories >= i.maintenanceKcal
+  ) {
+    const grow =
+      i.primaryGoal === "ganancia_muscular" &&
+      i.bodyFatPct !== null &&
+      i.bodyFatPct < T.growthBelow;
+    return {
+      ...base,
+      action: "transicion",
+      rule: "AJ-TRANS-MANT-01",
+      transitionTo: grow ? "crecimiento_limpio" : "mantenimiento",
+      transitionKcal: grow ? "crecimiento" : "mantenimiento",
+      title: grow
+        ? "Llegaste a tu mantenimiento: puedes pasar a crecimiento limpio"
+        : "Llegaste a tu nuevo mantenimiento",
+      message: grow
+        ? `Ya comes tu mantenimiento (${i.maintenanceKcal.toLocaleString("es-ES")} kcal) y estás bajo el ${T.growthBelow} % de grasa: toca crecimiento limpio, con un superávit pequeño.`
+        : `Ya comes tu mantenimiento (${i.maintenanceKcal.toLocaleString("es-ES")} kcal): termina la reverse diet y te quedas en mantenimiento.`,
+    };
+  }
+  // Hambre alta y un déficit largo: pausa de dieta (§7.4).
+  if (
+    inDeficit &&
+    (i.hungerHighWeeks ?? 0) >= V.hambre_alta_semanas &&
+    i.weekNumber > V.pausa_dieta_tras_semanas_deficit
+  )
+    return {
+      ...base,
+      action: "transicion",
+      rule: "AJ-PAUSA-01",
+      transitionTo: "mantenimiento",
+      transitionKcal: "mantenimiento",
+      title: "Una pausa de dieta te vendría bien",
+      message: `Llevas ${i.weekNumber} semanas en déficit y ${i.hungerHighWeeks} con hambre alta. Una pausa en mantenimiento baja el hambre y te devuelve energía; después retomas el déficit.`,
     };
 
   if (i.weekNumber <= 1)
@@ -189,6 +330,52 @@ export function weeklyAdjustment(i: WeeklyInput): Adjustment {
     };
   }
 
+  if (i.phase === "crecimiento_limpio" && i.experience !== undefined) {
+    // AJ-CREC-NIVEL-01: tendencia de 2 semanas contra la meta del nivel.
+    if (i.avgTwoWeeksAgo == null || i.avgCurrent === null)
+      return {
+        ...base,
+        action: "sin_datos",
+        rule: "AJ-CREC-NIVEL-01",
+        title: "Faltan 2 semanas de pesos",
+        message: `En crecimiento se ajusta cada ${V.ajuste_dieta_cada_semanas} semanas con la tendencia del peso. Pésate casi todos los días para tener el promedio.`,
+      };
+    const weeks = V.ajuste_dieta_cada_semanas;
+    const gainPct =
+      ((i.avgCurrent - i.avgTwoWeeksAgo) / weeks / i.weightKg) * 100;
+    const level = growthLevel(i.experience);
+    const [lo, hi] = growthBandPctWeek(level);
+    const step = V.crecimiento_kcal_paso;
+    const trend = `En 2 semanas tu promedio ${gainPct >= 0 ? "subió" : "bajó"} ${fmt(Math.abs(i.avgCurrent - i.avgTwoWeeksAgo), 2)} kg (${fmt(gainPct, 2)} % por semana); la meta para tu nivel (${level}) es ${fmt(lo, 2)}–${fmt(hi, 2)} %. `;
+    if (gainPct < lo)
+      return {
+        ...base,
+        action: "subir_kcal",
+        rule: "AJ-CREC-NIVEL-01",
+        kcalDelta: step,
+        macro: "carbohidratos",
+        title: `Sube ${step} kcal`,
+        message: `${trend}Vas por debajo: suma ${step} kcal en carbohidratos.`,
+      };
+    if (gainPct > hi)
+      return {
+        ...base,
+        action: "bajar_kcal",
+        rule: "AJ-CREC-NIVEL-01",
+        kcalDelta: -step,
+        macro: "carbohidratos",
+        title: `Baja ${step} kcal`,
+        message: `${trend}Subes más rápido de lo planeado: quita ${step} kcal de carbohidratos.`,
+      };
+    return {
+      ...base,
+      action: "ninguna",
+      rule: "AJ-CREC-NIVEL-01",
+      title: "Vas en el ritmo de tu nivel",
+      message: `${trend}No se cambia nada.`,
+    };
+  }
+
   if (i.phase === "crecimiento_limpio") {
     const gainPct = (-rate / i.weightKg) * 100;
     const [lo, hi] = A.crecimiento_ritmo_pct as [number, number];
@@ -220,6 +407,21 @@ export function weeklyAdjustment(i: WeeklyInput): Adjustment {
       message: `${rateText}Subes al ritmo del crecimiento limpio.`,
     };
   }
+
+  if (
+    i.phase === "recomposicion" &&
+    i.strengthUp &&
+    i.waistChange != null &&
+    i.waistChange < 0 &&
+    Math.abs(rate) < A.ritmo_min_kg_semana
+  )
+    return {
+      ...base,
+      action: "ninguna",
+      rule: "AJ-RECOMP-01",
+      title: "La recomposición está funcionando",
+      message: `${rateText}El peso se mantiene, tu fuerza sube y la cintura bajó ${fmt(-i.waistChange)} cm: no se cambia nada.`,
+    };
 
   if (!inDeficit)
     return {
@@ -332,4 +534,104 @@ export function loadsDownTwoWeeks(
   return down / common.length > 0.5;
 }
 
-export const epley = (kg: number, reps: number) => kg * (1 + reps / 30);
+export { epley } from "./progression";
+
+/* ── Propuesta con el antes y el después (§7.3, §8.4) ──────────────────── */
+
+export type MacroTargets = {
+  calories: number;
+  carbohydrateG: number;
+  fatG: number;
+};
+
+export type ProposalContext = {
+  targets: MacroTargets;
+  maintenanceKcal: number | null;
+  /** Piso de la §9.1 (SEG-BMR-01): basal o 1 500/1 200. */
+  floorKcal: number;
+  /** Datos de la disponibilidad energética guardados con el objetivo. */
+  energy: { exerciseKcalPerDay: number; fatFreeMassKg: number } | null;
+  stepsGoal: number;
+};
+
+export type Proposal =
+  | {
+      kind: "kcal";
+      rule: RuleId;
+      before: MacroTargets;
+      after: MacroTargets;
+      kcalDelta: number;
+      macro: "carbohidratos" | "grasa";
+      transitionTo?: MethodPhase;
+      /** Por qué no se puede aplicar (piso o disponibilidad energética). */
+      blocked?: { rule: RuleId; text: string };
+    }
+  | { kind: "pasos"; rule: RuleId; before: number; after: number };
+
+/**
+ * El cambio que propone un ajuste, ya calculado: lo que la persona ve antes
+ * de confirmar y lo que se aplica si confirma. Null si no cambia nada.
+ * Nunca baja las calorías bajo el piso ni deja la disponibilidad energética
+ * bajo el umbral (SEG-BMR-01, SEG-DE-01): en esos casos la propuesta llega
+ * bloqueada y lo dice.
+ */
+export function proposeChange(
+  a: Adjustment,
+  ctx: ProposalContext,
+): Proposal | null {
+  if (a.action === "subir_gasto" && a.stepsDelta)
+    return {
+      kind: "pasos",
+      rule: a.rule,
+      before: ctx.stepsGoal,
+      after: ctx.stepsGoal + a.stepsDelta,
+    };
+  const now = ctx.targets.calories;
+  let delta: number | null = null;
+  if (a.action === "subir_kcal" || a.action === "bajar_kcal")
+    delta = a.kcalDelta ?? 0;
+  else if (a.action === "transicion") {
+    if (a.transitionKcal === "reverse" || a.transitionTo === "reverse_diet")
+      delta = A.kcal_paso;
+    else if (a.transitionTo === "deficit_moderado")
+      delta = V.deficit_moderado_kcal - V.crecimiento_limpio_kcal;
+    else if (a.transitionKcal === "mantenimiento" && ctx.maintenanceKcal)
+      delta = ctx.maintenanceKcal - now;
+    else if (a.transitionKcal === "crecimiento" && ctx.maintenanceKcal)
+      delta = ctx.maintenanceKcal + V.crecimiento_limpio_kcal - now;
+  }
+  if (delta === null) return null;
+  const macro = a.macro ?? "carbohidratos";
+  const after = applyKcalDelta(ctx.targets, delta, macro);
+  const out: Proposal = {
+    kind: "kcal",
+    rule: a.rule,
+    before: ctx.targets,
+    after,
+    kcalDelta: delta,
+    macro,
+    ...(a.transitionTo ? { transitionTo: a.transitionTo } : {}),
+  };
+  if (delta < 0 && after.calories < ctx.floorKcal)
+    return {
+      ...out,
+      blocked: {
+        rule: "SEG-BMR-01",
+        text: `Ese ajuste te dejaría en ${after.calories.toLocaleString("es-ES")} kcal, bajo tu mínimo seguro de ${ctx.floorKcal.toLocaleString("es-ES")} kcal. En vez de comer menos, sube los pasos o consúltalo con un profesional.`,
+      },
+    };
+  if (delta < 0 && ctx.energy && ctx.energy.fatFreeMassKg > 0) {
+    const ea =
+      (after.calories - ctx.energy.exerciseKcalPerDay) /
+      ctx.energy.fatFreeMassKg;
+    if (ea < V.disponibilidad_energetica_alerta_kcal_kg_mlg)
+      return {
+        ...out,
+        blocked: {
+          rule: "SEG-DE-01",
+          text: `Con ${after.calories.toLocaleString("es-ES")} kcal tu disponibilidad energética quedaría en ~${fmt(ea, 0)} kcal por kg de masa libre de grasa, bajo ${V.disponibilidad_energetica_alerta_kcal_kg_mlg}. Es una medida de prudencia, no un diagnóstico: mejor sube los pasos o entrena un poco menos.`,
+        },
+      };
+  }
+  return out;
+}

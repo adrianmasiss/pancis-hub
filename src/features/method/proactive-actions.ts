@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { todayInTimezone } from "@/lib/dates";
-import { getWeeklyCheckin } from "./checkin";
+import { getWeeklyCheckinToday } from "./checkin";
 import { methodProfileSchema, parseMethodProfile } from "./lib/profile";
 import { proactiveMessage, type ProactiveMessage } from "./lib/proactive";
 
@@ -21,7 +21,7 @@ export async function getProactiveMessage(
   const mp = parseMethodProfile(profile?.method_profile);
   const today = todayInTimezone(profile?.timezone ?? "America/Costa_Rica");
   if (mp.proactive === false || mp.proactiveSeen === today) return null;
-  const c = await getWeeklyCheckin(userId, today).catch(() => null);
+  const c = await getWeeklyCheckinToday(userId, today).catch(() => null);
   if (!c) return null;
   return proactiveMessage({
     today,

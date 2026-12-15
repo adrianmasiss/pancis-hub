@@ -311,3 +311,59 @@ export async function createRegisteredUser(
   await completeOnboarding(data.user.id);
   return data.user.id;
 }
+
+/**
+ * Una sesión terminada del día del plan, `daysAgo` días atrás, con las series
+ * dadas de un ejercicio (paso 6: «la última vez» para la meta de hoy). La
+ * rutina se marca como creada antes, para que cuenten la constancia y las
+ * tarjetas del inicio.
+ */
+export async function seedPastSession(input: {
+  userId: string;
+  planId: string;
+  exerciseId: string;
+  daysAgo: number;
+  sets: { kg: number; reps: number; rir?: number }[];
+}): Promise<void> {
+  const admin = adminClient();
+  const at = new Date(Date.now() - input.daysAgo * 86_400_000).toISOString();
+  const { data: day } = await admin
+    .from("workout_plan_days")
+    .select("id")
+    .eq("workout_plan_id", input.planId)
+    .order("day_index")
+    .limit(1)
+    .single();
+  await admin
+    .from("workout_plans")
+    .update({
+      created_at: new Date(
+        Date.now() - (input.daysAgo + 7) * 86_400_000,
+      ).toISOString(),
+    })
+    .eq("id", input.planId);
+  const { data: session, error } = await admin
+    .from("workout_sessions")
+    .insert({
+      user_id: input.userId,
+      workout_plan_id: input.planId,
+      workout_plan_day_id: day!.id,
+      started_at: at,
+      completed_at: at,
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`workout_sessions: ${error.message}`);
+  const { error: setsError } = await admin.from("workout_sets").insert(
+    input.sets.map((s, i) => ({
+      session_id: session!.id,
+      exercise_id: input.exerciseId,
+      set_number: i + 1,
+      weight_kg: s.kg,
+      repetitions: s.reps,
+      rir: s.rir ?? null,
+      created_at: at,
+    })),
+  );
+  if (setsError) throw new Error(`workout_sets: ${setsError.message}`);
+}

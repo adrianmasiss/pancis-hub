@@ -176,7 +176,11 @@ export default async function TrainingPage({
       />
 
       {vista === "hoy" && (
-        <TrainingToday overview={overview} initialDayId={nextDay?.id} />
+        <TrainingToday
+          overview={overview}
+          initialDayId={nextDay?.id}
+          today={today}
+        />
       )}
 
       {vista === "historial" && log && (

@@ -18,6 +18,8 @@ import { ProactiveCard } from "@/features/method/components/proactive-card";
 import { getProactiveMessage } from "@/features/method/proactive-actions";
 import { HomeMobile } from "@/mobile/screens/home/home-mobile";
 import { DayAdjustmentCard } from "@/features/method/components/day-adjustment-card";
+import { CoachCards } from "@/features/method/components/coach-cards";
+import { getCoachCards } from "@/features/method/coach-cards";
 
 /**
  * Hoy, segun el lienzo "Pancis Hub v11".
@@ -60,9 +62,10 @@ export default async function DashboardPage() {
     );
   }
 
-  const [data, proactive] = await Promise.all([
+  const [data, proactive, coach] = await Promise.all([
     getDashboardData(user.id),
     getProactiveMessage(user.id),
+    getCoachCards(user.id).catch(() => null),
   ]);
 
   const dateFormatted = new Date()
@@ -115,6 +118,11 @@ export default async function DashboardPage() {
       {proactive && (
         <div className="max-w-2xl">
           <ProactiveCard message={proactive} />
+        </div>
+      )}
+      {coach && (
+        <div className="max-w-2xl">
+          <CoachCards view={coach} />
         </div>
       )}
       {data?.targets && (
