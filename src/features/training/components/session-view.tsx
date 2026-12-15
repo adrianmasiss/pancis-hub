@@ -1,5 +1,6 @@
 "use client";
 
+import { rirTexto } from "./training-ui";
 import { useState, useTransition } from "react";
 import { Check, Flag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -172,7 +173,7 @@ export function SessionView({ session }: { session: SessionDetail }) {
       exerciseId: planned.exerciseId,
       name: planned.name,
       target: planned.sets
-        ? `${planned.sets}x${reps || "?"}${planned.rir !== null ? ` RIR ${planned.rir}` : ""}`
+        ? `${planned.sets}x${reps || "?"}${rirTexto(planned) ? ` ${rirTexto(planned)}` : ""}`
         : undefined,
     });
   }

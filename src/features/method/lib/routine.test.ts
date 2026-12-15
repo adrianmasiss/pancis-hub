@@ -136,7 +136,14 @@ describe("validador de rutina (§7.4)", () => {
     const failed = checkRoutine(R2.slice(0, 2))
       .filter((c) => !c.ok)
       .map((c) => c.id);
-    expect(failed).toEqual(["RUT-DIAS-01"]);
+    expect(failed).toEqual([]);
+  });
+  it("1 o 6 días quedan fuera del rango del método (2–5)", () => {
+    const six = [...R2, ...R2, ...R2.slice(0, 2)];
+    const days = (d: typeof R2) =>
+      checkRoutine(d).find((c) => c.id === "RUT-DIAS-01")!.ok;
+    expect(days(R2.slice(0, 1))).toBe(false);
+    expect(days(six)).toBe(false);
   });
 });
 

@@ -211,6 +211,18 @@ export function inventoryFromLegacy(
   };
 }
 
+/** Grupos de equipo guiado (máquinas y poleas): ahí se permite el fallo (§5.5). */
+const MACHINE_GROUPS = new Set(["poleas", "maquinas_torso", "maquinas_pierna"]);
+
+/** Ids de máquina o polea (más la Smith), para la prescripción del motor. */
+export function machineItemIds(
+  catalog: Pick<EquipmentItem, "id" | "group_id">[],
+): string[] {
+  return catalog
+    .filter((c) => MACHINE_GROUPS.has(c.group_id) || c.id === "smith")
+    .map((c) => c.id);
+}
+
 type Coarse =
   "gimnasio" | "mancuernas" | "barra" | "maquinas" | "kettlebell" | "bandas";
 

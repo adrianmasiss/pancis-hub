@@ -392,7 +392,8 @@
         "repetido_semana": 2,
         "articulacion_carga_2": 3,
         "alternativa": 1,
-        "imagen": 0.5
+        "imagen": 0.5,
+        "peso_corporal_con_cargas": 1
       },
       "perfil_puntos": {
         "estirado": 1,
@@ -1498,7 +1499,7 @@
     },
     {
       "id": "RUT-SELECCION-01",
-      "tipo": "producto",
+      "tipo": "complemento",
       "texto": "Selección en código: se excluye lo que carga con 3 una articulación con molestia y se penaliza el 2; se puntúa el perfil estirado, la estabilidad y la técnica según la experiencia, los gustos y no repetir en la semana; la confianza A/B desempata. Entre candidatos a menos del 10 % del mejor decide la semilla del usuario. Sin dos ejercicios de la misma familia el mismo día. Las escalas 1–10 son internas.",
       "fuente": "Especificación §5.4 y §6.2",
       "desde": "2026-12-14"

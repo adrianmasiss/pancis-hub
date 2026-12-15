@@ -149,7 +149,7 @@ export function RoutineQuestionnaire({
             type="button"
             className="qf-btn"
             data-variant="primary"
-            disabled={pending || !aiEnabled}
+            disabled={pending}
             onClick={() =>
               start(async () => {
                 const r = await confirmMedicalClearance();
@@ -171,7 +171,7 @@ export function RoutineQuestionnaire({
     <QuestionFlow
       kind="rutina"
       title="Crear rutina con IA"
-      submitLabel={aiEnabled ? "Crear rutina" : "Guardar respuestas"}
+      submitLabel="Crear rutina"
       initial={data.answers}
       initialInventories={data.inventories}
       catalog={data.catalog}
@@ -193,8 +193,8 @@ export function RoutineQuestionnaire({
             )}
             {!aiEnabled && (
               <p className="qf-note">
-                La IA no está disponible ahora: tus respuestas se guardan y
-                puedes crear la rutina más tarde.
+                La IA no está disponible ahora: la rutina se arma igual con el
+                método, con una explicación más breve de cada ejercicio.
               </p>
             )}
           </>
@@ -241,11 +241,6 @@ export function RoutineQuestionnaire({
         </div>
       }
       onSaved={(answers, inventories) => {
-        if (!aiEnabled) {
-          toast.success("Tus respuestas quedaron guardadas.");
-          onExit();
-          return;
-        }
         // Marcar S3/S4/S5 de nuevo anula la aprobación anterior (igual que
         // en el servidor, que de todos modos vuelve a revisar).
         const effective = {

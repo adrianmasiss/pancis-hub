@@ -75,7 +75,14 @@ export const GROUP_LABEL: Record<VolumeGroup, string> = {
 /** Tipo de sesión: dónde puede ir una acción extra. */
 export type DayType = "full" | "upper" | "lower" | "push" | "pull" | "enfasis";
 
-const ALL_DAYS: DayType[] = ["full", "upper", "lower", "push", "pull", "enfasis"];
+const ALL_DAYS: DayType[] = [
+  "full",
+  "upper",
+  "lower",
+  "push",
+  "pull",
+  "enfasis",
+];
 const UPPER_PUSH: DayType[] = ["full", "upper", "push", "enfasis"];
 const UPPER_PULL: DayType[] = ["full", "upper", "pull", "enfasis"];
 const LOWER: DayType[] = ["full", "lower", "enfasis"];
@@ -109,7 +116,12 @@ export const ROUTINE_ACTIONS = [
     id: "empuje_horizontal",
     label: "empuje horizontal",
     group: "pecho",
-    families: ["press_plano", "flexion", "flexion_inclinada", "press_declinado"],
+    families: [
+      "press_plano",
+      "flexion",
+      "flexion_inclinada",
+      "press_declinado",
+    ],
     compound: true,
     days: UPPER_PUSH,
     tier: 1,
@@ -129,7 +141,12 @@ export const ROUTINE_ACTIONS = [
     id: "aperturas",
     label: "aperturas de pecho",
     group: "pecho",
-    families: ["aperturas", "aperturas_inclinadas", "aperturas_polea", "pec_deck"],
+    families: [
+      "aperturas",
+      "aperturas_inclinadas",
+      "aperturas_polea",
+      "pec_deck",
+    ],
     compound: false,
     isolationOnly: true,
     days: UPPER_PUSH,
@@ -160,7 +177,12 @@ export const ROUTINE_ACTIONS = [
     id: "remo",
     label: "remo",
     group: "espalda",
-    families: ["remo_apoyado", "remo_libre_inclinado", "remo_invertido", "remo_alto"],
+    families: [
+      "remo_apoyado",
+      "remo_libre_inclinado",
+      "remo_invertido",
+      "remo_alto",
+    ],
     compound: true,
     days: UPPER_PULL,
     tier: 1,
@@ -203,7 +225,12 @@ export const ROUTINE_ACTIONS = [
     id: "curl",
     label: "curl de bíceps",
     group: "biceps",
-    families: ["curl_biceps", "curl_estirado", "curl_predicador", "curl_acortado"],
+    families: [
+      "curl_biceps",
+      "curl_estirado",
+      "curl_predicador",
+      "curl_acortado",
+    ],
     compound: false,
     isolationOnly: true,
     days: ALL_DAYS,
@@ -225,7 +252,12 @@ export const ROUTINE_ACTIONS = [
     id: "extension_codo",
     label: "extensión de codo",
     group: "triceps",
-    families: ["triceps_overhead", "triceps_acostado", "triceps_pushdown", "triceps_patada"],
+    families: [
+      "triceps_overhead",
+      "triceps_acostado",
+      "triceps_pushdown",
+      "triceps_patada",
+    ],
     compound: false,
     isolationOnly: true,
     days: ALL_DAYS,
@@ -298,7 +330,12 @@ export const ROUTINE_ACTIONS = [
     id: "gluteo",
     label: "extensión de cadera (glúteo)",
     group: "gluteos",
-    families: ["hip_thrust", "puente_gluteo", "patada_gluteo", "hiperextension_inversa"],
+    families: [
+      "hip_thrust",
+      "puente_gluteo",
+      "patada_gluteo",
+      "hiperextension_inversa",
+    ],
     compound: true,
     days: LOWER,
     tier: 2,

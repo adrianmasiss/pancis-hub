@@ -40,6 +40,7 @@ import { toOptionalNumber } from "@/lib/forms";
 import { interpretTempo } from "@/features/training/lib/tempo";
 import { todayLocalISO } from "@/lib/dates";
 import { messages } from "@/i18n/es-419";
+import { descansoTexto, rirTexto } from "./training-ui";
 
 const t = messages.training;
 const b = messages.training.biomechanics;
@@ -69,10 +70,12 @@ function targetSummary(exercise: PlanExerciseView): string {
         : (exercise.repsMin ?? exercise.repsMax ?? "");
     parts.push(`${exercise.sets}x${reps || "?"}`);
   }
-  if (exercise.rir !== null) parts.push(`RIR ${exercise.rir}`);
+  const rir = rirTexto(exercise);
+  if (rir) parts.push(rir);
   if (exercise.rpe !== null) parts.push(`RPE ${exercise.rpe}`);
   if (exercise.tempo) parts.push(`Tempo ${exercise.tempo}`);
-  if (exercise.restSeconds) parts.push(`${exercise.restSeconds}s`);
+  const rest = descansoTexto(exercise);
+  if (rest) parts.push(rest);
   return parts.join(" · ");
 }
 

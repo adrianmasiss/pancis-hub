@@ -93,7 +93,7 @@ describe("prioridades → generador de hoy", () => {
     ]);
   });
 
-  it("5 días se piden como 4 y se avisa antes de confirmar", () => {
+  it("5 días se piden como 5 (§5.1); sin señales de alarma no hay aviso", () => {
     const { request, notice } = routineRequestFrom(
       {
         trainingDaysPerWeek: 5,
@@ -105,12 +105,27 @@ describe("prioridades → generador de hoy", () => {
       [{ items: ["mancuernas", "bandas_elasticas"] }],
       [],
     );
-    expect(request.daysPerWeek).toBe(4);
-    expect(notice).toMatch(/5 días/);
+    expect(request.daysPerWeek).toBe(5);
+    expect(notice).toBeNull();
     expect(request.level).toBe("avanzado");
     expect(request.equipment).toEqual(["mancuernas", "bandas"]);
     expect(request.limitations).toBe(
       "Molestias en: hombro. Le molesta: press militar.",
     );
+  });
+  it("5 días con poco sueño o sin experiencia: se sugiere 4 antes de confirmar", () => {
+    const tired = routineRequestFrom(
+      { trainingDaysPerWeek: 5, experience: "2_5_anos", sleepHours: 5 },
+      [],
+      [],
+    );
+    expect(tired.request.daysPerWeek).toBe(5);
+    expect(tired.notice).toMatch(/4 días/);
+    const novice = routineRequestFrom(
+      { trainingDaysPerWeek: 5, experience: "menos_6_meses" },
+      [],
+      [],
+    );
+    expect(novice.notice).toMatch(/meses de experiencia/);
   });
 });

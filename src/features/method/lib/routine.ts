@@ -1,11 +1,21 @@
 /**
- * Generador de rutina del Método AMS (Guía §7), la parte que decide el
- * código: lesiones (§7.2), el validador de la semana (§7.4) y los pasos y el
- * cardio que acompañan a la rutina (§7.5). La IA adapta la plantilla; esto
- * la revisa. Puro.
+ * Rutina del Método AMS: lesiones (Guía §7.2), la lista de control de la
+ * especificación §5.7 (`checkRoutine`) y la semana con pasos y cardio
+ * (§7.5). El motor que arma la rutina está en `routine-engine.ts`. Puro.
  */
+import reglas from "../reglas.json";
 import type { MethodProfile } from "./profile";
 import type { MethodPhase } from "./targets";
+import {
+  GROUP_LABEL,
+  HIGH_LOAD_GROUPS,
+  ROUTINE_ACTIONS,
+  TARGET_GROUPS,
+  actionOfFamily,
+  type VolumeGroup,
+} from "./routine-actions";
+
+const R = reglas.valores;
 
 // ------------------------------------------------------------ lesiones
 
@@ -101,11 +111,27 @@ export type RoutineDefaults = ReturnType<typeof questionnaireDefaults>;
 
 export type RoutineExercise = {
   name: string;
-  /** Función AMS del catálogo (dsf_function). */
+  /** Función AMS del catálogo (dsf_function), para rutinas sin etiquetas v2. */
   fn: string | null;
   profile?: string | null;
   sets: number;
   restSeconds?: number | null;
+  // Etiquetas v2 (§5.4): con ellas el validador revisa la lista 5.7 entera.
+  family?: string | null;
+  kind?: string | null;
+  primaryGroup?: string | null;
+  groups?: Record<string, number> | null;
+  equipment?: string[] | null;
+  jointLoad?: Record<string, number> | null;
+  prescription?: {
+    repsMin: number | null;
+    repsMax: number | null;
+    rirMin: number | null;
+    rirMax: number | null;
+    restMin: number | null;
+    restMax: number | null;
+  } | null;
+  why?: string | null;
 };
 export type RoutineDayInput = { name: string; exercises: RoutineExercise[] };
 
@@ -143,7 +169,7 @@ const GROUP: Record<string, string> = {
   soleo: "pantorrilla",
 };
 
-/** §7.4: lo que la semana tiene que cubrir. */
+/** §7.4 (rutinas sin etiquetas v2): lo que la semana tiene que cubrir. */
 export const COVERAGE: { label: string; fns: string[] }[] = [
   { label: "empuje horizontal", fns: ["pecho_medio"] },
   { label: "empuje inclinado", fns: ["pecho_superior"] },
@@ -179,89 +205,234 @@ const COMPOUND = new Set([
   "gluteo_extension",
 ]);
 
-/** Minutos de una sesión: series × (descanso + ~30 s de serie) + 5 de aproximación. */
+const isV2 = (e: RoutineExercise) => Boolean(e.groups && e.family);
+const compoundOf = (e: RoutineExercise) =>
+  e.kind ? e.kind === "compuesto" : Boolean(e.fn && COMPOUND.has(e.fn));
+
+/** Minutos de una sesión: ~3,5 min por serie de compuesto y ~2,5 de aislado, con el descanso (§5.2). */
 export function sessionMinutes(day: RoutineDayInput): number {
-  const s = day.exercises.reduce((t, e) => {
-    const rest = e.restSeconds ?? (e.fn && COMPOUND.has(e.fn) ? 180 : 120);
-    return t + e.sets * (rest + 30);
-  }, 0);
-  return Math.round(s / 60 + 5);
+  const m = day.exercises.reduce(
+    (t, e) =>
+      t +
+      e.sets *
+        (compoundOf(e)
+          ? R.minutos_por_serie.compuesto
+          : R.minutos_por_serie.aislado),
+    0,
+  );
+  return Math.round(m);
 }
 
-/** Un día es full body si toca torso y pierna con 3+ grupos de cada lado. */
+/** Grupos de volumen que un ejercicio trabaja de forma directa (fracción 1). */
+function directGroups(e: RoutineExercise): string[] {
+  if (e.groups)
+    return Object.entries(e.groups)
+      .filter(([, f]) => f >= 1)
+      .map(([g]) => g);
+  const g = GROUP[e.fn ?? ""];
+  return g ? [g] : [];
+}
+
+/** Un día es full body si toca torso y pierna con 2+ grupos de cada lado. */
 function isFullBody(day: RoutineDayInput) {
-  const g = new Set(
-    day.exercises.map((e) => GROUP[e.fn ?? ""]).filter(Boolean),
-  );
+  const g = new Set(day.exercises.flatMap(directGroups));
   const upper = ["pecho", "espalda", "hombros"].filter((x) => g.has(x)).length;
-  const lower = ["cuádriceps", "isquios", "glúteo"].filter((x) =>
-    g.has(x),
-  ).length;
+  const lower = [
+    ["cuadriceps", "cuádriceps"],
+    ["isquios"],
+    ["gluteos", "glúteo"],
+  ].filter((xs) => xs.some((x) => g.has(x))).length;
   return upper >= 2 && lower >= 2;
 }
 
+/** Días por defecto en la semana (0 = lunes), sin días seguidos de más. */
+export const DEFAULT_WEEKDAYS: Record<number, number[]> = {
+  2: [0, 3],
+  3: [0, 2, 4],
+  4: [0, 1, 3, 4],
+  5: [0, 1, 3, 4, 5],
+};
+
+/** Pares de sesiones en días seguidos (con la vuelta de domingo a lunes). */
+export function consecutivePairs(
+  weekdays: readonly number[],
+): [number, number][] {
+  const pairs: [number, number][] = [];
+  if (weekdays.length < 2) return pairs;
+  for (let i = 0; i < weekdays.length; i++) {
+    const j = (i + 1) % weekdays.length;
+    const a = weekdays[i]!;
+    const b = weekdays[j]!;
+    if (j === 0 ? a === 6 && b === 0 : b - a === 1) pairs.push([i, j]);
+  }
+  return pairs;
+}
+
+/** Grupos con alta carga: principal de un compuesto ese día (RUT-CARGA-01). */
+export function dayHighLoad(day: RoutineDayInput): Set<string> {
+  return new Set(
+    day.exercises
+      .filter(
+        (e) =>
+          compoundOf(e) &&
+          e.primaryGroup &&
+          HIGH_LOAD_GROUPS.has(e.primaryGroup),
+      )
+      .map((e) => e.primaryGroup!),
+  );
+}
+
+/** Lo que pide la §5.3 y falta en la semana (rutinas con etiquetas v2). */
+function missingActions(
+  days: RoutineDayInput[],
+  legPriority: boolean,
+): string[] {
+  const have = new Set(
+    days.flatMap((d) =>
+      d.exercises.flatMap((e) => actionOfFamily(e.family)?.id ?? []),
+    ),
+  );
+  return ROUTINE_ACTIONS.filter(
+    (a) =>
+      (a.coverage === "siempre" ||
+        (legPriority && a.coverage === "prioridad_pierna")) &&
+      !have.has(a.id),
+  ).map((a) => a.label);
+}
+
+export type CheckOptions = {
+  /** Minutos elegidos por sesión (±`sesion_tolerancia_pct`). */
+  maxMinutes?: number;
+  /** Día de la semana de cada sesión (0 = lunes). */
+  weekdays?: readonly number[];
+  /** Rango de series semanales por grupo (§5.2). */
+  volume?: Partial<Record<string, { min: number | null; max: number }>>;
+  /** Inventario del usuario (§3.4). */
+  inventory?: readonly string[];
+  /** Articulaciones con molestia (`joint_load_v2`) y zonas por nombre. */
+  injuredJoints?: readonly string[];
+  injuryZones?: readonly string[];
+  /** Acciones sin ningún ejercicio posible con su equipo o lesión. */
+  unavailable?: readonly string[];
+  /** Grupos bajo su mínimo porque no caben en el tiempo (el motor ya lo avisó). */
+  shortByTime?: readonly string[];
+  /** Glúteo o pierna como prioridad: aductores y glúteo medio entran a la cobertura. */
+  legPriority?: boolean;
+  /** La semana con el cardio (para RUT-CARDIO-01). */
+  week?: ReturnType<typeof weeklyPlan>;
+};
+
 /**
- * §7.4. Con 2 días (semana corta, R16/R17) la frecuencia y la cobertura se
- * relajan: se avisa, pero no son errores.
+ * La lista de control de la §5.7. Las rutinas con etiquetas v2 (las del
+ * motor) se revisan entera; las guardadas antes, con la función AMS, en lo
+ * que se puede (las demás revisiones necesitan datos que no tienen).
  */
 export function checkRoutine(
   days: RoutineDayInput[],
-  opts: { maxMinutes?: number } = {},
+  opts: CheckOptions = {},
 ): RoutineCheck[] {
   const n = days.length;
+  const [minDays, maxDays] = R.dias_pesas_rango as [number, number];
   const short = n <= 2;
-  const freq = new Map<string, number>();
-  for (const d of days) {
-    const groups = new Set(d.exercises.flatMap((e) => GROUP[e.fn ?? ""] ?? []));
-    for (const g of groups) freq.set(g, (freq.get(g) ?? 0) + 1);
-  }
-  const lowFreq = [...freq].filter(([, f]) => f < 2).map(([g]) => g);
-  const highFreq = [...freq].filter(([, f]) => f > 3).map(([g]) => g);
+  const v2 = days.length > 0 && days.every((d) => d.exercises.every(isV2));
+  const weekdays =
+    opts.weekdays && opts.weekdays.length === n
+      ? opts.weekdays
+      : (DEFAULT_WEEKDAYS[n] ?? []);
+  const pairs = consecutivePairs(weekdays);
 
+  // Frecuencia: días con trabajo directo de cada grupo.
+  const freq = new Map<string, number>();
+  for (const d of days)
+    for (const g of new Set(d.exercises.flatMap(directGroups)))
+      freq.set(g, (freq.get(g) ?? 0) + 1);
+  const watched = v2
+    ? new Set<string>([...TARGET_GROUPS, "pantorrilla", "abdomen"])
+    : null;
+  const lowFreq = [...freq]
+    .filter(
+      ([g, f]) =>
+        (!watched || watched.has(g)) && f < R.frecuencia_min_por_musculo,
+    )
+    .map(([g]) => GROUP_LABEL[g as VolumeGroup] ?? g);
+  const highFreq =
+    n <= 4
+      ? [...freq]
+          .filter(([g, f]) => (!watched || watched.has(g)) && f > 3)
+          .map(([g]) => GROUP_LABEL[g as VolumeGroup] ?? g)
+      : [];
+
+  // Redundancia: misma familia, misma función y perfil, o más de 2 por músculo.
   const redundant: string[] = [];
   for (const d of days) {
     const perGroup = new Map<string, number>();
     const seen = new Set<string>();
     for (const e of d.exercises) {
-      const g = GROUP[e.fn ?? ""];
+      const g = v2 ? e.primaryGroup : GROUP[e.fn ?? ""];
       if (g) perGroup.set(g, (perGroup.get(g) ?? 0) + 1);
-      const key = `${e.fn}|${e.profile ?? ""}`;
-      if (e.fn && e.fn !== "no_fuerza" && seen.has(key))
+      const key = v2 ? `f|${e.family}` : `${e.fn}|${e.profile ?? ""}`;
+      if ((v2 || (e.fn && e.fn !== "no_fuerza")) && seen.has(key))
         redundant.push(
-          `${d.name}: dos ejercicios de ${e.fn.replace(/_/g, " ")} iguales`,
+          `${d.name}: dos ejercicios de ${(v2 ? e.family! : e.fn!).replace(/_/g, " ")}`,
         );
       seen.add(key);
     }
     for (const [g, c] of perGroup)
-      if (c > 2) redundant.push(`${d.name}: ${c} ejercicios de ${g}`);
+      if (c > R.ejercicios_por_musculo_dia_max)
+        redundant.push(
+          `${d.name}: ${c} ejercicios de ${GROUP_LABEL[g as VolumeGroup] ?? g}`,
+        );
   }
 
+  // Cobertura.
   const fns = new Set(days.flatMap((d) => d.exercises.map((e) => e.fn)));
-  const missing = COVERAGE.filter((c) => !c.fns.some((f) => fns.has(f))).map(
-    (c) => c.label,
-  );
+  const unavailable = new Set(opts.unavailable ?? []);
+  const missingAll = v2
+    ? missingActions(days, Boolean(opts.legPriority))
+    : COVERAGE.filter((c) => !c.fns.some((f) => fns.has(f))).map(
+        (c) => c.label,
+      );
+  const missing = missingAll.filter((m) => !unavailable.has(m));
+  const impossible = missingAll.filter((m) => unavailable.has(m));
 
+  // Duración: ±10 % del tiempo elegido (§5.7).
   const minutes = days.map(sessionMinutes);
   const max = opts.maxMinutes ?? 60;
-  const long = days.filter((_, i) => minutes[i]! > max + 10).map((d) => d.name);
+  const tol = R.sesion_tolerancia_pct;
+  const long = days.filter((_, i) => minutes[i]! > max * (1 + tol));
+  const shortDays = days.filter((_, i) => minutes[i]! < max * (1 - tol));
 
-  const fullBodyDays = days.filter(isFullBody).length;
+  // Días seguidos: full body (coach) y alta carga del mismo músculo (§5.1).
+  const fullPairs =
+    n <= 4
+      ? pairs.filter(([i, j]) => isFullBody(days[i]!) && isFullBody(days[j]!))
+      : [];
+  const load = days.map(dayHighLoad);
+  const loadPairs = pairs.flatMap(([i, j]) => {
+    const both = [...load[i]!].filter((g) => load[j]!.has(g));
+    return both.length
+      ? [
+          `${days[i]!.name} y ${days[j]!.name}: ${both.map((g) => GROUP_LABEL[g as VolumeGroup] ?? g).join(", ")}`,
+        ]
+      : [];
+  });
 
-  return [
+  const checks: RoutineCheck[] = [
     {
       id: "RUT-DIAS-01",
       label: "Días de pesas",
-      ok: n >= 3 && n <= 4,
+      ok: n >= minDays && n <= maxDays,
       detail:
-        n >= 3 && n <= 4
+        n >= minDays && n <= maxDays
           ? `${n} días`
-          : n <= 2
-            ? `${n} días: semana corta para mantener (el método usa 3–4)`
-            : `${n} días: el método usa 3–4; el resto va a cardio o deporte`,
+          : `${n} días: el método usa ${minDays}–${maxDays}; el resto va a cardio o deporte`,
     },
     {
       id: "RUT-FREC-01",
-      label: "Cada músculo 2–3 veces por semana",
+      label:
+        n <= 4
+          ? "Cada músculo 2–3 veces por semana"
+          : "Cada músculo al menos 2 veces por semana",
       ok: short || (lowFreq.length === 0 && highFreq.length === 0),
       detail: lowFreq.length
         ? `Solo 1 vez: ${lowFreq.join(", ")}`
@@ -279,31 +450,196 @@ export function checkRoutine(
     },
     {
       id: "RUT-DURACION-01",
-      label: `Sesiones de 45–${max} min`,
+      label: `Cada sesión cabe en ${max} min (±${Math.round(tol * 100)} %)`,
       ok: long.length === 0,
       detail: long.length
-        ? `Se alargan: ${long.join(", ")} (~${Math.max(...minutes)} min)`
-        : `~${Math.min(...minutes)}–${Math.max(...minutes)} min`,
+        ? `Se alargan: ${long.map((d) => d.name).join(", ")} (~${Math.max(...minutes)} min)`
+        : shortDays.length
+          ? `~${Math.min(...minutes)}–${Math.max(...minutes)} min: algunas sesiones quedan más cortas porque el volumen empieza en la parte baja del rango`
+          : `~${Math.min(...minutes)}–${Math.max(...minutes)} min`,
     },
     {
       id: "RUT-COBERTURA-01",
       label: "Cubre todos los patrones de la semana",
       ok: short || missing.length === 0,
-      detail: missing.length ? `Falta: ${missing.join(", ")}` : "Completo",
+      detail: [
+        missing.length ? `Falta: ${missing.join(", ")}` : "Completo",
+        impossible.length
+          ? `sin ejercicio posible con tu equipo o tus molestias: ${impossible.join(", ")}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("; "),
     },
     {
       id: "RUT-FULLBODY-01",
       label: "Sin full body dos días seguidos",
-      ok: true,
-      detail:
-        fullBodyDays >= 2
-          ? "Deja un día de descanso entre las sesiones de cuerpo completo (ver tu semana)."
+      ok: fullPairs.length === 0,
+      detail: fullPairs.length
+        ? `Seguidos: ${fullPairs.map(([i, j]) => `${days[i]!.name} y ${days[j]!.name}`).join("; ")}`
+        : days.some(isFullBody)
+          ? "Con al menos un día de descanso entre sesiones de cuerpo completo"
           : "No aplica",
     },
   ];
+
+  if (v2)
+    checks.push({
+      id: "RUT-CARGA-01",
+      label: "Sin el mismo músculo con alta carga dos días seguidos",
+      ok: loadPairs.length === 0,
+      detail: loadPairs.length ? loadPairs.join("; ") : "Bien repartido",
+    });
+
+  if (opts.volume && v2) {
+    const week = new Map<string, number>();
+    const perSession: string[] = [];
+    for (const d of days) {
+      const today = new Map<string, number>();
+      for (const e of d.exercises)
+        for (const [g, f] of Object.entries(e.groups ?? {})) {
+          if (f >= R.volumen_fraccion_cuenta_min)
+            week.set(g, (week.get(g) ?? 0) + f * e.sets);
+          if (f >= 1) today.set(g, (today.get(g) ?? 0) + e.sets);
+        }
+      for (const [g, s] of today)
+        if (s > R.series_por_sesion_max)
+          perSession.push(
+            `${d.name}: ${s} series de ${GROUP_LABEL[g as VolumeGroup] ?? g}`,
+          );
+    }
+    const off: string[] = [];
+    const timeShort: string[] = [];
+    const shortOk = new Set(opts.shortByTime ?? []);
+    for (const [g, s] of week) {
+      const r = opts.volume[g];
+      const label = GROUP_LABEL[g as VolumeGroup] ?? g;
+      const sets = Math.round(s * 10) / 10;
+      if (r?.min != null && s < r.min)
+        (shortOk.has(g) ? timeShort : off).push(
+          `${label}: ${sets} (mínimo ${r.min})`,
+        );
+      if (s > R.series_semanales_max_prudente)
+        off.push(`${label}: ${sets} (tope ${R.series_semanales_max_prudente})`);
+    }
+    for (const [g, r] of Object.entries(opts.volume))
+      if (r?.min && !week.has(g))
+        off.push(`${GROUP_LABEL[g as VolumeGroup] ?? g}: 0 (mínimo ${r.min})`);
+    checks.push({
+      id: "RUT-VOLSEM-01",
+      label: "Volumen semanal por músculo dentro del rango",
+      ok: off.length === 0 && perSession.length === 0,
+      detail:
+        [...off, ...perSession].slice(0, 4).join("; ") ||
+        (timeShort.length
+          ? `Dentro del tope; por tiempo, bajo el mínimo (avisado): ${timeShort.slice(0, 4).join("; ")}`
+          : "Dentro del rango y del tope prudente"),
+    });
+  }
+
+  if (opts.inventory) {
+    const inv = new Set(opts.inventory);
+    const bad = days.flatMap((d) =>
+      d.exercises
+        .filter((e) => e.equipment && !e.equipment.every((x) => inv.has(x)))
+        .map((e) => e.name),
+    );
+    checks.push({
+      id: "RUT-EQUIPO-01",
+      label: "Solo equipo disponible",
+      ok: bad.length === 0,
+      detail: bad.length
+        ? `Necesitan equipo que no tienes: ${bad.slice(0, 3).join(", ")}`
+        : "Todo se hace con tu equipo",
+    });
+  }
+
+  if (opts.injuredJoints || opts.injuryZones) {
+    const joints = opts.injuredJoints ?? [];
+    const rules = injuryRulesFor(opts.injuryZones ?? []);
+    const bad = days.flatMap((d) =>
+      d.exercises
+        .filter(
+          (e) =>
+            joints.some((j) => (e.jointLoad?.[j] ?? 0) >= 3) ||
+            avoidedBy(e.name, rules),
+        )
+        .map((e) => e.name),
+    );
+    checks.push({
+      id: "RUT-LESION-01",
+      label: "Ningún ejercicio contraindicado por tus molestias",
+      ok: bad.length === 0,
+      detail: bad.length
+        ? `Cargan una zona con molestia: ${bad.slice(0, 3).join(", ")}`
+        : joints.length || rules.length
+          ? "Nada carga fuerte tus zonas con molestia"
+          : "Sin molestias declaradas",
+    });
+  }
+
+  if (v2) {
+    const incomplete = days.flatMap((d) =>
+      d.exercises
+        .filter((e) => {
+          const p = e.prescription;
+          return (
+            !p ||
+            e.sets < 1 ||
+            [
+              p.repsMin,
+              p.repsMax,
+              p.rirMin,
+              p.rirMax,
+              p.restMin,
+              p.restMax,
+            ].some((x) => x === null || x === undefined) ||
+            !e.why?.trim()
+          );
+        })
+        .map((e) => e.name),
+    );
+    checks.push({
+      id: "RUT-PORQUE-01",
+      label: "Cada ejercicio con series, reps, RIR, descanso y su porqué",
+      ok: incomplete.length === 0,
+      detail: incomplete.length
+        ? `Incompletos: ${incomplete.slice(0, 3).join(", ")}`
+        : "Completo",
+    });
+  }
+
+  if (opts.week) {
+    const bad = opts.week.days.flatMap((d) =>
+      d.lifting
+        ? d.cardio
+            .filter((c) => c.timing === "antes")
+            .map((c) => `${d.weekday}: ${c.what}`)
+        : [],
+    );
+    const legBad = opts.legPriority
+      ? opts.week.days.flatMap((d) =>
+          d.cardio
+            .filter((c) => c.kind === "intervalos" && /elíptica/.test(c.what))
+            .map((c) => `${d.weekday}: ${c.what}`),
+        )
+      : [];
+    checks.push({
+      id: "RUT-CARDIO-01",
+      label: "Cardio o deporte separado de las pesas, o después",
+      ok: bad.length === 0 && legBad.length === 0,
+      detail:
+        [...bad, ...legBad].join("; ") ||
+        (opts.legPriority
+          ? "En otros días o después de las pesas; con bici o caminata inclinada para cuidar la pierna"
+          : "En otros días o después de las pesas"),
+    });
+  }
+
+  return checks;
 }
 
-/** Lo que falla como texto para que la IA lo corrija en el reintento. */
+/** Lo que falla como texto (notas de la rutina). */
 export function routineFeedback(checks: RoutineCheck[]): string {
   return checks
     .filter((c) => !c.ok)
@@ -322,48 +658,124 @@ const WEEK = [
   "Sábado",
   "Domingo",
 ];
-const SLOTS: Record<number, number[]> = {
-  2: [0, 3],
-  3: [0, 2, 4],
-  4: [0, 1, 3, 4],
+
+export type WeekCardio = {
+  kind: "deporte" | "intervalos" | "zona2" | "caminata";
+  what: string;
+  /** «otro_dia» en día sin pesas; «despues» o «separado» (varias horas) en día de pesas. */
+  timing: "otro_dia" | "despues" | "separado" | "antes";
 };
 
 /**
- * §7.5: los días de pesas sin full body seguido, 10.000 pasos todos los días,
- * caminata inclinada después de pesas si la prioridad es la grasa, 1 sesión
- * de intervalos y 1 de zona 2 (el deporte reemplaza la de calidad). Sin comer
- * extra por el cardio.
+ * §7.5 y §5.7: los días de pesas sin full body seguido, 10.000 pasos todos
+ * los días, caminata inclinada después de pesas si la prioridad es la grasa,
+ * 1 sesión de intervalos y 1 de zona 2 (el deporte reemplaza la de calidad).
+ * El cardio va en otro día o después de las pesas; si la pierna es
+ * prioridad, en bici o caminata inclinada. Sin comer extra por el cardio.
  */
 export function weeklyPlan(input: {
   dayNames: string[];
   phase: MethodPhase | null;
   sport: "ninguno" | "cardio" | "deporte" | "correr";
   stepsGoal?: number;
-}): { days: { weekday: string; what: string }[]; notes: string[] } {
-  const slots = SLOTS[input.dayNames.length] ?? SLOTS[4]!;
+  /** Día de cada sesión (0 = lunes); sin él, el reparto por defecto. */
+  weekdays?: readonly number[];
+  legPriority?: boolean;
+  /** Días de deporte o cardio por semana (pregunta 15). */
+  sportDays?: number;
+}): {
+  days: {
+    weekday: string;
+    what: string;
+    lifting: boolean;
+    cardio: WeekCardio[];
+  }[];
+  notes: string[];
+} {
+  const n = input.dayNames.length;
+  const slots =
+    input.weekdays && input.weekdays.length === n
+      ? [...input.weekdays]
+      : (DEFAULT_WEEKDAYS[n] ?? DEFAULT_WEEKDAYS[4]!);
   const lifting = new Map(slots.map((s, i) => [s, input.dayNames[i]!]));
   const free = WEEK.map((_, i) => i).filter((i) => !lifting.has(i) && i !== 6);
   const fat = input.phase?.startsWith("deficit") ?? false;
-  const quality =
+  const leg = Boolean(input.legPriority);
+  const cardio = new Map<number, WeekCardio[]>();
+  const push = (day: number, c: WeekCardio) =>
+    cardio.set(day, [...(cardio.get(day) ?? []), c]);
+
+  const sportSessions =
     input.sport === "deporte" || input.sport === "correr"
-      ? input.sport === "correr"
-        ? "Tu carrera (reemplaza los intervalos)"
-        : "Tu deporte (reemplaza los intervalos)"
-      : "Intervalos en bici o elíptica (20–25 min)";
-  const extra = new Map<number, string>();
-  if (free[0] !== undefined) extra.set(free[0], quality);
-  if (free[1] !== undefined)
-    extra.set(free[1], "Zona 2: 30–45 min a ritmo de conversación");
+      ? Math.max(1, input.sportDays ?? 1)
+      : 0;
+  const sportLabel =
+    input.sport === "correr"
+      ? "Tu carrera (reemplaza los intervalos)"
+      : "Tu deporte (reemplaza los intervalos)";
+  const freeQueue = [...free];
+  for (let k = 0; k < sportSessions; k++) {
+    const day = freeQueue.shift();
+    if (day !== undefined)
+      push(day, { kind: "deporte", what: sportLabel, timing: "otro_dia" });
+    else {
+      // Más deporte que días libres: en un día de pesas, separado.
+      const liftDay = slots[k % slots.length]!;
+      push(liftDay, {
+        kind: "deporte",
+        what: `${sportLabel}: separado de las pesas por varias horas, o después de ellas`,
+        timing: "separado",
+      });
+    }
+  }
+  if (!sportSessions) {
+    const day = freeQueue.shift();
+    if (day !== undefined)
+      push(day, {
+        kind: "intervalos",
+        what: leg
+          ? "Intervalos en bici (20–25 min)"
+          : "Intervalos en bici o elíptica (20–25 min)",
+        timing: "otro_dia",
+      });
+  }
+  const z2 = freeQueue.shift();
+  if (z2 !== undefined)
+    push(z2, {
+      kind: "zona2",
+      what: leg
+        ? "Zona 2: 30–45 min en bici o caminata inclinada, a ritmo de conversación"
+        : "Zona 2: 30–45 min a ritmo de conversación",
+      timing: "otro_dia",
+    });
+  if (fat)
+    for (const s of slots)
+      push(s, {
+        kind: "caminata",
+        what: "30–40 min de caminata inclinada (8–10 %, ~5 km/h)",
+        timing: "despues",
+      });
+
   const steps = (input.stepsGoal ?? 10000).toLocaleString("es-ES");
   return {
-    days: WEEK.map((weekday, i) => ({
-      weekday,
-      what: lifting.has(i)
-        ? `Pesas: ${lifting.get(i)}${fat ? " + 30–40 min de caminata inclinada (8–10 %, ~5 km/h)" : ""}`
-        : (extra.get(i) ?? "Descanso activo: solo tus pasos"),
-    })),
+    days: WEEK.map((weekday, i) => {
+      const c = cardio.get(i) ?? [];
+      const lift = lifting.get(i);
+      const what = lift
+        ? [
+            `Pesas: ${lift}`,
+            ...c.map((x) =>
+              x.timing === "despues" ? `después: ${x.what}` : x.what,
+            ),
+          ].join(" + ")
+        : c.length
+          ? c.map((x) => x.what).join(" + ")
+          : "Descanso activo: solo tus pasos";
+      return { weekday, what, lifting: Boolean(lift), cardio: c };
+    }),
     notes: [
       `${steps} pasos todos los días, también sin pesas; la caminata cuenta.`,
+      "El cardio va en otro día o después de las pesas, nunca antes.",
       "El cardio ya está contado en tus calorías: no se come extra por él.",
       PAIN_RULE,
     ],

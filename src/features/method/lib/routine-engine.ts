@@ -32,7 +32,12 @@ import {
   type RoutineAction,
   type VolumeGroup,
 } from "./routine-actions";
-import { avoidedBy, injuryRulesFor } from "./routine";
+import {
+  DEFAULT_WEEKDAYS,
+  avoidedBy,
+  consecutivePairs,
+  injuryRulesFor,
+} from "./routine";
 
 const V = reglas.valores;
 const SEL = V.seleccion_ejercicio;
@@ -133,6 +138,8 @@ export type EngineRoutine = {
   >;
   /** Acciones de la §5.3 sin ningún ejercicio posible (equipo o lesión). */
   unavailable: string[];
+  /** Grupos que no llegan a su objetivo porque no cabe en el tiempo (se avisa). */
+  shortByTime: VolumeGroup[];
   warnings: string[];
   /** Notas de la prescripción para toda la rutina (RIR del principiante…). */
   notes: string[];
@@ -191,12 +198,37 @@ export function setsFor(
 
 const isCompound = (e: Pick<EngineExercise, "kind">) => e.kind === "compuesto";
 
+/**
+ * Un hueco se trata como compuesto (reps, RIR, descanso y minutos) solo si
+ * el hueco lo es y el ejercicio también: una rueda abdominal o un sissy
+ * squat son «compuestos» en el catálogo, pero van en huecos de aislado.
+ */
+export const slotIsCompound = (
+  action: Pick<RoutineAction, "compound">,
+  e: Pick<EngineExercise, "kind">,
+) => action.compound && isCompound(e);
+
 /** Minutos de una serie con su descanso (§5.2). */
-export function minutesPerSet(e: Pick<EngineExercise, "kind">): number {
-  return isCompound(e)
-    ? V.minutos_por_serie.compuesto
-    : V.minutos_por_serie.aislado;
+export function minutesPerSet(compound: boolean): number {
+  return compound ? V.minutos_por_serie.compuesto : V.minutos_por_serie.aislado;
 }
+
+/** Equipo con el que se puede cargar peso (para no elegir peso corporal). */
+const LOADABLE = new Set([
+  "mancuernas",
+  "barra_olimpica",
+  "kettlebell",
+  "polea_alta",
+  "polea_baja",
+]);
+
+/** Familias de peso corporal que en un gimnasio progresan peor que su versión con carga. */
+const BODYWEIGHT_FAMILIES = new Set([
+  "flexion",
+  "flexion_inclinada",
+  "flexion_pies_elevados",
+  "remo_invertido",
+]);
 
 // ────────────────────────────────────────────────── paso 1: el split (5.1)
 
@@ -605,9 +637,7 @@ function chooseSplit(
 }
 
 function priorityGroups(priorities: readonly PriorityGroup[]): VolumeGroup[] {
-  return [
-    ...new Set(priorities.flatMap((x) => PRIORITY_TO_GROUPS[x] ?? [])),
-  ];
+  return [...new Set(priorities.flatMap((x) => PRIORITY_TO_GROUPS[x] ?? []))];
 }
 
 /** El día de énfasis (UL/UL + énfasis): los huecos extra de las prioridades. */
@@ -671,7 +701,8 @@ export function volumeTargets(
     if (lowRecovery(input))
       t = Math.round(t * (1 + V.volumen_ajuste_sueno_estres_pct));
     if (prio.size && !priority) t = Math.max(t, V.series_min_no_prioritario);
-    if (deficit && big.has(g)) t = Math.max(t, V.series_min_deficit_grupos_grandes);
+    if (deficit && big.has(g))
+      t = Math.max(t, V.series_min_deficit_grupos_grandes);
     out[g] = { target: Math.min(t, max), max, priority };
   }
   return out;
@@ -717,7 +748,30 @@ export function isValidFor(
 }
 
 /** Puntaje interno (§5.4 paso 2). Nunca se muestra. */
-export function scoreExercise(e: EngineExercise, ctx: Ctx): number {
+export function scoreExercise(
+  e: EngineExercise,
+  ctx: Ctx,
+  action?: Pick<RoutineAction, "id">,
+): number {
+  // Con cargas en casa o en el gimnasio, el peso corporal progresa peor.
+  // Cuenta como «sin carga» lo que no usa ningún equipo cargable ni máquina
+  // (peso corporal, bandas) y las flexiones y remos invertidos.
+  const loads = e.equipment.some(
+    (x) =>
+      LOADABLE.has(x) ||
+      ctx.input.machineItems.includes(x) ||
+      x === "barra_z" ||
+      x === "discos",
+  );
+  const unloaded =
+    (!loads && !e.family.startsWith("dominada")) ||
+    BODYWEIGHT_FAMILIES.has(e.family);
+  const bodyweightPenalty =
+    unloaded &&
+    action?.id !== "abdomen" &&
+    [...ctx.inventory].some((id) => LOADABLE.has(id))
+      ? SEL.pesos.peso_corporal_con_cargas
+      : 0;
   const w = SEL.pesos;
   const f =
     SEL.experiencia_factor_estabilidad_tecnica[ctx.input.experience] ?? 1;
@@ -750,7 +804,8 @@ export function scoreExercise(e: EngineExercise, ctx: Ctx): number {
     w.articulacion_carga_2 * (joint2 ? 1 : 0) -
     w.alternativa * (e.role === "alternativa" ? 1 : 0) -
     (e.needsReview ? w.alternativa : 0) +
-    w.imagen * (e.hasImage ? 1 : 0)
+    w.imagen * (e.hasImage ? 1 : 0) -
+    bodyweightPenalty
   );
 }
 
@@ -763,9 +818,10 @@ function pick(
   pool: EngineExercise[],
   ctx: Ctx,
   slotKey: string,
+  action: RoutineAction,
 ): { chosen: EngineExercise; options: EngineExercise[] } | null {
   if (!pool.length) return null;
-  const scored = pool.map((e) => ({ e, s: scoreExercise(e, ctx) }));
+  const scored = pool.map((e) => ({ e, s: scoreExercise(e, ctx, action) }));
   const best = Math.max(...scored.map((x) => x.s));
   const near = scored
     .filter((x) => best - x.s <= V.variacion_semilla_pct * Math.abs(best))
@@ -774,7 +830,14 @@ function pick(
     .map((e) => ({ e, h: hash32(`${ctx.seed}|${slotKey}|${e.id}`) }))
     .sort((a, b) => a.h - b.h || a.e.id.localeCompare(b.e.id))
     .map((x) => x.e);
-  return { chosen: ranked[0]!, options: ranked.slice(1, 3) };
+  const chosen = ranked[0]!;
+  // Opciones para la IA: del mismo tipo y perfil, así la prescripción y el
+  // volumen no cambian si elige otra.
+  const options = ranked
+    .slice(1)
+    .filter((e) => e.kind === chosen.kind && e.profile === chosen.profile)
+    .slice(0, 2);
+  return { chosen, options };
 }
 
 // ──────────────────────────────────────── paso 5: prescripción (5.5)
@@ -793,7 +856,7 @@ export function prescribe(
   ctx: { input: EngineInput; machines: Set<string>; strengthMain: boolean },
 ): Prescription & { ruleIds: string[] } {
   const exp = ctx.input.experience;
-  const compound = isCompound(e);
+  const compound = slotIsCompound(action, e);
   const machine = e.equipment.some((id) => ctx.machines.has(id));
   const R = V.reps;
   const reps: [number, number] = compound
@@ -856,8 +919,13 @@ export function codeWhy(
   ctx: Pick<Ctx, "input" | "joints" | "machines">,
 ): string {
   const prio = new Set(priorityGroups(ctx.input.priorities));
+  const label = `${action.label[0]!.toUpperCase()}${action.label.slice(1)}`;
+  const group = GROUP_LABEL[action.group];
+  // «Abdomen para abdomen» o «Extensión de cadera (glúteo) para glúteo» sobran.
   const parts = [
-    `${action.label[0]!.toUpperCase()}${action.label.slice(1)} para ${GROUP_LABEL[action.group]}`,
+    action.label.toLowerCase().includes(group.toLowerCase())
+      ? label
+      : `${label} para ${group}`,
   ];
   const profile = PROFILE_WHY[e.profile ?? ""];
   if (profile) parts.push(profile);
@@ -890,7 +958,10 @@ type WorkSlot = {
 type WorkDay = DayTemplate & { slots: WorkSlot[] };
 
 const dayMinutes = (d: WorkDay) =>
-  d.slots.reduce((t, s) => t + s.sets * minutesPerSet(s.exercise), 0);
+  d.slots.reduce(
+    (t, s) => t + s.sets * minutesPerSet(slotIsCompound(s.action, s.exercise)),
+    0,
+  );
 
 function weekVolume(days: WorkDay[]): Map<string, number> {
   const v = new Map<string, number>();
@@ -919,20 +990,15 @@ export function highLoadGroups(
     exercises
       .filter(
         (e) =>
-          isCompound(e) && e.primaryGroup && HIGH_LOAD_GROUPS.has(e.primaryGroup),
+          isCompound(e) &&
+          e.primaryGroup &&
+          HIGH_LOAD_GROUPS.has(e.primaryGroup),
       )
       .map((e) => e.primaryGroup!),
   );
 }
 
 const WEEKDAYS: Weekday[] = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"];
-export const DEFAULT_WEEKDAYS: Record<number, number[]> = {
-  2: [0, 3],
-  3: [0, 2, 4],
-  4: [0, 1, 3, 4],
-  5: [0, 1, 3, 4, 5],
-};
-
 function combinations<T>(items: T[], k: number): T[][] {
   if (k === 0) return [[]];
   if (items.length < k) return [];
@@ -943,27 +1009,15 @@ function combinations<T>(items: T[], k: number): T[][] {
   ];
 }
 
+/** Todas las permutaciones de 0…n−1, en orden lexicográfico (la identidad primero). */
 function permutations(n: number): number[][] {
-  if (n === 1) return [[0]];
-  return permutations(n - 1).flatMap((p) =>
-    Array.from({ length: n }, (_, i) => [
-      ...p.slice(0, i),
-      n - 1,
-      ...p.slice(i),
-    ]),
-  );
-}
-
-/** Pares de días seguidos (con la vuelta de domingo a lunes). */
-export function consecutivePairs(weekdays: readonly number[]): [number, number][] {
-  const pairs: [number, number][] = [];
-  for (let i = 0; i < weekdays.length; i++) {
-    const a = weekdays[i]!;
-    const j = (i + 1) % weekdays.length;
-    const b = weekdays[j]!;
-    if (j === 0 ? a === 6 && b === 0 : b - a === 1) pairs.push([i, j]);
-  }
-  return pairs;
+  const go = (rest: number[]): number[][] =>
+    rest.length <= 1
+      ? [rest]
+      : rest.flatMap((x, i) =>
+          go([...rest.slice(0, i), ...rest.slice(i + 1)]).map((p) => [x, ...p]),
+        );
+  return go(Array.from({ length: n }, (_, i) => i));
 }
 
 /**
@@ -983,12 +1037,22 @@ function schedule(
     .sort((a, b) => a - b);
   const sets =
     own.length >= n ? combinations(own, n) : [DEFAULT_WEEKDAYS[n] ?? own];
-  const load = days.map((d) => highLoadGroups(d.slots.map((s) => s.exercise)));
+  const load = days.map((d) =>
+    highLoadGroups(
+      d.slots.map((s) => ({
+        primaryGroup: s.exercise.primaryGroup,
+        kind: slotIsCompound(s.action, s.exercise) ? "compuesto" : "aislado",
+      })),
+    ),
+  );
+  // Full body × 5 no puede evitar días seguidos: ahí manda solo la alta carga.
+  const fullRule = n <= 4;
   const conflicts = (order: number[], wd: number[]) =>
     consecutivePairs(wd).filter(([i, j]) => {
       const a = order[i]!;
       const b = order[j]!;
-      if (days[a]!.type === "full" && days[b]!.type === "full") return true;
+      if (fullRule && days[a]!.type === "full" && days[b]!.type === "full")
+        return true;
       return [...load[a]!].some((g) => load[b]!.has(g));
     }).length;
   let best: { order: number[]; weekdays: number[]; score: number } | null =
@@ -1039,7 +1103,11 @@ export function buildRoutine(
   const unavailable = new Set<string>();
   const warnings = [...split.warnings];
 
-  const fill = (day: WorkDay, dayIndex: number, id: ActionId): WorkSlot | null => {
+  const fill = (
+    day: WorkDay,
+    dayIndex: number,
+    id: ActionId,
+  ): WorkSlot | null => {
     const action = ACTION[id];
     const pool = poolFor(id);
     if (!pool.length) {
@@ -1050,7 +1118,7 @@ export function buildRoutine(
     const free = pool.filter((e) => !usedFamilies.has(e.family));
     const k = day.slots.filter((s) => s.action.id === id).length;
     const key = `d${dayIndex + 1}-${id}-${k + 1}`;
-    const got = pick(free, ctx, `${split.id}|${key}`);
+    const got = pick(free, ctx, `${split.id}|${key}`, action);
     if (!got) return null;
     ctx.weekFamilies.set(
       got.chosen.family,
@@ -1094,12 +1162,16 @@ export function buildRoutine(
   // Volumen (§5.2): primero 3 series donde ya hay ejercicio directo; si no
   // alcanza, un hueco más en otro día (más frecuencia, no más series el
   // mismo día). Nunca pasa los topes ni el tiempo.
-  const caps = (extra: Record<string, number>) => {
+  // El alto del rango limita al grupo que se está llenando; lo que llega de
+  // rebote a otros grupos solo respeta el tope prudente (RUT-VOLMAX-01).
+  const caps = (extra: Record<string, number>, filling: string) => {
     const v = weekVolume(days);
     return Object.entries(extra).every(([g, add]) => {
       const max =
-        targets[g as VolumeGroup]?.max ?? V.series_semanales_max_prudente;
-      return (v.get(g) ?? 0) + add <= max;
+        g === filling
+          ? (targets[g as VolumeGroup]?.max ?? V.series_semanales_max_prudente)
+          : V.series_semanales_max_prudente;
+      return add === 0 || (v.get(g) ?? 0) + add <= max;
     });
   };
   const contribution = (e: EngineExercise, sets: number) =>
@@ -1108,16 +1180,16 @@ export function buildRoutine(
     );
   const raise = (g: string): boolean => {
     const options = days
-      .flatMap((day) =>
-        day.slots.map((s) => ({ day, s })),
-      )
+      .flatMap((day) => day.slots.map((s) => ({ day, s })))
       .filter(
         ({ day, s }) =>
           (s.exercise.groups[g] ?? 0) >= 1 &&
           s.sets < maxSets &&
           directSetsInDay(day, g) + 1 <= V.series_por_sesion_max &&
-          dayMinutes(day) + minutesPerSet(s.exercise) <= budget &&
-          caps(contribution(s.exercise, 1)),
+          dayMinutes(day) +
+            minutesPerSet(slotIsCompound(s.action, s.exercise)) <=
+            budget &&
+          caps(contribution(s.exercise, 1), g),
       )
       .sort(
         (a, b) =>
@@ -1138,6 +1210,18 @@ export function buildRoutine(
         .filter(
           ({ day }) =>
             action.days.includes(day.type) &&
+            !day.slots.some((s) => s.action.id === id) &&
+            // En full body × 5 todos los días van seguidos: un compuesto
+            // extra solo donde ese grupo ya tiene alta carga.
+            !(
+              split.id === "fb5" &&
+              action.compound &&
+              !day.slots.some(
+                (s) =>
+                  slotIsCompound(s.action, s.exercise) &&
+                  s.exercise.primaryGroup === action.group,
+              )
+            ) &&
             exercisesForGroupInDay(day, action.group) <
               V.ejercicios_por_musculo_dia_max,
         )
@@ -1153,9 +1237,11 @@ export function buildRoutine(
         const slot = fill(day, i, id);
         if (!slot) continue;
         const fits =
-          dayMinutes(day) + base * minutesPerSet(slot.exercise) <= budget &&
+          dayMinutes(day) +
+            base * minutesPerSet(slotIsCompound(action, slot.exercise)) <=
+            budget &&
           directSetsInDay(day, g) + base <= V.series_por_sesion_max &&
-          caps(contribution(slot.exercise, base));
+          caps(contribution(slot.exercise, base), g);
         if (!fits) {
           const used = ctx.weekFamilies.get(slot.exercise.family) ?? 1;
           ctx.weekFamilies.set(slot.exercise.family, used - 1);
@@ -1175,8 +1261,8 @@ export function buildRoutine(
       .sort(
         (a, b) =>
           Number(targets[b]!.priority) - Number(targets[a]!.priority) ||
-          ((targets[b]!.target - (v.get(b) ?? 0)) / targets[b]!.target -
-            (targets[a]!.target - (v.get(a) ?? 0)) / targets[a]!.target) ||
+          (targets[b]!.target - (v.get(b) ?? 0)) / targets[b]!.target -
+            (targets[a]!.target - (v.get(a) ?? 0)) / targets[a]!.target ||
           TARGET_GROUPS.indexOf(a as (typeof TARGET_GROUPS)[number]) -
             TARGET_GROUPS.indexOf(b as (typeof TARGET_GROUPS)[number]),
       );
@@ -1209,8 +1295,10 @@ export function buildRoutine(
       max: t?.max ?? V.series_semanales_max_prudente,
     };
   }
+  const shortByTime: VolumeGroup[] = [];
   for (const [g, t] of Object.entries(targets)) {
     const got = finalVolume.get(g) ?? 0;
+    if (got < t.target) shortByTime.push(g as VolumeGroup);
     if (got < t.target)
       warnings.push(
         `No cupo todo el volumen de ${GROUP_LABEL[g as VolumeGroup]} en tu tiempo: quedan ~${round1(got)} series a la semana (objetivo ${t.target}). Con más minutos por sesión o un día más se completa.`,
@@ -1243,7 +1331,7 @@ export function buildRoutine(
     days: ordered.map((day, i) => {
       let strengthMain = strength;
       const slots = day.slots.map((s) => {
-        const main = strengthMain && s.action.compound && isCompound(s.exercise);
+        const main = strengthMain && slotIsCompound(s.action, s.exercise);
         if (main) strengthMain = false;
         const { ruleIds, ...rx } = prescribe(s.action, s.exercise, s.sets, {
           input,
@@ -1270,6 +1358,7 @@ export function buildRoutine(
     }),
     volume,
     unavailable: [...unavailable],
+    shortByTime,
     warnings,
     notes,
   };
@@ -1286,7 +1375,10 @@ export function routineForCheck(r: Pick<EngineRoutine, "days">) {
       sets: s.sets,
       restSeconds: s.restMin,
       family: s.exercise.family,
-      kind: s.exercise.kind,
+      // Para el validador cuenta el hueco: un aislado no da alta carga.
+      kind: slotIsCompound(ACTION[s.action], s.exercise)
+        ? "compuesto"
+        : "aislado",
       primaryGroup: s.exercise.primaryGroup,
       groups: s.exercise.groups,
       equipment: s.exercise.equipment,

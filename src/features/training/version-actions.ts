@@ -36,7 +36,7 @@ async function buildPlanSnapshot(
   const { data } = await supabase
     .from("workout_plans")
     .select(
-      "name, objective, workout_plan_days(name, day_index, workout_plan_exercises(exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rpe, tempo, rest_seconds, notes, exercise_catalog(name)))",
+      "name, objective, workout_plan_days(name, day_index, workout_plan_exercises(exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rir_min, target_rir_max, target_rpe, tempo, rest_seconds, rest_seconds_min, rest_seconds_max, notes, exercise_catalog(name)))",
     )
     .eq("id", planId)
     .eq("user_id", userId)
@@ -68,6 +68,10 @@ async function buildPlanSnapshot(
             rpe: numberOrNull(exercise.target_rpe),
             tempo: exercise.tempo,
             restSeconds: numberOrNull(exercise.rest_seconds),
+            rirMin: numberOrNull(exercise.target_rir_min),
+            rirMax: numberOrNull(exercise.target_rir_max),
+            restMin: numberOrNull(exercise.rest_seconds_min),
+            restMax: numberOrNull(exercise.rest_seconds_max),
             notes: exercise.notes,
           })),
       })),
@@ -206,6 +210,10 @@ export async function restorePlanVersion(
           target_rpe: exercise.rpe,
           tempo: exercise.tempo,
           rest_seconds: exercise.restSeconds,
+          target_rir_min: exercise.rirMin ?? null,
+          target_rir_max: exercise.rirMax ?? null,
+          rest_seconds_min: exercise.restMin ?? null,
+          rest_seconds_max: exercise.restMax ?? null,
           notes: exercise.notes,
         })),
       );

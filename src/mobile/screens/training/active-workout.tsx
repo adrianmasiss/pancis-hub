@@ -132,9 +132,13 @@ function freeExercise(ex: {
     repsMin: null,
     repsMax: null,
     rir: null,
+    rirMin: null,
+    rirMax: null,
     rpe: null,
     tempo: null,
     restSeconds: 90,
+    restMin: null,
+    restMax: null,
     notes: null,
     daySwap: null,
   };
