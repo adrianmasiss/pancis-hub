@@ -21,6 +21,7 @@ import {
 import {
   expandInventory,
   machineItemIds,
+  needsUnlistedBall,
   needsUnlistedBench,
   presetItems,
 } from "./equipment";
@@ -336,5 +337,55 @@ describe("pedidos del dueño (revisión del paso 5)", () => {
     const five = build({ daysPerWeek: 5, sessionMinutes: 30 });
     if (five.shortByTime.length)
       expect(five.warnings.join(" ")).not.toMatch(/agregar un día/);
+  });
+});
+
+describe("pelota (revisión del dueño)", () => {
+  const BALLS = ["fitball", "bosu", "balon_medicinal"];
+  const all = (r: EngineRoutine) =>
+    r.days.flatMap((d) => d.slots.flatMap((s) => [s.exercise, ...s.options]));
+
+  it("sin pelota en el inventario, nada pide pelota", () => {
+    for (const inventory of [
+      HOME,
+      ["mancuernas", "bandas_elasticas", "banco_ajustable"],
+      GYM.filter((x) => !BALLS.includes(x)),
+    ])
+      for (const daysPerWeek of [2, 3, 4, 5])
+        for (const seed of [1, 2, 3, 777]) {
+          const r = build({ seed, daysPerWeek, inventory });
+          for (const e of all(r))
+            expect(e.equipment.some((x) => BALLS.includes(x))).toBe(false);
+        }
+  });
+
+  it("el preajuste de casa con mancuernas ya no marca la pelota", () => {
+    expect(HOME).not.toContain("fitball");
+  });
+
+  it("un ejercicio que dice pelota y no la pide solo vale si hay pelota", () => {
+    expect(
+      needsUnlistedBall({
+        name: "Crunch en pelota de estabilidad",
+        equipment: [],
+      }),
+    ).toBe(true);
+    expect(
+      needsUnlistedBall({
+        name: "Crunch en pelota de estabilidad",
+        equipment: ["fitball"],
+      }),
+    ).toBe(false);
+    expect(needsUnlistedBall({ name: "Crunch", equipment: [] })).toBe(false);
+  });
+
+  it("los «con peso» sobre la pelota piden su pesa", () => {
+    const byId = new Map(catalog.map((e) => [e.id, e.equipment]));
+    expect(byId.get("06846f38-4fe2-4e93-97bb-1f54968d0a4d")).toContain(
+      "mancuernas",
+    );
+    expect(byId.get("1bb8e364-0ca6-42e9-919e-837f38c0f250")).toContain(
+      "balon_medicinal",
+    );
   });
 });

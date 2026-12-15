@@ -1160,10 +1160,22 @@ acciones de la §5.3 en `routine-actions.ts` y los números en `reglas.json`
 2. **Banco en casa:** el preajuste «Casa con mancuernas» ya no marca el banco;
    solo cuenta si la persona lo marca. En gimnasio sigue dentro. 14 ejercicios
    que pedían banco sin tenerlo etiquetado se corrigen en la migración
-   `20261214000200_catalogo_equipo_banco.sql`, y el motor descarta por
+   `20261214000200_catalogo_equipo_banco_y_pesas.sql`, y el motor descarta por
    nombre (banco, predicador, Scott) lo que no pida banco ni máquina si la
    persona no tiene banco. Un banco ajustable cuenta como banco plano.
 3. **Volumen que no cabe:** un solo aviso con tres opciones: subir los
    minutos por sesión (con la cifra estimada a 2,5 min por serie), agregar un
    día (si hay menos de 5) o aceptar un poco menos.
 4. Las decisiones propias del paso 5 quedan aprobadas.
+
+### Paso 5 · pelota (2026-12-15)
+
+Los ejercicios con pelota, fitball, bosu o balón medicinal ya tenían su ítem
+etiquetado. Las «aperturas sobre pelota» salían porque el preajuste «Casa con
+mancuernas» marcaba la pelota: ya no la marca (como el banco, cuenta solo si
+la persona la marca). Hay protección por nombre (pelota, fitball, bosu, balón)
+igual que la del banco. La misma migración
+`20261214000200_catalogo_equipo_banco_y_pesas.sql` agrega la pesa que faltaba
+a 4 ejercicios «con peso» sobre la pelota (crunch, giro y flexión lateral →
+mancuernas; curl → balón medicinal). La hiperextensión «con peso» no usa pesa
+según sus instrucciones y queda igual.

@@ -32,7 +32,7 @@ export const EQUIPMENT_PRESETS = [
   {
     id: "casa_mancuernas",
     label: "Casa con mancuernas",
-    sub: "Mancuernas y bandas (marca el banco si tienes)",
+    sub: "Mancuernas y bandas (marca banco o pelota si tienes)",
     location: "casa",
   },
   {
@@ -119,13 +119,12 @@ const GIMNASIO_CASA = [
   "barra_dominadas",
 ];
 
-// Sin banco: en casa el banco solo cuenta si la persona lo marca (decisión
-// del dueño, paso 5).
+// Sin banco ni pelota: en casa solo cuentan si la persona los marca
+// (decisión del dueño, paso 5).
 const CASA_MANCUERNAS = [
   "mancuernas",
   "bandas_elasticas",
   "minibandas",
-  "fitball",
   "soga_o_toalla",
 ];
 
@@ -248,6 +247,28 @@ export function needsUnlistedBench(
 
 export function hasBench(items: Iterable<string>): boolean {
   for (const id of items) if (BENCHES.has(id)) return true;
+  return false;
+}
+
+const BALLS = new Set(["fitball", "bosu", "balon_medicinal"]);
+
+/**
+ * Lo mismo para pelotas: un ejercicio que dice pelota, fitball, bosu o balón
+ * y no pide ninguna quedó mal etiquetado; solo vale si hay una en el
+ * inventario.
+ */
+export function needsUnlistedBall(e: {
+  name: string;
+  equipment: readonly string[];
+}): boolean {
+  return (
+    /pelota|fitball|bosu|bal[oó]n/i.test(e.name) &&
+    !e.equipment.some((x) => BALLS.has(x))
+  );
+}
+
+export function hasBall(items: Iterable<string>): boolean {
+  for (const id of items) if (BALLS.has(id)) return true;
   return false;
 }
 
