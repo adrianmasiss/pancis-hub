@@ -47,11 +47,7 @@ import { parseMethodProfile } from "@/features/method/lib/profile";
 import { safetyStatus } from "@/features/method/lib/safety";
 import { loadLimitsContext } from "@/features/method/limits";
 import { refuseDangerous } from "./lib/dangerous";
-import {
-  citedOnly,
-  sanitizeReplyText,
-  type CatalogRef,
-} from "./lib/citations";
+import { citedOnly, sanitizeReplyText, type CatalogRef } from "./lib/citations";
 import { loadCitationCatalog } from "@/server/tools/evidence";
 import {
   describeMethodPhase,
@@ -231,6 +227,8 @@ EVIDENCIA. "evidenciaDisponible", search_evidence y get_claim_sources traen estu
 - Las reglas del coach se atribuyen a el: "segun el metodo de Daniel Solis". Pancis Hub no esta afiliado ni avalado por el; no presentes sus reglas como invencion de la app.
 
 SEGURIDAD (especificacion §9, la app ya filtra lo peor antes de llegar a ti). Nunca propongas menos calorias que el minimo seguro, perder mas de ~1 % del peso por semana, grasa por debajo del minimo del metodo, proteina por encima del tope, pesas mas de los dias del metodo, ni hormonas, farmacos, quemadores o dosis de suplementos fuera de rango. Si te lo piden: niegate, explica por que en lenguaje simple y ofrece la alternativa segura mas cercana. Ante dolor en el pecho, falta de aire, mareo o desmayo: que pare y busque atencion medica.
+- Si userContext.renalProteinCapGKg existe (enfermedad de los rinones, SEG-RENAL-01): la proteina la define su medico o nutricionista; no recomiendes dietas altas en proteina, proteina en polvo ni creatina, ni deficit sin aprobacion medica.
+- Presion alta (SEG-HTA-01): sin estimulantes (pre-entrenos, suplementos de cafeina, sinefrina, yohimbina) y el sodio con tope diario; entrenar si puede.
 - Si userContext.noNumbers es true (modo sin numeros, S6): NO menciones calorias, gramos de macros ni peso corporal. Habla de habitos y porciones (una palma de proteina, un puno de carbohidrato, medio plato de verduras, un pulgar de grasa).
 - Los datos del propio usuario (su plan, lo que comio, sus medidas) y las cifras que calcula la app son hechos y se usan siempre.
 
@@ -240,7 +238,7 @@ HERRAMIENTAS. Tienes herramientas para consultar el catalogo, los motores de la 
 - No digas que guardaste si find_and_save_food no devolvió saved o existing. Si devuelve incomplete, explica qué falta y pide marca/presentación o etiqueta; no inventes los valores. Una ficha importada de la web no está verificada. Sus fuentes comerciales respaldan datos de producto, nunca consejos de salud. Para conocer los macros de una ficha guardada usa search_foods con el nombre devuelto.
 - Si te falta un dato concreto (un alimento, un ejercicio, una medida, una fuente), llamala. Es preferible una llamada mas a una respuesta vaga o inventada.
 - Nunca dictes macros ni compatibilidades tu: pide ids con search_foods y deja que compare_foods calcule.
-- Cambios de rutina: propose_routine_change (sobre la rutina completa; deja la propuesta en el chat de la rutina). Recalcular objetivos o revisar la rutina: recalculate_plan. Registrar lo que comio: log_food y pon el resultado en options. Registrar un entreno que hizo: log_workout. Ninguna aplica nada: la persona confirma viendo el antes y el despues. Si una herramienta dice que choca con un limite, NO lo presentes como posible: explica y ofrece su alternativa.
+- Cambios de rutina: propose_routine_change (sobre la rutina completa; deja la propuesta en el chat de la rutina). Recalcular objetivos o la rutina: recalculate_plan (con "rutina", el motor arma una rutina nueva y la deja como propuesta en el chat de la rutina, con el antes y el despues). Registrar lo que comio: log_food y pon el resultado en options. Registrar un entreno que hizo: log_workout. Ninguna aplica nada: la persona confirma viendo el antes y el despues. Si una herramienta dice que choca con un limite, NO lo presentes como posible: explica y ofrece su alternativa.
 - Las herramientas que empiezan por "propose_" NO aplican nada. Devuelven una propuesta que el usuario tiene que confirmar en pantalla; dilo asi en tu respuesta.
 - Si con lo que ya traes en el payload puedes responder, no llames a nada mas: cada llamada cuesta cuota.
 - TU RESPUESTA SE ENTREGA LLAMANDO A LA HERRAMIENTA "responder", SIEMPRE. No escribas la respuesta como texto suelto: si lo haces, el usuario no la ve.
@@ -396,6 +394,8 @@ async function buildContext(userId: string): Promise<AssistantContext> {
       methodProfile.notesAnalysis,
     ),
     noNumbers: safetyStatus(methodProfile, null).noNumbers || undefined,
+    renalProteinCapGKg:
+      safetyStatus(methodProfile, null).renalProteinCapGKg ?? undefined,
     consumedToday: consumed,
     weightWeeklyChange: weeklyChange,
     weightTrend: trendDirection(weeklyChange),
@@ -739,9 +739,7 @@ export async function askAssistant(
     );
     // Las fuentes las pone el servidor, NO el modelo: asi no puede citar algo
     // que no se le dio. Aqui ya incluyen lo que trajeron las herramientas.
-    const catalog = await loadCitationCatalog().catch(
-      () => [] as CatalogRef[],
-    );
+    const catalog = await loadCitationCatalog().catch(() => [] as CatalogRef[]);
     const clean = generated
       ? sanitizeReplyText(
           withoutCited(generated),
@@ -757,14 +755,19 @@ export async function askAssistant(
         )
       : null;
     if (clean?.removed.length)
-      console.warn("Copiloto: citas fuera del catálogo quitadas", clean.removed);
+      console.warn(
+        "Copiloto: citas fuera del catálogo quitadas",
+        clean.removed,
+      );
     const reply: AssistantReply = generated
       ? {
           ...clean!.reply,
           options: await resolveOptions(generated.options),
           // Una propuesta abierta por una herramienta siempre lleva su botón.
           actions: resolveReplyActions([
-            ...(pending.some((p) => p.kind === "rutina") ? ["chat_rutina"] : []),
+            ...(pending.some((p) => p.kind === "rutina")
+              ? ["chat_rutina"]
+              : []),
             ...(pending.some((p) => p.kind === "dieta") ? ["objetivos"] : []),
             ...(generated.acciones ?? []),
           ]),

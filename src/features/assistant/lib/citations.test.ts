@@ -118,3 +118,18 @@ describe("citas solo del catálogo (§13.1, SEG-CITAS-01)", () => {
     expect(removed).toEqual(["Pérez 2019"]);
   });
 });
+
+describe("IDs de regla fuera del registro", () => {
+  it("quita los que no existen y deja los del registro", async () => {
+    const { stripUnknownRuleIds } = await import("./citations");
+    const r = stripUnknownRuleIds(
+      "Subí a 3 series (RUT-VOL-01) y bajé el descanso (RUT-DESCANSO-09). Lo dice la regla RUT-INVENTO-02.",
+    );
+    expect(r.removed).toEqual(["RUT-DESCANSO-09", "RUT-INVENTO-02"]);
+    expect(r.text).toBe(
+      "Subí a 3 series (RUT-VOL-01) y bajé el descanso. Lo dice el método.",
+    );
+    // Los claims de la investigación (NUT-003) no son IDs de regla.
+    expect(stripUnknownRuleIds("Ver NUT-003.").removed).toEqual([]);
+  });
+});

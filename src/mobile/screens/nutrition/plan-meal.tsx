@@ -1,5 +1,6 @@
 "use client";
 
+import { householdPortion } from "@/features/nutrition/lib/household-portion";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -243,6 +244,11 @@ export function PlanMeal({
                       <IngCells
                         name={item.foodName}
                         grams={item.quantityG}
+                        household={householdPortion(
+                          item.quantityG,
+                          item.servingEquivalence,
+                          item.foodPortions ?? [],
+                        )}
                         macros={item.macros}
                         image={item.imageUrl}
                         group={item.foodGroup}
@@ -278,6 +284,11 @@ export function PlanMeal({
                       <IngCells
                         name={item.foodName}
                         grams={item.quantityG}
+                        household={householdPortion(
+                          item.quantityG,
+                          item.servingEquivalence,
+                          item.foodPortions ?? [],
+                        )}
                         macros={item.macros}
                         image={item.imageUrl}
                         group={item.foodGroup}
@@ -313,6 +324,11 @@ export function PlanMeal({
                     <IngCells
                       name={item.foodName}
                       grams={item.quantityG}
+                      household={householdPortion(
+                        item.quantityG,
+                        item.servingEquivalence,
+                        item.foodPortions ?? [],
+                      )}
                       macros={item.macros}
                       image={item.imageUrl}
                       group={item.foodGroup}
@@ -616,6 +632,11 @@ export function LooseMeal({
                   <IngCells
                     name={item.foodName}
                     grams={item.quantityG}
+                    household={householdPortion(
+                      item.quantityG,
+                      item.servingEquivalence,
+                      item.foodPortions ?? [],
+                    )}
                     macros={item.macros}
                     image={item.imageUrl}
                     group={item.foodGroup}
@@ -812,9 +833,12 @@ function IngCells({
   note,
   tag,
   href,
+  household,
 }: {
   name: string;
   grams: number;
+  /** Medida casera para el modo sin números (S6). */
+  household?: string | null;
   macros: MacroSet;
   image?: string | null;
   group?: string | null;
@@ -830,7 +854,11 @@ function IngCells({
         <span>{name}</span>
         <small>
           {tag && <span className="m-ing-tag">{tag} · </span>}
-          <span className="m-num">{gramos(grams)}</span> g{note && ` · ${note}`}
+          <span data-numeros="">
+            <span className="m-num">{gramos(grams)}</span> g
+          </span>
+          <span data-solo-sin-numeros="">{household ?? "tu porción"}</span>
+          {note && ` · ${note}`}
         </small>
       </span>
     </>
@@ -849,7 +877,9 @@ function IngCells({
       ) : (
         <span className="m-ing-name">{label}</span>
       )}
-      <span className="m-num">{kcal(macros.calories)}</span>
+      <span className="m-num">
+        <span data-numeros="">{kcal(macros.calories)}</span>
+      </span>
       {TRES.map((m) => (
         <MacroRing
           key={m.key}
@@ -865,7 +895,7 @@ function IngCells({
 
 function IngTotal({ totals }: { totals: MacroSet }) {
   return (
-    <div className="m-ing m-ing-total">
+    <div className="m-ing m-ing-total" data-numeros="">
       <span>Total</span>
       <span className="m-num">{kcal(totals.calories)}</span>
       {TRES.map((m) => (

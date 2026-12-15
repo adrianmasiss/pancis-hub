@@ -13,6 +13,8 @@ import {
 } from "@/features/method/lib/questionnaire";
 import { safetyStatus } from "@/features/method/lib/safety";
 import { BackButton } from "@/mobile/ui/back-button";
+import { useConfirm } from "@/components/shared/confirm-dialog";
+import { setNoNumbersMode } from "@/features/method/questionnaire-actions";
 import { QuestionFlow } from "./question-flow";
 
 const SECTIONS: {
@@ -68,6 +70,36 @@ export function MethodProfileHub({
   const ctx = { inventoryLocations: inventories.map((i) => i.location) };
   const profile = completeness(answers);
   const safety = safetyStatus(answers, answers.biologicalSex);
+  const confirm = useConfirm();
+  const [savingNumbers, setSavingNumbers] = useState(false);
+
+  // S6: apagar el modo sin números pide una confirmación suave; encenderlo,
+  // no.
+  const toggleNumbers = async () => {
+    const turnOff = safety.noNumbers;
+    if (
+      turnOff &&
+      !(await confirm({
+        title: "¿Ver los números?",
+        description:
+          "Vas a ver calorías, gramos y peso. Si en algún momento te pesan, vuelve a encender el modo sin números desde aquí. Tu plan no cambia.",
+        confirmLabel: "Ver los números",
+        cancelLabel: "Seguir sin números",
+      }))
+    )
+      return;
+    setSavingNumbers(true);
+    const r = await setNoNumbersMode(!turnOff);
+    setSavingNumbers(false);
+    if ("error" in r) {
+      toast.error(r.error);
+      return;
+    }
+    toast.success(
+      turnOff ? "Ahora ves los números." : "Modo sin números encendido.",
+    );
+    router.refresh();
+  };
 
   if (open) {
     const flow = (
@@ -131,6 +163,35 @@ export function MethodProfileHub({
             ? "Confirmaste que tienes aprobación médica para entrenar."
             : "Por lo que marcaste en «Tu salud», la rutina se crea cuando confirmes que tienes aprobación médica."}
         </p>
+      )}
+
+      {safety.renalProteinMissing && (
+        <p className="qf-note">
+          Falta la proteína que te indicó tu médico o nutricionista (en «Datos
+          personales y salud»). Mientras tanto usamos el tope prudente.
+        </p>
+      )}
+
+      {answers.safety?.s6 && (
+        <div
+          className="qf-note"
+          style={{ display: "flex", gap: 12, alignItems: "center" }}
+        >
+          <span style={{ flex: 1 }}>
+            <strong>Modo sin números:</strong>{" "}
+            {safety.noNumbers
+              ? "encendido. Te guiamos con porciones caseras y hábitos."
+              : "apagado. Ves calorías, gramos y peso."}
+          </span>
+          <button
+            type="button"
+            className="v11-button"
+            disabled={savingNumbers}
+            onClick={toggleNumbers}
+          >
+            {safety.noNumbers ? "Ver números" : "Encender"}
+          </button>
+        </div>
       )}
 
       <ul className="qf-summary">

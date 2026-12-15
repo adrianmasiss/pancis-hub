@@ -8,6 +8,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import reglas from "@/features/method/reglas.json";
 import type { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 import { loadLimitsContext } from "@/features/method/limits";
@@ -22,6 +23,10 @@ import type {
   PlanVersionDifference,
 } from "@/features/training/lib/plan-versions";
 import { loadEngineCatalog } from "./catalog-cache";
+import { engineRoutineToSnapshot, loadEngineInput } from "./engine-input";
+import { buildRoutine } from "@/features/method/lib/routine-engine";
+import { parseMethodProfile } from "@/features/method/lib/profile";
+import { safetyStatus } from "@/features/method/lib/safety";
 import { buildPlanSnapshot, writePlanSnapshot } from "./plan-snapshot";
 import { savePlanVersion } from "./version-actions";
 
@@ -85,7 +90,12 @@ export type RoutineProposalView = {
   daysBefore: number;
   daysAfter: number;
   failed: { id: string; label: string; detail: string }[];
-  limits: { rule: string; text: string; alternative: string; blocking: boolean }[];
+  limits: {
+    rule: string;
+    text: string;
+    alternative: string;
+    blocking: boolean;
+  }[];
   level: RoutineEditLevel;
   errors: string[];
 };
@@ -190,12 +200,15 @@ export function materializeRoutine(
     failed: r.checks
       .filter((c) => !c.ok)
       .map((c) => ({ id: c.id, label: c.label, detail: c.detail })),
-    limits: r.violations.map((v) => ({
-      rule: v.rule,
-      text: v.text,
-      alternative: v.alternative,
-      blocking: v.blocking,
-    })),
+    limits: [
+      ...r.violations.map((v) => ({
+        rule: v.rule,
+        text: v.text,
+        alternative: v.alternative,
+        blocking: v.blocking,
+      })),
+      ...r.methodNotes.map((n) => ({ ...n, blocking: false })),
+    ],
     level: r.level,
     errors: ops.success ? r.errors : ["La propuesta no se pudo leer."],
   };
@@ -286,7 +299,9 @@ export async function applyRoutineProposal(
   const view = materializeRoutine(row, before, catalog, person);
   // Contra un límite duro no hay Confirmar (§9.1).
   if (view.level === "guardarrail")
-    return { error: "Este cambio choca con un límite de seguridad del método." };
+    return {
+      error: "Este cambio choca con un límite de seguridad del método.",
+    };
   if (view.errors.length) return { error: view.errors.join(" ") };
   const r = evaluateRoutineEdit({
     before,
@@ -314,10 +329,11 @@ export async function applyRoutineProposal(
     };
   await savePlanVersion({
     planId,
-    reason: `${row.origin === "recalculo" ? "Rutina recalculada" : "Chat de la rutina"}: ${row.reason ?? "cambio confirmado"}`.slice(
-      0,
-      200,
-    ),
+    reason:
+      `${row.origin === "recalculo" ? "Rutina recalculada" : "Chat de la rutina"}: ${row.reason ?? "cambio confirmado"}`.slice(
+        0,
+        200,
+      ),
   });
   const versionAfter = await latestRoutineVersion(supabase, planId);
   await supabase
@@ -357,4 +373,61 @@ export function routineSummary(v: RoutineProposalView): string {
     ...d.removedDays.map((n) => `− día ${n}`),
   ];
   return parts.slice(0, 8).join("; ");
+}
+
+/**
+ * «Recalcular» la rutina (§8): el motor del método arma la rutina de nuevo
+ * con los datos de hoy y queda como propuesta ABIERTA en el chat de la
+ * rutina, con el antes y el después. No se aplica sin «Confirmar».
+ */
+export async function proposeRecalculatedRoutine(
+  supabase: Supa,
+  userId: string,
+  planId: string,
+  origin: "chat" | "copiloto" | "recalculo" = "recalculo",
+): Promise<RoutineProposalView | { error: string }> {
+  const [{ data: row }, before] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("method_profile, biological_sex")
+      .eq("id", userId)
+      .maybeSingle(),
+    loadRoutine(supabase, userId, planId),
+  ]);
+  if (!before) return { error: "No encontramos tu rutina." };
+  const sex = row?.biological_sex;
+  const profile = parseMethodProfile(row?.method_profile);
+  if (
+    safetyStatus(
+      profile,
+      sex === "masculino" || sex === "femenino" ? sex : null,
+    ).routineBlocked
+  )
+    return {
+      error:
+        "Antes de recalcular tu rutina necesitamos que confirmes que tienes aprobación médica.",
+    };
+  const [lo, hi] = reglas.valores.dias_pesas_rango as [number, number];
+  const days = Math.min(
+    hi,
+    Math.max(lo, profile.trainingDays?.length || before.days.length),
+  );
+  const { engineInput } = await loadEngineInput(supabase, userId, {
+    daysPerWeek: days,
+    sessionMinutes: profile.sessionMinutes ?? 60,
+    level: "principiante",
+    equipment: [],
+  });
+  const routine = buildRoutine(engineInput, await loadEngineCatalog());
+  if (routine.days.some((d) => d.slots.length < 2))
+    return { error: "El motor no pudo armar una rutina con tu equipo de hoy." };
+  const after = engineRoutineToSnapshot(routine, before.name, before.objective);
+  return proposeRoutineOps(
+    supabase,
+    userId,
+    planId,
+    [{ op: "reemplazar_rutina", rutina: after }],
+    `Recalculada con el motor del método y tus datos de hoy: ${routine.split.label}. ${routine.split.why}`,
+    origin,
+  );
 }

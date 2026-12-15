@@ -8,11 +8,7 @@
  * siempre el déficit. Los límites numéricos los revisa `hard-limits.ts`.
  */
 import reglas from "../reglas.json";
-import type {
-  MedicalCondition,
-  MethodProfile,
-  SafetyAnswers,
-} from "./profile";
+import type { MedicalCondition, MethodProfile, SafetyAnswers } from "./profile";
 
 export type SafetyKey = keyof SafetyAnswers;
 
@@ -87,7 +83,7 @@ export type SafetyStatus = {
    */
   noDeficit: boolean;
   /** Por qué no hay déficit (para el texto y la regla). */
-  noDeficitReason: "s6" | "embarazo" | "diabetes" | "menor" | null;
+  noDeficitReason: "s6" | "embarazo" | "diabetes" | "renal" | "menor" | null;
   /** S6: se ofrece el «modo sin números» (SEG-SINNUM-01). */
   offerNoNumbers: boolean;
   /** S6 y la persona no lo apagó: sin calorías, macros ni pesajes a la vista. */
@@ -109,10 +105,21 @@ export type SafetyStatus = {
   conditions: MedicalCondition[];
   /** Marcó S1 o S2 y todavía no dijo si aplica un caso especial. */
   conditionsMissing: boolean;
-  /** Hipertensión o menor de edad: la app no recomienda cafeína. */
+  /**
+   * Hipertensión o menor de edad: sin estimulantes (pre-entrenos ni
+   * suplementos de cafeína). Entrenar sí se puede (SEG-HTA-01).
+   */
   noCaffeine: boolean;
-  /** Enfermedad renal: la proteína no sube del defecto del coach. */
-  proteinAtCoachDefault: boolean;
+  /** Hipertensión: tope de sodio al día (SEG-HTA-01), o null. */
+  sodiumMaxMg: number | null;
+  /**
+   * Enfermedad renal (SEG-RENAL-01): tope de proteína por kg, la que indicó
+   * su médico o, sin ella, `proteina_renal_max_sin_indicacion_g_kg`. Null si
+   * no aplica. Sin suplementos de proteína ni creatina.
+   */
+  renalProteinCapGKg: number | null;
+  /** Enfermedad renal sin la cifra de proteína de su médico. */
+  renalProteinMissing: boolean;
   /** Menor de `edad_minima` (el registro lo bloquea; esto es la red). */
   minor: boolean;
 };
@@ -135,15 +142,19 @@ export function safetyStatus(
   const minor =
     typeof ageYears === "number" && ageYears < reglas.valores.edad_minima;
   const diabetes = conditions.includes("diabetes_hipoglucemiantes");
+  const renal = conditions.includes("renal");
+  const hypertension = conditions.includes("hipertension");
   const noDeficitReason = s6
     ? "s6"
     : s3
       ? "embarazo"
       : diabetes
         ? "diabetes"
-        : minor
-          ? "menor"
-          : null;
+        : renal
+          ? "renal"
+          : minor
+            ? "menor"
+            : null;
   const cleared = Boolean(p.medicalClearanceAt);
   const anyYes = s1s2 || needsClearance || s6;
   return {
@@ -161,8 +172,15 @@ export function safetyStatus(
     noAggressive: anyYes || minor,
     conditions,
     conditionsMissing: s1s2 && p.medicalConditions === undefined,
-    noCaffeine: conditions.includes("hipertension") || minor,
-    proteinAtCoachDefault: conditions.includes("renal"),
+    noCaffeine: hypertension || minor,
+    sodiumMaxMg: hypertension
+      ? reglas.valores.sodio_max_mg_dia_hipertension
+      : null,
+    renalProteinCapGKg: renal
+      ? (p.renalProteinGKg ??
+        reglas.valores.proteina_renal_max_sin_indicacion_g_kg)
+      : null,
+    renalProteinMissing: renal && p.renalProteinGKg === undefined,
     minor,
   };
 }

@@ -13,6 +13,7 @@ import {
   applyRoutineProposal,
   loadRoutine,
   materializeRoutine,
+  proposeRecalculatedRoutine,
   proposeRoutineOps,
   routineCatalog,
   routinePerson,
@@ -163,6 +164,40 @@ export async function discardRoutineProposal(
   return buildState(supabase, user.id, parsed.data.planId);
 }
 
+const RECALC =
+  /\brecalcul|\brutina nueva con el motor|\brehaz(?:la)? (?:mi |la )?rutina/i;
+
+async function recalcInto(supa: Supa, userId: string, planId: string) {
+  const view = await proposeRecalculatedRoutine(supa, userId, planId);
+  await say(
+    supa,
+    userId,
+    planId,
+    "assistant",
+    "error" in view
+      ? view.error
+      : view.level === "guardarrail"
+        ? "Recalculé tu rutina con el motor del método, pero choca con un límite de seguridad: no se puede aplicar. Revisa los avisos."
+        : "Recalculé tu rutina con el motor del método y tus datos de hoy. Abajo está el antes y el después: confírmala si te sirve, o descártala y sigues con la actual.",
+    "error" in view ? null : view.id,
+  );
+}
+
+/** «Recalcular»: propone la rutina nueva del motor, con antes y después. */
+export async function recalculateRoutineChat(
+  input: unknown,
+): Promise<RoutineChatState | { error: string }> {
+  const parsed = z.object({ planId: z.uuid() }).safeParse(input);
+  const { supabase, user } = await auth();
+  if (!parsed.success || !user) return { error: FALLO };
+  const { planId } = parsed.data;
+  if (!(await loadRoutine(supabase, user.id, planId)))
+    return { error: "No encontramos esa rutina." };
+  await say(supabase, user.id, planId, "user", "Recalcula mi rutina");
+  await recalcInto(supabase, user.id, planId);
+  return buildState(supabase, user.id, planId);
+}
+
 /** «Deshacer»: vuelve a la versión de antes (restaurar guarda la actual). */
 export async function undoRoutineProposal(
   input: unknown,
@@ -206,7 +241,14 @@ const replySchema = z.object({
     .array(
       z.object({
         op: z
-          .enum(["series", "reps", "reemplazar", "agregar", "quitar", "quitar_dia"])
+          .enum([
+            "series",
+            "reps",
+            "reemplazar",
+            "agregar",
+            "quitar",
+            "quitar_dia",
+          ])
           .describe(
             "series = cambiar series; reps = cambiar el rango de repeticiones; reemplazar un ejercicio por otro; agregar uno; quitar uno; quitar_dia = quitar un día entero",
           ),
@@ -283,6 +325,12 @@ export async function sendRoutineChat(
   const refusal = await refusalFor(supabase, user.id, message);
   if (refusal) {
     await say(supabase, user.id, planId, "assistant", refusal);
+    return buildState(supabase, user.id, planId);
+  }
+
+  // «Recalcula mi rutina»: la arma el motor, no la IA (sin cuota).
+  if (RECALC.test(message)) {
+    await recalcInto(supabase, user.id, planId);
     return buildState(supabase, user.id, planId);
   }
 

@@ -214,6 +214,35 @@ export async function confirmMedicalClearance(): Promise<
   return { success: true };
 }
 
+/**
+ * S6 (§9.2): enciende o apaga el modo sin números. Es decisión de la
+ * persona; el plan sigue sin déficit en cualquier caso.
+ */
+export async function setNoNumbersMode(
+  on: boolean,
+): Promise<{ error: string } | { success: true }> {
+  if (typeof on !== "boolean") return { error: FALLO };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: FALLO };
+  const { data } = await supabase
+    .from("profiles")
+    .select("method_profile")
+    .eq("id", user.id)
+    .single();
+  const mp = methodProfileSchema.safeParse(data?.method_profile ?? {});
+  if (!mp.success || !mp.data.safety?.s6) return { error: FALLO };
+  const { error } = await supabase
+    .from("profiles")
+    .update({ method_profile: { ...mp.data, noNumbersMode: on } })
+    .eq("id", user.id);
+  if (error) return { error: FALLO };
+  revalidatePath("/", "layout");
+  return { success: true };
+}
+
 async function save(
   supabase: Supa,
   userId: string,

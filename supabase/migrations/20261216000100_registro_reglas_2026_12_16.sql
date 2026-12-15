@@ -1103,6 +1103,47 @@ BEGIN
   "replaces": []
  },
  {
+  "key": "ams.proteina_renal_kdoqi_g_kg",
+  "value": {
+   "muy_baja_con_cetoanalogos": [
+    0.28,
+    0.43
+   ],
+   "estadios_3_5": [
+    0.55,
+    0.6
+   ],
+   "con_diabetes": [
+    0.6,
+    0.8
+   ],
+   "dialisis": [
+    1,
+    1.2
+   ]
+  },
+  "unit": "g/kg de peso",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: KDOQI 2020 (Ikizler et al., Am J Kidney Dis 2020;76 supl. 1): rangos por etapa; la app no los calcula, solo acota la cifra que escribe la persona.",
+  "limitations": null,
+  "kb_version": "2026.12.16",
+  "replaces": []
+ },
+ {
+  "key": "ams.proteina_renal_max_sin_indicacion_g_kg",
+  "value": 0.8,
+  "unit": "g/kg de peso",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: KDOQI 2020 (Ikizler et al., Am J Kidney Dis 2020;76 supl. 1): 0,55–0,6 g/kg en estadios 3–5 sin diabetes y 0,6–0,8 con diabetes; tope de la app mientras el médico o nutricionista no indique otra cifra (decisión del dueño, 2026-12-16).",
+  "limitations": null,
+  "kb_version": "2026.12.16",
+  "replaces": []
+ },
+ {
   "key": "ams.proteina_tope_g_kg_masa_magra",
   "value": 3.1,
   "unit": "g/kg de masa magra",
@@ -1600,6 +1641,18 @@ BEGIN
   "is_product_parameter": true,
   "rationale": "Parámetro del producto (regla prudente, no un dato científico). Fuente: Especificación §5.7.",
   "limitations": "Es una regla del producto: la evidencia no fija este número exacto.",
+  "kb_version": "2026.12.16",
+  "replaces": []
+ },
+ {
+  "key": "ams.sodio_max_mg_dia_hipertension",
+  "value": 2000,
+  "unit": "mg/día",
+  "claim_ref": null,
+  "evidence_grade": "A",
+  "is_product_parameter": false,
+  "rationale": "Valor respaldado por la evidencia. Fuente: OMS 2012 (Guideline: Sodium intake for adults and children): menos de 2 g de sodio al día en adultos, incluida la hipertensión; ACC/AHA 2017 propone ~1,5 g como meta óptima en hipertensión.",
+  "limitations": null,
   "kb_version": "2026.12.16",
   "replaces": []
  },

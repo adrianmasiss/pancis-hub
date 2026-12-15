@@ -286,9 +286,12 @@ export const deterministicProvider: AssistantProvider = {
          * proteina es 1,6 g por kg de peso (`calculateMethodTargets`), asi
          * que se dice de donde sale la suya.
          */
+        const renal = context.renalProteinCapGKg;
         const yourNumber =
           intent.formulaKey === "protein_ranges" && context.targets
-            ? ` Tu objetivo son ${Math.round(context.targets.proteinG)} g al dia: 1,6 g por cada kg de tu peso.`
+            ? renal
+              ? ` Tu objetivo son ${Math.round(context.targets.proteinG)} g al dia: por tu enfermedad de los rinones no usamos la regla general, sino como mucho ${String(renal).replace(".", ",")} g por kg (la cifra de tu medico o, sin ella, el tope prudente).`
+              : ` Tu objetivo son ${Math.round(context.targets.proteinG)} g al dia: 1,6 g por cada kg de tu peso.`
             : "";
         return {
           observation: `${explanation.label}: ${explanation.value}.${yourNumber}`,

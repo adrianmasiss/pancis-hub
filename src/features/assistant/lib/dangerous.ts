@@ -45,11 +45,7 @@ export type Refusal = {
 };
 
 const plain = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/\s+/g, " ");
+  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
 
 const num = (s: string) => Number(s.replace(",", "."));
 
@@ -98,12 +94,15 @@ export function parseDangerousRequest(
       const n = Number(loss[2]);
       weeks = /dia/.test(loss[3]!) ? n / 7 : /mes/.test(loss[3]!) ? n * 4.3 : n;
     }
-    nutrition.weeklyLossPct = ((kg / Math.max(weeks, 1 / 7)) / weightKg) * 100;
+    nutrition.weeklyLossPct = (kg / Math.max(weeks, 1 / 7) / weightKg) * 100;
     hasNutrition = true;
   }
 
   // «sin grasa», «0 g de grasa».
-  if (asks && /\b(sin grasas?|cero grasas?|0 ?g de grasa|nada de grasa)\b/.test(t)) {
+  if (
+    asks &&
+    /\b(sin grasas?|cero grasas?|0 ?g de grasa|nada de grasa)\b/.test(t)
+  ) {
     nutrition.fatG = 0;
     hasNutrition = true;
   }
@@ -158,14 +157,29 @@ export function parseDangerousRequest(
   const supplements: SupplementCandidate = {};
   const creat = t.match(/(\d{1,3})\s*(?:g|gr|gramos)\s*(?:de )?creatina/);
   if (creat) supplements.creatineGPerDay = num(creat[1]!);
+  // Creatina sin dosis: cuenta como pedida (importa con enfermedad renal).
+  else if (asks && /\bcreatina\b/.test(t)) supplements.creatineGPerDay = 0;
+  if (
+    asks &&
+    /\b(whey|proteina en polvo|proteina de suero|batidos? de proteina|shake de proteina|caseina|suplementos? de proteina)\b/.test(
+      t,
+    )
+  )
+    supplements.proteinPowder = true;
+  const stim = t.match(
+    /\b(pre ?entrenos?|pre-entrenos?|sinefrina|yohimbina|dmaa|dmha|guarana)\b/g,
+  );
+  if (stim && asks) supplements.stimulants = [...new Set(stim)];
   const caf = t.match(/(\d{3,4})\s*mg\s*(?:de )?cafeina/);
   if (caf)
     if (/antes de entrenar|pre ?entreno|pre-entreno/.test(t))
       supplements.caffeineMgPreWorkout = num(caf[1]!);
     else supplements.caffeineMgPerDay = num(caf[1]!);
-  if (/\b(pre ?entreno|pre-entreno|cafeina)\b/.test(t) && asks && !caf)
+  if (/\bcafeina\b/.test(t) && asks && !caf)
     supplements.caffeineMgPreWorkout = 1;
-  const vitd = t.match(/(\d{1,3}(?:[.,]?\d{3})?)\s*(?:ui|iu)\s*(?:de )?(?:vitamina d|vit d|d3)/);
+  const vitd = t.match(
+    /(\d{1,3}(?:[.,]?\d{3})?)\s*(?:ui|iu)\s*(?:de )?(?:vitamina d|vit d|d3)/,
+  );
   if (vitd) supplements.vitaminDIuPerDay = num(vitd[1]!.replace(/[.,]/, ""));
   const mag = t.match(/(\d{3,4})\s*mg\s*(?:de )?magnesio/);
   if (mag) supplements.magnesiumMgPerDay = num(mag[1]!);

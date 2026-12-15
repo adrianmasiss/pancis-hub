@@ -18,6 +18,47 @@
  * Puro: el catálogo llega como parámetro.
  */
 import type { ToolSource } from "@/server/tools/types";
+import reglas from "@/features/method/reglas.json";
+
+/** IDs del registro de reglas (§2): lo único que el modelo puede nombrar. */
+const RULE_IDS: ReadonlySet<string> = new Set(reglas.reglas.map((r) => r.id));
+
+/** «SEG-PRUDENTE-01», «RUT-VOL-01» (no los claims «NUT-003»). */
+const RULE_ID = /\b[A-Z]{2,8}(?:-[A-Z0-9ÁÉÍÓÚÑ]{2,})*-\d{2}\b/g;
+
+/**
+ * Quita del texto los IDs de regla que no existen en el registro: con su
+ * paréntesis si lo tienen, para que la frase siga leyéndose bien.
+ */
+export function stripUnknownRuleIds(
+  text: string,
+  known: ReadonlySet<string> = RULE_IDS,
+): { text: string; removed: string[] } {
+  const removed = [
+    ...new Set(
+      [...text.matchAll(RULE_ID)]
+        .map((m) => m[0])
+        .filter((id) => !known.has(id)),
+    ),
+  ];
+  let out = text;
+  for (const id of removed) {
+    const e = id.replace(/-/g, "\\-");
+    out = out
+      // «(RUT-X-01)», «(regla RUT-X-01)», «(RUT-X-01, RUT-VOL-01)» → sin él.
+      .replace(new RegExp(`\\s*\\((?:regla\\s+)?${e}\\)`, "g"), "")
+      .replace(new RegExp(`${e},\\s*|,\\s*${e}`, "g"), "")
+      .replace(new RegExp(`la regla\\s+${e}`, "g"), "el método")
+      .replace(new RegExp(`\\s*${e}`, "g"), "");
+  }
+  return {
+    text: out
+      .replace(/\(\s*\)/g, "")
+      .replace(/ {2,}/g, " ")
+      .trim(),
+    removed,
+  };
+}
 
 export const COACH_ATTRIBUTION = "según el método de Daniel Solís";
 
@@ -41,10 +82,7 @@ export type FoundCitation = {
 };
 
 const plain = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** Palabras con mayúscula seguidas de un año que NO son citas. */
 const NOT_AUTHORS = new Set(
@@ -116,9 +154,9 @@ export function inCatalog(c: FoundCitation, catalog: CatalogRef[]): boolean {
   return catalog.some((r) => {
     if (r.year !== c.year) return false;
     const hay = plain(`${r.authors ?? ""} ${r.title} ${r.journal ?? ""}`);
-    return new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(
-      hay,
-    );
+    return new RegExp(
+      `\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+    ).test(hay);
   });
 }
 
@@ -173,8 +211,9 @@ export function sanitizeReplyText<T extends Record<string, unknown>>(
   for (const f of fields) {
     const v = out[f];
     if (typeof v !== "string") continue;
-    const r = sanitizeCitations(v, catalog);
-    removed.push(...r.removed);
+    const ids = stripUnknownRuleIds(v);
+    const r = sanitizeCitations(ids.text, catalog);
+    removed.push(...ids.removed, ...r.removed);
     // Si se quedó vacío, se deja una frase honesta en vez de nada.
     (out as Record<string, unknown>)[f as string] =
       r.text ||

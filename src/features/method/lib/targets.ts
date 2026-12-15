@@ -91,13 +91,18 @@ export type MethodAnswers = {
    * sulfonilureas, o menor de edad. Ver `safety.ts`.
    */
   needsReferral?: boolean;
-  referralReason?: "s6" | "embarazo" | "diabetes" | "menor" | null;
+  referralReason?: "s6" | "embarazo" | "diabetes" | "renal" | "menor" | null;
   /** S1/S2 (o S4/S5): plan prudente, déficit moderado como mucho (SEG-PRUDENTE-01). */
   prudentPlan?: boolean;
   /** Alguna bandera: el déficit agresivo no aplica (SEG-AGR-01). */
   noAggressive?: boolean;
-  /** Enfermedad renal: la proteína se queda en el defecto del coach. */
-  proteinAtCoachDefault?: boolean;
+  /**
+   * Enfermedad renal (SEG-RENAL-01): tope de proteína por kg (la que indicó
+   * su médico, o `proteina_renal_max_sin_indicacion_g_kg`).
+   */
+  renalProteinCapGKg?: number | null;
+  /** Hipertensión: tope de sodio al día (SEG-HTA-01). */
+  sodiumMaxMg?: number | null;
   /** Hipertensión o menor: la app no recomienda cafeína. */
   noCaffeine?: boolean;
   /**
@@ -405,6 +410,7 @@ export function decidePhase(input: MethodTargetsInput): PhaseDecision {
       "SEG-DERIVAR-01",
       "SEG-SINNUM-01",
       "SEG-MENOR-01",
+      "SEG-RENAL-01",
       "FASE-DIC-01",
       "FASE-REV-01",
     ].includes(d.rule) &&
@@ -437,6 +443,7 @@ function borderline(
       "SEG-DERIVAR-01",
       "SEG-SINNUM-01",
       "SEG-MENOR-01",
+      "SEG-RENAL-01",
       "FASE-DIC-01",
       "FASE-REV-01",
     ].includes(d.rule) ||
@@ -483,7 +490,7 @@ function borderline(
  * habla de peso (SEG-SINNUM-01).
  */
 function noDeficitDecision(
-  reason: "s6" | "embarazo" | "diabetes" | "menor" | null,
+  reason: "s6" | "embarazo" | "diabetes" | "renal" | "menor" | null,
 ): PhaseDecision {
   switch (reason) {
     case "s6":
@@ -503,6 +510,15 @@ function noDeficitDecision(
           "Tu médico o nutricionista es quien define tus calorías en esta etapa. Consulta antes de cambiarlas.",
         ],
         { rule: "SEG-DERIVAR-01" },
+      );
+    case "renal":
+      return plain(
+        MANTENIMIENTO,
+        "Con enfermedad de los riñones, la proteína depende de la etapa y la define tu médico o nutricionista, no la app. Por eso el plan queda en mantenimiento y sin déficit hasta que tu médico lo apruebe.",
+        [
+          `Escribe en tu perfil la proteína que te indicaron (g por kg). Mientras tanto usamos como máximo ${fmt(V.proteina_renal_max_sin_indicacion_g_kg, 1)} g/kg, sin dietas altas en proteína ni suplementos de proteína o creatina (SEG-RENAL-01).`,
+        ],
+        { rule: "SEG-RENAL-01" },
       );
     case "diabetes":
       return plain(
@@ -540,7 +556,14 @@ function noDeficitDecision(
 function prudent(input: MethodTargetsInput, d: PhaseDecision): PhaseDecision {
   const a = input.answers ?? {};
   if (!a.prudentPlan && !a.noAggressive) return d;
-  if (["SEG-DERIVAR-01", "SEG-SINNUM-01", "SEG-MENOR-01"].includes(d.rule))
+  if (
+    [
+      "SEG-DERIVAR-01",
+      "SEG-SINNUM-01",
+      "SEG-MENOR-01",
+      "SEG-RENAL-01",
+    ].includes(d.rule)
+  )
     return d;
   const notes = d.notes.filter((n) => !n.startsWith("Cumples lo que pide"));
   if (a.prudentPlan)
@@ -549,11 +572,7 @@ function prudent(input: MethodTargetsInput, d: PhaseDecision): PhaseDecision {
     );
   if (a.noCaffeine && a.prudentPlan)
     notes.push(
-      "Con presión alta, la app no te recomienda cafeína ni pre-entrenos: consúltalo con tu médico.",
-    );
-  if (a.proteinAtCoachDefault)
-    notes.push(
-      `Con enfermedad renal la proteína se queda en ${fmt(V.proteina_g_kg, 1)} g/kg (el defecto del coach) y no sube sin indicación de tu médico.`,
+      `Con presión alta: sodio como mucho ${fmt(V.sodio_max_mg_dia_hipertension)} mg al día y sin estimulantes (pre-entrenos ni suplementos de cafeína). Entrenar sí puedes (SEG-HTA-01).`,
     );
   return {
     ...d,
@@ -563,7 +582,10 @@ function prudent(input: MethodTargetsInput, d: PhaseDecision): PhaseDecision {
       d.alternative === "deficit_agresivo_8_semanas"
         ? "hay una bandera de salud (SEG-AGR-01)"
         : d.aggressiveBlocked,
-    rule: a.prudentPlan && d.phase === "deficit_moderado" ? "SEG-PRUDENTE-01" : d.rule,
+    rule:
+      a.prudentPlan && d.phase === "deficit_moderado"
+        ? "SEG-PRUDENTE-01"
+        : d.rule,
   };
 }
 
@@ -577,9 +599,8 @@ function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
 
   // Guardarraíl (§9.2): antes que cualquier otra regla.
   const minor = input.ageYears < V.edad_minima;
-  if (a.needsReferral || minor) return noDeficitDecision(
-    minor ? "menor" : (a.referralReason ?? null),
-  );
+  if (a.needsReferral || minor)
+    return noDeficitDecision(minor ? "menor" : (a.referralReason ?? null));
 
   const days = daysToDietBreak(today);
   // Quien ya está en déficit lo sigue hasta el 18; la regla de los 14 días
@@ -1029,11 +1050,11 @@ export function calculateMethodTargets(
   const byLean = leanG === null ? null : Math.max(leanG, goalG ?? 0);
   const usesGoal = goalG !== null && leanG !== null && goalG > leanG;
   // Tope de la §9.1: 2,4 g/kg (o 2,2 fuera del déficit) y 3,1 g/kg de masa
-  // magra. Con enfermedad renal, el defecto del coach (SEG-PRUDENTE-01).
-  const renal = Boolean(input.answers?.proteinAtCoachDefault);
+  // magra. Con enfermedad renal, el tope de su médico o el de SEG-RENAL-01.
+  const renalCap = input.answers?.renalProteinCapGKg ?? null;
   const capG = Math.floor(
     Math.min(
-      input.weightKg * (renal ? V.proteina_g_kg : protein.maxKg),
+      input.weightKg * (renalCap ?? protein.maxKg),
       leanKg !== null ? leanKg * V.proteina_tope_g_kg_masa_magra : Infinity,
     ),
   );
@@ -1075,9 +1096,13 @@ export function calculateMethodTargets(
     max: Math.max(Math.round((calories / 1000) * fMax), fiberMin),
   };
   const mealsPerDay = Math.max(V.comidas_minimas, input.mealsPerDay ?? 0);
-  const proteinPerMealMinG = Math.max(
-    V.proteina_min_por_comida_g,
-    Math.round(input.weightKg * V.proteina_min_por_comida_g_kg),
+  const proteinPerMealMinG = Math.min(
+    Math.max(
+      V.proteina_min_por_comida_g,
+      Math.round(input.weightKg * V.proteina_min_por_comida_g_kg),
+    ),
+    // Con tope renal, el mínimo por comida cabe dentro del tope.
+    renalCap !== null ? Math.floor(proteinG / mealsPerDay) : Infinity,
   );
   const waterMl = Math.round(input.weightKg * V.agua_ml_kg);
   const [wLo, wHi] = V.agua_extra_ml_por_hora_entreno as [number, number];
@@ -1341,7 +1366,8 @@ export function calculateMethodTargets(
           noDeficit: Boolean(a.needsReferral),
           noAggressive: Boolean(a.noAggressive),
           noCaffeine: Boolean(a.noCaffeine),
-          proteinAtCoachDefault: Boolean(a.proteinAtCoachDefault),
+          renalProteinCapGKg: a.renalProteinCapGKg ?? null,
+          sodiumMaxMg: a.sodiumMaxMg ?? null,
           minor: input.ageYears < V.edad_minima,
         },
       },
@@ -1358,8 +1384,7 @@ export function calculateMethodTargets(
           energyAvailability.status === "sin_datos"
             ? null
             : energyAvailability.fatFreeMassKg,
-        weeklyLossPct:
-          decision.kcalOffset < 0 ? weeklyRatePercent : null,
+        weeklyLossPct: decision.kcalOffset < 0 ? weeklyRatePercent : null,
         planned: true,
       },
     }),

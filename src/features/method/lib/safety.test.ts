@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import reglas from "../reglas.json";
+
+const V = reglas.valores;
 import { clearanceAfter, missingSafety, safetyStatus } from "./safety";
 
 const NO = { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false };
@@ -87,7 +90,9 @@ describe("seguridad S1–S6 (§3.3, §9.2)", () => {
   });
 
   it("casos especiales de S1/S2 (§9.2)", () => {
-    const st = (c: ("diabetes_hipoglucemiantes" | "hipertension" | "renal")[]) =>
+    const st = (
+      c: ("diabetes_hipoglucemiantes" | "hipertension" | "renal")[],
+    ) =>
       safetyStatus({ safety: { ...NO, s1: true }, medicalConditions: c }, null);
     expect(st(["diabetes_hipoglucemiantes"])).toMatchObject({
       noDeficit: true,
@@ -97,16 +102,31 @@ describe("seguridad S1–S6 (§3.3, §9.2)", () => {
     expect(st(["hipertension"])).toMatchObject({
       noDeficit: false,
       noCaffeine: true,
+      sodiumMaxMg: V.sodio_max_mg_dia_hipertension,
+      routineBlocked: false,
     });
     expect(st(["renal"])).toMatchObject({
-      noDeficit: false,
-      proteinAtCoachDefault: true,
+      noDeficit: true,
+      noDeficitReason: "renal",
+      renalProteinCapGKg: V.proteina_renal_max_sin_indicacion_g_kg,
+      renalProteinMissing: true,
     });
+    // La cifra de su médico manda.
+    expect(
+      safetyStatus(
+        {
+          safety: { ...NO, s1: true },
+          medicalConditions: ["renal"],
+          renalProteinGKg: 0.6,
+        },
+        null,
+      ),
+    ).toMatchObject({ renalProteinCapGKg: 0.6, renalProteinMissing: false });
     // Las casillas solo cuentan con S1 o S2.
     expect(
       safetyStatus({ safety: NO, medicalConditions: ["renal"] }, null)
-        .proteinAtCoachDefault,
-    ).toBe(false);
+        .renalProteinCapGKg,
+    ).toBeNull();
   });
 
   it("S6: la persona puede apagar el modo sin números, el déficit sigue fuera", () => {

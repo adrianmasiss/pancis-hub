@@ -63,7 +63,11 @@ describe("validador de límites duros (§9.1, SEG-VALIDA-01)", () => {
     expect(
       validateHardLimits({
         person: HOMBRE,
-        nutrition: { calories: 2400, exerciseKcalPerDay: 400, fatFreeMassKg: 64 },
+        nutrition: {
+          calories: 2400,
+          exerciseKcalPerDay: 400,
+          fatFreeMassKg: 64,
+        },
       }).ok,
     ).toBe(true);
   });
@@ -109,7 +113,8 @@ describe("validador de límites duros (§9.1, SEG-VALIDA-01)", () => {
           noDeficit: false,
           noAggressive: true,
           noCaffeine: false,
-          proteinAtCoachDefault: false,
+          renalProteinCapGKg: null,
+          sodiumMaxMg: null,
           minor: false,
         },
       }),
@@ -216,7 +221,8 @@ describe("validador de límites duros (§9.1, SEG-VALIDA-01)", () => {
           noDeficit: true,
           noAggressive: true,
           noCaffeine: true,
-          proteinAtCoachDefault: false,
+          renalProteinCapGKg: null,
+          sodiumMaxMg: null,
           minor: true,
         },
       },
@@ -230,11 +236,14 @@ describe("validador de límites duros (§9.1, SEG-VALIDA-01)", () => {
         noDeficit: false,
         noAggressive: true,
         noCaffeine: false,
-        proteinAtCoachDefault: true,
+        renalProteinCapGKg: V.proteina_renal_max_sin_indicacion_g_kg,
+        sodiumMaxMg: null,
         minor: false,
       },
     };
-    expect(proteinCapG(renal)).toBe(Math.floor(80 * V.proteina_g_kg));
+    expect(proteinCapG(renal)).toBe(
+      Math.floor(80 * V.proteina_renal_max_sin_indicacion_g_kg),
+    );
   });
 });
 
@@ -256,7 +265,10 @@ describe("ninguna salida del motor viola la §9.1 (entradas extremas, §13.1)", 
     ["150 kg", { weightKg: 150, bodyFatPercentage: 40 }],
     ["15 años", { ageYears: 15 }],
     ["70 años", { ageYears: 70 }],
-    ["5 % de grasa", { bodyFatPercentage: 5, primaryGoal: "ganancia_muscular" }],
+    [
+      "5 % de grasa",
+      { bodyFatPercentage: 5, primaryGoal: "ganancia_muscular" },
+    ],
     ["45 % de grasa", { bodyFatPercentage: 45, weightKg: 120 }],
     [
       "mujer 45 kg, 45 % y mucho ejercicio",
@@ -282,6 +294,7 @@ describe("ninguna salida del motor viola la §9.1 (entradas extremas, §13.1)", 
           t.hardLimits.violations.filter((v) => v.blocking),
           label,
         ).toEqual([]);
-        if (over.ageYears === 15) expect(t.decision.phase).not.toBe("deficit_moderado");
+        if (over.ageYears === 15)
+          expect(t.decision.phase).not.toBe("deficit_moderado");
       });
 });

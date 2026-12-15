@@ -5,6 +5,12 @@
 import { z } from "zod";
 import { NOTES_MAX_LENGTH, notesAnalysisSchema } from "./notes";
 import { safetyStatus } from "./safety";
+import reglas from "../reglas.json";
+
+const KDOQI = reglas.valores.proteina_renal_kdoqi_g_kg as Record<
+  string,
+  number[]
+>;
 
 export const SPORTS = [
   { id: "ninguno", label: "Solo pesas" },
@@ -234,6 +240,16 @@ export const methodProfileSchema = z.object({
    * persona puede apagarlo (false). Sin valor, encendido si S6 = sí.
    */
   noNumbersMode: z.boolean().optional(),
+  /**
+   * Enfermedad renal (SEG-RENAL-01): la proteína por kg que indicó su médico
+   * o nutricionista. La app no la calcula; solo la acota a los rangos de
+   * KDOQI 2020.
+   */
+  renalProteinGKg: z
+    .number()
+    .min(Math.min(...Object.values(KDOQI).flat()))
+    .max(Math.max(...Object.values(KDOQI).flat()))
+    .optional(),
   /** Cuándo confirmó cada cuestionario («Esto entendí de ti»). */
   confirmedAt: z
     .object({
@@ -443,10 +459,11 @@ export function phaseAnswers(
   stepsCommitment?: boolean;
   currentPhase?: MethodProfile["currentPhase"];
   needsReferral?: boolean;
-  referralReason?: "s6" | "embarazo" | "diabetes" | "menor" | null;
+  referralReason?: "s6" | "embarazo" | "diabetes" | "renal" | "menor" | null;
   prudentPlan?: boolean;
   noAggressive?: boolean;
-  proteinAtCoachDefault?: boolean;
+  renalProteinCapGKg?: number | null;
+  sodiumMaxMg?: number | null;
   noCaffeine?: boolean;
   bodyFatIsEstimate?: boolean;
   job?: MethodProfile["job"];
@@ -479,7 +496,8 @@ export function phaseAnswers(
         referralReason: st.noDeficitReason,
         prudentPlan: st.prudentPlan,
         noAggressive: st.noAggressive,
-        proteinAtCoachDefault: st.proteinAtCoachDefault,
+        renalProteinCapGKg: st.renalProteinCapGKg,
+        sodiumMaxMg: st.sodiumMaxMg,
         noCaffeine: st.noCaffeine,
       };
     })(),

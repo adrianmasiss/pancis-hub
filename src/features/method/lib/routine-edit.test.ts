@@ -72,6 +72,25 @@ const RUTINA: PlanSnapshot = {
 };
 
 describe("cambios a la rutina desde el chat (§8)", () => {
+  it("más de 3 series en un ejercicio: aviso del método (RUT-VOL-01), no bloquea", () => {
+    const max = V.series_por_ejercicio.max;
+    const r = evaluateRoutineEdit({
+      before: RUTINA,
+      ops: [{ op: "series", dia: 0, ejercicio: "press", series: max + 2 }],
+      catalog: CATALOG,
+    });
+    expect(r.methodNotes).toHaveLength(1);
+    expect(r.methodNotes[0]!.text).toMatch(/Press de banca/);
+    expect(r.level).toBe("fuera");
+    // Con el máximo del método, sin aviso.
+    const ok = evaluateRoutineEdit({
+      before: RUTINA,
+      ops: [{ op: "series", dia: 0, ejercicio: "press", series: max }],
+      catalog: CATALOG,
+    });
+    expect(ok.methodNotes).toEqual([]);
+  });
+
   it("cambiar series: antes y después, con el volumen por grupo", () => {
     const r = evaluateRoutineEdit({
       before: RUTINA,

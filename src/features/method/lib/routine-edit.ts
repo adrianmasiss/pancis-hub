@@ -27,6 +27,7 @@ import {
   type RoutineCheck,
   type RoutineDayInput,
 } from "./routine";
+import reglas from "../reglas.json";
 
 export type RoutineOp =
   | { op: "series"; dia: number; ejercicio: string; series: number }
@@ -69,6 +70,11 @@ export type RoutineEditResult = {
   daysAfter: number;
   checks: RoutineCheck[];
   violations: LimitViolation[];
+  /**
+   * Avisos del método que no son límite duro: hoy, más de
+   * `series_por_ejercicio.max` series en un ejercicio (RUT-VOL-01).
+   */
+  methodNotes: { rule: "RUT-VOL-01"; text: string; alternative: string }[];
   level: RoutineEditLevel;
   errors: string[];
 };
@@ -267,7 +273,31 @@ export function evaluateRoutineEdit(input: {
       .filter((c) => !c.ok)
       .map((c) => c.id),
   );
-  const newlyFailed = checks.some((c) => !c.ok && !failedBefore.has(c.id));
+  // RUT-VOL-01: 2 series de base, 3 como variante; más de 3 sale del
+  // método. Solo cuenta lo que el cambio subió o agregó.
+  const maxSets = reglas.valores.series_por_ejercicio.max;
+  const setsBefore = new Map(
+    input.before.days.flatMap((d) =>
+      d.exercises.map((e) => [`${d.dayIndex}:${e.exerciseId}`, e.sets ?? 0]),
+    ),
+  );
+  const methodNotes = after.days.flatMap((d) =>
+    d.exercises
+      .filter(
+        (e) =>
+          (e.sets ?? 0) > maxSets &&
+          (e.sets ?? 0) >
+            (setsBefore.get(`${d.dayIndex}:${e.exerciseId}`) ?? 0),
+      )
+      .map((e) => ({
+        rule: "RUT-VOL-01" as const,
+        text: `${e.exerciseName} (${d.name ?? `día ${d.dayIndex + 1}`}) queda con ${e.sets} series: el método usa ${reglas.valores.series_por_ejercicio.base} de base y ${maxSets} como mucho por ejercicio.`,
+        alternative: `Déjalo en ${maxSets} y, si ese músculo necesita más volumen, agrega otro ejercicio para él.`,
+      })),
+  );
+  const newlyFailed =
+    methodNotes.length > 0 ||
+    checks.some((c) => !c.ok && !failedBefore.has(c.id));
   return {
     after,
     diff: diffPlanSnapshots(input.before, after),
@@ -276,11 +306,8 @@ export function evaluateRoutineEdit(input: {
     daysAfter: after.days.length,
     checks,
     violations,
-    level: blocking
-      ? "guardarrail"
-      : newlyFailed
-        ? "fuera"
-        : "metodo",
+    methodNotes,
+    level: blocking ? "guardarrail" : newlyFailed ? "fuera" : "metodo",
     errors,
   };
 }

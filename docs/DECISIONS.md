@@ -1289,12 +1289,15 @@ y `stress` ya existían.
    agresivo), no queda sin déficit.
 5. **S1/S2 con casos especiales** (casillas, sin detalles): diabetes con
    insulina o sulfonilureas → sin déficit hasta que el médico lo apruebe;
-   hipertensión → la app no recomienda cafeína ni pre-entrenos; enfermedad
-   renal → proteína en `proteina_g_kg` (1,6 g/kg) como tope.
+   hipertensión y enfermedad renal → ver 12 y 13 (corregido con el dueño).
 6. **S6**: el modo sin números se enciende solo y la persona puede apagarlo
    (el déficit sigue fuera). Se ocultan calorías, macros y peso en Hoy,
-   Nutrición y Progreso; quedan los gramos de cada alimento del plan
-   (porciones) y una tarjeta de hábitos con la fórmula de comida del método.
+   Nutrición y Progreso. Los gramos de cada alimento se cambian por su medida
+   casera (taza, unidad, rebanada) cuando el alimento la trae en
+   `food_portions` o en la equivalencia del plan; sin medida, «tu porción».
+   No hay equivalencias de mano (palma, puño) en la app: el método no trae
+   una tabla con fuente, así que solo las usa el copiloto como guía verbal.
+   Apagarlo pide una confirmación suave en «Tu perfil del método».
 7. **Pedidos peligrosos se deciden en código**, antes del modelo y con o sin
    cuota de IA. Preguntas («¿cuántas calorías tiene…?») no se rechazan.
 8. **Citas**: la frase con una cita fuera del catálogo se borra entera; si
@@ -1305,6 +1308,28 @@ y `stress` ya existían.
    «fuera del método», solo si el cambio rompe algo que antes cumplía.
 10. **La generación de rutina** falla en vez de guardar una rutina que rompa
     un límite duro (el motor no debería producirla).
-11. **`recalculate_plan` de la rutina** revisa la activa y remite a «Armar
-    rutina» para una nueva con el motor (la actual se conserva); los ajustes
-    van por `propose_routine_change`.
+11. **«Recalcular» la rutina** (botón del chat, «recalcula» escrito o
+    `recalculate_plan` del copiloto): el motor la arma de nuevo con los datos
+    de hoy (`engine-input.ts`, compartido con «Armar rutina») y queda como
+    propuesta `reemplazar_rutina` en el chat de la rutina, con el antes y el
+    después y Confirmar.
+12. **Hipertensión** (SEG-HTA-01, decisión del dueño 2026-12-16): el sodio es
+    un límite superior, `sodio_max_mg_dia_hipertension` = 2000 mg (OMS 2012:
+    < 2 g/día en adultos). Un plan o pedido por encima bloquea; lo comido en
+    el día solo avisa (Nutrición → Hoy, con los alimentos sin dato contados
+    aparte). Sin estimulantes: pre-entrenos, suplementos de cafeína,
+    sinefrina, yohimbina, DMAA. Entrenar está permitido (no bloquea la
+    rutina). El generador de dieta todavía no suma sodio: los alimentos del
+    catálogo del método no lo traen.
+13. **Enfermedad renal** (SEG-RENAL-01, decisión del dueño 2026-12-16): la app
+    no calcula la proteína (KDOQI 2020: 0,55–0,6 g/kg en estadios 3–5,
+    0,6–0,8 con diabetes, 1,0–1,2 en diálisis). Pide la cifra de su médico o
+    nutricionista (`renalProteinGKg`, acotada a los rangos de KDOQI); sin
+    ella, como mucho `proteina_renal_max_sin_indicacion_g_kg` = 0,8 g/kg. Sin
+    déficit hasta aprobación médica, sin proteína en polvo ni creatina, y el
+    mínimo de proteína por comida se reparte dentro del tope.
+14. **Más de `series_por_ejercicio.max` series** en un ejercicio (RUT-VOL-01)
+    es aviso del método en el chat de la rutina, no límite duro: la propuesta
+    queda «fuera del método».
+15. **IDs de regla**: la respuesta de los chats y del copiloto pierde
+    cualquier ID con forma de regla que no esté en `reglas.json`.

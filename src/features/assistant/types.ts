@@ -81,6 +81,11 @@ export type AssistantContext = {
   personalNotes?: ReturnType<typeof notesForPrompt>;
   /** Modo sin números (S6, §9.2): sin calorías ni peso en la respuesta. */
   noNumbers?: boolean;
+  /**
+   * Enfermedad renal (SEG-RENAL-01): tope de proteína por kg (de su médico o
+   * el prudente). Con él, la app no explica la proteína con 1,6 g/kg.
+   */
+  renalProteinCapGKg?: number;
   /** Contexto diario del Metodo AMS (Guia §14.1): semana, check-in, perfil. */
   methodDaily?:
     import("@/features/method/lib/daily-context").DailyContext | null;

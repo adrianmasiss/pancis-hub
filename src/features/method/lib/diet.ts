@@ -47,6 +47,11 @@ export type DietTargets = {
   carbohydrateG: number;
   weightKg: number;
   mealsPerDay?: number;
+  /**
+   * Enfermedad renal (SEG-RENAL-01): la proteína no pasa de aquí y el
+   * mínimo por comida se reparte dentro de este tope.
+   */
+  proteinCapG?: number;
 };
 
 const ZERO: Macros = { kcal: 0, p: 0, c: 0, f: 0, fiber: 0 };
@@ -275,16 +280,30 @@ const clamp = (x: number, lo: number, hi: number) =>
  * Proteína mínima por comida (NUT-COMIDAS-01, §4.4): 25 g o 0,25 g/kg, lo
  * que sea mayor.
  */
-export function perMealProteinMin(weightKg?: number): number {
-  return Math.max(
+export function perMealProteinMin(
+  weightKg?: number,
+  cap?: { proteinCapG?: number; meals?: number },
+): number {
+  const std = Math.max(
     V.proteina_min_por_comida_g,
     weightKg ? Math.round(weightKg * V.proteina_min_por_comida_g_kg) : 0,
   );
+  // Con un tope de proteína (renal), el mínimo cabe dentro del tope.
+  return cap?.proteinCapG && cap.meals
+    ? Math.min(std, Math.floor(cap.proteinCapG / cap.meals))
+    : std;
 }
 
 /** Comidas que cuentan para el mínimo (las que llevan su proteína). */
-export function proteinMeals(plan: DietPlan, weightKg?: number): PlanMeal[] {
-  const min = perMealProteinMin(weightKg);
+export function proteinMeals(
+  plan: DietPlan,
+  weightKg?: number,
+  proteinCapG?: number,
+): PlanMeal[] {
+  const min = perMealProteinMin(weightKg, {
+    proteinCapG,
+    meals: plan.meals.length,
+  });
   return plan.meals.filter((m) => mealMacros(m).p >= min);
 }
 
@@ -301,8 +320,16 @@ export function proteinMeals(plan: DietPlan, weightKg?: number): PlanMeal[] {
  */
 export function adjustPortions(input: DietPlan, t: DietTargets): DietPlan {
   const plan: DietPlan = structuredClone(input);
-  const maxP = proteinMaxKg(t) * t.weightKg;
-  const minMealP = perMealProteinMin(t.weightKg) + 1;
+  const maxP = Math.min(
+    proteinMaxKg(t) * t.weightKg,
+    t.proteinCapG ?? Infinity,
+  );
+  const minMealP = t.proteinCapG
+    ? perMealProteinMin(t.weightKg, {
+        proteinCapG: t.proteinCapG,
+        meals: plan.meals.length,
+      })
+    : perMealProteinMin(t.weightKg) + 1;
 
   for (let i = 0; i < 6; i++) {
     // 1. Proteína animal.
@@ -570,7 +597,7 @@ export function validatePlan(
   const fatPct = tot.kcal > 0 ? ((tot.f * 9) / tot.kcal) * 100 : 0;
   const fiberPer1000 = tot.kcal > 0 ? (tot.fiber / tot.kcal) * 1000 : 0;
   const kcalOff = t.calories > 0 ? (tot.kcal - t.calories) / t.calories : 0;
-  const withProtein = proteinMeals(plan, t.weightKg).length;
+  const withProtein = proteinMeals(plan, t.weightKg, t.proteinCapG).length;
   const minMeals = Math.max(V.comidas_minimas, t.mealsPerDay ?? 0);
   const vegMeals = plan.meals.filter((m) =>
     m.items.some((x) => food(x.slug).role === "vegetal"),
@@ -633,7 +660,7 @@ export function validatePlan(
       id: "DIET-COMIDAS-01",
       label: "Comidas",
       ok: withProtein >= minMeals,
-      detail: `${withProtein} comidas con al menos ${perMealProteinMin(t.weightKg)} g de proteína (mínimo ${minMeals})`,
+      detail: `${withProtein} comidas con al menos ${perMealProteinMin(t.weightKg, { proteinCapG: t.proteinCapG, meals: plan.meals.length })} g de proteína (mínimo ${minMeals})`,
       fix: "Redistribuir la proteína entre las comidas.",
     },
     {

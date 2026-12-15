@@ -27,9 +27,21 @@ meta según los días planeados) es el commit d85b563.
   `20261216000200_chat_de_la_rutina.sql` (más
   `20261216000100_registro_reglas_2026_12_16.sql`). Aplicadas solo en local.
 
+## Segunda ronda (respuestas del dueño)
+
+- Hipertensión: sodio con tope (`sodio_max_mg_dia_hipertension`, OMS 2012),
+  aviso en Nutrición → Hoy; sin estimulantes; rutina permitida.
+- Riñón: sin déficit, proteína de su médico (`renalProteinGKg`) o como mucho
+  0,8 g/kg (KDOQI 2020); sin proteína en polvo ni creatina.
+- Modo sin números: interruptor con confirmación suave en «Tu perfil del
+  método»; medidas caseras de `food_portions` en vez de gramos.
+- «Recalcular» la rutina: propuesta nueva del motor en el chat de la rutina.
+- Aviso de más de 3 series por ejercicio; filtro de IDs de regla.
+- Migración del registro regenerada (mismo archivo, aún no estaba en prod).
+
 ## Pruebas
 
-- Unitarias 1525/1525, tsc y eslint de `src` limpios.
+- Unitarias 1532/1532 (ronda 2), tsc y eslint de `src` limpios.
 - E2E completo: 43 pasaron, 1 saltada (Dietly, como antes).
 - Nuevas: hard-limits (23), dangerous (10), citations (6), routine-edit (6),
   flujos-9-2 (8).
@@ -37,5 +49,6 @@ meta según los días planeados) es el commit d85b563.
 ## Pendiente
 
 - Producción: respaldo y las 2 migraciones, con el «sí» del dueño.
-- El chat de la rutina no marca más de 3 series por ejercicio (regla de la
-  lista, no límite duro) y la IA a veces nombra IDs de regla que no existen.
+- El generador de dieta no suma sodio (el catálogo del método no lo trae).
+- Equivalencias de mano (palma, puño) con fuente, si el dueño las quiere en
+  pantalla.

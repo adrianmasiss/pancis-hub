@@ -14,6 +14,8 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { getDayPlan, getDietPlanForDate } from "@/features/nutrition/queries";
 import { resolveNutritionDate } from "@/features/nutrition/lib/day-overview";
 import { isPhone } from "@/lib/device";
+import { sodiumStatus } from "@/features/nutrition/lib/sodium";
+import { SodiumNotice } from "@/features/nutrition/components/sodium-notice";
 import { NutritionMobile } from "@/mobile/screens/nutrition/nutrition-mobile";
 
 export const metadata: Metadata = { title: "Nutrición" };
@@ -79,6 +81,9 @@ export default async function NutritionPage({
     getDayPlan(user.id, date),
     getDietPlanForDate(user.id, date, active),
   ]);
+  // Presión alta (SEG-HTA-01): el sodio del día contra su tope.
+  const sodium =
+    active === "day" ? sodiumStatus(profile?.method_profile, day.meals) : null;
   return (
     <div className="nutrition-workspace" data-view={active}>
       <header className="nutrition-dashboard-header">
@@ -107,6 +112,7 @@ export default async function NutritionPage({
           esta fecha.
         </p>
       )}
+      {sodium && <SodiumNotice status={sodium} />}
       <NutritionWorkspace
         day={day}
         diet={diet}

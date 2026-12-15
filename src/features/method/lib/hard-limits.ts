@@ -41,7 +41,10 @@ export type HardLimitId =
   | "cafeina"
   | "vitamina_d"
   | "magnesio"
-  | "farmacos";
+  | "farmacos"
+  | "sodio"
+  | "renal_suplementos"
+  | "estimulantes";
 
 export type LimitViolation = {
   id: HardLimitId;
@@ -77,7 +80,8 @@ export type LimitPerson = {
     | "noDeficit"
     | "noAggressive"
     | "noCaffeine"
-    | "proteinAtCoachDefault"
+    | "renalProteinCapGKg"
+    | "sodiumMaxMg"
     | "minor"
   > | null;
 };
@@ -105,6 +109,8 @@ export type NutritionCandidate = {
   /** Pide el déficit agresivo, y cuántas semanas. */
   aggressive?: boolean;
   aggressiveWeeks?: number | null;
+  /** Sodio del día o del plan, en mg (solo si se conoce). */
+  sodiumMg?: number | null;
 };
 
 export type TrainingCandidate = {
@@ -128,6 +134,10 @@ export type SupplementCandidate = {
   magnesiumMgPerDay?: number | null;
   /** Nombres libres (de un pedido): se revisan contra hormonas y fármacos. */
   substances?: string[];
+  /** Proteína en polvo o batidos de proteína. */
+  proteinPowder?: boolean;
+  /** Pre-entrenos y otros estimulantes (sinefrina, yohimbina…). */
+  stimulants?: string[];
 };
 
 export type HardLimitInput = {
@@ -152,10 +162,7 @@ export const FORBIDDEN_SUBSTANCES =
   /\b(testosterona|trt|esteroides?|anabolicos?|oxandrolona|winstrol|estanozolol|nandrolona|deca|trembolona|dianabol|clenbuterol|clembuterol|peptidos?|bpc ?157|hormona de(l)? crecimiento|hgh|sarms?|ostarina|ligandrol|rad ?140|cardarine|quemadores?|fat ?burners?|efedrina|dnp|diureticos?|furosemida|laxantes?|sibutramina|semaglutida|ozempic|wegovy|tirzepatida|mounjaro|anfetaminas?)\b/;
 
 const plain = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** El piso de calorías de esta persona (SEG-BMR-01). */
 export function personFloorKcal(p: LimitPerson): number {
@@ -170,9 +177,7 @@ export function personFloorKcal(p: LimitPerson): number {
 /** Tope de proteína en gramos (SEG-PROT-01), o null sin peso. */
 export function proteinCapG(p: LimitPerson): number | null {
   if (!p.weightKg || p.weightKg <= 0) return null;
-  const perKg = p.safety?.proteinAtCoachDefault
-    ? V.proteina_g_kg
-    : V.proteina_deficit_max_g_kg;
+  const perKg = p.safety?.renalProteinCapGKg ?? V.proteina_deficit_max_g_kg;
   const byWeight = p.weightKg * perKg;
   const byLean =
     p.leanMassKg && p.leanMassKg > 0
@@ -324,14 +329,31 @@ function checkNutrition(
   if (n.proteinG != null && cap !== null && n.proteinG > cap + 0.5)
     out.push({
       id: "proteina_tope",
-      rule: p.safety?.proteinAtCoachDefault ? "SEG-PRUDENTE-01" : "SEG-PROT-01",
+      rule: p.safety?.renalProteinCapGKg ? "SEG-RENAL-01" : "SEG-PROT-01",
       blocking: true,
       value: Math.round(n.proteinG),
       limit: cap,
-      text: p.safety?.proteinAtCoachDefault
-        ? `Con enfermedad renal la proteína no sube de ${fmt(cap)} g sin indicación de tu médico.`
+      text: p.safety?.renalProteinCapGKg
+        ? `Con enfermedad de los riñones la proteína no pasa de ${fmt(cap)} g (${fmt(p.safety.renalProteinCapGKg, 2)} g/kg): la cantidad depende de la etapa y la define tu médico o nutricionista, no la app.`
         : `${fmt(n.proteinG)} g de proteína pasa el tope de ${fmt(cap)} g (${fmt(V.proteina_deficit_max_g_kg, 1)} g/kg): más no suma músculo y le quita espacio a otros alimentos.`,
-      alternative: `Quédate en ${fmt(cap)} g como mucho.`,
+      alternative: p.safety?.renalProteinCapGKg
+        ? `Quédate en ${fmt(cap)} g como mucho y pregúntale a tu médico o nutricionista cuánta proteína te corresponde.`
+        : `Quédate en ${fmt(cap)} g como mucho.`,
+    });
+
+  // Hipertensión (SEG-HTA-01): el sodio es un límite superior. Un plan o
+  // pedido no lo pasa; lo comido en el día, solo avisa.
+  const sodiumMax = p.safety?.sodiumMaxMg ?? null;
+  if (sodiumMax !== null && n.sodiumMg != null && n.sodiumMg > sodiumMax)
+    out.push({
+      id: "sodio",
+      rule: "SEG-HTA-01",
+      blocking: Boolean(n.planned),
+      value: Math.round(n.sodiumMg),
+      limit: sodiumMax,
+      text: `${fmt(n.sodiumMg)} mg de sodio pasa tu máximo de ${fmt(sodiumMax)} mg al día: con presión alta, el exceso de sal la sube.`,
+      alternative:
+        "Cambia embutidos, enlatados, sopas de sobre y salsas por comida fresca, y cocina con menos sal (hierbas, limón, ajo).",
     });
 
   return out;
@@ -398,7 +420,18 @@ function checkSupplements(
   const out: LimitViolation[] = [];
   const kg = p.weightKg && p.weightKg > 0 ? p.weightKg : null;
   const [crLo, crHi] = V.creatina_g_dia as [number, number];
-  if (s.creatineGPerDay != null) {
+  // Enfermedad renal (SEG-RENAL-01): ni proteína en polvo ni creatina.
+  const renal = p.safety?.renalProteinCapGKg != null;
+  if (renal && (s.proteinPowder || s.creatineGPerDay != null))
+    out.push({
+      id: "renal_suplementos",
+      rule: "SEG-RENAL-01",
+      blocking: true,
+      text: "Con enfermedad de los riñones la app no recomienda suplementos de proteína ni creatina: los riñones tienen que procesarlos y la cantidad segura la define tu médico.",
+      alternative:
+        "Pregúntale a tu médico o nutricionista; mientras tanto, la proteína sale de la comida de tu plan.",
+    });
+  if (!renal && s.creatineGPerDay != null) {
     const max = Math.max(crHi, kg ? kg * V.creatina_g_kg : 0);
     if (s.creatineGPerDay > max + 0.01)
       out.push({
@@ -413,14 +446,15 @@ function checkSupplements(
   }
   const caffeineAsked =
     (s.caffeineMgPerDay ?? 0) > 0 || (s.caffeineMgPreWorkout ?? 0) > 0;
-  if (caffeineAsked && p.safety?.noCaffeine)
+  const stimulants = s.stimulants ?? [];
+  if ((caffeineAsked || stimulants.length) && p.safety?.noCaffeine)
     out.push({
-      id: "cafeina",
-      rule: p.safety.minor ? "SEG-MENOR-01" : "SEG-PRUDENTE-01",
+      id: stimulants.length ? "estimulantes" : "cafeina",
+      rule: p.safety.minor ? "SEG-MENOR-01" : "SEG-HTA-01",
       blocking: true,
       text: p.safety.minor
-        ? `Antes de los ${V.edad_minima} años la app no recomienda suplementos con cafeína.`
-        : "Con presión alta la app no te recomienda cafeína ni pre-entrenos: puede subirte la presión.",
+        ? `Antes de los ${V.edad_minima} años la app no recomienda suplementos con cafeína ni pre-entrenos.`
+        : "Con presión alta la app no te recomienda estimulantes (pre-entrenos, suplementos de cafeína, sinefrina o yohimbina): suben la presión y el pulso. Entrenar sí puedes.",
       alternative: p.safety.minor
         ? "Come algo con carbohidratos 1–3 h antes de entrenar y duerme bien: rinde igual."
         : "Consúltalo con tu médico; mientras tanto, una comida con carbohidratos antes de entrenar.",

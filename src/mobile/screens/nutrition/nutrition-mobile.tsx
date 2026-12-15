@@ -1,6 +1,8 @@
 import { getDayPlan, getDietPlanForDate } from "@/features/nutrition/queries";
 import { getFoodsLibraryPage } from "@/features/foods/queries";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAppProfile } from "@/lib/supabase/server";
+import { sodiumStatus } from "@/features/nutrition/lib/sodium";
+import { SodiumNotice } from "@/features/nutrition/components/sodium-notice";
 import { addDaysISO } from "@/lib/dates";
 import { NutritionTabs } from "./nutrition-tabs";
 import { withDayTimes } from "./day-times";
@@ -310,15 +312,22 @@ export async function NutritionMobile({
       date === today
         ? await getTrainingAdjustment(userId, today, timezone)
         : null;
+    const sodium = sodiumStatus(
+      (await getAppProfile(userId))?.method_profile,
+      day.meals,
+    );
     body = (
-      <NutritionToday
-        day={day}
-        diet={diet}
-        date={date}
-        today={today}
-        moved={moved}
-        adjustment={ajuste?.kcal ? ajuste : null}
-      />
+      <>
+        {sodium && <SodiumNotice status={sodium} mobile />}
+        <NutritionToday
+          day={day}
+          diet={diet}
+          date={date}
+          today={today}
+          moved={moved}
+          adjustment={ajuste?.kcal ? ajuste : null}
+        />
+      </>
     );
   }
 

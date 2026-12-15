@@ -833,6 +833,32 @@ const CONDITIONS: Question = {
   when: (a) => Boolean(a.safety?.s1 || a.safety?.s2),
 };
 
+/**
+ * Enfermedad renal (SEG-RENAL-01): la proteína la indica su médico o
+ * nutricionista según la etapa; la app no la calcula. Sin cifra, el tope
+ * prudente de reglas.json.
+ */
+const KDOQI = reglas.valores.proteina_renal_kdoqi_g_kg as Record<
+  string,
+  number[]
+>;
+const RENAL_PROTEIN: Question = {
+  key: "renalProteinGKg",
+  n: "S1·S2",
+  label: "¿Cuánta proteína te indicó tu médico o nutricionista?",
+  hint: `En gramos por kilo de peso. Depende de la etapa de la enfermedad, por eso no la calculamos. Si no te la han indicado, déjalo vacío: usamos como máximo ${String(reglas.valores.proteina_renal_max_sin_indicacion_g_kg).replace(".", ",")} g/kg hasta que la tengas.`,
+  input: {
+    type: "number",
+    min: Math.min(...Object.values(KDOQI).flat()),
+    max: Math.max(...Object.values(KDOQI).flat()),
+    step: 0.05,
+    unit: "g/kg",
+  },
+  when: (a) =>
+    Boolean(a.safety?.s1 || a.safety?.s2) &&
+    (a.medicalConditions ?? []).includes("renal"),
+};
+
 /** S6 (§9.2): el modo sin números viene encendido; la persona puede apagarlo. */
 const NO_NUMBERS: Question = {
   key: "noNumbersMode",
@@ -853,7 +879,7 @@ const SAFETY_STEP: QuestionStep = {
   id: "salud",
   title: "Tu salud",
   help: "Solo sí o no. Nadie más lo ve. Un «sí» no te deja fuera: ajusta lo que la app te propone y te sugiere hablarlo con un profesional.",
-  questions: [...SAFETY, CONDITIONS, NO_NUMBERS],
+  questions: [...SAFETY, CONDITIONS, RENAL_PROTEIN, NO_NUMBERS],
 };
 
 // ───────────────────────────────────────────────────────── momentos (tabla 3.0)

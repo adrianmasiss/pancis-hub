@@ -1,4 +1,5 @@
 "use client";
+import { householdPortion } from "@/features/nutrition/lib/household-portion";
 import { useOptimistic, useState, useTransition } from "react";
 import {
   Apple,
@@ -291,11 +292,18 @@ export function PlanMealCard({
                           />
                           <div className="meal-food-copy">
                             <strong>{item.foodName}</strong>
-                            <span>
+                            <span data-numeros="">
                               {Math.round(item.quantityG)} g
                               {item.servingEquivalence
                                 ? ` · ${item.servingEquivalence}`
                                 : ""}
+                            </span>
+                            <span data-solo-sin-numeros="">
+                              {householdPortion(
+                                item.quantityG,
+                                item.servingEquivalence,
+                                item.foodPortions ?? [],
+                              ) ?? "tu porción"}
                             </span>
                             {/* Sodio y azucar solo si el alimento los trae y
                                 no son cero: un hueco no se rellena con cero ni
@@ -537,12 +545,19 @@ export function PlanMealCard({
               <li key={item.id}>
                 <div>
                   <p>{item.foodName}</p>
-                  <span>
+                  <span data-numeros="">
                     {item.quantityG} g
                     {item.servingEquivalence
                       ? ` · ${item.servingEquivalence}`
                       : ""}{" "}
                     · {Math.round(item.macros.calories)} kcal
+                  </span>
+                  <span data-solo-sin-numeros="">
+                    {householdPortion(
+                      item.quantityG,
+                      item.servingEquivalence,
+                      item.foodPortions ?? [],
+                    ) ?? "tu porción"}
                   </span>
                   {item.daySwap && mode === "day" ? (
                     <small>En lugar de {item.daySwap.originalFoodName}</small>

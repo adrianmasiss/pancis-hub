@@ -50,7 +50,9 @@ export function MacroRing({
           />
         )}
       </svg>
-      <span className="m-num">{gramos(value)}</span>
+      <span className="m-num" data-numeros="">
+        {gramos(value)}
+      </span>
     </span>
   );
 }

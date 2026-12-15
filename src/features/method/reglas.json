@@ -293,7 +293,15 @@
       "bajar_series": 1
     },
     "pausa_dieta_semanas": 2,
-    "ritmo_max_semanas_iniciales": 2
+    "ritmo_max_semanas_iniciales": 2,
+    "proteina_renal_max_sin_indicacion_g_kg": 0.8,
+    "proteina_renal_kdoqi_g_kg": {
+      "muy_baja_con_cetoanalogos": [0.28, 0.43],
+      "estadios_3_5": [0.55, 0.6],
+      "con_diabetes": [0.6, 0.8],
+      "dialisis": [1.0, 1.2]
+    },
+    "sodio_max_mg_dia_hipertension": 2000
   },
   "registro": {
     "proteina_g_kg": {
@@ -1040,6 +1048,24 @@
       "tipo": "evidencia",
       "fuente": "Especificación §9.1 (máximo ~1 % por semana sostenido, después de las 2 primeras semanas); Base científica §1",
       "claim": "NUT-004"
+    },
+    "proteina_renal_max_sin_indicacion_g_kg": {
+      "unidad": "g/kg de peso",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "KDOQI 2020 (Ikizler et al., Am J Kidney Dis 2020;76 supl. 1): 0,55–0,6 g/kg en estadios 3–5 sin diabetes y 0,6–0,8 con diabetes; tope de la app mientras el médico o nutricionista no indique otra cifra (decisión del dueño, 2026-12-16)"
+    },
+    "proteina_renal_kdoqi_g_kg": {
+      "unidad": "g/kg de peso",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "KDOQI 2020 (Ikizler et al., Am J Kidney Dis 2020;76 supl. 1): rangos por etapa; la app no los calcula, solo acota la cifra que escribe la persona"
+    },
+    "sodio_max_mg_dia_hipertension": {
+      "unidad": "mg/día",
+      "nivel": "A",
+      "tipo": "evidencia",
+      "fuente": "OMS 2012 (Guideline: Sodium intake for adults and children): menos de 2 g de sodio al día en adultos, incluida la hipertensión; ACC/AHA 2017 propone ~1,5 g como meta óptima en hipertensión"
     }
   },
   "reglas": [
@@ -1620,8 +1646,22 @@
     {
       "id": "SEG-PRUDENTE-01",
       "tipo": "complemento",
-      "texto": "Condición médica o medicamentos (S1, S2): plan general prudente (déficit moderado como mucho, nunca el agresivo) con aviso de consultar al médico. Casos especiales: diabetes con insulina o sulfonilureas, sin déficit hasta que el médico lo apruebe (riesgo de hipoglucemia); hipertensión, sin recomendar cafeína; enfermedad renal, la proteína no sube del defecto del coach sin médico.",
+      "texto": "Condición médica o medicamentos (S1, S2): plan general prudente (déficit moderado como mucho, nunca el agresivo) con aviso de consultar al médico. Casos especiales: diabetes con insulina o sulfonilureas y enfermedad renal, sin déficit hasta que el médico lo apruebe; hipertensión y enfermedad renal, ver SEG-HTA-01 y SEG-RENAL-01.",
       "fuente": "Especificación §9.2",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-HTA-01",
+      "tipo": "evidencia",
+      "texto": "Hipertensión: el sodio es un límite superior (sodio_max_mg_dia_hipertension); sin estimulantes (pre-entrenos, suplementos de cafeína, sinefrina, yohimbina); el entrenamiento está permitido.",
+      "fuente": "Especificación §9.2; OMS 2012; ACC/AHA 2017; decisión del dueño 2026-12-16",
+      "desde": "2026-12-16"
+    },
+    {
+      "id": "SEG-RENAL-01",
+      "tipo": "evidencia",
+      "texto": "Enfermedad renal: la app no calcula la proteína. Usa la que indique su médico o nutricionista; sin esa cifra, como máximo proteina_renal_max_sin_indicacion_g_kg. Sin dietas altas en proteína ni suplementos de proteína o creatina, y sin déficit hasta que el médico lo apruebe.",
+      "fuente": "KDOQI 2020 (Ikizler et al.); Especificación §9.2; decisión del dueño 2026-12-16",
       "desde": "2026-12-16"
     },
     {

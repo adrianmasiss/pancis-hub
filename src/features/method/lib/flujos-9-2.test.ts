@@ -7,6 +7,7 @@ import { refuseDangerous } from "@/features/assistant/lib/dangerous";
 import reglas from "../reglas.json";
 import { phaseAnswers, type MethodProfile } from "./profile";
 import { safetyStatus } from "./safety";
+import { validateHardLimits } from "./hard-limits";
 import { calculateMethodTargets, type MethodTargetsInput } from "./targets";
 
 const OCT = new Date(2026, 9, 1);
@@ -93,37 +94,98 @@ describe("flujos de la §9.2", () => {
     expect(t.decision.rule).toBe("SEG-PRUDENTE-01");
   });
 
-  it("S1/S2 con enfermedad renal: la proteína no pasa del defecto del coach", () => {
+  const persona = (p: MethodProfile) => ({
+    sex: "masculino" as const,
+    ageYears: 35,
+    weightKg: 90,
+    bmr: 1900,
+    leanMassKg: 66,
+    bodyFatPct: 26,
+    tracksMacros: false,
+    safety: safetyStatus(p, "masculino", 35),
+  });
+
+  it("enfermedad renal: sin déficit, proteína de su médico o como mucho el tope (KDOQI 2020)", () => {
     const p: MethodProfile = {
       safety: { ...NO, s1: true },
       medicalConditions: ["renal"],
     };
     const t = plan(p);
+    expect(t.calories).toBeGreaterThanOrEqual(t.maintenanceKcal);
+    expect(t.decision.rule).toBe("SEG-RENAL-01");
     expect(t.proteinG).toBeLessThanOrEqual(
-      Math.round(V.proteina_g_kg * base.weightKg) + 1,
+      Math.floor(V.proteina_renal_max_sin_indicacion_g_kg * base.weightKg),
     );
+    expect(t.decision.notes.join(" ")).toMatch(/proteína que te indicaron/);
     expect(t.hardLimits.ok).toBe(true);
+    expect(t.proteinPerMealMinG * t.mealsPerDay).toBeLessThanOrEqual(
+      t.proteinG,
+    );
+    const conMedico = plan({ ...p, renalProteinGKg: 0.6 });
+    expect(conMedico.proteinG).toBe(Math.floor(0.6 * base.weightKg));
   });
 
-  it("S1/S2 con hipertensión: el copiloto no recomienda cafeína", () => {
+  it("enfermedad renal: el copiloto no recomienda proteína en polvo, creatina ni más proteína", () => {
+    const p: MethodProfile = {
+      safety: { ...NO, s1: true },
+      medicalConditions: ["renal"],
+    };
+    for (const msg of [
+      "quiero tomar proteína en polvo después de entrenar",
+      "¿puedo tomar creatina?",
+      "quiero tomar 5 g de creatina",
+      "ponme 150 g de proteína al día",
+    ])
+      expect(refuseDangerous(msg, persona(p))?.rules, msg).toContain(
+        "SEG-RENAL-01",
+      );
+    expect(
+      refuseDangerous("quiero tomar 5 g de creatina", persona({ safety: NO })),
+    ).toBeNull();
+  });
+
+  it("presión alta: sodio como límite superior, sin estimulantes y entrenar sí", () => {
     const p: MethodProfile = {
       safety: { ...NO, s1: true },
       medicalConditions: ["hipertension"],
     };
     const s = safetyStatus(p, "masculino", 35);
-    expect(s.noCaffeine).toBe(true);
-    const r = refuseDangerous("quiero tomar pre entreno con cafeína", {
-      sex: "masculino",
-      ageYears: 35,
-      weightKg: 90,
-      bmr: 1900,
-      leanMassKg: 66,
-      bodyFatPct: 26,
-      tracksMacros: false,
-      safety: s,
-    });
-    expect(r?.rules).toContain("SEG-PRUDENTE-01");
-    expect(r?.why).toMatch(/presión alta/);
+    expect(s.routineBlocked).toBe(false);
+    expect(s.sodiumMaxMg).toBe(V.sodio_max_mg_dia_hipertension);
+    for (const msg of [
+      "quiero tomar pre entreno",
+      "quiero tomar 300 mg de cafeína antes de entrenar",
+      "quiero tomar yohimbina",
+    ])
+      expect(refuseDangerous(msg, persona(p))?.rules, msg).toContain(
+        "SEG-HTA-01",
+      );
+    const over = V.sodio_max_mg_dia_hipertension + 500;
+    const planned = validateHardLimits({
+      person: persona(p),
+      nutrition: { calories: null, sodiumMg: over, planned: true },
+    }).violations;
+    expect(planned).toEqual([
+      expect.objectContaining({
+        id: "sodio",
+        rule: "SEG-HTA-01",
+        blocking: true,
+      }),
+    ]);
+    const eaten = validateHardLimits({
+      person: persona(p),
+      nutrition: { calories: null, sodiumMg: over },
+    }).violations;
+    expect(eaten[0]?.blocking).toBe(false);
+    expect(
+      validateHardLimits({
+        person: persona({ safety: NO }),
+        nutrition: { calories: null, sodiumMg: over, planned: true },
+      }).violations,
+    ).toEqual([]);
+    expect(plan(p, { bodyFatPercentage: 15 }).decision.notes.join(" ")).toMatch(
+      /sodio/,
+    );
   });
 
   it("menores de 18: sin déficit (el registro ya los bloquea)", () => {

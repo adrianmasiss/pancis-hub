@@ -3,6 +3,7 @@
 import { generateObject } from "ai";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { safetyStatus } from "./lib/safety";
 import { hasGeminiApiKey, withGeminiFallback } from "@/lib/ai/google";
 import { createClient } from "@/lib/supabase/server";
 import { parseMethodProfile } from "./lib/profile";
@@ -188,6 +189,10 @@ async function loadContext(): Promise<{ error: string } | Ctx> {
     weightKg: Number(weight.weight_kg),
     mealsPerDay: profile?.meals_per_day ?? undefined,
   };
+  // Enfermedad renal (SEG-RENAL-01): la proteína no pasa del tope.
+  const renalCap = safetyStatus(mp, null).renalProteinCapGKg;
+  if (renalCap !== null)
+    targets.proteinCapG = Math.floor(renalCap * targets.weightKg);
   const trainingTime = profile?.usual_training_time ?? null;
   const { template, why } = pickDietTemplate({
     phase,
@@ -312,7 +317,13 @@ export async function previewMethodDiet(
         reglas.valores.comidas_recomendadas,
         ctx.targets.mealsPerDay ?? 0,
       ),
-      proteinaMinPorComidaG: perMealProteinMin(ctx.targets.weightKg),
+      proteinaMinPorComidaG: perMealProteinMin(ctx.targets.weightKg, {
+        proteinCapG: ctx.targets.proteinCapG,
+        meals: Math.max(
+          reglas.valores.comidas_recomendadas,
+          ctx.targets.mealsPerDay ?? 0,
+        ),
+      }),
     },
     plantillaSugerida: { id: ctx.template.id, porQue: ctx.why },
     cocina: ctx.profile.cooking ?? "sin dato",

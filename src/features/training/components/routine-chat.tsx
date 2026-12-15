@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import {
   confirmRoutineProposal,
   discardRoutineProposal,
+  recalculateRoutineChat,
   sendRoutineChat,
   undoRoutineProposal,
   type RoutineChatState,
@@ -85,16 +86,34 @@ export function RoutineChat({
 
   const body = (
     <div className="pc">
-      <p className="pc-anchor">
-        Hablando sobre: <strong>{state.planName}</strong>
-        {state.version > 0 ? ` · v${state.version}` : ""}
-      </p>
+      <div
+        className="pc-anchor"
+        style={{ display: "flex", alignItems: "center", gap: 10 }}
+      >
+        <span style={{ flex: 1 }}>
+          Hablando sobre: <strong>{state.planName}</strong>
+          {state.version > 0 ? ` · v${state.version}` : ""}
+        </span>
+        {/* El motor arma la rutina de nuevo; queda como propuesta abajo. */}
+        <button
+          type="button"
+          className="pc-btn"
+          disabled={pending}
+          onClick={() =>
+            run(() => recalculateRoutineChat({ planId: state.planId }))
+          }
+        >
+          Recalcular
+        </button>
+      </div>
       {state.messages.length === 0 && !pending && (
         <div className="pc-empty">
           <p>
             Pregunta por qué tu rutina está armada así o pide un cambio: «cambia
             el press de banca por press con mancuernas», «quita un día», «sube
-            las series de espalda». Nada se aplica hasta que confirmes.
+            las series de espalda», o toca «Recalcular» para que el motor del
+            método la arme de nuevo con tus datos de hoy. Nada se aplica hasta
+            que confirmes.
           </p>
         </div>
       )}

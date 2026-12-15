@@ -21,21 +21,15 @@ import {
   type RoutineWriting,
 } from "@/features/training/lib/routine-writing";
 import { loadEngineCatalog } from "@/features/training/catalog-cache";
+import { loadEngineInput } from "@/features/training/engine-input";
 import reglas from "@/features/method/reglas.json";
 import {
   EXPERIENCE,
   INJURY_ZONES,
   parseMethodProfile,
-  type Experience,
 } from "@/features/method/lib/profile";
 import { notesForPrompt } from "@/features/method/lib/notes-method";
 import { safetyStatus } from "@/features/method/lib/safety";
-import { routineExperience } from "@/features/method/lib/experience";
-import {
-  inventoryFromLegacy,
-  machineItemIds,
-  presetItems,
-} from "@/features/method/lib/equipment";
 import {
   buildRoutine,
   injuredJoints,
@@ -51,7 +45,6 @@ import {
   weeklyPlan,
   weeklyPlanText,
 } from "@/features/method/lib/routine";
-import type { MethodPhase } from "@/features/method/lib/targets";
 import {
   getSavedNotes,
   saveNotesWithAnalysis,
@@ -61,13 +54,6 @@ const GENERATION_BUDGET_MS = 240_000;
 
 const FALLO =
   "No pudimos generar la rutina ahora. Intenta de nuevo en un momento.";
-
-/** Nivel del cuestionario viejo → tramo de experiencia (el más prudente). */
-const LEVEL_TO_EXPERIENCE: Record<string, Experience> = {
-  principiante: "menos_6_meses",
-  intermedio: "6_24_meses",
-  avanzado: "2_5_anos",
-};
 
 type Supa = Awaited<ReturnType<typeof createClient>>;
 type GenerationResult =
@@ -91,61 +77,8 @@ async function runGeneration(
   onStage: (stage: GenerationStage) => Promise<void>,
 ): Promise<GenerationResult> {
   await onStage("leyendo");
-  const [
-    { data: profileRow },
-    { data: activeTarget },
-    { data: inventoryRows },
-    { data: equipmentRows },
-  ] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("method_profile, plan_seed")
-      .eq("id", userId)
-      .maybeSingle(),
-    supabase
-      .from("nutrition_targets")
-      .select("calculation_inputs")
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .maybeSingle(),
-    supabase
-      .from("user_equipment_inventories")
-      .select("location, items")
-      .eq("user_id", userId),
-    supabase.from("equipment_items").select("id, group_id"),
-  ]);
-  const p = parseMethodProfile(profileRow?.method_profile);
-  const inputs = activeTarget?.calculation_inputs as {
-    phase?: MethodPhase;
-    aggressive?: boolean;
-  } | null;
-  const phase = inputs?.phase ?? null;
-  const equipmentCatalog = equipmentRows ?? [];
-
-  // Inventario (§3.4): lo guardado, de todos sus lugares. Si no hay, el de
-  // su respuesta vieja o el del equipo grueso que mandó el cuestionario.
-  const saved = (inventoryRows ?? []).flatMap((r) =>
-    Array.isArray(r.items) ? (r.items as string[]) : [],
-  );
-  const inventory = saved.length
-    ? [...new Set(saved)]
-    : (inventoryFromLegacy(p.equipment, equipmentCatalog)?.items ??
-      presetItems(
-        q.equipment.includes("gimnasio") || q.equipment.includes("maquinas")
-          ? "gimnasio_completo"
-          : q.equipment.includes("mancuernas")
-            ? "casa_mancuernas"
-            : "peso_corporal_bandas",
-        equipmentCatalog,
-      ));
-
-  // RUT-EXP-01: sin experiencia registrada, la rutina va como principiante.
-  const experience = routineExperience(
-    p.experience,
-    LEVEL_TO_EXPERIENCE[q.level],
-  );
-  const injuryZones = p.injuryZones ?? [];
-  const seed = profileRow?.plan_seed ?? userId;
+  const { p, phase, inventory, experience, injuryZones, engineInput } =
+    await loadEngineInput(supabase, userId, q);
 
   // Las notas del último paso se guardan y se analizan contra el método.
   const notes =
@@ -158,26 +91,6 @@ async function runGeneration(
 
   await onStage("eligiendo");
   const catalog = await loadEngineCatalog();
-  const engineInput = {
-    seed,
-    daysPerWeek: q.daysPerWeek,
-    sessionMinutes: q.sessionMinutes,
-    experience,
-    goal: p.routineGoal ?? p.goal,
-    priorities: p.priorities ?? [],
-    injuryZones,
-    inventory,
-    machineItems: machineItemIds(equipmentCatalog),
-    sleepHours: p.sleepHours,
-    stress: p.stress,
-    phase,
-    aggressive: Boolean(inputs?.aggressive),
-    trainingDays: p.trainingDays,
-    liked: p.exercisesLiked,
-    disliked: p.exercisesDisliked,
-    feared: p.fearedExercises,
-    trainingStyle: p.trainingStyle,
-  };
   let routine = buildRoutine(engineInput, catalog);
   if (routine.days.some((d) => d.slots.length < 2)) return { error: FALLO };
 
@@ -291,7 +204,7 @@ async function runGeneration(
       objective: q.goal,
       origin: "ia",
       kb_version: reglas.version,
-      plan_seed: typeof seed === "number" ? seed : null,
+      plan_seed: typeof engineInput.seed === "number" ? engineInput.seed : null,
       ai_inputs: {
         ...q,
         notes: notes?.notes ?? q.notes,

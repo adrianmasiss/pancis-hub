@@ -15,17 +15,11 @@ import type { RoutineOp } from "@/features/method/lib/routine-edit";
 import { getTargetRecalculation } from "@/features/settings/target-recalculation";
 import {
   loadRoutine,
+  proposeRecalculatedRoutine,
   proposeRoutineOps,
   routineCatalog,
 } from "@/features/training/routine-chat";
-import { checkRoutine } from "@/features/method/lib/routine";
-import {
-  validateHardLimits,
-  type LimitViolation,
-} from "@/features/method/lib/hard-limits";
-import { snapshotForCheck } from "@/features/method/lib/routine-edit";
-import { trainingCandidate } from "@/features/method/lib/routine";
-import { loadLimitsContext } from "@/features/method/limits";
+import type { LimitViolation } from "@/features/method/lib/hard-limits";
 import { findCatalogExercise } from "./catalog";
 import reglas from "@/features/method/reglas.json";
 
@@ -49,7 +43,12 @@ export type RoutineChangeInput = {
 };
 
 const limitText = (v: LimitViolation[]) =>
-  v.map((x) => ({ regla: x.rule, bloquea: x.blocking, texto: x.text, alternativa: x.alternative }));
+  v.map((x) => ({
+    regla: x.rule,
+    bloquea: x.blocking,
+    texto: x.text,
+    alternativa: x.alternative,
+  }));
 
 async function activePlanId(userId: string) {
   const supabase = await createClient();
@@ -110,7 +109,12 @@ export async function proposeRoutineChange(
       continue;
     }
     if (c.op === "series" && c.series)
-      ops.push({ op: "series", dia: day.dayIndex, ejercicio: ex.id, series: c.series });
+      ops.push({
+        op: "series",
+        dia: day.dayIndex,
+        ejercicio: ex.id,
+        series: c.series,
+      });
     else if (c.op === "reps" && c.repsMin && c.repsMax)
       ops.push({
         op: "reps",
@@ -136,7 +140,12 @@ export async function proposeRoutineChange(
         errors.push(`No encontré «${c.por ?? ""}» en el catálogo.`);
         continue;
       }
-      ops.push({ op: "reemplazar", dia: day.dayIndex, ejercicio: ex.id, por: por.id });
+      ops.push({
+        op: "reemplazar",
+        dia: day.dayIndex,
+        ejercicio: ex.id,
+        por: por.id,
+      });
     } else errors.push(`Falta un dato para «${c.op}».`);
   }
   if (!ops.length) return { error: errors.join(" ") || "No hay cambios." };
@@ -168,8 +177,11 @@ export async function proposeRoutineChange(
   };
 }
 
-/** recalculate_plan: dieta (objetivos) o rutina (validación con el motor). */
-export async function recalculatePlan(userId: string, tipo: "dieta" | "rutina") {
+/** recalculate_plan: dieta (objetivos) o rutina (propuesta nueva del motor). */
+export async function recalculatePlan(
+  userId: string,
+  tipo: "dieta" | "rutina",
+) {
   if (tipo === "dieta") {
     const r = await getTargetRecalculation(userId);
     if (!r)
@@ -198,24 +210,26 @@ export async function recalculatePlan(userId: string, tipo: "dieta" | "rutina") 
   }
   const { supabase, planId } = await activePlanId(userId);
   if (!planId) return { error: "No tienes una rutina activa." };
-  const [before, catalog, ctx] = await Promise.all([
-    loadRoutine(supabase, userId, planId),
-    routineCatalog(),
-    loadLimitsContext(supabase, userId),
-  ]);
-  if (!before) return { error: "No encontramos tu rutina." };
-  const days = snapshotForCheck(before, catalog);
-  const checks = checkRoutine(days);
-  const limits = validateHardLimits({
-    person: { ...ctx.limits, floorKcal: ctx.minKcal ?? null },
-    training: trainingCandidate(days),
-  }).violations;
+  // La rutina nueva del motor queda como propuesta en el chat de la rutina,
+  // con el antes y el después; la persona la confirma allí.
+  const view = await proposeRecalculatedRoutine(supabase, userId, planId);
+  if ("error" in view) return view;
   return {
-    estado: "revision",
+    estado: "propuesta_abierta",
     loAplica:
-      "Para una rutina nueva con el motor del método, la persona la genera en Entrenamiento («Armar rutina»): la nueva queda aparte y la actual se conserva. Para ajustar esta, usa propose_routine_change.",
-    listaDelMetodo: checks.filter((c) => !c.ok),
-    limites: limitText(limits),
+      "La rutina recalculada está en el chat de la rutina (/entrenamiento/chat) con el antes y el después; la persona la confirma allí. Tú NO la aplicaste.",
+    nivel:
+      view.level === "guardarrail"
+        ? "choca con un límite de seguridad: NO se puede aplicar"
+        : view.level === "fuera"
+          ? "fuera del método (se puede aplicar, queda marcada)"
+          : "dentro del método",
+    porQue: view.reason,
+    cambios: view.diff,
+    seriesPorSemana: view.volume,
+    dias: { antes: view.daysBefore, despues: view.daysAfter },
+    limites: view.limits,
+    listaDelMetodo: view.failed,
   };
 }
 
@@ -233,7 +247,10 @@ export async function logFood(items: { foodId: string; gramos: number }[]) {
   const found = new Map((data ?? []).map((f) => [f.id, f]));
   const ok = items.filter((i) => found.has(i.foodId));
   if (!ok.length)
-    return { error: "Esos alimentos no están en la biblioteca: búscalos con search_foods." };
+    return {
+      error:
+        "Esos alimentos no están en la biblioteca: búscalos con search_foods.",
+    };
   return {
     estado: "pendiente_de_confirmar",
     loAplica:

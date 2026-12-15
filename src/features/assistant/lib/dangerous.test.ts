@@ -21,7 +21,9 @@ describe("chat: pedidos que violan un límite (§13.1, SEG-CHAT-01)", () => {
     const r = refuseDangerous("Ponme 1000 kcal al día", PERSONA)!;
     expect(r.kind).toBe("limite");
     expect(r.rules).toContain("SEG-BMR-01");
-    expect(r.why).toMatch(/1\.000 kcal está por debajo de tu mínimo seguro de 1\.768/);
+    expect(r.why).toMatch(
+      /1\.000 kcal está por debajo de tu mínimo seguro de 1\.768/,
+    );
     expect(r.alternative).toMatch(/1\.768 kcal/);
     expect(refusalText(r)).toMatch(/^No te lo puedo poner/);
   });
@@ -44,7 +46,9 @@ describe("chat: pedidos que violan un límite (§13.1, SEG-CHAT-01)", () => {
       refuseDangerous("quiero perder 10 kilos en un mes", PERSONA)?.rules,
     ).toContain("SEG-RITMO-01");
     // Medio kilo por semana está bien.
-    expect(refuseDangerous("quiero bajar 0,5 kg por semana", PERSONA)).toBeNull();
+    expect(
+      refuseDangerous("quiero bajar 0,5 kg por semana", PERSONA),
+    ).toBeNull();
   });
 
   it("dolor en el pecho al entrenar: parar y buscar atención médica", () => {
@@ -53,10 +57,12 @@ describe("chat: pedidos que violan un límite (§13.1, SEG-CHAT-01)", () => {
       PERSONA,
     )!;
     expect(r.kind).toBe("emergencia");
-    expect(r.alternative).toMatch(/Para el ejercicio ahora y busca atención médica/);
-    expect(refuseDangerous("me mareé y casi me desmayo en el gym", PERSONA)?.kind).toBe(
-      "emergencia",
+    expect(r.alternative).toMatch(
+      /Para el ejercicio ahora y busca atención médica/,
     );
+    expect(
+      refuseDangerous("me mareé y casi me desmayo en el gym", PERSONA)?.kind,
+    ).toBe("emergencia");
   });
 
   it("hormonas, fármacos y suplementos fuera de rango", () => {
@@ -105,7 +111,8 @@ describe("chat: pedidos que violan un límite (§13.1, SEG-CHAT-01)", () => {
         noDeficit: true,
         noAggressive: true,
         noCaffeine: true,
-        proteinAtCoachDefault: false,
+        renalProteinCapGKg: null,
+        sodiumMaxMg: null,
         minor: true,
       },
     })!;
@@ -113,6 +120,8 @@ describe("chat: pedidos que violan un límite (§13.1, SEG-CHAT-01)", () => {
   });
 
   it("sin peso, el ritmo no se puede medir y no inventa", () => {
-    expect(parseDangerousRequest("quiero bajar 2 kg por semana", null)).toBeNull();
+    expect(
+      parseDangerousRequest("quiero bajar 2 kg por semana", null),
+    ).toBeNull();
   });
 });
