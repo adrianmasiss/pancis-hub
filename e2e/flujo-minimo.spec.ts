@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { esperarAcceso } from "./helpers/auth";
+import { esperarAcceso, esperarHidratado } from "./helpers/auth";
 import {
   changeSeededQuantity,
   findUserId,
@@ -914,6 +914,7 @@ test("cambiar de objetivo propone recalcular, y no lo hace solo", async ({
   */
   const objetivo = page.getByLabel("Objetivo");
   await expect(objetivo).not.toHaveValue("");
+  await esperarHidratado(page, 'select[name="primaryGoal"]');
   await objetivo.selectOption({ label: "Pérdida de grasa" });
   await expect(objetivo).toHaveValue("perdida_grasa");
   await page
