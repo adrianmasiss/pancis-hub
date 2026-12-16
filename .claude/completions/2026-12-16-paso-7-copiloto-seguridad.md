@@ -1,7 +1,8 @@
 # Paso 7 — Copiloto y seguridad (especificación §8 y §9)
 
-Rama `paso-7`, sin unir a main. El arreglo del paso 6 («Cómo vas» reparte la
-meta según los días planeados) es el commit d85b563.
+Rama `paso-7`, unida a main (0db2ccc) el 2026-12-15, push y Vercel success.
+El arreglo del paso 6 («Cómo vas» reparte la meta según los días planeados)
+es el commit d85b563.
 
 ## Qué se hizo
 
@@ -25,7 +26,10 @@ meta según los días planeados) es el commit d85b563.
   `log_workout` (`server/tools/plan-tools.ts`), y el botón «Registrar».
 - **Chat de la rutina** `/entrenamiento/chat`, migración
   `20261216000200_chat_de_la_rutina.sql` (más
-  `20261216000100_registro_reglas_2026_12_16.sql`). Aplicadas solo en local.
+  `20261216000100_registro_reglas_2026_12_16.sql`). Aplicadas en producción
+  con psql (transacción, ON_ERROR_STOP, fila en schema_migrations): 118
+  reglas 2026.12.16 activas y las dos tablas con RLS. Respaldo previo:
+  `respaldos/prod-antes-paso-7-20261215-180826.dump`.
 
 ## Segunda ronda (respuestas del dueño)
 
@@ -41,14 +45,13 @@ meta según los días planeados) es el commit d85b563.
 
 ## Pruebas
 
-- Unitarias 1532/1532 (ronda 2), tsc y eslint de `src` limpios.
+- Unitarias 1533/1533 (ronda 2), tsc y eslint de `src` limpios.
 - E2E completo: 43 pasaron, 1 saltada (Dietly, como antes).
 - Nuevas: hard-limits (23), dangerous (10), citations (6), routine-edit (6),
   flujos-9-2 (8).
 
 ## Pendiente
 
-- Producción: respaldo y las 2 migraciones, con el «sí» del dueño.
 - El generador de dieta no suma sodio (el catálogo del método no lo trae).
 - Equivalencias de mano (palma, puño) con fuente, si el dueño las quiere en
   pantalla.
