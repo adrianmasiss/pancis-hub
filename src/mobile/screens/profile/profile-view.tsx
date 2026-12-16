@@ -1,5 +1,6 @@
 "use client";
 
+import { MethodCredits } from "@/features/method/components/method-credits";
 import Link from "next/link";
 import { BackButton } from "@/mobile/ui/back-button";
 import { useState, useTransition } from "react";
@@ -431,6 +432,19 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
             Acerca de
           </h2>
           <div className="m-pref-card">
+            {/* Créditos del método (especificación §10, obligatorio). */}
+            <details className="m-about">
+              <summary className="m-pref-row m-press">
+                <span className="m-pref-label">Método AMS</span>
+                <span className="m-pref-value">Créditos</span>
+                <ChevronRight
+                  size={18}
+                  className="m-chevron"
+                  aria-hidden="true"
+                />
+              </summary>
+              <MethodCredits phone />
+            </details>
             {/* El credito del maniqui 3D: la licencia CC BY 4.0 pide nombrar
                 al autor, enlazar la licencia y decir si se modifico. */}
             <details className="m-about">

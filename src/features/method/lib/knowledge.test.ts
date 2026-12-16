@@ -65,19 +65,26 @@ describe("documentos del método", () => {
     expect(METHOD_SECTION_IDS).not.toContain("fuentes");
   });
 
-  it("el núcleo lleva las instrucciones, la base científica y los 15 principios, y es corto", () => {
+  it("el núcleo lleva las secciones críticas (§2): jerarquía, límites, §10 y §11", () => {
     expect(METHOD_CORE).toContain("Instrucciones para la IA");
     expect(METHOD_CORE).toContain("Base científica de referencia");
     expect(METHOD_CORE).toContain("Ritmo de pérdida de grasa");
     expect(METHOD_CORE).not.toContain("https://");
     expect(METHOD_CORE).toContain("Comer sano no es suficiente");
     expect(METHOD_CORE).toContain("Sueño de 7–9 h");
-    // ~3.000 tokens: viaja en cada paso del bucle, tiene que ser barato.
-    // Con las correcciones obligatorias de la Base científica (dic 2026).
-    expect(METHOD_CORE).toContain("Cifras del método y su margen");
-    expect(METHOD_CORE).toContain("Correcciones de la Base científica");
+    // Jerarquía y límites del documento principal y de la Base científica.
+    expect(METHOD_CORE).toContain("Jerarquía de fuentes");
+    expect(METHOD_CORE).toContain("**Límites**");
+    expect(METHOD_CORE).toContain("Jerarquía de evidencia");
+    // Tabla resumen (§10) y tabla de contraste completa (§11).
+    expect(METHOD_CORE).toContain("Resumen de recomendaciones");
+    expect(METHOD_CORE).toContain("El Método AMS frente a la evidencia");
     expect(METHOD_CORE).toContain("Máximo ~10 series por músculo");
-    expect(METHOD_CORE.length).toBeLessThan(15000);
+    expect(METHOD_CORE).toContain("Sin evidencia");
+    // Nada escrito a mano: ni el viejo bloque de «cifras y margen».
+    expect(METHOD_CORE).not.toContain("Cifras del método y su margen");
+    // ~9.000 tokens: viaja en cada paso del bucle.
+    expect(METHOD_CORE.length).toBeLessThan(40000);
   });
 });
 

@@ -195,56 +195,31 @@ export function formatSection(section: MethodSection): string {
 }
 
 /**
- * El núcleo que va en el prompt de sistema de toda IA de la app: cómo
- * responder, los límites y los 15 principios.
+ * El núcleo que va en el prompt de sistema de toda IA de la app. Viaja
+ * SIEMPRE, sin pasar por la búsqueda (especificación §2):
+ *
+ * - del documento principal: las instrucciones (jerarquía y límites), la
+ *   base científica de referencia (0B) y los 15 principios;
+ * - de la Base científica: cómo usarla (jerarquía de evidencia y reglas para
+ *   la IA), la tabla resumen (§10) y la tabla de contraste del método con la
+ *   evidencia (§11), que dice qué se respalda, qué se matiza y qué se corrige.
+ *
+ * Todo sale de los documentos: aquí no se escribe ningún número a mano. Los
+ * enlaces se quitan para ahorrar tokens; el título de cada fuente queda.
  */
-/**
- * Viaja siempre: instrucciones, la base científica (0B, desde dic 2026 la
- * base de todo: si el coach contradice la evidencia de alto nivel, gana la
- * evidencia) y los principios. Los enlaces se quitan para ahorrar tokens;
- * el título de cada fuente queda.
- */
-export const METHOD_CORE = [
-  ...["instrucciones", "ciencia", "principios"]
-    .map((id) => getMethodSection(id))
-    .filter((s): s is MethodSection => !!s)
-    .map((s) => compact(formatSection(s), s.id === "ciencia")),
-  scienceCorrections(),
-].join("\n\n");
+export const CORE_SECTION_IDS = [
+  "instrucciones",
+  "ciencia",
+  "principios",
+  "ciencia-uso",
+  "ciencia-resumen",
+  "ciencia-contraste",
+] as const;
 
-/**
- * Jerarquía (dic 2026): el documento principal da la cifra por defecto; la
- * Base científica da el margen para variar con criterio. Solo se quita lo
- * que la evidencia marca «Se corrige» (§11) o el documento marca «No» (0B).
- */
-function scienceCorrections(): string {
-  const contraste = getMethodSection("ciencia-contraste");
-  const filas = (contraste ? formatSection(contraste) : "")
-    .split("\n")
-    .filter((l) => l.startsWith("|"))
-    .map((l) =>
-      l
-        .split("|")
-        .slice(1, -1)
-        .map((c) => c.trim()),
-    )
-    .filter((c) => c.length === 4 && c[1] === "Se corrige")
-    .map(
-      ([regla = "", , aplicar = ""]) =>
-        `- ${regla.replace(/"/g, "")} → ${aplicar}`,
-    );
-  return [
-    "## Cifras del método y su margen (Base científica)",
-    "La cifra del método es la de partida. Puedes variar dentro del margen cuando la persona o los datos lo justifican, y dices por qué y con qué sección:",
-    "- Proteína: 1,6 g/kg de peso corporal. Variante: en déficit con poca grasa (≤12 %) 2,0, en el agresivo 2,2; tope 2,2 (2,4 en déficit).",
-    "- Grasa: 20 % de las calorías, nunca menos; hasta ~30 %. Si hay que bajar calorías, salen de los carbohidratos.",
-    "- Series: 2 por ejercicio. Variante: 3 en ejercicios de músculos prioritarios o si un músculo no llega a ~10 series a la semana (punto de partida, no techo; hasta ~20 según respuesta). No todos los ejercicios llevan lo mismo y cambia entre bloques. ~6–11 por músculo en una sesión.",
-    "- Repeticiones 6–10 (aislados hasta 10–15), 0–2 RIR. Descanso 3–5 min en compuestos y 2–3 en aislados; más de 60 s ya rinde.",
-    "- Pasos: 10 000 (sirven para el gasto en déficit); para salud, 7000–8000 ya dan la mayor parte del beneficio; desde los 60 años, 8000.",
-    "## Correcciones de la Base científica (se aplican siempre)",
-    ...filas,
-  ].join("\n");
-}
+export const METHOD_CORE = CORE_SECTION_IDS.map((id) => getMethodSection(id))
+  .filter((s): s is MethodSection => !!s)
+  .map((s) => compact(formatSection(s), s.id === "ciencia"))
+  .join("\n\n");
 
 /** Sin enlaces; en la tabla de la 0B, sin la columna de la fuente. */
 function compact(text: string, dropSourceColumn: boolean): string {

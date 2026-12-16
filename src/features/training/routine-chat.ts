@@ -315,7 +315,22 @@ export async function applyRoutineProposal(
     r.diff.addedExercises.length +
     r.diff.removedExercises.length +
     r.diff.changedExercises.length;
-  if (!changed) return { error: "La propuesta no cambia nada." };
+  if (!changed) {
+    // El motor rearmó la misma rutina: ya cumple la versión vigente.
+    if (view.ops.some((op) => op.op === "reemplazar_rutina")) {
+      await supabase
+        .from("workout_plans")
+        .update({ kb_version: reglas.version })
+        .eq("id", planId)
+        .eq("user_id", userId);
+      revalidatePath("/entrenamiento");
+      return {
+        error:
+          "Tu rutina ya coincide con la versión vigente del método: no hay nada que cambiar.",
+      };
+    }
+    return { error: "La propuesta no cambia nada." };
+  }
 
   await savePlanVersion({ planId, reason: "Antes de un cambio del chat" });
   const versionBefore = await latestRoutineVersion(supabase, planId);
@@ -336,6 +351,14 @@ export async function applyRoutineProposal(
       ),
   });
   const versionAfter = await latestRoutineVersion(supabase, planId);
+  // Una rutina rearmada entera por el motor queda con la versión vigente del
+  // método: así se apaga el aviso «Hay una actualización del método» (§2).
+  if (view.ops.some((op) => op.op === "reemplazar_rutina"))
+    await supabase
+      .from("workout_plans")
+      .update({ kb_version: reglas.version })
+      .eq("id", planId)
+      .eq("user_id", userId);
   await supabase
     .from("routine_proposals")
     .update({

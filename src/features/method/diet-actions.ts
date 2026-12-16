@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseMethodProfile } from "./lib/profile";
 import { notesForPrompt } from "./lib/notes-method";
 import { getSavedNotes } from "./notes-analysis";
-import { FOOD_BY_SLUG, METHOD_FOODS } from "./lib/foods";
+import { FOOD_BY_SLUG, METHOD_FOODS, foodSodium } from "./lib/foods";
 import {
   TEMPLATE_BY_ID,
   type DietTemplate,
@@ -22,11 +22,13 @@ import {
   ensureStructure,
   excludedFoods,
   isVegetarian,
+  limitSodium,
   mealMacros,
   mealPrep,
   passes,
   pickDietTemplate,
   planMacros,
+  planSodium,
   proteinNote,
   swapExcluded,
   validatePlan,
@@ -114,11 +116,21 @@ export type DietPreview = {
   totals: Macros;
   mealTotals: Macros[];
   checks: Check[];
+  /** Sodio del día (USDA) y lo que no tiene dato; null sin tope de sodio. */
+  sodium: { mg: number; missing: string[] } | null;
   proteinNote: string;
   eatingOut: string;
   prep: PrepLine[];
   excluded: string[];
   templateNote?: string;
+  /** El plan activo, para el antes y el después (null si no hay). */
+  current: {
+    name: string;
+    kcal: number;
+    p: number;
+    c: number;
+    f: number;
+  } | null;
 };
 
 type Ctx = {
@@ -134,6 +146,7 @@ type Ctx = {
   preferences: string[];
   profile: ReturnType<typeof parseMethodProfile>;
   trainingTime: string | null;
+  current: DietPreview["current"];
 };
 
 async function loadContext(): Promise<{ error: string } | Ctx> {
@@ -147,6 +160,7 @@ async function loadContext(): Promise<{ error: string } | Ctx> {
     { data: target },
     { data: weight },
     { data: prefs },
+    { data: active },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -168,6 +182,13 @@ async function loadContext(): Promise<{ error: string } | Ctx> {
       .limit(1)
       .maybeSingle(),
     supabase.from("dietary_preferences").select("value").eq("user_id", user.id),
+    supabase
+      .from("diet_templates")
+      .select("name, target_calories, target_protein, target_carbs, target_fat")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle(),
   ]);
   if (!target || !weight?.weight_kg)
     return {
@@ -190,9 +211,12 @@ async function loadContext(): Promise<{ error: string } | Ctx> {
     mealsPerDay: profile?.meals_per_day ?? undefined,
   };
   // Enfermedad renal (SEG-RENAL-01): la proteína no pasa del tope.
-  const renalCap = safetyStatus(mp, null).renalProteinCapGKg;
+  const safety = safetyStatus(mp, null);
+  const renalCap = safety.renalProteinCapGKg;
   if (renalCap !== null)
     targets.proteinCapG = Math.floor(renalCap * targets.weightKg);
+  // Presión alta (SEG-HTA-01): el plan no pasa el tope de sodio.
+  if (safety.sodiumMaxMg !== null) targets.sodiumMaxMg = safety.sodiumMaxMg;
   const trainingTime = profile?.usual_training_time ?? null;
   const { template, why } = pickDietTemplate({
     phase,
@@ -219,6 +243,15 @@ async function loadContext(): Promise<{ error: string } | Ctx> {
     preferences,
     profile: mp,
     trainingTime,
+    current: active
+      ? {
+          name: active.name,
+          kcal: Number(active.target_calories ?? 0),
+          p: Number(active.target_protein ?? 0),
+          c: Number(active.target_carbs ?? 0),
+          f: Number(active.target_fat ?? 0),
+        }
+      : null,
   };
 }
 
@@ -253,11 +286,22 @@ function presentation(
     totals: planMacros(plan),
     mealTotals: plan.meals.map(mealMacros),
     checks: validatePlan(plan, ctx.targets, ctx.excluded),
+    sodium:
+      ctx.targets.sodiumMaxMg != null
+        ? (() => {
+            const s = planSodium(plan);
+            return {
+              mg: s.mg,
+              missing: s.missing.map((slug) => FOOD_BY_SLUG.get(slug)!.name),
+            };
+          })()
+        : null,
     proteinNote: proteinNote(plan, ctx.targets),
     eatingOut: eatingOutNote(ctx.targets),
     prep: mealPrep(plan),
     excluded: [...ctx.excluded].map((s) => FOOD_BY_SLUG.get(s)!.name),
     templateNote: ctx.template.note,
+    current: ctx.current,
     ...extra,
   };
 }
@@ -324,6 +368,9 @@ export async function previewMethodDiet(
           ctx.targets.mealsPerDay ?? 0,
         ),
       }),
+      ...(ctx.targets.sodiumMaxMg != null
+        ? { sodioMaxMgDia: ctx.targets.sodiumMaxMg }
+        : {}),
     },
     plantillaSugerida: { id: ctx.template.id, porQue: ctx.why },
     cocina: ctx.profile.cooking ?? "sin dato",
@@ -333,7 +380,15 @@ export async function previewMethodDiet(
     noCome: ctx.preferences,
     notasDeLaPersona: notes ?? "sin notas",
     alimentos: METHOD_FOODS.filter((f) => !ctx.excluded.has(f.slug)).map(
-      (f) => ({ id: f.slug, nombre: f.name, porcion: f.portion.label }),
+      (f) => ({
+        id: f.slug,
+        nombre: f.name,
+        porcion: f.portion.label,
+        // Solo con presión alta: para que elija lo de menos sodio.
+        ...(ctx.targets.sodiumMaxMg != null
+          ? { sodioMg100g: foodSodium(f.slug).mgPer100g ?? "sin dato" }
+          : {}),
+      }),
     ),
     plantillas: examples,
   };
@@ -370,9 +425,13 @@ export async function previewMethodDiet(
           items: c.items.map((i) => ({ slug: i.alimento_id, grams: i.gramos })),
         })),
       };
-      const plan = adjustPortions(
-        ensureStructure(swapExcluded(raw, ctx.excluded), ctx.excluded),
+      const plan = limitSodium(
+        adjustPortions(
+          ensureStructure(swapExcluded(raw, ctx.excluded), ctx.excluded),
+          ctx.targets,
+        ),
         ctx.targets,
+        ctx.excluded,
       );
       const checks = validatePlan(plan, ctx.targets, ctx.excluded);
       if (passes(checks))
@@ -451,6 +510,12 @@ export async function saveMethodDiet(
   const checks = validatePlan(plan, ctx.targets, ctx.excluded);
   if (!checks.find((c) => c.id === "DIET-EXCL-01")?.ok)
     return { error: "El plan lleva algo que no comes." };
+  // Presión alta (SEG-HTA-01): un plan que pasa el tope de sodio no se guarda.
+  if (checks.find((c) => c.id === "DIET-SODIO-01")?.ok === false)
+    return {
+      error:
+        "El plan pasa tu tope de sodio al día. Vuelve a generarlo o cambia los alimentos más salados.",
+    };
 
   const supabase = await createClient();
   const totals = planMacros(plan);
@@ -473,6 +538,9 @@ export async function saveMethodDiet(
       target_protein: ctx.targets.proteinG,
       target_carbs: ctx.targets.carbohydrateG,
       target_fat: ctx.targets.fatG,
+      // Versión de la base con la que se hizo: si cambia una regla que usa,
+      // el plan avisa «Hay una actualización del método» (§2).
+      kb_version: RULES_VERSION,
       generation: {
         rulesVersion: RULES_VERSION,
         source,

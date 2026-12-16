@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getRoutineMethodUpdate } from "@/features/training/routine-update";
+import { MethodUpdateNotice } from "@/features/method/components/method-update-notice";
 import { redirect } from "next/navigation";
 import {
   BookOpen,
@@ -127,6 +129,8 @@ export default async function TrainingPage({
       : Promise.resolve(null),
   ]);
 
+  const routineUpdate =
+    vista === "hoy" ? await getRoutineMethodUpdate(user.id) : null;
   const [overview, log, library] = await Promise.all([
     getTrainingOverview(user.id, { date: today, timezone }),
     vista === "historial" ? getTrainingLog(user.id) : Promise.resolve(null),
@@ -174,6 +178,14 @@ export default async function TrainingPage({
           active: vista === v.id,
         }))}
       />
+
+      {vista === "hoy" && routineUpdate && (
+        <MethodUpdateNotice
+          update={routineUpdate}
+          href="/entrenamiento/chat?recalcular=1"
+          phone={false}
+        />
+      )}
 
       {vista === "hoy" && (
         <TrainingToday

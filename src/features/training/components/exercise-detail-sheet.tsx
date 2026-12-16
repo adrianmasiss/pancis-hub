@@ -1,5 +1,6 @@
 "use client";
 
+import { MuscleBackingView } from "./muscle-backing-view";
 import { ExerciseVideo } from "@/features/training/components/exercise-video";
 import { useMemo, useState } from "react";
 import { ChevronDown, Info } from "lucide-react";
@@ -42,13 +43,6 @@ const MuscleModel = dynamic(
     loading: () => <div className="muscle-model-stage" aria-hidden="true" />,
   },
 );
-
-/** El numero siempre va acompanado del motivo; el color no va solo. */
-function scoreTone(score: number): string {
-  if (score >= 8) return "text-primary";
-  if (score >= 5) return "text-foreground";
-  return "text-destructive";
-}
 
 /** Rotulo pequeno de bloque, el mismo para todo lo que hay en la ficha. */
 function Block({
@@ -208,6 +202,12 @@ function DetailBody({ detail }: { detail: ExerciseDetail }) {
           </dl>
         </div>
       </Block>
+
+      {detail.muscleBacking ? (
+        <Block title="Músculos y respaldo">
+          <MuscleBackingView backing={detail.muscleBacking} phone={false} />
+        </Block>
+      ) : null}
 
       {cues.length > 0 ? (
         <Block title={t.keyPoints}>
@@ -378,26 +378,9 @@ function TechnicalDetail({
               </Block>
             ) : null}
 
-            {detail.ratings ? (
-              <Block title={t.ratingsTitle}>
-                <ul className="xd-ratings">
-                  {detail.ratings.map((rating) => (
-                    <li key={rating.dimension}>
-                      <p>
-                        <span>{t.dimensions[rating.dimension]}</span>
-                        <strong className={scoreTone(rating.score)}>
-                          {rating.score}
-                          <small>/10</small>
-                        </strong>
-                      </p>
-                      {/* Nunca se muestra la nota sin explicar de donde sale. */}
-                      <small>{rating.reason}</small>
-                    </li>
-                  ))}
-                </ul>
-              </Block>
-            ) : null}
-
+            {/* La puntuación por dimensión (/10) salía de las escalas 1–10
+                del catálogo: son parámetros internos y no se muestran
+                (BIO-002, paso 8). El motor las sigue usando por dentro. */}
             {detail.prescription === null || detail.ratings === null ? (
               <p className="xd-note">{t.withoutBiomechanics}</p>
             ) : (

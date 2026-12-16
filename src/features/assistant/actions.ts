@@ -41,7 +41,8 @@ import {
   findPrescription,
 } from "@/server/tools/catalog";
 import { buildAssistantToolset } from "@/server/tools/toolset";
-import { METHOD_CORE, methodContextFor } from "@/features/method/lib/knowledge";
+import { METHOD_CORE } from "@/features/method/lib/knowledge";
+import { retrieveKnowledge } from "@/features/method/knowledge-store";
 import { notesForPrompt } from "@/features/method/lib/notes-method";
 import { parseMethodProfile } from "@/features/method/lib/profile";
 import { safetyStatus } from "@/features/method/lib/safety";
@@ -54,7 +55,6 @@ import {
   isMethodGoverned,
   isMethodSource,
   methodExplanation,
-  methodSectionSource,
 } from "@/features/method/lib/assistant";
 import type { ToolSource } from "@/server/tools/types";
 import type { WebFoodResult } from "@/features/foods/lib/web-food";
@@ -204,7 +204,7 @@ METODO AMS (la base de todo, regla del producto que no se rompe). Al final de es
 - Jerarquia (documento de dic 2026): la base es la seccion "0B. Base cientifica de referencia" (guias, position stands, metaanalisis). Las reglas del coach (secciones 1 a 10) valen dentro de esos rangos. Si el coach contradice la evidencia de alto nivel, gana la evidencia: da la recomendacion respaldada y menciona la postura del coach como opinion suya. Lo marcado "sin evidencia" u "opinion del coach" nunca se presenta como hecho.
 - Frente a ideas generales de internet o tu propio conocimiento, gana el metodo, salvo en seguridad medica. No respondas con conocimiento general tuyo cuando el metodo trata el tema.
 - Base cientifica (respaldo secundario, dic 2026): las secciones "Base cientifica (respaldo secundario)" dan el nivel de evidencia de cada recomendacion (A fuerte, B moderada, C limitada, X no respaldado) y el veredicto de 67 reglas del creador. Los documentos principales del Metodo AMS mandan; usa la Base cientifica para respaldar con su nivel, para matizar y para lo que el metodo no cubre. Lo de nivel C dilo como incierto. Si el metodo y la Base cientifica no coinciden, da lo del metodo y menciona el matiz de la evidencia.
-- Si el tema no esta en lo que ya tienes, llama a consultar_metodo (por seccion, plantilla R1-R17 / D1-D17 o termino del glosario) antes de responder.
+- "metodoRelevante" trae los fragmentos de la base de conocimiento que tratan la pregunta (del metodo y de la evidencia), cada uno con las fuentes del catalogo que cita. Si el tema no esta ahi, llama a search_knowledge (busqueda en los tres documentos) o a consultar_metodo (seccion completa, plantilla R1-R17 / D1-D17 o termino del glosario) antes de responder.
 - Si el metodo no lo cubre, dilo ("El metodo no trata <tema>"), responde con el criterio mas coherente con sus principios y pon confianza baja. Nunca inventes cifras "del metodo".
 - Corrige los mitos de frente, como el metodo (low carb, carb cycling, tonificar, 6 dias, InBody como verdad, mas proteina para crecer).
 - Trato: de TU, aunque el documento diga que el coach usa "usted".
@@ -596,10 +596,11 @@ export async function askAssistant(
    * le dio.
    */
   const sources = grounded.flatMap((entry) => entry.sources);
-  // El Metodo AMS por tema, elegido por palabras como las formulas. Sus
-  // secciones entran como fuentes para que la persona vea de donde sale.
-  const method = methodContextFor(parsed.data.message);
-  sources.push(...method.sections.map(methodSectionSource));
+  // Base de conocimiento (especificacion §2): fragmentos del metodo y de la
+  // evidencia del mismo tema, buscados con texto completo en PostgreSQL. Los
+  // fragmentos y los estudios del catalogo que citan entran como fuentes.
+  const method = await retrieveKnowledge(parsed.data.message);
+  sources.push(...method.sources);
   const collectSources = (extra: ToolSource[]) => sources.push(...extra);
   const foodResearch: WebFoodResult[] = [];
   const pending: Parameters<

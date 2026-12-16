@@ -18,6 +18,7 @@ import { isPhone } from "@/lib/device";
 import { BackButton } from "@/mobile/ui/back-button";
 import { EvidenceList } from "@/mobile/screens/evidence/evidence-list";
 import { EvidenceReader } from "@/mobile/screens/evidence/evidence-reader";
+import { MethodCredits } from "@/features/method/components/method-credits";
 
 const t = messages.evidence;
 const d = messages.dashboard.nutrition;
@@ -66,6 +67,9 @@ export default async function EvidencePage({
           </h1>
         </header>
         <EvidenceList articles={articles} />
+        <div className="m-body">
+          <MethodCredits phone />
+        </div>
       </div>
     );
   }
@@ -184,6 +188,26 @@ export default async function EvidencePage({
         <ChevronRight size={18} className="opacity-50" aria-hidden="true" />
       </Link>
 
+      {/* La Base científica: fichas por tema y el método frente a la ciencia. */}
+      <Link
+        href="/evidencia/ciencia"
+        className="surface-card border-hairline hover:bg-muted/30 -mt-8 flex items-center gap-4 rounded-2xl px-6 py-5"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="label-micro text-subtle-foreground">
+            Base científica
+          </span>
+          <span className="text-foreground text-xl font-semibold">
+            Método frente a la ciencia
+          </span>
+          <span className="text-muted-foreground max-w-[62ch] text-[14px] leading-relaxed">
+            Lo que dice la evidencia por tema, con su nivel, y qué reglas del
+            método se respaldan, se matizan o se corrigen.
+          </span>
+        </span>
+        <ChevronRight size={18} className="opacity-50" aria-hidden="true" />
+      </Link>
+
       {/* El anillo es el resumen en perspectiva; las tres capas de abajo son
           la biblioteca completa y la alternativa tabular que el handoff exige
           para cualquier visualizacion 3D. */}
@@ -195,6 +219,8 @@ export default async function EvidencePage({
       </div>
 
       {layers}
+
+      <MethodCredits phone={false} />
     </div>
   );
 }

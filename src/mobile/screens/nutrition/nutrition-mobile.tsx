@@ -1,4 +1,6 @@
 import { getDayPlan, getDietPlanForDate } from "@/features/nutrition/queries";
+import { getDietMethodUpdate } from "@/features/nutrition/diet-update";
+import { MethodUpdateNotice } from "@/features/method/components/method-update-notice";
 import { getFoodsLibraryPage } from "@/features/foods/queries";
 import { createClient, getAppProfile } from "@/lib/supabase/server";
 import { sodiumStatus } from "@/features/nutrition/lib/sodium";
@@ -316,9 +318,20 @@ export async function NutritionMobile({
       (await getAppProfile(userId))?.method_profile,
       day.meals,
     );
+    const dietUpdate =
+      date === today ? await getDietMethodUpdate(userId) : null;
     body = (
       <>
         {sodium && <SodiumNotice status={sodium} mobile />}
+        {dietUpdate && (
+          <div style={{ padding: "0 16px 12px" }}>
+            <MethodUpdateNotice
+              update={dietUpdate}
+              href="/nutricion/generar?recalcular=1"
+              phone
+            />
+          </div>
+        )}
         <NutritionToday
           day={day}
           diet={diet}

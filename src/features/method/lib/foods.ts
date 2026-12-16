@@ -6,6 +6,8 @@
  * slug) y la migración 20261201000100 los carga como alimentos del catálogo.
  * Si la tabla del método cambia, cambiar aquí y en una migración nueva.
  */
+import sodio from "../sodio-alimentos.json";
+
 export type FoodRole =
   "proteina" | "carbo" | "grasa" | "fruta" | "vegetal" | "lacteo";
 
@@ -571,3 +573,43 @@ export const METHOD_FOODS: MethodFood[] = [
 ];
 
 export const FOOD_BY_SLUG = new Map(METHOD_FOODS.map((f) => [f.slug, f]));
+
+/**
+ * Sodio por 100 g de cada alimento del método, leído de USDA FoodData
+ * Central por `scripts/sodio-alimentos-metodo.mjs` (paso 8). `null` es «sin
+ * dato»: una mezcla o un producto que cambia por marca. Nunca se inventa ni se
+ * cuenta como 0. Legumbres, granos y tubérculos son «sin sal»: no incluye la
+ * sal que se agrega al cocinar.
+ */
+export type FoodSodium = {
+  mgPer100g: number | null;
+  fdcId: number | null;
+  /** Por qué no hay dato, si no lo hay. */
+  reason: string | null;
+};
+
+export const SODIUM_SOURCE = {
+  name: sodio.fuente,
+  consulted: sodio.consultado,
+};
+
+const SODIUM_BY_SLUG = new Map<string, FoodSodium>(
+  sodio.alimentos.map((a) => [
+    a.slug,
+    {
+      mgPer100g: a.sodioMg100g ?? null,
+      fdcId: "fdcId" in a && typeof a.fdcId === "number" ? a.fdcId : null,
+      reason: "motivo" in a && typeof a.motivo === "string" ? a.motivo : null,
+    },
+  ]),
+);
+
+export function foodSodium(slug: string): FoodSodium {
+  return (
+    SODIUM_BY_SLUG.get(slug) ?? {
+      mgPer100g: null,
+      fdcId: null,
+      reason: "Sin registro de sodio.",
+    }
+  );
+}

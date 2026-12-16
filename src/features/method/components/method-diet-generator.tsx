@@ -179,6 +179,44 @@ function Preview({ p, phone }: { p: DietPreview; phone: boolean }) {
       </p>
       {p.aiNote && <p>{p.aiNote}</p>}
 
+      {/* Antes y después (AGENTS.md): el plan activo frente al nuevo, para
+          decidir con las dos cifras a la vista. Nada cambia hasta «Usar
+          este plan». */}
+      {p.current && (
+        <div className="mdg-compare" data-testid="dieta-antes-despues">
+          <p className="mdg-label">Antes y después</p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" />
+                <th scope="col">Antes: {p.current.name}</th>
+                <th scope="col">Después: este plan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  ["Calorías", p.current.kcal, p.totals.kcal, "kcal"],
+                  ["Proteína", p.current.p, p.totals.p, "g"],
+                  ["Carbohidratos", p.current.c, p.totals.c, "g"],
+                  ["Grasa", p.current.f, p.totals.f, "g"],
+                ] as const
+              ).map(([label, before, after, unit]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>
+                    {fmt(before)} {unit}
+                  </td>
+                  <td>
+                    {fmt(after)} {unit}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {phone ? (
         <ol className="mdg-meals">
           {p.plan.meals.map((m, i) => {

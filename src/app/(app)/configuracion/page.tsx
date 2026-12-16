@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AboutCard } from "@/features/settings/components/about-card";
 import { redirect } from "next/navigation";
 import { ViewHeader } from "@/components/shared/view-header";
 import { AvatarUpload } from "@/features/settings/components/avatar-upload";
@@ -183,6 +184,7 @@ export default async function SettingsPage({
           presentas, es como entras. */}
       <UsernameCard username={profile?.username ?? null} />
       <AccountCard email={user.email} />
+      <AboutCard />
     </>
   );
 }

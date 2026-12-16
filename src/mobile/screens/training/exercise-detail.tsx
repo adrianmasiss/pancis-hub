@@ -1,5 +1,6 @@
 "use client";
 
+import { MuscleBackingView } from "@/features/training/components/muscle-backing-view";
 import { ExerciseVideo } from "@/features/training/components/exercise-video";
 import Link from "next/link";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
@@ -241,6 +242,12 @@ export function ExerciseDetail({
                 ))}
               </div>
               {dsf.detalle && <p className="m-ex-stats-note">{dsf.detalle}</p>}
+            </div>
+          )}
+          {detail.muscleBacking && (
+            <div className="m-ex-muscle-group">
+              <h3 className="m-ex-muscle-title">Respaldo</h3>
+              <MuscleBackingView backing={detail.muscleBacking} phone />
             </div>
           )}
         </section>

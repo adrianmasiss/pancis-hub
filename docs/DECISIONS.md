@@ -1320,7 +1320,7 @@ y `stress` ya existían.
     aparte). Sin estimulantes: pre-entrenos, suplementos de cafeína,
     sinefrina, yohimbina, DMAA. Entrenar está permitido (no bloquea la
     rutina). El generador de dieta todavía no suma sodio: los alimentos del
-    catálogo del método no lo traen.
+    catálogo del método no lo traen (resuelto en el paso 8, punto 9).
 13. **Enfermedad renal** (SEG-RENAL-01, decisión del dueño 2026-12-16): la app
     no calcula la proteína (KDOQI 2020: 0,55–0,6 g/kg en estadios 3–5,
     0,6–0,8 con diabetes, 1,0–1,2 en diálisis). Pide la cifra de su médico o
@@ -1333,3 +1333,62 @@ y `stress` ya existían.
     queda «fuera del método».
 15. **IDs de regla**: la respuesta de los chats y del copiloto pierde
     cualquier ID con forma de regla que no esté en `reglas.json`.
+
+## 2026-12-15 - Paso 8: evidencia, créditos y base de conocimiento (especificación §2 y §10)
+
+1. **Base de conocimiento con texto completo de PostgreSQL** (decisión 8 del
+   paso 2; embeddings después). `base.md`, `plantillas.md` y `cientifica.md`
+   se parten en fragmentos etiquetados (tema, tipo, crítica) en
+   `knowledge-chunks.ts`: un bloque por subtítulo, tablas enteras, unidos
+   hasta ~300–800 palabras. Se omiten la lista de reels, el directorio y las
+   referencias sueltas.
+2. **Secciones críticas siempre incluidas**, sin búsqueda: instrucciones del
+   método (jerarquía y límites), base científica de referencia (0B),
+   principios, y de la Base científica la §0 (cómo usarla), la §10 (resumen)
+   y la §11 (contraste completo). Forman `METHOD_CORE`; el bloque de «cifras y
+   margen» escrito a mano desaparece (ningún número fuera de los documentos y
+   `reglas.json`).
+3. **Versionado por huella**: `npm run metodo` copia los documentos desde
+   `docs/contexto/01-metodo-y-ia`, calcula `KB_DOCS_HASH` y guarda
+   `KB_UPDATED` (el día en que cambió). La app indexa sola esa huella la
+   primera vez que busca (`kb_cargar`, llave de servicio); las versiones
+   anteriores se conservan. Si PostgreSQL no responde, la búsqueda sigue en
+   memoria con el mismo criterio. Si reglas.json trae una versión nueva sin
+   migración del registro, el script la genera.
+4. **kb_version de un plan = versión de reglas.json.** El aviso «Hay una
+   actualización del método» compara solo las reglas que usa ese plan (dieta
+   o rutina, en `rule-labels.ts`) entre su versión y la vigente; si la base
+   cambió pero ninguna de esas reglas, no avisa. Solo los planes del motor
+   (`origin = 'ia'`); los del coach o la nutricionista no dependen de las
+   reglas. Un plan del motor sin versión guardada recibe un aviso genérico.
+5. **Recalcular** reutiliza los flujos que ya piden confirmación: la rutina
+   abre el chat con la propuesta del motor (`?recalcular=1`), y al
+   confirmarla queda con la versión vigente (también si el motor la arma
+   igual). La dieta abre el generador: primero el cambio de metas si lo hay
+   (tarjeta de siempre, antes y después) y luego el plan nuevo junto al
+   activo; se guarda con «Usar este plan».
+6. **Evidencia**: fichas por tema (§1–§9) y «Método frente a la ciencia»
+   (§11) con filtro por veredicto, leídos del documento. El nivel A/B/C/X sale
+   del documento; población, limitaciones y DOI/PMID, de `research_sources`
+   cuando el estudio citado está en el catálogo. Lo que el catálogo no tiene
+   se dice («no registrada», «sin enlace»), no se rellena.
+7. **Nombres legibles** para las 118 reglas (`rule-labels.ts`, sin cifras).
+   Una prueba exige que toda clave de `reglas.json` tenga nombre. Los pesos
+   de selección de ejercicios (`seleccion_ejercicio`) mezclan las escalas 1–10
+   y no se muestran.
+8. **Ejercicios**: la ficha muestra los músculos de `muscles_v2` por rol
+   (directo, indirecto, menor; conteo fraccional de Pelland 2026), el nivel de
+   la etiqueta y sus referencias de `exercise_tag_references.csv`. La
+   puntuación por dimensión (/10) de la ficha de escritorio se retira: salía
+   de las escalas 1–10 del catálogo (BIO-002). El motor las sigue usando.
+9. **Sodio**: los 41 alimentos del método llevan el sodio de USDA FoodData
+   Central (`sodio-alimentos.json`, con el fdcId y la descripción de cada
+   uno); 3 sin dato (whey, frutos rojos, ensalada) quedan marcados y no
+   cuentan como cero. Con presión alta, el generador cambia el alimento más
+   salado por un sustituto del mismo papel con menos sodio y la lista de
+   control (DIET-SODIO-01) bloquea guardar un plan por encima del tope. La sal
+   de cocina no se cuenta.
+10. **Créditos** (§10): el texto de la especificación, palabra por palabra, en
+    Evidencia, Base científica y «Acerca de» (Configuración en escritorio,
+    perfil en el teléfono), con la versión y la fecha de la base.
+

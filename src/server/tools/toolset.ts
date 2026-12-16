@@ -32,6 +32,17 @@ import {
   isMethodGoverned,
   methodSectionSource,
 } from "@/features/method/lib/assistant";
+import {
+  KNOWLEDGE_CHUNKS,
+  chunkSource,
+  searchKnowledge,
+} from "@/features/method/knowledge-store";
+import {
+  citedInCatalog,
+  formatChunk,
+  pairMethodAndEvidence,
+} from "@/features/method/lib/knowledge-chunks";
+import { loadCitationCatalog } from "@/server/tools/evidence";
 
 /**
  * Las herramientas que el modelo puede llamar.
@@ -94,7 +105,10 @@ export type ToolsetDeps = {
   onFoodResult?: (result: WebFoodResult) => void;
   /** Un entreno para confirmar (log_workout) o una propuesta de rutina abierta. */
   onPending?: (
-    p: { kind: "entreno"; workout: PendingWorkout } | { kind: "rutina" } | { kind: "dieta" },
+    p:
+      | { kind: "entreno"; workout: PendingWorkout }
+      | { kind: "rutina" }
+      | { kind: "dieta" },
   ) => void;
 };
 
@@ -327,13 +341,29 @@ export function buildAssistantToolset({
         cambios: z
           .array(
             z.object({
-              op: z.enum(["series", "reps", "reemplazar", "agregar", "quitar", "quitar_dia"]),
-              dia: z.number().int().min(1).describe("Día de la rutina, desde 1"),
+              op: z.enum([
+                "series",
+                "reps",
+                "reemplazar",
+                "agregar",
+                "quitar",
+                "quitar_dia",
+              ]),
+              dia: z
+                .number()
+                .int()
+                .min(1)
+                .describe("Día de la rutina, desde 1"),
               ejercicio: z
                 .string()
                 .optional()
-                .describe("Nombre del ejercicio que cambia (o el que se agrega)"),
-              por: z.string().optional().describe("Al reemplazar: nombre del que entra"),
+                .describe(
+                  "Nombre del ejercicio que cambia (o el que se agrega)",
+                ),
+              por: z
+                .string()
+                .optional()
+                .describe("Al reemplazar: nombre del que entra"),
               series: z.number().int().min(1).max(20).optional(),
               repsMin: z.number().int().min(1).max(50).optional(),
               repsMax: z.number().int().min(1).max(50).optional(),
@@ -367,7 +397,12 @@ export function buildAssistantToolset({
         "Prepara el registro de lo que comió: valida los alimentos (ids de search_foods) y calcula sus calorías. No registra: pon el resultado en options para que la persona lo sume con «Usar».",
       inputSchema: z.object({
         alimentos: z
-          .array(z.object({ foodId: z.uuid(), gramos: z.number().positive().max(3000) }))
+          .array(
+            z.object({
+              foodId: z.uuid(),
+              gramos: z.number().positive().max(3000),
+            }),
+          )
           .min(1)
           .max(8),
       }),
@@ -395,7 +430,8 @@ export function buildAssistantToolset({
         onPending?.({ kind: "entreno", workout: r });
         return {
           estado: "pendiente_de_confirmar",
-          loAplica: "La persona lo confirma con el botón «Registrar» debajo de tu respuesta. Tú NO lo registraste.",
+          loAplica:
+            "La persona lo confirma con el botón «Registrar» debajo de tu respuesta. Tú NO lo registraste.",
           ejercicio: r.exerciseName,
           series: r.sets,
         };
@@ -481,6 +517,68 @@ export function buildAssistantToolset({
           seccion: section ? formatSection(section) : null,
           glosario,
         };
+      },
+    }),
+
+    search_knowledge: tool({
+      description:
+        "Busca en la base de conocimiento del Metodo AMS (los tres documentos: metodo, plantillas y Base cientifica) con texto completo. Devuelve fragmentos del metodo Y de la evidencia del mismo tema, cada uno con las fuentes del catalogo que cita. Usala cuando metodoRelevante no cubra la pregunta. Solo puedes citar las fuentes que devuelva.",
+      inputSchema: z.object({
+        consulta: z.string().min(3).max(200),
+        tema: z
+          .enum([
+            "nutricion",
+            "entrenamiento",
+            "sueno",
+            "suplementos",
+            "fases",
+            "alimentos",
+          ])
+          .optional(),
+      }),
+      execute: async ({ consulta, tema }) => {
+        const [{ hits }, catalog] = await Promise.all([
+          searchKnowledge(consulta, {
+            topics: tema ? [tema] : undefined,
+            limit: 8,
+          }),
+          loadCitationCatalog().catch(() => []),
+        ]);
+        const chunks = pairMethodAndEvidence(hits, KNOWLEDGE_CHUNKS, consulta);
+        if (chunks.length === 0)
+          return {
+            encontrado: false,
+            nota: "No hay nada en la base sobre eso. Dilo en la respuesta y no inventes estudios.",
+          };
+        const fragmentos = chunks.map((c) => {
+          const refs = citedInCatalog(c.content, catalog);
+          onSources([
+            chunkSource(c),
+            ...refs.map((r) => ({
+              title: r.title,
+              year: r.year,
+              identifier: r.pmid
+                ? `PMID ${r.pmid}`
+                : r.doi
+                  ? `DOI ${r.doi}`
+                  : null,
+              evidenceGrade: null,
+              population: null,
+              limitations: null,
+              role: null,
+              note: null,
+              isProductParameter: false,
+            })),
+          ]);
+          return {
+            texto: formatChunk(c),
+            fuentesDelCatalogo: refs.map(
+              (r) =>
+                `${r.title}${r.year ? ` (${r.year})` : ""}${r.pmid ? `, PMID ${r.pmid}` : r.doi ? `, DOI ${r.doi}` : ""}`,
+            ),
+          };
+        });
+        return { encontrado: true, fragmentos };
       },
     }),
 

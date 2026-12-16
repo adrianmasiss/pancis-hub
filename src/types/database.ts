@@ -1681,6 +1681,83 @@ export type Database = {
         }
         Relationships: []
       }
+      knowledge_chunks: {
+        Row: {
+          content: string
+          critical: boolean
+          doc: string
+          docs_hash: string
+          kb_version: string
+          key: string
+          kind: string
+          search: unknown
+          section: string
+          section_id: string
+          subsection: string | null
+          topics: string[]
+          words: number
+        }
+        Insert: {
+          content: string
+          critical?: boolean
+          doc: string
+          docs_hash: string
+          kb_version: string
+          key: string
+          kind: string
+          search?: unknown
+          section: string
+          section_id: string
+          subsection?: string | null
+          topics: string[]
+          words: number
+        }
+        Update: {
+          content?: string
+          critical?: boolean
+          doc?: string
+          docs_hash?: string
+          kb_version?: string
+          key?: string
+          kind?: string
+          search?: unknown
+          section?: string
+          section_id?: string
+          subsection?: string | null
+          topics?: string[]
+          words?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_chunks_docs_hash_fkey"
+            columns: ["docs_hash"]
+            isOneToOne: false
+            referencedRelation: "knowledge_versions"
+            referencedColumns: ["docs_hash"]
+          },
+        ]
+      }
+      knowledge_versions: {
+        Row: {
+          chunk_count: number
+          docs_hash: string
+          kb_version: string
+          loaded_at: string
+        }
+        Insert: {
+          chunk_count: number
+          docs_hash: string
+          kb_version: string
+          loaded_at?: string
+        }
+        Update: {
+          chunk_count?: number
+          docs_hash?: string
+          kb_version?: string
+          loaded_at?: string
+        }
+        Relationships: []
+      }
       meal_items: {
         Row: {
           calories_snapshot: number
@@ -3338,6 +3415,23 @@ export type Database = {
         Returns: string
       }
       is_admin: { Args: never; Returns: boolean }
+      kb_buscar: {
+        Args: {
+          p_docs_hash: string
+          p_limit?: number
+          p_query: string
+          p_topics?: string[]
+        }
+        Returns: {
+          key: string
+          rank: number
+        }[]
+      }
+      kb_cargar: {
+        Args: { p_chunks: Json; p_docs_hash: string; p_kb_version: string }
+        Returns: number
+      }
+      kb_plano: { Args: { t: string }; Returns: string }
       log_diet_template_meal: {
         Args: { p_date: string; p_template_meal_id: string }
         Returns: Json

@@ -1,4 +1,6 @@
 import { ActionLink } from "@/components/ui/action";
+import { getDietMethodUpdate } from "@/features/nutrition/diet-update";
+import { MethodUpdateNotice } from "@/features/method/components/method-update-notice";
 import "@/features/nutrition/components/nutrition-workspace.css";
 import "@/features/nutrition/components/meal-plan.css";
 import type { Metadata } from "next";
@@ -77,9 +79,10 @@ export default async function NutritionPage({
       </div>
     );
 
-  const [day, diet] = await Promise.all([
+  const [day, diet, dietUpdate] = await Promise.all([
     getDayPlan(user.id, date),
     getDietPlanForDate(user.id, date, active),
+    active === "plan" ? getDietMethodUpdate(user.id) : Promise.resolve(null),
   ]);
   // Presión alta (SEG-HTA-01): el sodio del día contra su tope.
   const sodium =
@@ -113,6 +116,13 @@ export default async function NutritionPage({
         </p>
       )}
       {sodium && <SodiumNotice status={sodium} />}
+      {dietUpdate && (
+        <MethodUpdateNotice
+          update={dietUpdate}
+          href="/nutricion/generar?recalcular=1"
+          phone={false}
+        />
+      )}
       <NutritionWorkspace
         day={day}
         diet={diet}

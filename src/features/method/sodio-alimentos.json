@@ -1,0 +1,329 @@
+{
+  "fuente": "USDA FoodData Central (api.nal.usda.gov/fdc/v1)",
+  "consultado": "2026-12-16",
+  "nota": "mg de sodio por 100 g. null = sin dato (no se inventa). Legumbres, granos y tubérculos «sin sal»: no cuenta la sal de cocina.",
+  "alimentos": [
+    {
+      "slug": "pollo",
+      "nombre": "Pechuga de pollo cocida",
+      "sodioMg100g": 74,
+      "fdcId": 171477,
+      "tipo": "SR Legacy",
+      "descripcion": "Chicken, broilers or fryers, breast, meat only, cooked, roasted"
+    },
+    {
+      "slug": "res_magra",
+      "nombre": "Res magra cocida (posta, lomo)",
+      "sodioMg100g": 67,
+      "fdcId": 170633,
+      "tipo": "SR Legacy",
+      "descripcion": "Beef, round, eye of round roast, boneless, separable lean only, trimmed to 0\" fat, all grades, cooked, roasted"
+    },
+    {
+      "slug": "tilapia",
+      "nombre": "Tilapia o pescado blanco cocido",
+      "sodioMg100g": 56,
+      "fdcId": 175177,
+      "tipo": "SR Legacy",
+      "descripcion": "Fish, tilapia, cooked, dry heat"
+    },
+    {
+      "slug": "atun",
+      "nombre": "Atún en agua, escurrido",
+      "sodioMg100g": 219,
+      "fdcId": 334194,
+      "tipo": "Foundation",
+      "descripcion": "Fish, tuna, light, canned in water, drained solids"
+    },
+    {
+      "slug": "huevo",
+      "nombre": "Huevo entero",
+      "sodioMg100g": 142,
+      "fdcId": 171287,
+      "tipo": "SR Legacy",
+      "descripcion": "Egg, whole, raw, fresh"
+    },
+    {
+      "slug": "claras",
+      "nombre": "Claras de huevo",
+      "sodioMg100g": 166,
+      "fdcId": 172183,
+      "tipo": "SR Legacy",
+      "descripcion": "Egg, white, raw, fresh"
+    },
+    {
+      "slug": "whey",
+      "nombre": "Proteína whey",
+      "sodioMg100g": null,
+      "motivo": "Cambia mucho entre marcas; USDA solo tiene registros de marca. Usa la etiqueta de la tuya."
+    },
+    {
+      "slug": "yogur_griego",
+      "nombre": "Yogur griego 0 %",
+      "sodioMg100g": 36,
+      "fdcId": 330137,
+      "tipo": "Foundation",
+      "descripcion": "Yogurt, Greek, plain, nonfat"
+    },
+    {
+      "slug": "leche_descremada",
+      "nombre": "Leche descremada",
+      "sodioMg100g": 41,
+      "fdcId": 746776,
+      "tipo": "Foundation",
+      "descripcion": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)"
+    },
+    {
+      "slug": "arroz",
+      "nombre": "Arroz blanco cocido",
+      "sodioMg100g": 1,
+      "fdcId": 168878,
+      "tipo": "SR Legacy",
+      "descripcion": "Rice, white, long-grain, regular, enriched, cooked"
+    },
+    {
+      "slug": "frijoles",
+      "nombre": "Frijoles negros cocidos",
+      "sodioMg100g": 1,
+      "fdcId": 173735,
+      "tipo": "SR Legacy",
+      "descripcion": "Beans, black, mature seeds, cooked, boiled, without salt"
+    },
+    {
+      "slug": "papa",
+      "nombre": "Papa cocida o asada",
+      "sodioMg100g": 5,
+      "fdcId": 170440,
+      "tipo": "SR Legacy",
+      "descripcion": "Potatoes, boiled, cooked without skin, flesh, without salt"
+    },
+    {
+      "slug": "camote",
+      "nombre": "Camote cocido",
+      "sodioMg100g": 27,
+      "fdcId": 168484,
+      "tipo": "SR Legacy",
+      "descripcion": "Sweet potato, cooked, boiled, without skin"
+    },
+    {
+      "slug": "avena",
+      "nombre": "Avena (seca)",
+      "sodioMg100g": 2,
+      "fdcId": 169705,
+      "tipo": "SR Legacy",
+      "descripcion": "Oats (Includes foods for USDA's Food Distribution Program)"
+    },
+    {
+      "slug": "pan_integral",
+      "nombre": "Pan integral",
+      "sodioMg100g": 455,
+      "fdcId": 172688,
+      "tipo": "SR Legacy",
+      "descripcion": "Bread, whole-wheat, commercially prepared"
+    },
+    {
+      "slug": "tortilla_maiz",
+      "nombre": "Tortilla de maíz",
+      "sodioMg100g": 45,
+      "fdcId": 175036,
+      "tipo": "SR Legacy",
+      "descripcion": "Tortillas, ready-to-bake or -fry, corn"
+    },
+    {
+      "slug": "maduro",
+      "nombre": "Plátano maduro horneado",
+      "sodioMg100g": 2,
+      "fdcId": 169131,
+      "tipo": "SR Legacy",
+      "descripcion": "Plantains, yellow, baked"
+    },
+    {
+      "slug": "banano",
+      "nombre": "Banano",
+      "sodioMg100g": 1,
+      "fdcId": 173944,
+      "tipo": "SR Legacy",
+      "descripcion": "Bananas, raw"
+    },
+    {
+      "slug": "berries",
+      "nombre": "Berries (frescas o congeladas)",
+      "sodioMg100g": null,
+      "motivo": "Es una mezcla de frutas: USDA no tiene un registro de «berries» mixtas."
+    },
+    {
+      "slug": "sandia",
+      "nombre": "Sandía",
+      "sodioMg100g": 1,
+      "fdcId": 167765,
+      "tipo": "SR Legacy",
+      "descripcion": "Watermelon, raw"
+    },
+    {
+      "slug": "manzana",
+      "nombre": "Manzana",
+      "sodioMg100g": 1,
+      "fdcId": 171688,
+      "tipo": "SR Legacy",
+      "descripcion": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)"
+    },
+    {
+      "slug": "papaya",
+      "nombre": "Papaya",
+      "sodioMg100g": 8,
+      "fdcId": 169926,
+      "tipo": "SR Legacy",
+      "descripcion": "Papayas, raw"
+    },
+    {
+      "slug": "pina",
+      "nombre": "Piña",
+      "sodioMg100g": 1,
+      "fdcId": 169124,
+      "tipo": "SR Legacy",
+      "descripcion": "Pineapple, raw, all varieties"
+    },
+    {
+      "slug": "mango",
+      "nombre": "Mango",
+      "sodioMg100g": 1,
+      "fdcId": 169910,
+      "tipo": "SR Legacy",
+      "descripcion": "Mangos, raw"
+    },
+    {
+      "slug": "vegetales",
+      "nombre": "Vegetales cocidos mixtos",
+      "sodioMg100g": 35,
+      "fdcId": 170472,
+      "tipo": "SR Legacy",
+      "descripcion": "Vegetables, mixed, frozen, cooked, boiled, drained, without salt"
+    },
+    {
+      "slug": "ensalada",
+      "nombre": "Ensalada (espinaca, lechuga, tomate, pepino)",
+      "sodioMg100g": null,
+      "motivo": "Es una mezcla (espinaca, lechuga, tomate, pepino): USDA no tiene un registro equivalente."
+    },
+    {
+      "slug": "aguacate",
+      "nombre": "Aguacate",
+      "sodioMg100g": 7,
+      "fdcId": 171705,
+      "tipo": "SR Legacy",
+      "descripcion": "Avocados, raw, all commercial varieties"
+    },
+    {
+      "slug": "aceite",
+      "nombre": "Aceite de oliva",
+      "sodioMg100g": 2,
+      "fdcId": 171413,
+      "tipo": "SR Legacy",
+      "descripcion": "Oil, olive, salad or cooking"
+    },
+    {
+      "slug": "mani",
+      "nombre": "Mantequilla de maní",
+      "sodioMg100g": 220.7,
+      "fdcId": 2262072,
+      "tipo": "Foundation",
+      "descripcion": "Peanut butter, creamy"
+    },
+    {
+      "slug": "chia",
+      "nombre": "Chía",
+      "sodioMg100g": 16,
+      "fdcId": 170554,
+      "tipo": "SR Legacy",
+      "descripcion": "Seeds, chia seeds, dried"
+    },
+    {
+      "slug": "miel",
+      "nombre": "Miel",
+      "sodioMg100g": 4,
+      "fdcId": 169640,
+      "tipo": "SR Legacy",
+      "descripcion": "Honey"
+    },
+    {
+      "slug": "muslo_pollo",
+      "nombre": "Muslo de pollo sin piel cocido",
+      "sodioMg100g": 106,
+      "fdcId": 172388,
+      "tipo": "SR Legacy",
+      "descripcion": "Chicken, broilers or fryers, thigh, meat only, cooked, roasted"
+    },
+    {
+      "slug": "salmon",
+      "nombre": "Salmón cocido",
+      "sodioMg100g": 61,
+      "fdcId": 175168,
+      "tipo": "SR Legacy",
+      "descripcion": "Fish, salmon, Atlantic, farmed, cooked, dry heat"
+    },
+    {
+      "slug": "camarones",
+      "nombre": "Camarones cocidos",
+      "sodioMg100g": 111,
+      "fdcId": 175180,
+      "tipo": "SR Legacy",
+      "descripcion": "Crustaceans, shrimp, cooked"
+    },
+    {
+      "slug": "tofu",
+      "nombre": "Tofu firme",
+      "sodioMg100g": 14,
+      "fdcId": 172475,
+      "tipo": "SR Legacy",
+      "descripcion": "Tofu, raw, firm, prepared with calcium sulfate"
+    },
+    {
+      "slug": "queso_bajo",
+      "nombre": "Queso bajo en grasa",
+      "sodioMg100g": 873,
+      "fdcId": 173439,
+      "tipo": "SR Legacy",
+      "descripcion": "Cheese, low fat, cheddar or colby"
+    },
+    {
+      "slug": "cottage",
+      "nombre": "Cottage 1 %",
+      "sodioMg100g": 406,
+      "fdcId": 173417,
+      "tipo": "SR Legacy",
+      "descripcion": "Cheese, cottage, lowfat, 1% milkfat"
+    },
+    {
+      "slug": "lentejas",
+      "nombre": "Lentejas cocidas",
+      "sodioMg100g": 2,
+      "fdcId": 172421,
+      "tipo": "SR Legacy",
+      "descripcion": "Lentils, mature seeds, cooked, boiled, without salt"
+    },
+    {
+      "slug": "garbanzos",
+      "nombre": "Garbanzos cocidos",
+      "sodioMg100g": 7,
+      "fdcId": 173757,
+      "tipo": "SR Legacy",
+      "descripcion": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt"
+    },
+    {
+      "slug": "pasta",
+      "nombre": "Pasta cocida",
+      "sodioMg100g": 1,
+      "fdcId": 169737,
+      "tipo": "SR Legacy",
+      "descripcion": "Pasta, cooked, enriched, without added salt"
+    },
+    {
+      "slug": "granola",
+      "nombre": "Granola",
+      "sodioMg100g": 26,
+      "fdcId": 171646,
+      "tipo": "SR Legacy",
+      "descripcion": "Cereals ready-to-eat, granola, homemade"
+    }
+  ]
+}

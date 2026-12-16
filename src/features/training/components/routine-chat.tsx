@@ -27,9 +27,13 @@ const n1 = (x: number) =>
 export function RoutineChat({
   initial,
   phone,
+  autoRecalculate = false,
 }: {
   initial: RoutineChatState;
   phone: boolean;
+  /** Llegó desde el aviso «Hay una actualización del método»: arma la
+   *  propuesta del motor de una vez (sigue esperando Confirmar). */
+  autoRecalculate?: boolean;
 }) {
   const [state, setState] = useState(initial);
   const [text, setText] = useState("");
@@ -72,6 +76,18 @@ export function RoutineChat({
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [state.messages.length]);
+
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!autoRecalculate || asked.current) return;
+    asked.current = true;
+    // Sin una propuesta abierta del motor ya esperando.
+    if (Object.values(initial.proposals).some((p) => p.status === "abierta"))
+      return;
+    run(() => recalculateRoutineChat({ planId: initial.planId }));
+    // Una sola vez al montar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const send = () => {
     const message = text.trim();

@@ -127,6 +127,30 @@ El asistente tendra una interfaz y una capa de abstraccion:
 - **Modo sin números** (S6): el layout pone `data-sin-numeros`; el CSS oculta
   lo marcado con `data-numeros` y muestra `data-solo-sin-numeros`.
 
+### Base de conocimiento y evidencia (paso 8, especificación §2 y §10)
+
+- **Fragmentos** (`features/method/lib/knowledge-chunks.ts`, puro): parte los
+  tres documentos, marca las secciones críticas, busca en memoria
+  (`searchChunksLocal`) y resuelve citas contra el catálogo
+  (`citedInCatalog`).
+- **Servicio** (`features/method/knowledge-store.ts`, servidor): indexa la
+  huella `KB_DOCS_HASH` en PostgreSQL al primer uso y busca con `kb_buscar`;
+  si falla, en memoria. `retrieveKnowledge` arma el contexto del copiloto
+  (método + evidencia del mismo tema, con sus fuentes del catálogo). El
+  copiloto lo usa en cada pregunta y tiene la herramienta `search_knowledge`.
+- **Versión** (`knowledge/version.generated.ts`, de `npm run metodo`):
+  `KB_VERSION`, `KB_DOCS_HASH`, `KB_UPDATED`. Separada de los documentos para
+  que la lean componentes de cliente.
+- **Aviso de actualización** (`method/lib/method-update.ts` puro,
+  `method-update-query.ts` lee el registro por `kb_version`): en Nutrición →
+  Plan y en Entrenar, escritorio y teléfono.
+- **Evidencia**: `/evidencia/ciencia` (`evidence/science-library.ts` +
+  `lib/science-topics.ts`), nombres de reglas en `lib/evidence/rule-labels.ts`,
+  créditos en `method/credits.ts` y `method/components/method-credits.tsx`.
+- **Respaldo muscular** (`training/lib/muscle-backing.ts`): `muscles_v2` +
+  `tag_confidence` + `tag_sources` con las citas de
+  `training/exercise-tag-references.json` (generado por `npm run metodo`).
+
 ## Observabilidad y auditoria
 
 El MVP debe registrar eventos administrativos y cambios relevantes cuando corresponda en `audit_logs`. Los errores del usuario deben mostrarse sin filtrar detalles internos ni secretos.

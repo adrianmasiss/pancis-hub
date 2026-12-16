@@ -648,10 +648,11 @@ test("ficha biomecánica y sustitución explicada", async ({ page }) => {
   await expect(page.getByText("Movimiento", { exact: true })).toBeVisible();
   await expect(page.getByText("Curva de resistencia")).toBeVisible();
   await expect(page.getByText("Errores comunes")).toBeVisible();
-  await expect(page.getByText("Valoración para tu contexto")).toBeVisible();
-  // Ninguna puntuacion se muestra sin su motivo.
-  await expect(page.getByText("Ajuste a tu objetivo")).toBeVisible();
-  await expect(page.getByText(/rango amplio/).first()).toBeVisible();
+  // Paso 8: las escalas 1–10 del catálogo no se muestran (BIO-002); en su
+  // lugar, los músculos que trabaja y su respaldo.
+  await expect(page.getByText("Valoración para tu contexto")).toHaveCount(0);
+  await expect(page.getByText(/\/10/)).toHaveCount(0);
+  await expect(page.getByTestId("respaldo-musculos")).toBeVisible();
   await page.keyboard.press("Escape");
 
   // Sustitucion: cada alternativa explica que se gana y que se pierde.

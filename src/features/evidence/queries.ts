@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { ruleLabel } from "@/lib/evidence/rule-labels";
 
 /**
  * La biblioteca de evidencia completa, para la pantalla de Evidencia.
@@ -135,7 +136,7 @@ function buildSpines(
     .map<EvidenceSpine>((constant) => ({
       id: constant.id,
       layer: 2,
-      title: constant.key,
+      title: ruleLabel(constant.key)?.label ?? constant.key,
       meta:
         constant.sources.length > 0
           ? `${constant.sources.length} fuentes`
@@ -220,8 +221,11 @@ export async function getEvidenceLibrary(
     libraryPlace: row.library_place ?? null,
   }));
 
-  const constants: EvidenceConstant[] = (constantsResult.data ?? []).map(
-    (row) => ({
+  const constants: EvidenceConstant[] = (constantsResult.data ?? [])
+    // Parámetros internos (pesos que mezclan las escalas 1–10 del catálogo
+    // de ejercicios): nunca se muestran como evidencia.
+    .filter((row) => !ruleLabel(row.key)?.hidden)
+    .map((row) => ({
       id: row.id,
       key: row.key,
       value: row.value,
@@ -240,8 +244,7 @@ export async function getEvidenceLibrary(
           note: link.note,
           evidenceGrade: link.research_sources!.evidence_grade,
         })),
-    }),
-  );
+    }));
 
   const target = targetsResult.data;
 

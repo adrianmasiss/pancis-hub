@@ -61,6 +61,17 @@ export function EvidenceList({ articles }: { articles: EvidenceArticle[] }) {
         </span>
         <ChevronRight className="m-ev-chevron" size={18} aria-hidden="true" />
       </Link>
+      <Link href="/evidencia/ciencia" className="m-card m-ev-card m-press">
+        <span className="m-ev-meta">
+          <span className="m-tag">Base científica</span>
+        </span>
+        <span className="m-ev-title">Método frente a la ciencia</span>
+        <span className="m-ev-summary">
+          Lo que dice la evidencia por tema, con su nivel, y qué reglas del
+          método se respaldan, se matizan o se corrigen.
+        </span>
+        <ChevronRight className="m-ev-chevron" size={18} aria-hidden="true" />
+      </Link>
       <p className="m-sub">
         Los estudios que respaldan y matizan el método. Toca uno para leerlo.
       </p>

@@ -1,5 +1,6 @@
 "use server";
 
+import { muscleBacking, type MuscleBacking } from "./lib/muscle-backing";
 import { loadExerciseCatalog } from "@/features/training/catalog-cache";
 import { searchExerciseCatalog } from "@/features/training/lib/exercise-matcher";
 
@@ -431,7 +432,7 @@ export async function searchExercises(
 
 /** Columnas biomecanicas del catalogo, usadas por la ficha y la comparacion. */
 const BIOMECHANICS_COLUMNS =
-  "id, name, primary_muscle, secondary_muscles, movement_pattern, equipment, difficulty, joints, resistance_profile, hardest_point, stability, range_of_motion, technical_demand, systemic_fatigue, progression_ease, is_unilateral, common_errors, technique_cues, setup_notes, execution_notes, image_url, image_end_url, gif_url, video_url, summary, instructions, dsf_function, dsf_secondary, dsf_profile, dsf_kind";
+  "id, name, primary_muscle, secondary_muscles, movement_pattern, equipment, difficulty, joints, resistance_profile, hardest_point, stability, range_of_motion, technical_demand, systemic_fatigue, progression_ease, is_unilateral, common_errors, technique_cues, setup_notes, execution_notes, image_url, image_end_url, gif_url, video_url, summary, instructions, dsf_function, dsf_secondary, dsf_profile, dsf_kind, muscles_v2, tag_confidence, tag_sources, tag_notes";
 
 type BiomechanicsRow = ExerciseRow & {
   image_url: string | null;
@@ -453,6 +454,10 @@ type BiomechanicsRow = ExerciseRow & {
   execution_notes?: string | null;
   summary?: string | null;
   instructions?: string | null;
+  muscles_v2?: unknown;
+  tag_confidence?: string | null;
+  tag_sources?: unknown;
+  tag_notes?: string | null;
 };
 
 function toBiomechanicalExercise(row: BiomechanicsRow): BiomechanicalExercise {
@@ -560,6 +565,8 @@ export async function getExerciseAlternatives(input: unknown): Promise<
 
 export type ExerciseDetail = {
   exercise: BiomechanicalExercise;
+  /** Músculos que trabaja y su respaldo (muscles_v2 + referencias). */
+  muscleBacking: MuscleBacking | null;
   setupNotes: string | null;
   executionNotes: string | null;
   /**
@@ -655,6 +662,7 @@ export async function getExerciseDetail(
   return {
     ...(await fichaCorta(supabase, user.id, row)),
     exercise,
+    muscleBacking: muscleBacking(row),
     setupNotes: row.setup_notes ?? null,
     executionNotes: row.execution_notes ?? null,
     ratings: rateExercise(exercise, {
@@ -701,6 +709,7 @@ export async function getCatalogExerciseDetail(
     return {
       ...(await fichaCorta(supabase, user.id, row)),
       exercise,
+      muscleBacking: muscleBacking(row),
       setupNotes: row.setup_notes ?? null,
       executionNotes: row.execution_notes ?? null,
       ratings: null,
@@ -713,6 +722,7 @@ export async function getCatalogExerciseDetail(
   return {
     ...(await fichaCorta(supabase, user.id, row)),
     exercise,
+    muscleBacking: muscleBacking(row),
     setupNotes: row.setup_notes ?? null,
     executionNotes: row.execution_notes ?? null,
     ratings: rateExercise(exercise, context),

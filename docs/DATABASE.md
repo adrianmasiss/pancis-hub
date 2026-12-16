@@ -40,6 +40,21 @@ recalculo) y `routine_chat_messages`. RLS por dueño en las dos. Solo tablas
 nuevas. `20261216000100_registro_reglas_2026_12_16.sql` siembra las reglas
 SEG-* nuevas y `ritmo_max_semanas_iniciales` en el registro.
 
+`20261217000100_base_de_conocimiento.sql` (paso 8, especificación §2): la
+base de conocimiento del método. `knowledge_versions` (una fila por huella de
+los documentos, con su `kb_version`) y `knowledge_chunks` (fragmentos con
+tema, tipo, crítica y una columna `search` tsvector generada en español sobre
+`kb_plano()`, sin tildes, con índice GIN). Lectura para `authenticated`, sin
+escritura directa: `kb_cargar(hash, version, chunks)` es `security definer`
+y solo la ejecuta `service_role`; `kb_buscar(query, hash, topics, limit)`
+devuelve claves y puntaje (`ts_rank_cd`, términos en OR, sin críticas). No
+guarda datos de usuarios. Solo tablas y funciones nuevas.
+
+`20261217000200_sodio_alimentos_metodo.sql` (paso 8): solo datos. Llena
+`foods.sodium_mg` de los 38 alimentos del método con dato en USDA FoodData
+Central (generada por `scripts/sodio-alimentos-metodo.mjs`, que también
+escribe `src/features/method/sodio-alimentos.json`).
+
 Aplicar todo desde cero:
 
 ```bash

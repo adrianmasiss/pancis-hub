@@ -1,3 +1,5 @@
+import { getRoutineMethodUpdate } from "@/features/training/routine-update";
+import { MethodUpdateNotice } from "@/features/method/components/method-update-notice";
 import { LoadStepsEditor } from "@/features/method/components/load-steps-editor";
 import {
   getExerciseLibrary,
@@ -388,16 +390,28 @@ export async function TrainingMobile({
     const ids = (routine?.days ?? []).flatMap((d) =>
       d.exercises.map((e) => e.exerciseId),
     );
+    const update = await getRoutineMethodUpdate(userId);
     body = (
-      <TrainingToday
-        overview={overview}
-        today={today}
-        timezone={timezone}
-        nextDayId={nextDay?.id ?? null}
-        routine={routine}
-        images={await exerciseImages([...new Set(ids)])}
-        cardio={await getCardioWeek(userId, today)}
-      />
+      <>
+        {update && (
+          <div style={{ padding: "0 16px 12px" }}>
+            <MethodUpdateNotice
+              update={update}
+              href="/entrenamiento/chat?recalcular=1"
+              phone
+            />
+          </div>
+        )}
+        <TrainingToday
+          overview={overview}
+          today={today}
+          timezone={timezone}
+          nextDayId={nextDay?.id ?? null}
+          routine={routine}
+          images={await exerciseImages([...new Set(ids)])}
+          cardio={await getCardioWeek(userId, today)}
+        />
+      </>
     );
   }
 

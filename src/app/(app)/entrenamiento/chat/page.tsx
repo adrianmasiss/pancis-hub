@@ -11,7 +11,12 @@ export const metadata: Metadata = { title: "Chat de la rutina" };
 export const maxDuration = 60;
 
 /** Chat anclado a la rutina activa (especificación §8). */
-export default async function RoutineChatPage() {
+export default async function RoutineChatPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ recalcular?: string }>;
+}) {
+  const autoRecalculate = (await searchParams).recalcular === "1";
   const supabase = await createClient();
   const {
     data: { user },
@@ -36,7 +41,10 @@ export default async function RoutineChatPage() {
       </div>
     );
 
-  if (phone) return <RoutineChat initial={state} phone />;
+  if (phone)
+    return (
+      <RoutineChat initial={state} phone autoRecalculate={autoRecalculate} />
+    );
   return (
     <>
       <ViewHeader
@@ -49,7 +57,11 @@ export default async function RoutineChatPage() {
         }
       />
       <div className="mx-auto w-full max-w-3xl px-2 pb-6">
-        <RoutineChat initial={state} phone={false} />
+        <RoutineChat
+          initial={state}
+          phone={false}
+          autoRecalculate={autoRecalculate}
+        />
       </div>
     </>
   );

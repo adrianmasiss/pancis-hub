@@ -5,7 +5,12 @@
  * control de §5.3. La IA nunca pone números.
  */
 import reglas from "../reglas.json";
-import { FOOD_BY_SLUG, METHOD_FOODS, type MethodFood } from "./foods";
+import {
+  FOOD_BY_SLUG,
+  METHOD_FOODS,
+  foodSodium,
+  type MethodFood,
+} from "./foods";
 import {
   DIET_TEMPLATES,
   TEMPLATE_BY_ID,
@@ -52,6 +57,11 @@ export type DietTargets = {
    * mínimo por comida se reparte dentro de este tope.
    */
   proteinCapG?: number;
+  /**
+   * Presión alta (SEG-HTA-01): tope de sodio al día en mg
+   * (`sodio_max_mg_dia_hipertension`). Sin tope, el sodio no se valida.
+   */
+  sodiumMaxMg?: number | null;
 };
 
 const ZERO: Macros = { kcal: 0, p: 0, c: 0, f: 0, fiber: 0 };
@@ -96,6 +106,22 @@ export function animalProtein(plan: DietPlan): number {
     .flatMap((m) => m.items)
     .filter((i) => food(i.slug).animal)
     .reduce((s, i) => s + itemMacros(i).p, 0);
+}
+
+/**
+ * Sodio del plan con los datos de USDA FoodData Central (`foods.ts`). Los
+ * alimentos sin dato NO se cuentan como 0: se listan en `missing` y el total
+ * se presenta como aproximado. No incluye la sal que se agrega al cocinar.
+ */
+export function planSodium(plan: DietPlan): { mg: number; missing: string[] } {
+  let mg = 0;
+  const missing = new Set<string>();
+  for (const it of plan.meals.flatMap((m) => m.items)) {
+    const per = foodSodium(it.slug).mgPer100g;
+    if (per === null) missing.add(it.slug);
+    else mg += (per * it.grams) / 100;
+  }
+  return { mg, missing: [...missing] };
 }
 
 export const round = (n: number, d = 0) => {
@@ -556,6 +582,70 @@ function trimToTolerances(plan: DietPlan, t: DietTargets, minMealP: number) {
   }
 }
 
+/**
+ * Presión alta (SEG-HTA-01): si el plan pasa el tope de sodio, cambia el
+ * alimento que más sodio aporta por el equivalente de su mismo papel (la
+ * tabla de equivalencias del método) con menos sodio por gramo de su macro
+ * principal, y vuelve a ajustar las porciones. Solo elige sustitutos CON dato
+ * de sodio: uno sin dato no se supone bajo. Si ya no hay cambio posible, el
+ * plan sale como está y la lista de control lo marca (DIET-SODIO-01).
+ */
+export function limitSodium(
+  input: DietPlan,
+  t: DietTargets,
+  excluded: Set<string> = new Set(),
+): DietPlan {
+  const max = t.sodiumMaxMg;
+  if (max == null) return input;
+  let plan = input;
+  const perMacro = (slug: string, key: keyof Macros) => {
+    const mg = foodSodium(slug).mgPer100g;
+    const macro = food(slug).per100[key];
+    return mg === null || macro <= 0 ? null : mg / macro;
+  };
+  for (let k = 0; k < 8 && planSodium(plan).mg > max; k++) {
+    const next: DietPlan = structuredClone(plan);
+    const ranked = next.meals
+      .flatMap((meal) => meal.items.map((it) => ({ it, meal })))
+      .map((x) => ({
+        ...x,
+        mg: ((foodSodium(x.it.slug).mgPer100g ?? 0) * x.it.grams) / 100,
+      }))
+      .filter((x) => x.mg > 0)
+      .sort((a, b) => b.mg - a.mg);
+    let swapped = false;
+    for (const { it, meal } of ranked) {
+      const f = food(it.slug);
+      const key = SWAP_BY[f.role];
+      const current = perMacro(it.slug, key);
+      if (current === null) continue;
+      const sub = SUBSTITUTES[f.role]
+        .filter(
+          (s) =>
+            s !== it.slug &&
+            !excluded.has(s) &&
+            !meal.items.some((x) => x.slug === s) &&
+            // Una proteína animal se cambia por otra animal (cuenta para el
+            // objetivo); una vegetal, por cualquiera.
+            (!f.animal || food(s).animal),
+        )
+        .map((s) => ({ s, per: perMacro(s, key) }))
+        .filter((c): c is { s: string; per: number } => c.per !== null)
+        .filter((c) => c.per < current * 0.5)
+        .sort((a, b) => a.per - b.per)[0];
+      if (!sub) continue;
+      const per = food(sub.s).per100[key];
+      it.grams = per > 0 ? (itemMacros(it)[key] / per) * 100 : it.grams;
+      it.slug = sub.s;
+      swapped = true;
+      break;
+    }
+    if (!swapped) break;
+    plan = adjustPortions(ensureStructure(next, excluded), t);
+  }
+  return plan;
+}
+
 // ------------------------------------------------------------- validador
 
 export type CheckId =
@@ -566,7 +656,8 @@ export type CheckId =
   | "DIET-COMIDAS-01"
   | "DIET-VEG-01"
   | "DIET-FRUTA-01"
-  | "DIET-EXCL-01";
+  | "DIET-EXCL-01"
+  | "DIET-SODIO-01";
 
 export type Check = {
   id: CheckId;
@@ -619,8 +710,11 @@ export function validatePlan(
   const protHi = Math.min(t.proteinG + T.proteina_g, protMax);
   const fatOff = tot.f - t.fatG;
   const fiberNeed = Math.max((tot.kcal / 1000) * fiberMin, V.fibra_min_g_dia);
+  const sodium = planSodium(plan);
+  const sodiumMax = t.sodiumMaxMg ?? null;
+  const missingNames = sodium.missing.map((s) => food(s).name.toLowerCase());
 
-  return [
+  const checks: Check[] = [
     {
       id: "DIET-KCAL-01",
       label: "Calorías",
@@ -685,6 +779,16 @@ export function validatePlan(
       fix: "Reemplazar por un equivalente.",
     },
   ];
+  // Presión alta (SEG-HTA-01): el tope de sodio es un límite del plan.
+  if (sodiumMax !== null)
+    checks.push({
+      id: "DIET-SODIO-01",
+      label: "Sodio",
+      ok: sodium.mg <= sodiumMax,
+      detail: `${fmt(sodium.mg)} mg de ${fmt(sodiumMax)} al día (USDA FoodData Central, sin contar la sal de cocina${missingNames.length ? `; sin dato: ${missingNames.join(", ")}` : ""})`,
+      fix: "Cambiar quesos, pan o embutidos por equivalentes con menos sodio.",
+    });
+  return checks;
 }
 
 export const passes = (checks: Check[]) => checks.every((c) => c.ok);
@@ -759,12 +863,16 @@ export function dietFromTemplate(
   t: DietTargets,
   excluded: Set<string>,
 ): DietPlan {
-  return adjustPortions(
-    ensureStructure(
-      swapExcluded(planFromTemplate(template), excluded),
-      excluded,
+  return limitSodium(
+    adjustPortions(
+      ensureStructure(
+        swapExcluded(planFromTemplate(template), excluded),
+        excluded,
+      ),
+      t,
     ),
     t,
+    excluded,
   );
 }
 

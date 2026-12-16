@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { EvidenceConstant } from "@/features/evidence/queries";
 import { formatValue, formulaLabel } from "@/lib/evidence/format-value";
+import { ruleLabel } from "@/lib/evidence/rule-labels";
 import { messages } from "@/i18n/es-419";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,8 @@ const ROLE_TONE: Record<string, string> = {
  */
 export function ConstantRow({ constant }: { constant: EvidenceConstant }) {
   const [open, setOpen] = useState(false);
+  const label =
+    ruleLabel(constant.key)?.label ?? formulaLabel(constant.key) ?? null;
   const hasDetail = Boolean(
     constant.rationale || constant.limitations || constant.sources.length > 0,
   );
@@ -50,16 +53,15 @@ export function ConstantRow({ constant }: { constant: EvidenceConstant }) {
           </span>
         </div>
 
-        {formulaLabel(constant.key) ? (
-          <p className="text-[15px] font-medium">
-            {formulaLabel(constant.key)}
-          </p>
-        ) : null}
+        {/* Nombre legible (paso 8): las reglas «ams.*» se rotulan en
+            rule-labels.ts; las de julio, en format-value.ts. */}
+        {label ? <p className="text-[15px] font-medium">{label}</p> : null}
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          {/* La clave se muestra tal cual: es el identificador real con el que
-              el asistente y el calculo la nombran, y renombrarla aqui haria
-              imposible cruzar lo que dice la app con lo que dice la base. */}
-          <span className="num text-[14px] font-medium">{constant.key}</span>
+          {/* La clave sigue visible, pequeña: es el identificador con el que
+              el asistente y el cálculo la nombran, para poder cruzarlos. */}
+          {label ? null : (
+            <span className="num text-[14px] font-medium">{constant.key}</span>
+          )}
           <span className="num-strong">
             {formatValue(constant.value, constant.key)}
           </span>
@@ -90,6 +92,11 @@ export function ConstantRow({ constant }: { constant: EvidenceConstant }) {
 
         {open ? (
           <div className="flex flex-col gap-3 pt-1">
+            {label ? (
+              <p className="text-subtle-foreground num text-[12px]">
+                {constant.key}
+              </p>
+            ) : null}
             {constant.isProductParameter ? (
               <p className="text-caution text-[14px] leading-[1.6] text-pretty">
                 {t.productParameterNote}
