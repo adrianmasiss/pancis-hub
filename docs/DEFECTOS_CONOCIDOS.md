@@ -532,3 +532,54 @@ fallan con la copia al montar.
   `.focus-card-scroll` tiene `overflow-y: auto` en todos los anchos; la prueba
   «cards compactas sin scroll» suponía lo contrario. Si se quiere volver a una
   tarjeta que quepa sin desplazarse, es una decisión de diseño.
+
+## D-E2E-08 · Tras una acción en «Hoy», la pantalla se queda congelada
+
+**Detectado:** 2026-12-15, la prueba `ajustes-del-dia` fallaba a ratos.
+**Gravedad:** media para la persona: al tocar «Quitar alcohol» o «Quitar
+deporte extra», los botones quedan deshabilitados y la tarjeta no cambia
+hasta que navega a otra página, aunque el cambio sí se guardó.
+**RESUELTO el 2026-12-16** (rama `paso-8`).
+
+**Es previo a la rama:** en `main` falló 2 de 6 corridas; con la Mac cargada
+(Spotlight tras el build) llegó a fallar 10 de 15. Siempre en el mismo punto:
+el clic sí llega, la acción responde 200 con los datos correctos y aun así
+la pantalla no cambia, ni esperando 60 s.
+
+### Causa
+
+Un defecto de React en la copia que trae Next 16.2.10 (`react-dom`,
+`pingSuspendedRoot`). Cuando una transición queda «suspendida con retraso» y
+la promesa que esperaba se resuelve **mientras el render está en curso**,
+React descarta el aviso: no reinicia el render ni anota el carril avisado.
+El carril queda marcado como suspendido y nadie lo vuelve a despertar. Es
+react/react#35821, corregido upstream en react/react#36134 (marzo de 2026);
+la línea 16.2 de Next todavía trae una versión anterior.
+
+Cómo se llegó, descartando con mediciones (sin esperas fijas):
+
+- Servidor: la respuesta de la acción trae el estado nuevo (`record: null`).
+- Router de Next: la cola de acciones termina sin descartar nada; la
+  navegación sembrada no deja promesas ni peticiones pendientes.
+- No son las transiciones de vista (sin llamadas a `startViewTransition`),
+  ni `slot-child.ts`, ni el prefetch o el `useOptimistic` de `<Link>`, ni la
+  transición propia de la tarjeta (sin `useTransition` también fallaba), ni
+  hojas de estilo o imágenes pendientes.
+- En el atasco, la raíz de React tiene un carril de transición en
+  `pendingLanes` y `suspendedLanes`, `pingedLanes = 0`, sin commit en espera
+  y sin ninguna promesa en su `pingCache`: el aviso llegó y se perdió.
+- Aplicar el arreglo de #36134 a esa copia: 40 de 40 corridas seguidas sin
+  fallo, con la máquina cargada.
+
+### Solución
+
+`patches/next+16.2.10.patch` (lo aplica `patch-package` en `postinstall`,
+también en Vercel) agrega en `pingSuspendedRoot` de
+`next/dist/compiled/react-dom/cjs/react-dom-client.{production,development}.js`
+la rama que faltaba: con el render en curso, el aviso queda anotado en
+`workInProgressRootPingedLanes` y el carril se reintenta.
+
+**Prueba:** `src/lib/framework/react-ping-patch.test.ts` falla si el parche ya
+no está en el bundle. Al subir Next, si `patch-package` no aplica el parche,
+comprobar si la versión nueva trae un React con #36134 (Next 16.3 en
+adelante, según reportes) y entonces borrar parche y prueba.
