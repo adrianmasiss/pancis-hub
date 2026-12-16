@@ -201,6 +201,8 @@ export function snapshotForCheck(
       const c = catalog.get(e.exerciseId);
       return {
         name: e.exerciseName,
+        // El «porqué» del ejercicio se guarda en sus notas (RUT-PORQUE-01).
+        why: e.notes ?? undefined,
         fn: null,
         profile: c?.profile ?? null,
         sets: e.sets ?? 0,

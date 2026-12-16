@@ -72,6 +72,25 @@ const RUTINA: PlanSnapshot = {
 };
 
 describe("cambios a la rutina desde el chat (§8)", () => {
+  it("el porqué guardado en las notas cuenta para RUT-PORQUE-01", () => {
+    const withWhy: PlanSnapshot = {
+      ...RUTINA,
+      days: RUTINA.days.map((d) => ({
+        ...d,
+        exercises: d.exercises.map((e) => ({
+          ...e,
+          notes: "Base del método.",
+        })),
+      })),
+    };
+    const r = evaluateRoutineEdit({
+      before: withWhy,
+      ops: [],
+      catalog: CATALOG,
+    });
+    expect(r.checks.find((c) => c.id === "RUT-PORQUE-01")?.ok).toBe(true);
+  });
+
   it("más de 3 series en un ejercicio: aviso del método (RUT-VOL-01), no bloquea", () => {
     const max = V.series_por_ejercicio.max;
     const r = evaluateRoutineEdit({
