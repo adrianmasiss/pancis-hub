@@ -309,6 +309,15 @@ function Preview({ p, phone }: { p: DietPreview; phone: boolean }) {
       </p>
       <p>{p.proteinNote}</p>
 
+      {p.sodium && (
+        <p className="mdg-salt" role="note" data-testid="aviso-sal-cocina">
+          <strong>Sodio por tu presión alta:</strong> el total de la lista no
+          incluye la sal que agregas al cocinar o en la mesa. Úsala con medida.
+          {p.sodium.missing.length > 0 &&
+            ` Sin dato de sodio: ${p.sodium.missing.join(", ").toLowerCase()} (no se cuenta como cero).`}
+        </p>
+      )}
+
       <h3>Lista de control</h3>
       <ul className="mdg-checks">
         {p.checks.map((c) => (

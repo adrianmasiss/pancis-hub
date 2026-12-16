@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseMethodProfile } from "./lib/profile";
 import { notesForPrompt } from "./lib/notes-method";
 import { getSavedNotes } from "./notes-analysis";
-import { FOOD_BY_SLUG, METHOD_FOODS, foodSodium } from "./lib/foods";
+import { FOOD_BY_SLUG, METHOD_FOODS } from "./lib/foods";
 import {
   TEMPLATE_BY_ID,
   type DietTemplate,
@@ -29,6 +29,7 @@ import {
   pickDietTemplate,
   planMacros,
   planSodium,
+  sodiumPer100,
   proteinNote,
   swapExcluded,
   validatePlan,
@@ -149,6 +150,37 @@ type Ctx = {
   current: DietPreview["current"];
 };
 
+/** Nombres con los que se reconoce la whey propia de la persona. */
+const WHEY_NAMES = ["whey", "proteina en polvo", "protein powder"];
+
+/** Sodio por 100 g de la whey que la persona registró con su etiqueta. */
+async function wheyLabel(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+): Promise<{ mgPer100g: number; label: string } | null> {
+  const { data } = await supabase
+    .from("foods")
+    .select("name, brand, sodium_mg")
+    .eq("owner_user_id", userId)
+    .is("deleted_at", null)
+    .not("sodium_mg", "is", null)
+    .order("updated_at", { ascending: false })
+    .limit(200);
+  const plain = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  const row = (data ?? []).find((f) =>
+    WHEY_NAMES.some((w) => plain(`${f.name} ${f.brand ?? ""}`).includes(w)),
+  );
+  if (!row || row.sodium_mg === null) return null;
+  return {
+    mgPer100g: Number(row.sodium_mg),
+    label: [row.name, row.brand].filter(Boolean).join(", "),
+  };
+}
+
 async function loadContext(): Promise<{ error: string } | Ctx> {
   const supabase = await createClient();
   const {
@@ -216,7 +248,13 @@ async function loadContext(): Promise<{ error: string } | Ctx> {
   if (renalCap !== null)
     targets.proteinCapG = Math.floor(renalCap * targets.weightKg);
   // Presión alta (SEG-HTA-01): el plan no pasa el tope de sodio.
-  if (safety.sodiumMaxMg !== null) targets.sodiumMaxMg = safety.sodiumMaxMg;
+  if (safety.sodiumMaxMg !== null) {
+    targets.sodiumMaxMg = safety.sodiumMaxMg;
+    // La whey cambia por marca y USDA no la trae: si la persona registró la
+    // suya como alimento propio con el sodio de la etiqueta, se usa esa.
+    const label = await wheyLabel(supabase, user.id);
+    if (label) targets.sodiumLabels = { whey: label };
+  }
   const trainingTime = profile?.usual_training_time ?? null;
   const { template, why } = pickDietTemplate({
     phase,
@@ -289,7 +327,7 @@ function presentation(
     sodium:
       ctx.targets.sodiumMaxMg != null
         ? (() => {
-            const s = planSodium(plan);
+            const s = planSodium(plan, ctx.targets);
             return {
               mg: s.mg,
               missing: s.missing.map((slug) => FOOD_BY_SLUG.get(slug)!.name),
@@ -386,7 +424,7 @@ export async function previewMethodDiet(
         porcion: f.portion.label,
         // Solo con presión alta: para que elija lo de menos sodio.
         ...(ctx.targets.sodiumMaxMg != null
-          ? { sodioMg100g: foodSodium(f.slug).mgPer100g ?? "sin dato" }
+          ? { sodioMg100g: sodiumPer100(f.slug, ctx.targets) ?? "sin dato" }
           : {}),
       }),
     ),

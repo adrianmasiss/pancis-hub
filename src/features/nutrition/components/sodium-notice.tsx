@@ -21,6 +21,10 @@ export function SodiumNotice({
   const body = status.over
     ? `${status.text} ${status.alternative}`
     : `Por tu presión alta, el sodio tiene un tope al día.${missing}`;
+  // SEG-HTA-01: el total no incluye la sal que se agrega al cocinar ni en la
+  // mesa; se dice siempre, no solo cuando pasa del tope.
+  const salt =
+    " El total no incluye la sal que agregas al cocinar o en la mesa: úsala con medida.";
   if (mobile)
     return (
       <p
@@ -31,6 +35,7 @@ export function SodiumNotice({
       >
         <span>
           <strong>{head}.</strong> {body}
+          {salt}
         </span>
       </p>
     );
@@ -44,7 +49,10 @@ export function SodiumNotice({
       }
     >
       <strong className="tabular-nums">{head}.</strong>{" "}
-      <span className="text-muted-foreground">{body}</span>
+      <span className="text-muted-foreground">
+        {body}
+        {salt}
+      </span>
     </p>
   );
 }

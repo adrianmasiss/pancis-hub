@@ -8214,6 +8214,14 @@ html[data-carga-envio="pantalla"]
   font-weight: 600;
   font-size: 15px;
 }
+/* Presión alta: la sal de cocina no está en el total (SEG-HTA-01). */
+.mdg-salt {
+  border: 1px solid color-mix(in srgb, var(--m-warn, #f5a524) 45%, transparent);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
 .mdg-checks {
   list-style: none;
   padding: 0;

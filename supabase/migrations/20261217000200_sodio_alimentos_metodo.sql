@@ -1,7 +1,7 @@
 -- GENERADO por scripts/sodio-alimentos-metodo.mjs (consultado 2026-12-16).
 -- Sodio (mg por 100 g) de los alimentos base del Método AMS, leído de USDA
 -- FoodData Central. Los que no tienen un registro equivalente quedan en null
--- (sin dato): whey, berries, ensalada.
+-- (sin dato): whey.
 -- Solo datos: no cambia columnas.
 
 update public.foods f
@@ -24,12 +24,14 @@ from (values
   ('4c864bcb-1e6b-568b-9a56-5a0cfd17ebe9'::uuid, 45), -- tortilla_maiz: FDC 175036
   ('f065b771-8c35-5cc8-8f77-dad5b3240a22'::uuid, 2), -- maduro: FDC 169131
   ('946caf40-a52f-5831-bcc3-dfc3716d41a8'::uuid, 1), -- banano: FDC 173944
+  ('60e05172-c66c-5b3e-913f-9541dc157661'::uuid, 1), -- berries: FDC 167762
   ('879d25be-2663-5672-9ff3-925b0670d8b9'::uuid, 1), -- sandia: FDC 167765
   ('9f51f3f7-8e87-5f24-887b-9747634859c9'::uuid, 1), -- manzana: FDC 171688
   ('f5966df4-c710-58c4-bf24-61adf5af9a1e'::uuid, 8), -- papaya: FDC 169926
   ('46bb927f-6d2b-54cf-8938-718442f479d7'::uuid, 1), -- pina: FDC 169124
   ('c0e5c422-a010-5ee8-8bc8-6a13558b546e'::uuid, 1), -- mango: FDC 169910
   ('73b85c67-bd9d-5760-906e-afdb1ee49d41'::uuid, 35), -- vegetales: FDC 170472
+  ('7e13ec25-618a-5c38-a8a4-16490a4d1ce7'::uuid, 39), -- ensalada: FDC 2709822
   ('848e5296-e29c-58c0-abcc-9959d92090b7'::uuid, 7), -- aguacate: FDC 171705
   ('ca4c91cb-467c-518c-ac0b-e89681f38c09'::uuid, 2), -- aceite: FDC 171413
   ('dc672920-8339-5296-9ae6-23063a518d18'::uuid, 220.7), -- mani: FDC 2262072

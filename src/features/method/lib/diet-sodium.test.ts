@@ -40,22 +40,52 @@ describe("sodio de los alimentos del método (USDA FoodData Central)", () => {
   });
 
   it("sin dato no se cuenta como 0: queda listado y el total es aproximado", () => {
-    expect(foodSodium("ensalada").mgPer100g).toBeNull();
+    // La whey cambia por marca: USDA no la trae.
+    expect(foodSodium("whey").mgPer100g).toBeNull();
     const plan: DietPlan = {
       meals: [
         {
-          name: "Almuerzo",
-          moment: "almuerzo",
+          name: "Desayuno",
+          moment: "desayuno",
           items: [
             { slug: "pollo", grams: 100 },
-            { slug: "ensalada", grams: 150 },
+            { slug: "whey", grams: 30 },
           ],
         },
       ],
     };
     const s = planSodium(plan);
-    expect(s.missing).toEqual(["ensalada"]);
+    expect(s.missing).toEqual(["whey"]);
     expect(s.mg).toBe(foodSodium("pollo").mgPer100g);
+  });
+
+  it("frutos rojos y ensalada usan un equivalente de USDA, con su fdcId", () => {
+    for (const slug of ["berries", "ensalada"]) {
+      const s = foodSodium(slug);
+      expect(s.mgPer100g, slug).not.toBeNull();
+      expect(s.fdcId, slug).not.toBeNull();
+    }
+  });
+
+  it("la etiqueta que registró la persona manda sobre «sin dato»", () => {
+    const plan: DietPlan = {
+      meals: [
+        {
+          name: "Desayuno",
+          moment: "desayuno",
+          items: [{ slug: "whey", grams: 30 }],
+        },
+      ],
+    };
+    const t = { sodiumLabels: { whey: { mgPer100g: 500, label: "Mi whey" } } };
+    expect(planSodium(plan, t)).toEqual({ mg: 150, missing: [] });
+    const check = validatePlan(
+      plan,
+      { ...BASE, sodiumMaxMg: TOPE, ...t },
+      new Set(),
+    ).find((c) => c.id === "DIET-SODIO-01");
+    expect(check?.detail).toContain("de tu etiqueta");
+    expect(check?.detail).toContain("No incluye la sal de cocina");
   });
 });
 

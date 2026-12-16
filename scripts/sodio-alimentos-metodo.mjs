@@ -53,9 +53,12 @@ const MAPA = {
   tortilla_maiz: { fdcId: 175036 },
   maduro: { fdcId: 169131 },
   banano: { fdcId: 173944 },
+  // Mezcla sin registro propio en USDA: equivalente más cercano, la fresa
+  // cruda (SR Legacy). La mora cruda (173946) trae el mismo sodio.
   berries: {
-    motivo:
-      "Es una mezcla de frutas: USDA no tiene un registro de «berries» mixtas.",
+    fdcId: 167762,
+    equivalente:
+      "USDA no tiene «berries» mixtas: se usa la fresa cruda; la mora cruda trae el mismo sodio.",
   },
   sandia: { fdcId: 167765 },
   manzana: { fdcId: 171688 },
@@ -63,9 +66,11 @@ const MAPA = {
   pina: { fdcId: 169124 },
   mango: { fdcId: 169910 },
   vegetales: { fdcId: 170472 },
+  // Equivalente de FNDDS: ensalada de lechuga con verduras y tomate, sin aderezo.
   ensalada: {
-    motivo:
-      "Es una mezcla (espinaca, lechuga, tomate, pepino): USDA no tiene un registro equivalente.",
+    fdcId: 2709822,
+    equivalente:
+      "Equivalente de USDA (FNDDS): ensalada de lechuga con verduras variadas y tomate, sin aderezo.",
   },
   aguacate: { fdcId: 171705 },
   aceite: { fdcId: 171413 },
@@ -149,6 +154,7 @@ const alimentos = foods.map((f) => {
     fdcId: m.fdcId,
     tipo: usda?.dataType ?? null,
     descripcion: usda?.description ?? null,
+    ...(m.equivalente ? { equivalente: m.equivalente } : {}),
     ...(mg === null
       ? { motivo: "El registro de FoodData Central no trae sodio." }
       : {}),

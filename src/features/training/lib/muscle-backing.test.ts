@@ -19,10 +19,21 @@ describe("músculos y respaldo de un ejercicio (paso 8)", () => {
     ]);
   });
 
-  it("solo cita referencias que existen; sin DOI ni PMID no inventa enlace", () => {
+  it("solo cita referencias que existen, con su enlace verificado", () => {
     expect(backing?.references.map((r) => r.key)).toEqual(["kinoshita2023"]);
-    // La referencia del CSV no trae DOI ni PMID.
-    expect(backing?.references[0]!.url).toBeNull();
+    expect(backing?.references[0]!.url).toBe(
+      "https://doi.org/10.3389/fphys.2023.1272106",
+    );
+  });
+
+  it("sin DOI ni PMID verificado no inventa enlace", () => {
+    // Crossref solo tiene un resumen de congreso con ese título en otra
+    // revista: no coincide con la cita (Phys Ther), queda sin enlace.
+    const b = muscleBacking({
+      muscles_v2: { recto_abdominal: 1 },
+      tag_sources: ["escamilla2006"],
+    });
+    expect(b?.references[0]!.url).toBeNull();
   });
 
   it("con PMID en la referencia, enlaza a PubMed", () => {

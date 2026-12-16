@@ -1,0 +1,846 @@
+{
+  "ema2016": {
+    "decision": "enlace",
+    "doi": "10.1007/s00421-016-3363-5",
+    "pmid": "27032805",
+    "registro": {
+      "doi": "10.1007/s00421-016-3363-5",
+      "acepta": true,
+      "revista": "European Journal of Applied Physiology Eur J Appl Physiol",
+      "autor": "ema",
+      "titulo": "Unique activation of the quadriceps femoris during single- and multi-joint exercises",
+      "anio": 2016,
+      "cobertura": 1
+    }
+  },
+  "bloomquist2013": {
+    "decision": "enlace",
+    "doi": "10.1007/s00421-013-2642-7",
+    "pmid": "23604798",
+    "registro": {
+      "doi": "10.1007/s00421-013-2642-7",
+      "acepta": true,
+      "revista": "European Journal of Applied Physiology Eur J Appl Physiol",
+      "autor": "bloomquist",
+      "titulo": "Effect of range of motion in heavy load squatting on muscle and tendon adaptations",
+      "anio": 2013,
+      "cobertura": 1
+    }
+  },
+  "chaves2020": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1519/jsc.0000000000003283",
+      "acepta": false,
+      "revista": "Journal of Strength &amp; Conditioning Research",
+      "autor": "ferreira junior",
+      "titulo": "Effects of Static and Dynamic Stretching Performed Before Resistance Training on Muscle Adaptations in Untrained Men",
+      "anio": 2021,
+      "cobertura": 0.27
+    }
+  },
+  "trebs2010": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e3181ddfae7",
+    "pmid": "20512064",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e3181ddfae7",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "trebs",
+      "titulo": "An Electromyography Analysis of 3 Muscles Surrounding the Shoulder Joint During the Performance of a Chest Press Exercise at Several Angles",
+      "anio": 2010,
+      "cobertura": 1
+    }
+  },
+  "saeterbakken2011": {
+    "decision": "enlace",
+    "doi": "10.1080/02640414.2010.543916",
+    "pmid": "21225489",
+    "registro": {
+      "doi": "10.1080/02640414.2010.543916",
+      "acepta": true,
+      "revista": "Journal of Sports Sciences Journal of Sports Sciences",
+      "autor": "saeterbakken",
+      "titulo": "A comparison of muscle activity and 1-RM strength of three chest-press exercises with different stability requirements",
+      "anio": 2011,
+      "cobertura": 1
+    }
+  },
+  "glass1997": {
+    "decision": "enlace",
+    "doi": "10.1519/1533-4287(1997)011<0163:eaotpm>2.3.co;2",
+    "pmid": null,
+    "registro": {
+      "doi": "10.1519/1533-4287(1997)011<0163:eaotpm>2.3.co;2",
+      "acepta": true,
+      "revista": "The Journal of Strength and Conditioning Research J Strength Cond Res",
+      "autor": "glass",
+      "titulo": "Electromyographical Activity of the Pectoralis Muscle During Incline and Decline Bench Presses",
+      "anio": 1997,
+      "cobertura": 1
+    }
+  },
+  "calatayud2015": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0000000000000589",
+    "pmid": "24983847",
+    "registro": {
+      "doi": "10.1519/jsc.0000000000000589",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "calatayud",
+      "titulo": "Bench Press and Push-up at Comparable Levels of Muscle Activity Results in Similar Strength Gains",
+      "anio": 2015,
+      "cobertura": 1
+    }
+  },
+  "kikuchi2017": {
+    "decision": "enlace",
+    "doi": "10.1016/j.jesf.2017.06.003",
+    "pmid": "29541130",
+    "registro": {
+      "doi": "10.1016/j.jesf.2017.06.003",
+      "acepta": true,
+      "revista": "Journal of Exercise Science &amp; Fitness Journal of Exercise Science &amp; Fitness",
+      "autor": "kikuchi",
+      "titulo": "Low-load bench press and push-up induce similar muscle hypertrophy and strength gain",
+      "anio": 2017,
+      "cobertura": 1
+    }
+  },
+  "markovic2010": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": null
+  },
+  "escamilla2009": {
+    "decision": "enlace",
+    "doi": "10.2165/00007256-200939080-00004",
+    "pmid": "19769415",
+    "registro": {
+      "doi": "10.2165/00007256-200939080-00004",
+      "acepta": true,
+      "revista": "Sports Medicine Sports Medicine",
+      "autor": "escamilla",
+      "titulo": "Shoulder Muscle Activity and Function in Common Shoulder Rehabilitation Exercises",
+      "anio": 2009,
+      "cobertura": 1
+    }
+  },
+  "solstad2020": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1007/s00421-020-04476-5",
+      "acepta": false,
+      "revista": "European Journal of Applied Physiology Eur J Appl Physiol",
+      "autor": "saeterbakken",
+      "titulo": "Muscle activity in asymmetric bench press among resistance-trained individuals",
+      "anio": 2020,
+      "cobertura": 0.5
+    }
+  },
+  "welsch2005": {
+    "decision": "enlace",
+    "doi": "10.1519/14513.1",
+    "pmid": "15903389",
+    "registro": {
+      "doi": "10.1519/14513.1",
+      "acepta": true,
+      "revista": "The Journal of Strength and Conditioning Research J Strength Cond Res",
+      "autor": "welsch",
+      "titulo": "Electromyographic Activity of the Pectoralis Major and Anterior Deltoid Muscles During Three Upper-Body Lifts",
+      "anio": 2005,
+      "cobertura": 1
+    }
+  },
+  "marchetti2011": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1123/jab.27.4.380",
+      "acepta": false,
+      "revista": "Journal of Applied Biomechanics",
+      "autor": "marchetti",
+      "titulo": "Effects of the Pullover Exercise on the Pectoralis Major and Latissimus Dorsi Muscles as Evaluated by EMG",
+      "anio": 2011,
+      "cobertura": 0.67
+    }
+  },
+  "saeterbakken2013": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e318276b873",
+    "pmid": "23096062",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e318276b873",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "saeterbakken",
+      "titulo": "Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses",
+      "anio": 2013,
+      "cobertura": 1
+    }
+  },
+  "coratella2020": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.3390/ijerph17176015",
+      "acepta": false,
+      "revista": "International Journal of Environmental Research and Public Health IJERPH",
+      "autor": "coratella",
+      "titulo": "An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive Bodybuilders",
+      "anio": 2020,
+      "cobertura": 0.75
+    }
+  },
+  "campos2020": {
+    "decision": "enlace",
+    "doi": "10.2478/hukin-2020-0033",
+    "pmid": "33312291",
+    "registro": {
+      "doi": "10.2478/hukin-2020-0033",
+      "acepta": true,
+      "revista": "Journal of Human Kinetics",
+      "autor": "campos",
+      "titulo": "Different Shoulder Exercises Affect the Activation of Deltoid Portions in Resistance-Trained Individuals",
+      "anio": 2020,
+      "cobertura": 1
+    }
+  },
+  "mcallister2013": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e31824f23ad",
+    "pmid": "22362088",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e31824f23ad",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "mcallister",
+      "titulo": "Effect of Grip Width on Electromyographic Activity During the Upright Row",
+      "anio": 2013,
+      "cobertura": 1
+    }
+  },
+  "reinold2004": {
+    "decision": "enlace",
+    "doi": "10.2519/jospt.2004.0665",
+    "pmid": null,
+    "registro": {
+      "doi": "10.2519/jospt.2004.0665",
+      "acepta": true,
+      "revista": "Journal of Orthopaedic and Sports Physical Therapy J Orthop Sports Phys Ther",
+      "autor": "reinold",
+      "titulo": "Electromyographic Analysis of the Rotator Cuff and Deltoid Musculature During Common Shoulder External Rotation Exercises",
+      "anio": 2004,
+      "cobertura": 0.92
+    }
+  },
+  "ekstrom2003": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.2519/jospt.2003.33.5.247",
+      "acepta": false,
+      "revista": "Journal of Orthopaedic &amp; Sports Physical Therapy J Orthop Sports Phys Ther",
+      "autor": "ekstrom",
+      "titulo": "Surface Electromyographic Analysis of Exercises for the Trapezius and Serratus Anterior Muscles",
+      "anio": 2003,
+      "cobertura": 0.75
+    }
+  },
+  "andersen2014": {
+    "decision": "enlace",
+    "doi": "10.1097/jsc.0000000000000232",
+    "pmid": "24662157",
+    "registro": {
+      "doi": "10.1097/jsc.0000000000000232",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research Journal of Strength and Conditioning Research",
+      "autor": "andersen",
+      "titulo": "Effects of Grip Width on Muscle Strength and Activation in the Lat Pull-Down",
+      "anio": 2014,
+      "cobertura": 1
+    }
+  },
+  "lusk2010": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e3181ddb0ab",
+    "pmid": "20543740",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e3181ddb0ab",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "lusk",
+      "titulo": "Grip Width and Forearm Orientation Effects on Muscle Activity During the Lat Pull-Down",
+      "anio": 2010,
+      "cobertura": 1
+    }
+  },
+  "youdas2010": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1519/jsc.0b013e3181f1598c",
+      "acepta": false,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "youdas",
+      "titulo": "Surface Electromyographic Activation Patterns and Elbow Joint Motion During a Pull-Up, Chin-Up, or Perfect-Pullup™ Rotational Exercise",
+      "anio": 2010,
+      "cobertura": 0.71
+    }
+  },
+  "dickie2017": {
+    "decision": "enlace",
+    "doi": "10.1016/j.jelekin.2016.11.004",
+    "pmid": "28011412",
+    "registro": {
+      "doi": "10.1016/j.jelekin.2016.11.004",
+      "acepta": true,
+      "revista": "Journal of Electromyography and Kinesiology Journal of Electromyography and Kinesiology",
+      "autor": "dickie",
+      "titulo": "Electromyographic analysis of muscle activation during pull-up variations",
+      "anio": 2017,
+      "cobertura": 1
+    }
+  },
+  "fenwick2009": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e3181b07334",
+    "pmid": "19620925",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e3181b07334",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "fenwick",
+      "titulo": "Comparison of Different Rowing Exercises: Trunk Muscle Activation and Lumbar Spine Motion, Load, and Stiffness",
+      "anio": 2009,
+      "cobertura": 1
+    }
+  },
+  "lehman2004": {
+    "decision": "enlace",
+    "doi": "10.1186/1476-5918-3-4",
+    "pmid": "15228624",
+    "registro": {
+      "doi": "10.1186/1476-5918-3-4",
+      "acepta": true,
+      "revista": "Dynamic Medicine Dyn Med",
+      "autor": "lehman",
+      "titulo": "Variations in muscle activation levels during traditional latissimus dorsi weight training exercises: An experimental study.",
+      "anio": 2004,
+      "cobertura": 0.85
+    }
+  },
+  "ekstrom2007": {
+    "decision": "enlace",
+    "doi": "10.2519/jospt.2007.2471",
+    "pmid": "18560185",
+    "registro": {
+      "doi": "10.2519/jospt.2007.2471",
+      "acepta": true,
+      "revista": "Journal of Orthopaedic &amp; Sports Physical Therapy J Orthop Sports Phys Ther",
+      "autor": "ekstrom",
+      "titulo": "Electromyographic Analysis of Core Trunk, Hip, and Thigh Muscles During 9 Rehabilitation Exercises",
+      "anio": 2007,
+      "cobertura": 1
+    }
+  },
+  "oliveira2009": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1080/15438620802310800",
+      "acepta": false,
+      "revista": "Research in Sports Medicine Research in Sports Medicine",
+      "autor": "oliveira",
+      "titulo": "Neuromuscular Recovery of the Biceps Brachii Muscle After Resistance Exercise",
+      "anio": 2008,
+      "cobertura": 0.25
+    }
+  },
+  "pedrosa2023": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.3390/sports11020039",
+      "acepta": false,
+      "revista": "Sports Sports",
+      "autor": "pedrosa",
+      "titulo": "Training in the Initial Range of Motion Promotes Greater Muscle Adaptations Than at Final in the Arm Curl",
+      "anio": 2023,
+      "cobertura": 0.36
+    }
+  },
+  "kleiber2015": {
+    "decision": "enlace",
+    "doi": "10.3389/fphys.2015.00215",
+    "pmid": "26300781",
+    "registro": {
+      "doi": "10.3389/fphys.2015.00215",
+      "acepta": true,
+      "revista": "Frontiers in Physiology Front. Physiol.",
+      "autor": "kleiber",
+      "titulo": "Muscular coordination of biceps brachii and brachioradialis in elbow flexion with respect to hand position",
+      "anio": 2015,
+      "cobertura": 1
+    }
+  },
+  "stasinaki2018": {
+    "decision": "enlace",
+    "doi": "10.3390/jfmk3020028",
+    "pmid": null,
+    "registro": {
+      "doi": "10.3390/jfmk3020028",
+      "acepta": true,
+      "revista": "Journal of Functional Morphology and Kinesiology JFMK",
+      "autor": "stasinaki",
+      "titulo": "Triceps Brachii Muscle Strength and Architectural Adaptations with Resistance Training Exercises at Short or Long Fascicle Length",
+      "anio": 2018,
+      "cobertura": 1
+    }
+  },
+  "lockie2017": {
+    "decision": "enlace",
+    "doi": "10.1519/ssc.0000000000000307",
+    "pmid": null,
+    "registro": {
+      "doi": "10.1519/ssc.0000000000000307",
+      "acepta": true,
+      "revista": "Strength &amp; Conditioning Journal",
+      "autor": "lockie",
+      "titulo": "The Close-Grip Bench Press",
+      "anio": 2017,
+      "cobertura": 1
+    }
+  },
+  "barnett1995": {
+    "decision": "enlace",
+    "doi": "10.1519/1533-4287(1995)009<0222:eovotb>2.3.co;2",
+    "pmid": null,
+    "registro": {
+      "doi": "10.1519/1533-4287(1995)009<0222:eovotb>2.3.co;2",
+      "acepta": true,
+      "revista": "The Journal of Strength and Conditioning Research J Strength Cond Res",
+      "autor": "barnett",
+      "titulo": "Effects of Variations of the Bench Press Exercise on the EMG Activity of Five Shoulder Muscles",
+      "anio": 1995,
+      "cobertura": 1
+    }
+  },
+  "cogley2005": {
+    "decision": "enlace",
+    "doi": "10.1519/15094.1",
+    "pmid": "16095413",
+    "registro": {
+      "doi": "10.1519/15094.1",
+      "acepta": true,
+      "revista": "The Journal of Strength and Conditioning Research J Strength Cond Res",
+      "autor": "cogley",
+      "titulo": "Comparison of Muscle Activation Using Various Hand Positions During the Push-Up Exercise",
+      "anio": 2005,
+      "cobertura": 0.9
+    }
+  },
+  "gullett2009": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e31818546bb",
+    "pmid": "19002072",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e31818546bb",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "gullett",
+      "titulo": "A Biomechanical Comparison of Back and Front Squats in Healthy Trained Individuals",
+      "anio": 2009,
+      "cobertura": 1
+    }
+  },
+  "yavuz2015": {
+    "decision": "enlace",
+    "doi": "10.1080/02640414.2014.984240",
+    "pmid": "25630691",
+    "registro": {
+      "doi": "10.1080/02640414.2014.984240",
+      "acepta": true,
+      "revista": "Journal of Sports Sciences Journal of Sports Sciences",
+      "autor": "yavuz",
+      "titulo": "Kinematic and EMG activities during front and back squat variations in maximum loads",
+      "anio": 2015,
+      "cobertura": 1
+    }
+  },
+  "schwanbeck2009": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e3181b1b181",
+    "pmid": "19855308",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e3181b1b181",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "schwanbeck",
+      "titulo": "A Comparison of Free Weight Squat to Smith Machine Squat Using Electromyography",
+      "anio": 2009,
+      "cobertura": 1
+    }
+  },
+  "mackey2021": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1080/10508619.2022.2064110",
+      "acepta": false,
+      "revista": "The International Journal for the Psychology of Religion The International Journal for the Psychology of Religion",
+      "autor": "mackey",
+      "titulo": "Identity Centrality, Social Identity Threat, and Differences in Concealment between Religious Minorities and Nonreligious Individuals",
+      "anio": 2022,
+      "cobertura": 0.18
+    }
+  },
+  "simenz2012": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e3182472fad",
+    "pmid": "22237139",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e3182472fad",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "simenz",
+      "titulo": "Electromyographical Analysis of Lower Extremity Muscle Activation During Variations of the Loaded Step-Up Exercise",
+      "anio": 2012,
+      "cobertura": 1
+    }
+  },
+  "mcCurdy2010": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1123/jsr.19.1.57",
+      "acepta": false,
+      "revista": "Journal of Sport Rehabilitation",
+      "autor": "mccurdy",
+      "titulo": "Comparison of Lower Extremity Emg Between the 2-Leg Squat and Modified Single-Leg Squat in Female Athletes",
+      "anio": 2010,
+      "cobertura": 0.78
+    }
+  },
+  "escamilla2002": {
+    "decision": "enlace",
+    "doi": "10.1249/00005768-200204000-00019",
+    "pmid": null,
+    "registro": {
+      "doi": "10.1249/00005768-200204000-00019",
+      "acepta": true,
+      "revista": "Medicine &amp; Science in Sports &amp; Exercise Medicine &amp; Science in Sports &amp; Exercise",
+      "autor": "escamilla",
+      "titulo": "An electromyographic analysis of sumo and conventional style deadlifts",
+      "anio": 2002,
+      "cobertura": 1
+    }
+  },
+  "nijem2016": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0000000000001351",
+    "pmid": "26840441",
+    "registro": {
+      "doi": "10.1519/jsc.0000000000001351",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "nijem",
+      "titulo": "Electromyographic and Force Plate Analysis of the Deadlift Performed With and Without Chains",
+      "anio": 2016,
+      "cobertura": 1
+    }
+  },
+  "swinton2011": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1519/jsc.0b013e3181e73f87",
+      "acepta": false,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "swinton",
+      "titulo": "A Biomechanical Analysis of Straight and Hexagonal Barbell Deadlifts Using Submaximal Loads",
+      "anio": 2011,
+      "cobertura": 0.67
+    }
+  },
+  "camara2016": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0000000000001352",
+    "pmid": "26840440",
+    "registro": {
+      "doi": "10.1519/jsc.0000000000001352",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "camara",
+      "titulo": "An Examination of Muscle Activation and Power Characteristics While Performing the Deadlift Exercise With Straight and Hexagonal Barbells",
+      "anio": 2016,
+      "cobertura": 1
+    }
+  },
+  "bourne2017": {
+    "decision": "enlace",
+    "doi": "10.1136/bjsports-2015-095739",
+    "pmid": "27467123",
+    "registro": {
+      "doi": "10.1136/bjsports-2015-095739",
+      "acepta": true,
+      "revista": "British Journal of Sports Medicine Br J Sports Med",
+      "autor": "bourne",
+      "titulo": "Impact of exercise selection on hamstring muscle activation",
+      "anio": 2016,
+      "cobertura": 1
+    }
+  },
+  "mcAllister2014": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0000000000000302",
+    "pmid": "24149748",
+    "registro": {
+      "doi": "10.1519/jsc.0000000000000302",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "mcallister",
+      "titulo": "Muscle Activation During Various Hamstring Exercises",
+      "anio": 2014,
+      "cobertura": 1
+    }
+  },
+  "contreras2015": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1123/jab.2014-0301",
+      "acepta": false,
+      "revista": "Journal of Applied Biomechanics",
+      "autor": "contreras",
+      "titulo": "A Comparison of Gluteus Maximus, Biceps Femoris, and Vastus Lateralis Electromyographic Activity in the Back Squat and Barbell Hip Thrust Exercises",
+      "anio": 2015,
+      "cobertura": 0.79
+    }
+  },
+  "barbalho2020": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1055/a-1082-1126",
+      "acepta": false,
+      "revista": "International Journal of Sports Medicine Int J Sports Med",
+      "autor": "barbalho",
+      "titulo": "Back Squat vs. Hip Thrust Resistance-training Programs in\n                    Well-trained Women",
+      "anio": 2020,
+      "cobertura": 0.22
+    }
+  },
+  "boren2011": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": null
+  },
+  "presland2018": {
+    "decision": "enlace",
+    "doi": "10.1111/sms.13085",
+    "pmid": "29572976",
+    "registro": {
+      "doi": "10.1111/sms.13085",
+      "acepta": true,
+      "revista": "Scandinavian Journal of Medicine &amp; Science in Sports Scandinavian Med Sci Sports",
+      "autor": "presland",
+      "titulo": "The effect of Nordic hamstring exercise training volume on biceps femoris long head architectural adaptation",
+      "anio": 2018,
+      "cobertura": 1
+    }
+  },
+  "escamilla2006b": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.2519/jospt.2006.36.2.45",
+      "acepta": false,
+      "revista": "Journal of Orthopaedic &amp; Sports Physical Therapy J Orthop Sports Phys Ther",
+      "autor": "escamilla",
+      "titulo": "An Electromyographic Analysis of Commercial and Common Abdominal Exercises: Implications for Rehabilitation and Training",
+      "anio": 2006,
+      "cobertura": 0.67
+    }
+  },
+  "axler1997": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1097/00005768-199706000-00011",
+      "acepta": false,
+      "revista": "Medicine &amp;amp Science in Sports &amp;amp Exercise Medicine &amp;amp Science in Sports &amp;amp Exercise",
+      "autor": "axler",
+      "titulo": "Low back loads over a variety of abdominal exercises: searching for the safest abdominal challenge",
+      "anio": 1997,
+      "cobertura": 0.67
+    }
+  },
+  "andersson1997": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1046/j.1365-201x.1997.00225.x",
+      "acepta": false,
+      "revista": "Acta Physiologica Scandinavica Acta Physiologica Scandinavica",
+      "autor": "andersson",
+      "titulo": "Intramuscular EMG from the hip flexor muscles during human locomotion",
+      "anio": 1997,
+      "cobertura": 0.63
+    }
+  },
+  "mcgill1998": {
+    "decision": "enlace",
+    "doi": "10.1093/ptj/78.7.754",
+    "pmid": "9672547",
+    "registro": {
+      "doi": "10.1093/ptj/78.7.754",
+      "acepta": true,
+      "revista": "Physical Therapy",
+      "autor": "mcgill",
+      "titulo": "Low Back Exercises: Evidence for Improving Exercise Regimens",
+      "anio": 1998,
+      "cobertura": 1
+    }
+  },
+  "lake2012": {
+    "decision": "enlace",
+    "doi": "10.1519/jsc.0b013e31825c2c9b",
+    "pmid": "22580981",
+    "registro": {
+      "doi": "10.1519/jsc.0b013e31825c2c9b",
+      "acepta": true,
+      "revista": "Journal of Strength and Conditioning Research",
+      "autor": "lake",
+      "titulo": "Kettlebell Swing Training Improves Maximal and Explosive Strength",
+      "anio": 2012,
+      "cobertura": 1
+    }
+  },
+  "slimani2016": {
+    "decision": "enlace",
+    "doi": "10.1515/hukin-2016-0026",
+    "pmid": "28149427",
+    "registro": {
+      "doi": "10.1515/hukin-2016-0026",
+      "acepta": true,
+      "revista": "Journal of Human Kinetics",
+      "autor": "slimani",
+      "titulo": "Effects of Plyometric Training on Physical Fitness in Team Sport Athletes: A Systematic Review",
+      "anio": 2016,
+      "cobertura": 0.8
+    }
+  },
+  "bull2020": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1186/s12966-020-01051-1",
+      "acepta": false,
+      "revista": "International Journal of Behavioral Nutrition and Physical Activity Int J Behav Nutr Phys Act",
+      "autor": "van der ploeg",
+      "titulo": "Invest in physical activity to protect and promote health: the 2020 WHO guidelines on physical activity and sedentary behaviour",
+      "anio": 2020,
+      "cobertura": 0.5
+    }
+  },
+  "schumann2022": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1007/s40279-021-01587-7",
+      "acepta": false,
+      "revista": "Sports Medicine Sports Med",
+      "autor": "schumann",
+      "titulo": "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis",
+      "anio": 2021,
+      "cobertura": 0.36
+    }
+  },
+  "behm2016": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1139/apnm-2015-0235",
+      "acepta": false,
+      "revista": "Applied Physiology, Nutrition, and Metabolism Appl. Physiol. Nutr. Metab.",
+      "autor": "behm",
+      "titulo": "Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review",
+      "anio": 2016,
+      "cobertura": 0.4
+    }
+  },
+  "wiewelhove2019": {
+    "decision": "enlace",
+    "doi": "10.3389/fphys.2019.00376",
+    "pmid": "31024339",
+    "registro": {
+      "doi": "10.3389/fphys.2019.00376",
+      "acepta": true,
+      "revista": "Frontiers in Physiology Front. Physiol.",
+      "autor": "wiewelhove",
+      "titulo": "A Meta-Analysis of the Effects of Foam Rolling on Performance and Recovery",
+      "anio": 2019,
+      "cobertura": 1
+    }
+  },
+  "kubo2019": {
+    "decision": "enlace",
+    "doi": "10.1007/s00421-019-04181-y",
+    "pmid": "31230110",
+    "registro": {
+      "doi": "10.1007/s00421-019-04181-y",
+      "acepta": true,
+      "revista": "European Journal of Applied Physiology Eur J Appl Physiol",
+      "autor": "kubo",
+      "titulo": "Effects of squat training with different depths on lower limb muscle volumes",
+      "anio": 2019,
+      "cobertura": 1
+    }
+  },
+  "plotkin2023": {
+    "decision": "enlace",
+    "doi": "10.3389/fphys.2023.1279170",
+    "pmid": "37877099",
+    "registro": {
+      "doi": "10.3389/fphys.2023.1279170",
+      "acepta": true,
+      "revista": "Frontiers in Physiology Front. Physiol.",
+      "autor": "plotkin",
+      "titulo": "Hip thrust and back squat training elicit similar gluteus muscle hypertrophy and transfer similarly to the deadlift",
+      "anio": 2023,
+      "cobertura": 0.83
+    }
+  },
+  "kinoshita2023": {
+    "decision": "enlace",
+    "doi": "10.3389/fphys.2023.1272106",
+    "pmid": "38156065",
+    "registro": {
+      "doi": "10.3389/fphys.2023.1272106",
+      "acepta": true,
+      "revista": "Frontiers in Physiology Front. Physiol.",
+      "autor": "kinoshita",
+      "titulo": "Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training",
+      "anio": 2023,
+      "cobertura": 1
+    }
+  },
+  "escamilla2006": {
+    "decision": "sin enlace",
+    "motivo": "Ningún registro de Crossref coincide en autor y título.",
+    "mejor": {
+      "doi": "10.1249/00005768-200505001-02040",
+      "acepta": false,
+      "revista": "Medicine &amp; Science in Sports &amp; Exercise Medicine &amp; Science in Sports &amp; Exercise",
+      "autor": "escamilla",
+      "titulo": "An Electromyographic Analysis Of Traditional And Nontraditional Abdominal Exercises",
+      "anio": 2005,
+      "cobertura": 1
+    }
+  }
+}

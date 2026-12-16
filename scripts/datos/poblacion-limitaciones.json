@@ -1,0 +1,537 @@
+{
+  "nota": "Población y limitaciones tomadas solo del resumen del artículo (Europe PMC o Crossref, consultado 2026-12-16). null = no registrada: el resumen no lo dice o no hay resumen. Nunca se completa sin fuente.",
+  "estudios": {
+    "20000000-0000-4000-8000-000000000028": {
+      "titulo": "Effect of Dietary Protein on Fat-Free Mass in Energy Restricted, Resistance-Trained Individuals: An Updated Systematic Review With Meta-Regression",
+      "respaldaRegla": true,
+      "poblacion": "Personas sin obesidad, con al menos 3 meses de entrenamiento de fuerza, en restricción calórica (29 estudios).",
+      "limitaciones": null,
+      "fuente": "resumen en Crossref"
+    },
+    "20000000-0000-4000-8000-000000000065": {
+      "titulo": "Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review",
+      "respaldaRegla": false,
+      "poblacion": "Personas sanas y activas (estudios de estiramiento estático, dinámico y FNP).",
+      "limitaciones": "La mayoría de los estudios midió el rendimiento 3–5 min después de estirar y sin actividad dinámica posterior; no hay datos de lesiones con el estiramiento dinámico.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000083": {
+      "titulo": "Alcohol ingestion impairs maximal post-exercise rates of myofibrillar protein synthesis following a single bout of concurrent training",
+      "respaldaRegla": false,
+      "poblacion": "8 hombres físicamente activos (ensayo cruzado aleatorizado).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000010": {
+      "titulo": "American College of Sports Medicine position stand. Exercise and fluid replacement",
+      "respaldaRegla": false,
+      "poblacion": "Personas que hacen actividad física (postura del ACSM).",
+      "limitaciones": "La tasa de sudor y su contenido de electrolitos varían mucho entre personas; por eso recomienda planes individuales.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000076": {
+      "titulo": "Before-bedtime passive body heating by warm shower or bath to improve sleep: A systematic review and meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": "Pocos estudios (17 incluidos, 13 en el metaanálisis); faltan datos sobre el momento y la duración óptimos.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000064": {
+      "titulo": "Best Time of Day for Strength and Endurance Training to Improve Health and Performance? A Systematic Review with Meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": "Participantes de 26 estudios con entrenamiento de fuerza o de resistencia (al menos 2 sesiones por semana durante 2 semanas o más).",
+      "limitaciones": "Riesgo de sesgo alto en la mayoría de los estudios; solo 7 entraron en el metaanálisis.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000022": {
+      "titulo": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
+      "respaldaRegla": false,
+      "poblacion": "Personas entrenadas en fuerza (revisión narrativa).",
+      "limitaciones": "Señala limitaciones propias de los métodos de medición de la composición corporal.",
+      "fuente": "resumen en Crossref"
+    },
+    "20000000-0000-4000-8000-000000000042": {
+      "titulo": "Calorie Restriction with or without Time-Restricted Eating in Weight Loss",
+      "respaldaRegla": false,
+      "poblacion": "139 adultos con obesidad, 12 meses, todos con restricción calórica.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000046": {
+      "titulo": "Can carbohydrate mouth rinse improve performance during exercise? A systematic review",
+      "respaldaRegla": false,
+      "poblacion": "Ejercicio de intensidad moderada a alta de alrededor de 1 h (11 estudios).",
+      "limitaciones": "Heterogeneidad alta entre estudios (I² = 52 %); el efecto parece mayor con el glucógeno bajo.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000077": {
+      "titulo": "Carbohydrate and sleep: An evaluation of putative mechanisms",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "el resumen no lo dice"
+    },
+    "20000000-0000-4000-8000-000000000038": {
+      "titulo": "Carbohydrate quality and human health: a series of systematic reviews and meta-analyses",
+      "respaldaRegla": false,
+      "poblacion": "Adultos sin enfermedad crónica: 185 estudios prospectivos y 58 ensayos (4635 participantes).",
+      "limitaciones": "Certeza moderada para la fibra, baja a moderada para los granos integrales y baja a muy baja para el índice y la carga glucémica; excluye ensayos de pérdida de peso y de suplementos.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000033": {
+      "titulo": "Changes in Kidney Function Do Not Differ between Healthy Adults Consuming Higher- Compared with Lower- or Normal-Protein Diets: A Systematic Review and Meta-Analysis",
+      "respaldaRegla": false,
+      "poblacion": "1358 adultos sin enfermedad renal (28 ensayos aleatorizados).",
+      "limitaciones": "Según los autores, la principal limitación es el riesgo de sesgo de selección poco claro de los ensayos.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000067": {
+      "titulo": "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis",
+      "respaldaRegla": false,
+      "poblacion": "Adultos sanos de cualquier sexo y edad (43 estudios, al menos 4 semanas de entrenamiento supervisado).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000019": {
+      "titulo": "Continuous versus Intermittent Dieting for Fat Loss and Fat-Free Mass Retention in Resistance-trained Adults: The ICECAP Trial",
+      "respaldaRegla": false,
+      "poblacion": "61 adultos entrenados en fuerza (32 mujeres), edad media 28,7 años.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000069": {
+      "titulo": "Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts",
+      "respaldaRegla": false,
+      "poblacion": "47 471 adultos de 15 cohortes, seguimiento mediano de 7,1 años.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000024": {
+      "titulo": "Diet induced thermogenesis",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "el resumen no lo dice"
+    },
+    "20000000-0000-4000-8000-000000000011": {
+      "titulo": "Dietary Guidelines for Americans, 2025–2030",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "sin resumen"
+    },
+    "20000000-0000-4000-8000-000000000040": {
+      "titulo": "Dietary fiber and probiotics influence the gut microbiome and melanoma immunotherapy response",
+      "respaldaRegla": false,
+      "poblacion": "128 pacientes con melanoma en inmunoterapia, más modelos en ratones.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000039": {
+      "titulo": "Dietary fiber and weight regulation",
+      "respaldaRegla": false,
+      "poblacion": "Personas sanas (revisión).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000062": {
+      "titulo": "Differential effects of attentional focus strategies during long-term resistance training",
+      "respaldaRegla": false,
+      "poblacion": "30 hombres universitarios sin entrenamiento previo, 8 semanas.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000075": {
+      "titulo": "Dose and timing effects of caffeine on subsequent sleep: a randomized clinical crossover trial",
+      "respaldaRegla": false,
+      "poblacion": "23 hombres (25 años de media) con consumo habitual moderado de cafeína.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000055": {
+      "titulo": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "el resumen no lo dice"
+    },
+    "20000000-0000-4000-8000-000000000073": {
+      "titulo": "Effect of 1 week of sleep restriction on testosterone levels in young healthy men",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "sin resumen"
+    },
+    "20000000-0000-4000-8000-000000000036": {
+      "titulo": "Effect of Low-Fat vs Low-Carbohydrate Diet on 12-Month Weight Loss in Overweight Adults and the Association With Genotype Pattern or Insulin Secretion: The DIETFITS Randomized Clinical Trial",
+      "respaldaRegla": false,
+      "poblacion": "609 adultos de 18 a 50 años sin diabetes, IMC 28–40 (DIETFITS), 12 meses.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000018": {
+      "titulo": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
+      "respaldaRegla": false,
+      "poblacion": "21 levantadores entrenados (17 terminaron), 8 semanas.",
+      "limitaciones": "La COVID-19 redujo la muestra a 17; los autores limitan sus conclusiones a levantadores con experiencia mixta y volumen moderado 3 días por semana.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000015": {
+      "titulo": "Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes",
+      "respaldaRegla": false,
+      "poblacion": "24 atletas con 4 sesiones de fuerza por semana.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000079": {
+      "titulo": "Effect of vitamin D supplementation on testosterone levels in men",
+      "respaldaRegla": false,
+      "poblacion": "54 hombres sanos con sobrepeso en un programa de pérdida de peso, con 25(OH)D en rango de deficiencia.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000056": {
+      "titulo": "Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis",
+      "respaldaRegla": false,
+      "poblacion": "Personas sin enfermedad crónica ni lesión (10 estudios, al menos 4 semanas).",
+      "limitaciones": "No se pudo analizar la frecuencia de sesiones con la frecuencia por grupo muscular igualada: muestra insuficiente.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000034": {
+      "titulo": "Effects of meal frequency on weight loss and body composition: a meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": "El análisis de sensibilidad mostró que el resultado positivo dependía de un solo estudio.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000037": {
+      "titulo": "Effects of the Ketogenic Diet on Muscle Hypertrophy in Resistance-Trained Men and Women: A Systematic Review and Meta-Analysis",
+      "respaldaRegla": false,
+      "poblacion": "111 personas entrenadas en fuerza (87 hombres y 24 mujeres) de 5 estudios.",
+      "limitaciones": "Solo 5 estudios; hacen falta más con dietas y controles comparables.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000014": {
+      "titulo": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression",
+      "respaldaRegla": false,
+      "poblacion": "Ensayos aleatorizados con entrenamiento de fuerza en déficit calórico durante 3 semanas o más.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000031": {
+      "titulo": "High-Protein Plant-Based Diet Versus a Protein-Matched Omnivorous Diet to Support Resistance Training Adaptations: A Comparison Between Habitual Vegans and Omnivores",
+      "respaldaRegla": false,
+      "poblacion": "38 hombres jóvenes (19 veganos y 19 omnívoros), 12 semanas, proteína ajustada a 1,6 g/kg/día.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000029": {
+      "titulo": "How much protein can the body use in a single meal for muscle-building? Implications for daily protein distribution",
+      "respaldaRegla": false,
+      "poblacion": "Adultos jóvenes que entrenan fuerza (revisión).",
+      "limitaciones": "El tope de 20–25 g por comida viene de estudios con proteína de digestión rápida sin otros macronutrientes.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000005": {
+      "titulo": "IOC consensus statement: dietary supplements and the high-performance athlete",
+      "respaldaRegla": false,
+      "poblacion": "Atletas de alto rendimiento (consenso del COI).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000051": {
+      "titulo": "Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": "Adultos sanos de cualquier edad y experiencia (15 estudios).",
+      "limitaciones": "Las definiciones de fallo de la serie variaron entre estudios.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000071": {
+      "titulo": "Influence of sleep restriction on weight loss outcomes associated with caloric restriction",
+      "respaldaRegla": false,
+      "poblacion": "36 adultos con sobrepeso u obesidad, 8 semanas de restricción calórica.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000070": {
+      "titulo": "Insufficient sleep undermines dietary efforts to reduce adiposity",
+      "respaldaRegla": false,
+      "poblacion": "10 adultos con sobrepeso (3 mujeres y 7 hombres), edad media 41 años, 14 días.",
+      "limitaciones": "Según los autores, el diseño limitó la duración y el tamaño de la muestra.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000013": {
+      "titulo": "Integrating Deloading into Strength and Physique Sports Training Programmes: An International Delphi Consensus Approach",
+      "respaldaRegla": false,
+      "poblacion": "Entrenadores expertos de fuerza y físico (34 en la primera ronda, 21 en la tercera).",
+      "limitaciones": "Consenso de opinión experta (Delphi) sobre una estrategia poco investigada.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000021": {
+      "titulo": "Intermittent energy restriction improves weight loss efficiency in obese men: the MATADOR study",
+      "respaldaRegla": false,
+      "poblacion": "51 hombres con obesidad, 16 semanas de restricción.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000003": {
+      "titulo": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "el resumen no lo dice"
+    },
+    "20000000-0000-4000-8000-000000000004": {
+      "titulo": "International society of sports nutrition position stand: caffeine and exercise performance",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": "El efecto varía entre personas; las dosis muy altas (alrededor de 9 mg/kg) dan muchos efectos secundarios.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000049": {
+      "titulo": "Is There Too Much of a Good Thing?",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "sin resumen"
+    },
+    "20000000-0000-4000-8000-000000000016": {
+      "titulo": "Lean mass sparing in resistance-trained athletes during caloric restriction: the role of resistance training volume",
+      "respaldaRegla": false,
+      "poblacion": "Atletas entrenados en fuerza en restricción calórica (15 estudios).",
+      "limitaciones": "Solo 4 de los 15 estudios permitieron calcular el volumen; la evidencia es insuficiente para concluir que más volumen protege mejor la masa magra.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000060": {
+      "titulo": "Lengthened partial repetitions elicit similar muscular adaptations as full range of motion repetitions during resistance training in trained individuals",
+      "respaldaRegla": false,
+      "poblacion": "30 personas sanas entrenadas en fuerza (diseño intra-sujeto, 8 semanas, tren superior).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000057": {
+      "titulo": "Longer Interset Rest Periods Enhance Muscle Strength and Hypertrophy in Resistance-Trained Men",
+      "respaldaRegla": false,
+      "poblacion": "21 hombres jóvenes entrenados en fuerza, 8 semanas.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000012": {
+      "titulo": "Magnesium: Fact Sheet for Health Professionals",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "sin resumen"
+    },
+    "20000000-0000-4000-8000-000000000023": {
+      "titulo": "Metabolic adaptation to weight loss: implications for the athlete",
+      "respaldaRegla": false,
+      "poblacion": "Atletas (revisión).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000078": {
+      "titulo": "Optimizing the Time and Dose of Melatonin as a Sleep-Promoting Drug: A Systematic Review of Randomized Controlled Trials and Dose-Response Meta-Analysis",
+      "respaldaRegla": false,
+      "poblacion": "Pacientes con insomnio y voluntarios sanos (26 ensayos, 1689 observaciones).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000059": {
+      "titulo": "Partial Vs Full Range of Motion Resistance Training: A Systematic Review and Meta-Analysis",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "sin resumen"
+    },
+    "20000000-0000-4000-8000-000000000081": {
+      "titulo": "Perspective: Call for Re-evaluation of the Tolerable Upper Intake Level for Magnesium Supplementation in Adults",
+      "respaldaRegla": false,
+      "poblacion": "Adultos (estudios de intervención con magnesio, 1997–2022).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000066": {
+      "titulo": "Post-exercise cold water immersion attenuates acute anabolic signalling and long-term adaptations in muscle to strength training",
+      "respaldaRegla": false,
+      "poblacion": "21 hombres físicamente activos (12 semanas) y 9 en el estudio agudo.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000080": {
+      "titulo": "Prevalence and correlates of vitamin D deficiency in US adults",
+      "respaldaRegla": false,
+      "poblacion": "4495 adultos de EE. UU. (NHANES 2005–2006).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000009": {
+      "titulo": "Prevention, diagnosis, and treatment of the overtraining syndrome: joint consensus statement of the European College of Sport Science and the American College of Sports Medicine",
+      "respaldaRegla": false,
+      "poblacion": "Atletas (consenso ECSS y ACSM).",
+      "limitaciones": "No hay evidencia científica que confirme o descarte que los síntomas del sobreentrenamiento sean más graves que los del sobreesfuerzo no funcional.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000007": {
+      "titulo": "Recommended Amount of Sleep for a Healthy Adult: A Joint Consensus Statement of the American Academy of Sleep Medicine and Sleep Research Society",
+      "respaldaRegla": false,
+      "poblacion": "Adultos sanos (consenso AASM y SRS).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000047": {
+      "titulo": "Relationship between muscle water and glycogen recovery after prolonged exercise in the heat in humans",
+      "respaldaRegla": false,
+      "poblacion": "9 personas entrenadas en resistencia aeróbica.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000054": {
+      "titulo": "Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": "747 adultos sanos (28 estudios).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000082": {
+      "titulo": "Scientific Opinion on the Tolerable Upper Intake Level of eicosapentaenoic acid (EPA), docosahexaenoic acid (DHA) and docosapentaenoic acid (DPA)",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": "Los datos no alcanzan para fijar un límite superior para ningún grupo de población.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000052": {
+      "titulo": "Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve in resistance-trained individuals",
+      "respaldaRegla": false,
+      "poblacion": "18 personas entrenadas en fuerza (12 hombres y 6 mujeres), 8 semanas.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000053": {
+      "titulo": "Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": "Participantes sin condiciones médicas que limiten el entrenamiento (21 estudios, al menos 6 semanas).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000027": {
+      "titulo": "Systematic review and meta-analysis of protein intake to support muscle mass and function in healthy adults",
+      "respaldaRegla": false,
+      "poblacion": "Adultos sanos sin obesidad (74 ensayos aleatorizados).",
+      "limitaciones": "Nivel de evidencia moderado para la masa magra con ejercicio y bajo para la fuerza.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000045": {
+      "titulo": "The Effect of Time-Restricted Eating Combined with Exercise on Body Composition and Metabolic Health: A Systematic Review and Meta-Analysis",
+      "respaldaRegla": false,
+      "poblacion": "568 adultos de 19 ensayos aleatorizados.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000068": {
+      "titulo": "The Effects of Concurrent Aerobic and Strength Training on Muscle Fiber Hypertrophy: A Systematic Review and Meta-Analysis",
+      "respaldaRegla": false,
+      "poblacion": "Adultos sanos de cualquier sexo y edad (15 estudios).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000025": {
+      "titulo": "The Effects of Continuous vs. Intermittent Caloric Restriction on Fat Loss: A Randomized Controlled Trial",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "sin resumen"
+    },
+    "20000000-0000-4000-8000-000000000020": {
+      "titulo": "The Effects of Intermittent Diet Breaks during 25% Energy Restriction on Body Composition and Resting Metabolic Rate in Resistance-Trained Females: A Randomized Controlled Trial",
+      "respaldaRegla": false,
+      "poblacion": "38 mujeres entrenadas en fuerza (22 años de media).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000044": {
+      "titulo": "The Ergogenic Effects of Acute Carbohydrate Feeding on Resistance Exercise Performance: A Systematic Review and Meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": "226 participantes sanos (21 estudios cruzados).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000030": {
+      "titulo": "The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "el resumen no lo dice"
+    },
+    "20000000-0000-4000-8000-000000000072": {
+      "titulo": "The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment",
+      "respaldaRegla": false,
+      "poblacion": "13 adultos jóvenes sanos (7 hombres y 6 mujeres), una noche sin dormir.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000074": {
+      "titulo": "The effect of caffeine on subsequent sleep: A systematic review and meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "el resumen no lo dice"
+    },
+    "20000000-0000-4000-8000-000000000035": {
+      "titulo": "The effect of eating frequency on appetite control and food intake: brief synopsis of controlled feeding studies",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": "Hay pocos datos sobre el efecto de la frecuencia de comidas en el apetito y la ingesta.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000063": {
+      "titulo": "The effects of time of day-specific resistance training on adaptations in skeletal muscle hypertrophy and muscle strength: A systematic review and meta-analysis",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": "11 estudios de calidad metodológica moderada y buena.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000043": {
+      "titulo": "Time-Restricted Eating Without Calorie Counting for Weight Loss in a Racially Diverse Population : A Randomized Controlled Trial",
+      "respaldaRegla": false,
+      "poblacion": "90 adultos con obesidad (33 % negros, 46 % hispanos), 12 meses.",
+      "limitaciones": "Según los autores: sin cegamiento, sin potencia para detectar diferencias grandes de peso y sin ajuste por comparaciones múltiples.",
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000041": {
+      "titulo": "Ultra-Processed Diets Cause Excess Calorie Intake and Weight Gain: An Inpatient Randomized Controlled Trial of Ad Libitum Food Intake",
+      "respaldaRegla": false,
+      "poblacion": "20 adultos con peso estable, internados (NIH), 2 semanas por dieta.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000032": {
+      "titulo": "Vegan and Omnivorous High Protein Diets Support Comparable Daily Myofibrillar Protein Synthesis Rates and Skeletal Muscle Hypertrophy in Young Adults",
+      "respaldaRegla": false,
+      "poblacion": "16 adultos jóvenes (fase 1, 3 días) y 22 (fase 2, 10 semanas).",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000006": {
+      "titulo": "Vitamin D for the Prevention of Disease: An Endocrine Society Clinical Practice Guideline",
+      "respaldaRegla": false,
+      "poblacion": "Personas sin indicación establecida de vitamina D ni de medir 25(OH)D.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    },
+    "20000000-0000-4000-8000-000000000061": {
+      "titulo": "Which ROMs Lead to Rome? A Systematic Review of the Effects of Range of Motion on Muscle Hypertrophy",
+      "respaldaRegla": false,
+      "poblacion": null,
+      "limitaciones": null,
+      "fuente": "el resumen no lo dice"
+    },
+    "20000000-0000-4000-8000-000000000008": {
+      "titulo": "World Health Organization 2020 guidelines on physical activity and sedentary behaviour",
+      "respaldaRegla": false,
+      "poblacion": "Niños, adolescentes, adultos y adultos mayores; también embarazo, posparto y personas con condiciones crónicas o discapacidad.",
+      "limitaciones": null,
+      "fuente": "resumen en Europe PMC"
+    }
+  }
+}

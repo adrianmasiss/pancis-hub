@@ -148,8 +148,11 @@
     {
       "slug": "berries",
       "nombre": "Berries (frescas o congeladas)",
-      "sodioMg100g": null,
-      "motivo": "Es una mezcla de frutas: USDA no tiene un registro de «berries» mixtas."
+      "sodioMg100g": 1,
+      "fdcId": 167762,
+      "tipo": "SR Legacy",
+      "descripcion": "Strawberries, raw",
+      "equivalente": "USDA no tiene «berries» mixtas: se usa la fresa cruda; la mora cruda trae el mismo sodio."
     },
     {
       "slug": "sandia",
@@ -202,8 +205,11 @@
     {
       "slug": "ensalada",
       "nombre": "Ensalada (espinaca, lechuga, tomate, pepino)",
-      "sodioMg100g": null,
-      "motivo": "Es una mezcla (espinaca, lechuga, tomate, pepino): USDA no tiene un registro equivalente."
+      "sodioMg100g": 39,
+      "fdcId": 2709822,
+      "tipo": "Survey (FNDDS)",
+      "descripcion": "Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing",
+      "equivalente": "Equivalente de USDA (FNDDS): ensalada de lechuga con verduras variadas y tomate, sin aderezo."
     },
     {
       "slug": "aguacate",

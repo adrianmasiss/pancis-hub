@@ -62,6 +62,11 @@ export type DietTargets = {
    * (`sodio_max_mg_dia_hipertension`). Sin tope, el sodio no se valida.
    */
   sodiumMaxMg?: number | null;
+  /**
+   * Sodio de la etiqueta que la persona registró (alimento propio), por slug
+   * del método. Manda sobre USDA: hoy solo la whey, que cambia por marca.
+   */
+  sodiumLabels?: Record<string, { mgPer100g: number; label: string }>;
 };
 
 const ZERO: Macros = { kcal: 0, p: 0, c: 0, f: 0, fiber: 0 };
@@ -113,15 +118,26 @@ export function animalProtein(plan: DietPlan): number {
  * alimentos sin dato NO se cuentan como 0: se listan en `missing` y el total
  * se presenta como aproximado. No incluye la sal que se agrega al cocinar.
  */
-export function planSodium(plan: DietPlan): { mg: number; missing: string[] } {
+export function planSodium(
+  plan: DietPlan,
+  t?: Pick<DietTargets, "sodiumLabels">,
+): { mg: number; missing: string[] } {
   let mg = 0;
   const missing = new Set<string>();
   for (const it of plan.meals.flatMap((m) => m.items)) {
-    const per = foodSodium(it.slug).mgPer100g;
+    const per = sodiumPer100(it.slug, t);
     if (per === null) missing.add(it.slug);
     else mg += (per * it.grams) / 100;
   }
   return { mg, missing: [...missing] };
+}
+
+/** mg de sodio por 100 g: la etiqueta de la persona si la hay; si no, USDA. */
+export function sodiumPer100(
+  slug: string,
+  t?: Pick<DietTargets, "sodiumLabels">,
+): number | null {
+  return t?.sodiumLabels?.[slug]?.mgPer100g ?? foodSodium(slug).mgPer100g;
 }
 
 export const round = (n: number, d = 0) => {
@@ -599,17 +615,17 @@ export function limitSodium(
   if (max == null) return input;
   let plan = input;
   const perMacro = (slug: string, key: keyof Macros) => {
-    const mg = foodSodium(slug).mgPer100g;
+    const mg = sodiumPer100(slug, t);
     const macro = food(slug).per100[key];
     return mg === null || macro <= 0 ? null : mg / macro;
   };
-  for (let k = 0; k < 8 && planSodium(plan).mg > max; k++) {
+  for (let k = 0; k < 8 && planSodium(plan, t).mg > max; k++) {
     const next: DietPlan = structuredClone(plan);
     const ranked = next.meals
       .flatMap((meal) => meal.items.map((it) => ({ it, meal })))
       .map((x) => ({
         ...x,
-        mg: ((foodSodium(x.it.slug).mgPer100g ?? 0) * x.it.grams) / 100,
+        mg: ((sodiumPer100(x.it.slug, t) ?? 0) * x.it.grams) / 100,
       }))
       .filter((x) => x.mg > 0)
       .sort((a, b) => b.mg - a.mg);
@@ -710,8 +726,16 @@ export function validatePlan(
   const protHi = Math.min(t.proteinG + T.proteina_g, protMax);
   const fatOff = tot.f - t.fatG;
   const fiberNeed = Math.max((tot.kcal / 1000) * fiberMin, V.fibra_min_g_dia);
-  const sodium = planSodium(plan);
+  const sodium = planSodium(plan, t);
   const sodiumMax = t.sodiumMaxMg ?? null;
+  const labels = Object.entries(t.sodiumLabels ?? {})
+    .filter(([slug]) =>
+      plan.meals.some((m) => m.items.some((i) => i.slug === slug)),
+    )
+    .map(
+      ([slug, l]) =>
+        `${food(slug).name.toLowerCase()} de tu etiqueta («${l.label}»)`,
+    );
   const missingNames = sodium.missing.map((s) => food(s).name.toLowerCase());
 
   const checks: Check[] = [
@@ -785,7 +809,7 @@ export function validatePlan(
       id: "DIET-SODIO-01",
       label: "Sodio",
       ok: sodium.mg <= sodiumMax,
-      detail: `${fmt(sodium.mg)} mg de ${fmt(sodiumMax)} al día (USDA FoodData Central, sin contar la sal de cocina${missingNames.length ? `; sin dato: ${missingNames.join(", ")}` : ""})`,
+      detail: `${fmt(sodium.mg)} mg de ${fmt(sodiumMax)} al día (USDA FoodData Central${labels.length ? `; ${labels.join(", ")}` : ""}${missingNames.length ? `; sin dato: ${missingNames.join(", ")}` : ""}). No incluye la sal de cocina.`,
       fix: "Cambiar quesos, pan o embutidos por equivalentes con menos sodio.",
     });
   return checks;
