@@ -33,6 +33,7 @@ import {
   GROUP_LABEL,
   HIGH_LOAD_GROUPS,
   PRIORITY_TO_GROUPS,
+  ROUTINE_ACTIONS,
   TARGET_GROUPS,
   type ActionId,
   type DayType,
@@ -994,8 +995,13 @@ const directSetsInDay = (d: WorkDay, g: string) =>
     0,
   );
 
+/**
+ * Ejercicios de un grupo en un día: por hueco o por músculo principal, como
+ * los cuenta RUT-REDUND-01 (un hip thrust en el hueco de bisagra es glúteo).
+ */
 const exercisesForGroupInDay = (d: WorkDay, g: string) =>
-  d.slots.filter((s) => s.action.group === g).length;
+  d.slots.filter((s) => s.action.group === g || s.exercise.primaryGroup === g)
+    .length;
 
 /** Grupos con alta carga en un día (RUT-CARGA-01). */
 export function highLoadGroups(
@@ -1157,14 +1163,70 @@ export function buildRoutine(
     }
   });
 
+  // §5.3: «aductores y glúteo medio, si son prioridad». Con glúteo o pierna
+  // de prioridad entran una vez en la semana, en el día de pierna (o
+  // completo) más corto que todavía admita otro ejercicio de ese grupo.
+  const legPriority = input.priorities.some(
+    (p) => p === "pierna" || p === "gluteo",
+  );
+  const coverage = new Set<string>();
+  if (legPriority)
+    for (const a of ROUTINE_ACTIONS) {
+      if (a.coverage !== "prioridad_pierna") continue;
+      if (days.some((d) => d.slots.some((s) => s.action.id === a.id))) continue;
+      const order = days
+        .map((day, i) => ({ day, i }))
+        .filter(
+          ({ day }) =>
+            a.days.includes(day.type) &&
+            exercisesForGroupInDay(day, a.group) <
+              V.ejercicios_por_musculo_dia_max,
+        )
+        .sort((x, y) => dayMinutes(x.day) - dayMinutes(y.day) || x.i - y.i);
+      for (const { day, i } of order) {
+        const slot = fill(day, i, a.id);
+        if (!slot) continue;
+        const direct = (slot.exercise.groups[a.group] ?? 0) >= 1;
+        if (
+          direct &&
+          directSetsInDay(day, a.group) + slot.sets > V.series_por_sesion_max
+        ) {
+          const used = ctx.weekFamilies.get(slot.exercise.family) ?? 1;
+          ctx.weekFamilies.set(slot.exercise.family, used - 1);
+          continue;
+        }
+        day.slots.push(slot);
+        coverage.add(a.id);
+        break;
+      }
+    }
+
   // Si la sesión no cabe ni con 2 series, se quitan primero los huecos
   // menos importantes (tier 3, luego 2) que no sean prioridad.
+  // Días de la semana con trabajo de un grupo (por hueco o músculo principal).
+  const daysWith = (g: string) =>
+    days.filter((d) => exercisesForGroupInDay(d, g) > 0).length;
   for (const day of days) {
     while (dayMinutes(day) > budget) {
+      // Primero lo que no deja a su músculo con menos de la frecuencia
+      // mínima (RUT-FREC-01).
+      const breaksFreq = (s: WorkSlot) =>
+        exercisesForGroupInDay(day, s.action.group) === 1 &&
+        daysWith(s.action.group) <= V.frecuencia_min_por_musculo;
       const removable = [...day.slots]
         .map((s, i) => ({ s, i }))
-        .filter(({ s }) => s.action.tier > 1 && !prio.has(s.action.group))
-        .sort((a, b) => b.s.action.tier - a.s.action.tier || b.i - a.i)[0];
+        .filter(
+          ({ s }) =>
+            s.action.tier > 1 &&
+            !prio.has(s.action.group) &&
+            !coverage.has(s.action.id),
+        )
+        .sort(
+          (a, b) =>
+            Number(breaksFreq(a.s)) - Number(breaksFreq(b.s)) ||
+            b.s.action.tier - a.s.action.tier ||
+            b.i - a.i,
+        )[0];
       if (!removable) break;
       day.slots.splice(removable.i, 1);
     }
@@ -1200,7 +1262,12 @@ export function buildRoutine(
         ({ day, s }) =>
           (s.exercise.groups[g] ?? 0) >= 1 &&
           s.sets < maxSets &&
-          directSetsInDay(day, g) + 1 <= V.series_por_sesion_max &&
+          // El tope por sesión vale para todo grupo directo del ejercicio
+          // (una sentadilla también es glúteo directo).
+          Object.entries(s.exercise.groups).every(
+            ([h, f]) =>
+              f < 1 || directSetsInDay(day, h) + 1 <= V.series_por_sesion_max,
+          ) &&
           dayMinutes(day) +
             minutesPerSet(slotIsCompound(s.action, s.exercise)) <=
             budget &&
@@ -1256,6 +1323,12 @@ export function buildRoutine(
             base * minutesPerSet(slotIsCompound(action, slot.exercise)) <=
             budget &&
           directSetsInDay(day, g) + base <= V.series_por_sesion_max &&
+          // El ejercicio elegido puede ser de otro músculo principal (un hip
+          // thrust en el hueco de bisagra): tampoco pasa el máximo del día.
+          (!slot.exercise.primaryGroup ||
+            slot.exercise.primaryGroup === action.group ||
+            exercisesForGroupInDay(day, slot.exercise.primaryGroup) <
+              V.ejercicios_por_musculo_dia_max) &&
           caps(contribution(slot.exercise, base), g);
         if (!fits) {
           const used = ctx.weekFamilies.get(slot.exercise.family) ?? 1;
@@ -1268,6 +1341,13 @@ export function buildRoutine(
     }
     return false;
   };
+  // RUT-FREC-01: un grupo que quedó en un solo día recibe primero su hueco
+  // en otro (más frecuencia, §5.2), antes de repartir el resto del volumen.
+  for (const g of TARGET_GROUPS as readonly VolumeGroup[]) {
+    const n = daysWith(g);
+    if (n > 0 && n < V.frecuencia_min_por_musculo && days.length > 1) add(g);
+  }
+
   const stuck = new Set<string>();
   for (let guard = 0; guard < 200; guard++) {
     const v = weekVolume(days);

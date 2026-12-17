@@ -583,3 +583,100 @@ la rama que faltaba: con el render en curso, el aviso queda anotado en
 no está en el bundle. Al subir Next, si `patch-package` no aplica el parche,
 comprobar si la versión nueva trae un React con #36134 (Next 16.3 en
 adelante, según reportes) y entonces borrar parche y prueba.
+
+---
+
+## Defectos del paso 9 (verificación final, 2026-12-17, rama `paso-9`)
+
+Salieron al revisar los usuarios de ejemplo de la §13.2 y al medir la lista
+5.7 sobre 4032 rutinas (4 equipos × 2–5 días × 3 niveles × 7 juegos de
+prioridades × 3 lesiones × 45/60 min × 2 semillas). Antes del paso, 1424
+rutinas tenían algún fallo de la lista; después, 732.
+
+## D-P9-01 · La lista 5.7 marcaba como fallo la frecuencia de las prioridades
+
+**RESUELTO el 2026-12-17.** Con 4 días y prioridad de brazos (Plantillas R3:
+bíceps y tríceps 4 veces) o de hombro y espalda (R4: 3–4), `RUT-FREC-01`
+avisaba «más de 3 veces» aunque es justo lo que pide la plantilla. El aviso
+iba a las notas de la rutina («Revisión del método: …»).
+**Arreglo:** `checkRoutine` recibe las prioridades y no cuenta esos grupos en
+el tope de frecuencia (`routine.ts`); `generate-actions.ts` se las pasa.
+**Prueba:** `routine-engine.test.ts`, «4 días con prioridad … no marca su
+frecuencia».
+
+## D-P9-02 · Glúteo medio y aductores nunca entraban con prioridad de pierna
+
+**RESUELTO el 2026-12-17.** La §5.3 pide «Aductores y glúteo medio, si son
+prioridad», pero el motor no colocaba las acciones de cobertura
+`prioridad_pierna`: `RUT-COBERTURA-01` fallaba en el 100 % de las rutinas con
+prioridad de pierna o glúteo.
+**Arreglo** (`routine-engine.ts`): se insertan en el día más corto que las
+admite sin pasar los topes por músculo y por sesión; el recorte respeta la
+frecuencia mínima; `raise()` mira el tope de sesión de cada grupo directo del
+ejercicio; el conteo por día usa también el grupo principal del ejercicio
+(igual que `RUT-REDUND-01`); y una pasada final completa la frecuencia mínima.
+**Prueba:** «glúteo medio y aductores en la semana» (6 casos × 3 semillas).
+
+## D-P9-03 · «Restricción religiosa» sacaba la res de la dieta
+
+**RESUELTO el 2026-12-17.** `excludedFoods` comparaba pedazos de texto:
+«resTRICCIÓN» contiene «res». También «Sin cerdo» habría pegado con cualquier
+alimento que contuviera esas letras.
+**Arreglo** (`diet.ts`): compara palabras enteras (con plural simple) y
+frases seguidas. **Prueba:** `diet.test.ts`, «compara palabras, no pedazos».
+
+## D-P9-04 · Fuentes de Evidencia sin enlace
+
+**RESUELTO el 2026-12-17.** La §10 pide «siempre enlazar a la fuente
+original». En `/evidencia` el DOI o PMID salía como texto, y en las fichas
+de tema las 3 fuentes sin DOI ni PMID (guías de EE. UU., ficha de magnesio,
+registro del ensayo) quedaban sin enlace aunque la base guarda su dirección.
+**Arreglo:** `evidence/lib/source-link.ts` (DOI → PubMed → dirección `https`
+guardada), usado en las dos pantallas. **Pruebas:** `source-link.test.ts` y
+`e2e/paso-9.spec.ts` (83 de 83 estudios con enlace).
+
+## D-P9-05 · 5 días con énfasis de pierna: carga alta seguida del mismo músculo
+
+**PENDIENTE.** En `ul_enfasis5` el día de énfasis queda junto a un día de
+pierna y repite carga alta del mismo grupo en días seguidos (§5.7,
+`RUT-CARGA`); en algunas semillas también `RUT-REDUND` y `RUT-VOLSEM`.
+**Por qué no se arregló:** exige reordenar los días del split, y el orden
+viene de la plantilla del coach; cambiarlo es una decisión de método, no un
+arreglo. La generación no se bloquea: el fallo va a las notas de la rutina.
+**Prueba que lo documenta:** `it.fails("D-P9-05 · 5 días con énfasis de
+pierna…")` en `routine-engine.test.ts` (pasará a fallar cuando se arregle).
+
+## D-P9-06 · El deporte no cambia la rutina ni las calorías de esos días
+
+**PENDIENTE.** Usuario 5 de la §13.2 (fútbol 2 veces): la §3.1 (pregunta 15)
+y la §6.1 piden menos volumen de pierna por el deporte y más calorías en los
+días de partido. El motor de rutina no recibe el deporte, y los días de
+deporte del plan semanal no suman calorías (solo «ajustes de hoy → deporte
+extra», que es manual). **Por qué no se arregló:** es una función nueva (dato
+nuevo en el motor y regla con cifra que debe salir de reglas.json), no un
+defecto. **Prueba:** `it.todo` en `usuarios-ejemplo.test.ts`.
+
+## D-P9-07 · La tarjeta de sueño no sale de lo que se contestó en el cuestionario
+
+**PENDIENTE.** Usuario 4 (duerme 5 h): la sugerencia de 4 días en vez de 5
+sí sale (`fiveDaySuggestion`), pero la tarjeta de sueño del inicio solo
+aparece después de 3 días registrados con menos de 7 h (`proactive.ts`), no
+desde la respuesta del cuestionario. Cumple en parte la §7.2.
+
+## D-P9-08 · Cifras de regla escritas en el código
+
+**PENDIENTE.** La §14.1 pide que no haya reglas numéricas a mano. Quedan:
+fruta mínima 100 g y vegetales en 2 comidas (`diet.ts`, `DIET-FRUTA-01` y
+`DIET-VEG-01`), 2900 kcal y las 15:00 para elegir plantilla D10/D11/D7
+(`pickDietTemplate`), 60 años para los pasos (`stepsMinimum`; la cifra de
+pasos sí viene de reglas.json), y el tope de 3 veces por semana de
+`RUT-FREC-01` (`routine.ts`; la Base dice «2–3»). **Por qué no se movieron:**
+pasar una cifra a reglas.json cambia su versión y pide la migración del
+registro de reglas; queda para un paso propio.
+
+## D-P9-09 · Frecuencia de abdomen en rutinas de 3 días
+
+**PENDIENTE (menor).** En parte de las rutinas de 3 días el abdomen sale 1
+vez (`RUT-FREC-01`), y con 3 días de 45 min a veces falta la cobertura de
+deltoide medio o extensión de rodilla. Son la mayoría de las 732 rutinas con
+avisos de la medición. No bloquean: van a las notas.

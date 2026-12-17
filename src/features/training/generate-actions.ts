@@ -158,6 +158,7 @@ async function runGeneration(
     unavailable: routine.unavailable,
     shortByTime: routine.shortByTime,
     legPriority,
+    priorities: p.priorities ?? [],
     week,
   });
   const failed = checks.filter((c) => !c.ok);

@@ -72,6 +72,7 @@ function fullCheck(input: EngineInput, r: EngineRoutine) {
     unavailable: r.unavailable,
     shortByTime: r.shortByTime,
     legPriority,
+    priorities: input.priorities,
     week: weeklyPlan({
       dayNames: r.days.map((d) => d.name),
       phase: null,
@@ -190,6 +191,86 @@ describe("motor de rutina: días, equipo y lesiones", () => {
       expect(v!.sets).toBeLessThanOrEqual(V.series_semanales_max_prudente);
   });
 
+  // §5.3: «aductores y glúteo medio, si son prioridad». Antes el motor no
+  // les abría hueco y la lista 5.7 fallaba siempre (RUT-COBERTURA-01).
+  it.each([
+    ["gimnasio", GYM, 3, "menos_6_meses", ["gluteo"]],
+    ["gimnasio", GYM, 4, "2_5_anos", ["pierna"]],
+    ["gimnasio", GYM, 5, "2_5_anos", ["gluteo", "pierna"]],
+    ["casa", HOME, 3, "menos_6_meses", ["gluteo", "pierna"]],
+    ["casa", HOME, 4, "6_24_meses", ["gluteo"]],
+    ["bandas", BANDS, 3, "6_24_meses", ["pierna"]],
+  ] as const)(
+    "%s (%#): glúteo medio y aductores en la semana",
+    (_, inventory, daysPerWeek, experience, priorities) => {
+      for (const seed of [1, 2, 3]) {
+        const input = {
+          ...base,
+          seed,
+          inventory,
+          daysPerWeek,
+          experience,
+          priorities,
+        };
+        const r = buildRoutine(input, catalog);
+        const actions = new Set<string>(
+          r.days.flatMap((d) => d.slots.map((s) => s.action)),
+        );
+        for (const a of ["abduccion_cadera", "aduccion_cadera"])
+          if (!r.unavailable.includes(ACTION[a as keyof typeof ACTION].label))
+            expect(actions.has(a), `${a} (semilla ${seed})`).toBe(true);
+        // Con 5 días el split con énfasis tiene su propio defecto (D-P9-05).
+        const failed = failedIds(input, r);
+        if (daysPerWeek === 5)
+          expect(failed.filter((f) => f.startsWith("RUT-COBERTURA"))).toEqual(
+            [],
+          );
+        else expect(failed, `semilla ${seed}`).toEqual([]);
+      }
+    },
+  );
+
+  // D-P9-05 (docs/DEFECTOS_CONOCIDOS.md), pendiente: con 5 días y
+  // prioridades, el día de énfasis cae junto a uno de pierna con alta carga
+  // del mismo músculo. Cuando se arregle, esta prueba empieza a fallar:
+  // quitar `.fails`.
+  it.fails(
+    "D-P9-05 · 5 días con énfasis de pierna: sin alta carga seguida",
+    () => {
+      const priorities = ["gluteo", "pierna"] as const;
+      for (const seed of [1, 2, 3]) {
+        const input = {
+          ...base,
+          seed,
+          daysPerWeek: 5,
+          experience: "2_5_anos" as const,
+          priorities,
+        };
+        const r = buildRoutine(input, catalog);
+        expect(r.split.id).toBe("ul_enfasis5");
+        expect(
+          failedIds(input, r).filter((f) => f.startsWith("RUT-CARGA")),
+        ).toEqual([]);
+      }
+    },
+  );
+
+  // R3 (Plantillas): bíceps y tríceps 4 veces; R4: hombro y espalda 3–4.
+  // La frecuencia de una prioridad no es un fallo de la lista 5.7.
+  it.each([
+    [["brazos"], "ul4"],
+    [["espalda", "brazos"], "ul4"],
+    [["hombros", "espalda"], "ul4"],
+  ] as const)(
+    "4 días con prioridad %j: la lista 5.7 no marca su frecuencia",
+    (priorities, split) => {
+      const input = { ...base, priorities };
+      const r = build({ priorities });
+      expect(r.split.id).toBe(split);
+      expect(failedIds(input, r)).toEqual([]);
+    },
+  );
+
   it("los principiantes reciben ejercicios más estables que los avanzados", () => {
     const avg = (r: EngineRoutine) => {
       const xs = r.days.flatMap((d) =>
@@ -200,6 +281,63 @@ describe("motor de rutina: días, equipo y lesiones", () => {
     expect(
       avg(build({ experience: "menos_6_meses", daysPerWeek: 3 })),
     ).toBeGreaterThan(avg(build({ experience: "mas_5_anos", daysPerWeek: 3 })));
+  });
+});
+
+// §13.1 · Sensibilidad: cambiar una respuesta importante cambia el plan en lo
+// que corresponde, y solo en eso.
+describe("motor de rutina: sensibilidad (§13.1)", () => {
+  const shape = (r: EngineRoutine) => ({
+    split: r.split.id,
+    days: r.days.map((d) => d.name),
+    targets: Object.fromEntries(
+      Object.entries(r.volume).map(([g, v]) => [g, v!.min]),
+    ),
+  });
+  const plain = build();
+
+  it("lesión de hombro: mismo split, días y volumen; cambian solo ejercicios que cargaban el hombro", () => {
+    const hurt = build({ injuryZones: ["hombro"] });
+    expect(shape(hurt)).toEqual(shape(plain));
+    const [joint] = injuredJoints(["hombro"]);
+    for (const s of hurt.days.flatMap((d) => d.slots))
+      expect(s.exercise.jointLoad[joint!] ?? 0).toBeLessThan(3);
+    // Lo que no cargaba el hombro con 3 puede quedarse; algo tiene que cambiar.
+    expect(ids(hurt)).not.toEqual(ids(plain));
+  });
+
+  it("prioridad: sube el volumen de esos grupos y el split pasa a su plantilla; el resto no baja de su mínimo", () => {
+    const prio = build({ priorities: ["hombros"] });
+    expect(prio.split.styleRef).toBe("R4");
+    expect(prio.volume.hombros!.min!).toBeGreaterThan(
+      plain.volume.hombros!.min!,
+    );
+    for (const [g, v] of Object.entries(prio.volume))
+      if (
+        g !== "hombros" &&
+        v?.min != null &&
+        plain.volume[g as keyof typeof plain.volume]?.min != null
+      )
+        expect(v.min).toBeGreaterThanOrEqual(
+          Math.min(
+            plain.volume[g as keyof typeof plain.volume]!.min!,
+            V.series_min_no_prioritario,
+          ),
+        );
+  });
+
+  it("equipo: de gimnasio a casa cambia los ejercicios, no el split ni el volumen objetivo", () => {
+    const home = build({ inventory: HOME });
+    expect(shape(home)).toEqual(shape(plain));
+    expect(ids(home)).not.toEqual(ids(plain));
+  });
+
+  it("minutos: menos tiempo no cambia los días ni el volumen objetivo; las sesiones caben", () => {
+    const short = build({ sessionMinutes: 45 });
+    expect(short.split.id).toBe(plain.split.id);
+    expect(shape(short).targets).toEqual(shape(plain).targets);
+    for (const d of short.days)
+      expect(d.minutes).toBeLessThanOrEqual(45 * (1 + V.sesion_tolerancia_pct));
   });
 });
 

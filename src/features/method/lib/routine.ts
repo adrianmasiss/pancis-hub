@@ -11,6 +11,7 @@ import type { MethodPhase } from "./targets";
 import {
   GROUP_LABEL,
   HIGH_LOAD_GROUPS,
+  PRIORITY_TO_GROUPS,
   ROUTINE_ACTIONS,
   TARGET_GROUPS,
   actionOfFamily,
@@ -366,6 +367,11 @@ export type CheckOptions = {
   shortByTime?: readonly string[];
   /** Glúteo o pierna como prioridad: aductores y glúteo medio entran a la cobertura. */
   legPriority?: boolean;
+  /**
+   * Prioridades (pregunta 14): sus grupos pueden ir más de 3 veces con 4 días
+   * (Plantillas R3: bíceps y tríceps 4 veces; R4: hombro y espalda 3–4).
+   */
+  priorities?: readonly string[];
   /** La semana con el cardio (para RUT-CARDIO-01). */
   week?: ReturnType<typeof weeklyPlan>;
   /** Bloque de especialización de un avanzado (RUT-VOLMAX-01). */
@@ -405,10 +411,18 @@ export function checkRoutine(
         (!watched || watched.has(g)) && f < R.frecuencia_min_por_musculo,
     )
     .map(([g]) => GROUP_LABEL[g as VolumeGroup] ?? g);
+  // «2–3 veces» de la Base (§«Menos es más»), salvo las prioridades: R3–R5
+  // las entrenan 3–4 veces con 4 días.
+  const prioritized = new Set<string>(
+    (opts.priorities ?? []).flatMap((p) => PRIORITY_TO_GROUPS[p] ?? []),
+  );
   const highFreq =
     n <= 4
       ? [...freq]
-          .filter(([g, f]) => (!watched || watched.has(g)) && f > 3)
+          .filter(
+            ([g, f]) =>
+              (!watched || watched.has(g)) && f > 3 && !prioritized.has(g),
+          )
           .map(([g]) => GROUP_LABEL[g as VolumeGroup] ?? g)
       : [];
 
@@ -479,8 +493,8 @@ export function checkRoutine(
       label: "Días de pesas",
       ok: daysOk,
       detail: daysOk
-          ? `${n} días`
-          : `${n} días: el método usa ${minDays}–${maxDays}; el resto va a cardio o deporte`,
+        ? `${n} días`
+        : `${n} días: el método usa ${minDays}–${maxDays}; el resto va a cardio o deporte`,
     },
     {
       id: "RUT-FREC-01",

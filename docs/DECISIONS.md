@@ -1461,3 +1461,35 @@ avisa, por eso está la prueba unitaria.
      vieja.
 3. En cualquier caso, `e2e/ajustes-del-dia.spec.ts` con `--repeat-each=20`
    antes de unir.
+
+## 2026-12-17 - Paso 9: verificación final de la especificación
+
+1. **Los usuarios de ejemplo de la §13.2 son una prueba, no una revisión a
+   mano.** `src/features/method/lib/usuarios-ejemplo.test.ts` arma dieta y
+   rutina de los 6 usuarios con los motores reales (catálogo de 1740
+   ejercicios, inventarios de gimnasio y casa) y comprueba los criterios de la
+   §13.3: fase y calorías, proteína, días, ejercicios posibles con su equipo y
+   avisos de seguridad. Usa una fecha fija de marzo para que el diet break de
+   diciembre no decida. `REPORTE=1` imprime el reporte legible. Lo que la
+   app todavía no hace (deporte del usuario 5) queda como `it.todo`.
+2. **La lista 5.7 recibe las prioridades.** El tope de frecuencia no aplica a
+   los grupos que la plantilla manda a 4 veces (R3) o 3–4 (R4). Ver D-P9-01.
+3. **Cobertura de prioridad de pierna en el motor.** Glúteo medio y aductores
+   se colocan cuando son prioridad (§5.3), en el día más corto que los admite
+   y sin pasar los topes. Ver D-P9-02.
+4. **Exclusiones por palabra entera.** Un gusto o alergia saca un alimento
+   solo si nombra una palabra suya (con plural simple). Ver D-P9-03.
+5. **Toda fuente de Evidencia enlaza a su original**: DOI, luego PubMed,
+   luego la dirección guardada si es `https`. Sin nada enlazable no se
+   inventa enlace. Ver D-P9-04.
+6. **El e2e respeta la fecha del método.** `e2e/paso-9.spec.ts` lee
+   `diet_break_diciembre` de reglas.json: cerca o dentro del diet break
+   espera mantenimiento; el resto del año, déficit moderado. Sin esto la
+   prueba cambia de resultado según el día.
+7. **Pendientes que son decisiones de método, no defectos**, documentados en
+   DEFECTOS_CONOCIDOS (D-P9-05 a D-P9-09) y resumidos en
+   `docs/ESTADO_FINAL.md`: orden de días de `ul_enfasis5`, el deporte en la
+   rutina y las calorías, la tarjeta de sueño desde el cuestionario, y las
+   cifras que faltan pasar a reglas.json (cada una cambia la versión del
+   método y pide su migración del registro).
+8. **Sin migraciones en el paso 9.**

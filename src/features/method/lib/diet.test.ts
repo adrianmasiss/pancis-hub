@@ -90,6 +90,20 @@ describe("exclusiones", () => {
     expect(ex.has("pollo")).toBe(false);
   });
 
+  // Paso 9: «Restricción religiosa» sacaba la res porque contiene «res».
+  it("compara palabras, no pedazos de palabra", () => {
+    expect([...excludedFoods(["Restricción religiosa"])]).toEqual([]);
+    expect([...excludedFoods(["Sin cerdo"])]).toEqual([]);
+    expect([...excludedFoods(["Sin mariscos"])]).toEqual(["camarones"]);
+    expect(excludedFoods(["no me gustan los huevos"]).has("huevo")).toBe(true);
+    expect(excludedFoods(["camarón"]).has("camarones")).toBe(true);
+    expect(excludedFoods(["mantequilla de maní"]).has("mani")).toBe(true);
+    expect(excludedFoods(["carne roja"]).has("res_magra")).toBe(true);
+    const gluten = excludedFoods(["Sin gluten"]);
+    expect(gluten.has("pan_integral")).toBe(true);
+    expect(gluten.has("arroz")).toBe(false);
+  });
+
   it("vegetariano saca carnes y pescados", () => {
     const ex = excludedFoods(["vegetariano"]);
     expect(ex.has("pollo")).toBe(true);

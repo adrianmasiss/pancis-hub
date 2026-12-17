@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { sourceLink } from "./lib/source-link";
 import { CIENTIFICA_MD } from "@/features/method/knowledge/content.generated";
 import { citedInCatalog } from "@/features/method/lib/knowledge-chunks";
 import {
@@ -52,29 +53,16 @@ export type ScienceLibrary = {
   contrast: MethodVsScienceView[];
 };
 
-export function sourceLink(
-  doi: string | null,
-  pmid: string | null,
-): { url: string; label: string } | null {
-  if (doi) return { url: `https://doi.org/${doi}`, label: `DOI ${doi}` };
-  if (pmid)
-    return {
-      url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
-      label: `PMID ${pmid}`,
-    };
-  return null;
-}
-
 export async function getScienceLibrary(): Promise<ScienceLibrary> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("research_sources")
     .select(
-      "id, title, authors, year, doi, pmid, evidence_grade, population, limitations",
+      "id, title, authors, year, doi, pmid, url, evidence_grade, population, limitations",
     )
     .eq("is_retracted", false);
   const catalog = (data ?? []).map((r) => {
-    const link = sourceLink(r.doi, r.pmid);
+    const link = sourceLink(r.doi, r.pmid, r.url);
     return {
       id: r.id,
       title: r.title,

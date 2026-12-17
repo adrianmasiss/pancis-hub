@@ -58,7 +58,16 @@ export function StudyRow({ study }: { study: EvidenceStudy }) {
           {study.journal ? (
             <span className="italic">{study.journal}</span>
           ) : null}
-          {study.identifier ? (
+          {study.link ? (
+            <a
+              href={study.link.url}
+              target="_blank"
+              rel="noreferrer"
+              className="num text-subtle-foreground underline underline-offset-2"
+            >
+              {study.link.label}
+            </a>
+          ) : study.identifier ? (
             <span className="num text-subtle-foreground">
               {study.identifier}
             </span>

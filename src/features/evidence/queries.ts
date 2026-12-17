@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { ruleLabel } from "@/lib/evidence/rule-labels";
+import { sourceLink } from "./lib/source-link";
 
 /**
  * La biblioteca de evidencia completa, para la pantalla de Evidencia.
@@ -24,6 +25,8 @@ export type EvidenceStudy = {
   journal: string | null;
   /** `PMID 12345678` o `DOI 10.xxxx`, lo que haya. */
   identifier: string | null;
+  /** Enlace a la fuente original (§10: «siempre enlazar»), del DOI o el PMID. */
+  link: { url: string; label: string } | null;
   sourceType: string;
   evidenceGrade: string | null;
   population: string | null;
@@ -176,7 +179,7 @@ export async function getEvidenceLibrary(
     supabase
       .from("research_sources")
       .select(
-        "id, title, authors, year, journal, doi, pmid, source_type, evidence_grade, population, limitations, is_open_access, summary, key_points, body, library_place",
+        "id, title, authors, year, journal, doi, pmid, url, source_type, evidence_grade, population, limitations, is_open_access, summary, key_points, body, library_place",
       )
       .eq("is_retracted", false)
       // La biblioteca son las referencias de la Base científica AMS; las
@@ -210,6 +213,7 @@ export async function getEvidenceLibrary(
     year: row.year,
     journal: row.journal,
     identifier: identifierOf(row.pmid, row.doi),
+    link: sourceLink(row.doi, row.pmid, row.url),
     sourceType: row.source_type,
     evidenceGrade: row.evidence_grade,
     population: row.population,
@@ -297,6 +301,7 @@ export async function getEvidenceArticles(): Promise<EvidenceArticle[]> {
     year: row.year,
     journal: row.journal,
     identifier: identifierOf(row.pmid, row.doi),
+    link: sourceLink(row.doi, row.pmid, row.url),
     sourceType: row.source_type,
     evidenceGrade: row.evidence_grade,
     population: row.population,

@@ -153,6 +153,24 @@ const norm = (s: string) =>
 const VEGETARIAN = /vegetarian|sin carne|no como carne|no carne/;
 const VEGAN = /vegan|vegetal estricto|sin productos animales/;
 
+const tokens = (s: string) => s.split(/[^a-z0-9ñ]+/).filter(Boolean);
+/** Plural sencillo: «huevo» → «huevos», «camarón» → «camarones». */
+const sameWord = (a: string, b: string) =>
+  a === b || a === `${b}s` || a === `${b}es` || b === `${a}s` || b === `${a}es`;
+
+/**
+ * ¿El texto `text` nombra la frase `phrase`, palabra por palabra? Por
+ * palabras y no por pedazos: «restricción religiosa» no contiene «res».
+ */
+function mentions(text: string, phrase: string): boolean {
+  const t = tokens(text);
+  const p = tokens(phrase);
+  if (!p.length) return false;
+  for (let i = 0; i + p.length <= t.length; i++)
+    if (p.every((w, j) => sameWord(t[i + j]!, w))) return true;
+  return false;
+}
+
 /**
  * Los alimentos del método que la persona no come: alergias, restricciones y
  * lo que no le gusta (texto libre), cruzados con las palabras clave de cada
@@ -168,11 +186,7 @@ export function excludedFoods(preferences: string[]): Set<string> {
     if (vegetarian && f.meat) out.add(f.slug);
     if (vegan && (f.animal || f.slug === "miel")) out.add(f.slug);
     const words = [norm(f.name), ...f.keywords.map(norm)];
-    if (
-      prefs.some((p) =>
-        words.some((w) => w === p || w.includes(p) || p.includes(w)),
-      )
-    )
+    if (prefs.some((p) => words.some((w) => mentions(p, w) || mentions(w, p))))
       out.add(f.slug);
   }
   return out;
