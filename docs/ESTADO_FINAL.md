@@ -17,6 +17,7 @@ D-P9-08; solo D-P9-09 (menor) sigue pendiente.
 | Pruebas de la §13.1 (cálculos, rutina, progresión, ajustes, seguridad) | Pasan. Se agregó «Sensibilidad» del motor de rutina (lesión, prioridad, equipo, minutos). |
 | Usuarios de ejemplo de la §13.2 con los criterios de la §13.3 | `usuarios-ejemplo.test.ts`: los 6 pasan, también el fútbol del usuario 5 (D-P9-06). |
 | Unitarias (cierre) | 136 archivos, 1671 pasan; ningún «fallo esperado» ni pendiente. |
+| E2E completo del cierre, 2 veces seguidas | 52 pasan y 1 se salta (Dietly) en cada vuelta, unos 8 min por vuelta. |
 | Tipos (`tsc --noEmit`) y lint del repo (`eslint src e2e`) | Sin errores ni avisos. |
 | E2E completo, 3 veces seguidas | 3 vueltas seguidas: 52 pasan y 1 se salta (Dietly, que necesita su API) en cada una, unos 8 min por vuelta. Una tanda anterior con la Mac saturada (carga 60) falló por tiempos de espera y se repitió completa. |
 
