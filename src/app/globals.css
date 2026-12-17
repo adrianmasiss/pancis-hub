@@ -1697,6 +1697,13 @@ html[data-pc] {
     font-variant-numeric: tabular-nums;
   }
 
+  /* Los campos de fecha y hora no imponen su ancho nativo (iOS lo hace y se
+     salían del margen en un teléfono angosto). */
+  input:is([type="date"], [type="time"], [type="datetime-local"]) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   /* Los enlaces heredan el acento de producto, no el azul del navegador. */
   a {
     color: var(--primary);
@@ -7631,6 +7638,9 @@ html[data-carga-envio="pantalla"]
   flex-direction: column;
   min-height: 100%;
   background: var(--qf-bg);
+  /* El registro corre fuera de `.m-app`: el mismo recorte lateral, para que
+     un campo ancho no deje arrastrar la página de lado. */
+  overflow-x: clip;
 }
 .qf-bar-top {
   position: sticky;
@@ -7932,6 +7942,21 @@ html[data-carga-envio="pantalla"]
   background: var(--qf-soft);
   color: inherit;
   font-size: 16px;
+}
+/* Fecha y hora en iOS: Safari les da un ancho mínimo propio (el del control
+   nativo) que ignora `width: 100%`, y la fecha de nacimiento se salía del
+   margen. Sin la apariencia nativa el campo obedece al ancho y se dibuja
+   igual que los demás; el selector de fecha del sistema sigue abriéndose. */
+.qf-flow .qf-input:is([type="date"], [type="time"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  line-height: 46px;
+}
+.qf-flow
+  .qf-input:is([type="date"], [type="time"])::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
 }
 .qf-flow .qf-input[data-multiline] {
   height: auto;

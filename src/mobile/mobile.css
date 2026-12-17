@@ -95,7 +95,17 @@
   --m-font-num-stack: var(--m-font-num), var(--m-font-ui-stack);
 
   position: relative;
-  min-height: 100dvh;
+  /* `svh` y no `dvh`: la altura dinámica cambia cada vez que la barra del
+     navegador aparece o se esconde, y eso rehacía el acomodo de toda la página
+     en pleno scroll (dic 2026, ux-arreglos). */
+  min-height: 100svh;
+  /* Nada se sale por los lados. Si algo se desborda, el teléfono ensancha la
+     ventana de diseño: la página se puede arrastrar de lado («flota») y lo
+     fijo —la barra inferior, el «+»— se coloca contra esa ventana más ancha y
+     queda corrido o a media pantalla. `clip` y no `hidden`: no crea un
+     contenedor de scroll, así que `sticky` y `fixed` siguen funcionando. Los
+     carruseles con su propio `overflow-x: auto` no se ven afectados. */
+  overflow-x: clip;
   background: var(--m-bg);
   color: var(--m-text);
   font-family: var(--m-font-ui-stack);
@@ -105,9 +115,14 @@
   /* Sin el retraso del doble toque para hacer zoom. */
   touch-action: manipulation;
 }
-/* Sin rebote lateral de la pagina (el vertical de iOS se queda: es nativo). */
-html:has(.m-app) {
-  overscroll-behavior-x: none;
+/* Sin rebote de la página, en ningún eje: es una app, no un documento. El
+   rebote de iOS y el «tirar para recargar» de Chrome movían la página entera
+   (con la barra) y la hacían sentir suelta. El scroll normal y la inercia no
+   cambian; los paneles internos ya contienen el suyo
+   (`overscroll-behavior: contain`). */
+html:has(.m-app),
+html:has(.m-app) body {
+  overscroll-behavior: none;
 }
 
 html:not(.dark) .m-app {
@@ -298,7 +313,7 @@ html:not(.dark):has(.m-app) body {
 .m-screen {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: 100svh;
   padding-bottom: calc(var(--m-dock) + 94px);
 }
 
@@ -1032,6 +1047,30 @@ html:not(.dark) .m-sheet-grabber {
 .m-app:has([data-m-fullscreen]) .m-tabbar-wrap {
   display: none;
 }
+/* Con el teclado abierto, iOS desplaza la ventana visible sin mover la de
+   diseño: lo fijo abajo se queda detrás del teclado o, al hacer scroll, a
+   media pantalla. Mientras se escribe, la barra (y la mini barra de la
+   sesión) se apartan. Solo campos de texto: los interruptores de `<Haptic />`
+   son `<input>` y también toman el foco. */
+.m-app:has(
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="button"],
+        [type="submit"],
+        [type="file"],
+        [type="color"]
+      ),
+      textarea,
+      select,
+      [contenteditable="true"]
+    ):focus
+  )
+  :is(.m-tabbar-wrap, .m-live-bar) {
+  visibility: hidden;
+}
 .m-tabbar {
   pointer-events: auto;
   position: absolute;
@@ -1290,7 +1329,7 @@ html:not(.dark) .m-tabbar-item:not([data-active]) {
 /* ── Entrenamiento activo ────────────────────────────────────────────── */
 
 .m-active {
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
@@ -4583,6 +4622,22 @@ html:not(.dark) .m-app .m-btn[data-variant="destructive"] {
 
 /* ── Plan de comidas desplegable ─────────────────────────────────────── */
 
+/* Título y acciones del plan: en una línea si caben; si no (a 360 px no caben
+   título, Chat, PDF y Copiar día), las acciones bajan a su propia fila en vez
+   de salirse de la pantalla. Un desborde aquí ensanchaba el documento y
+   descolocaba la barra inferior fija. */
+.m-plan-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.m-plan-head-text {
+  flex: 1 0 auto;
+}
+.m-plan-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .m-plan-sum {
   margin-top: 2px;
   font-size: 12px;
@@ -5653,6 +5708,12 @@ html:not(.dark) .m-app .m-btn[data-variant="destructive"] {
   display: none;
 }
 ::view-transition-new(m-tabbar) {
+  animation: none;
+}
+/* El grupo tampoco se anima: por defecto viaja de la caja vieja a la nueva,
+   y si entre las dos capturas la barra del navegador apareció o se escondió,
+   la barra cruzaba media pantalla durante la transición. */
+::view-transition-group(m-tabbar) {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {

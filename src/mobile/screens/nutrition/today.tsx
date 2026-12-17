@@ -327,8 +327,8 @@ export function NutritionToday({
       )}
 
       <section className="m-stack" aria-labelledby="m-plan-title">
-        <div className="m-row" style={{ justifyContent: "space-between" }}>
-          <div>
+        <div className="m-row m-plan-head">
+          <div className="m-plan-head-text">
             <h2 id="m-plan-title" className="m-section">
               Plan de comidas
             </h2>
@@ -345,7 +345,7 @@ export function NutritionToday({
               </p>
             )}
           </div>
-          <div className="m-row" style={{ gap: 8 }}>
+          <div className="m-row m-plan-actions">
             {meals.length > 0 && (
               <Link
                 href="/nutricion/chat"
