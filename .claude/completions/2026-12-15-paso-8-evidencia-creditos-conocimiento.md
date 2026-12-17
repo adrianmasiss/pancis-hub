@@ -24,15 +24,34 @@ Rama `paso-8` (sin unir a main). Migraciones aplicadas solo en local.
 6. **Sodio**: `sodio-alimentos.json` (USDA FDC), migración `20261217000200`,
    `limitSodium` y DIET-SODIO-01 en el generador.
 
+## Respuestas del dueño (2026-12-16)
+
+7. **Población y limitaciones**: `scripts/datos/poblacion-limitaciones.json`
+   (solo del resumen de Europe PMC o Crossref) y migración `20261217000300`
+   (solo llena lo vacío). Local: 77 de 96 con población y 44 con limitaciones.
+8. **Referencias de ejercicios**: `scripts/etiquetas-ejercicios-verificar.mjs`
+   (Crossref + PubMed); enlace solo si coinciden autor, título, año y
+   revista. Ahora 46 de 70 tienen enlace; escamilla2006 se rechazó (era un
+   resumen de congreso).
+9. **Sodio**: frutos rojos y ensalada con un equivalente de USDA; la whey
+   queda «sin dato» salvo la etiqueta de la persona. Con presión alta hay un
+   aviso de que el total no incluye la sal de cocina.
+10. **D-E2E-08** (ajustes-del-dia): bug de React (`pingSuspendedRoot`, react
+    #35821 / PR #36134) parcheado con `patches/next+16.2.10.patch`. Ver
+    `docs/DEFECTOS_CONOCIDOS.md`.
+11. **Revisión visual**: ficha de escritorio (filo que se desplazaba y figura
+    sobre los rótulos), `/evidencia/ciencia` en el marco móvil, aviso de
+    actualización con solo lo que cambió y con tildes.
+
 ## Pruebas nuevas
 
 `credits.test.ts`, `knowledge-chunks.test.ts`, `method-update.test.ts`,
 `rule-labels.test.ts`, `science-topics.test.ts`, `muscle-backing.test.ts`,
-`diet-sodium.test.ts`, `e2e/paso-8.spec.ts`.
+`diet-sodium.test.ts`, `tag-reference-verify.test.ts`,
+`react-ping-patch.test.ts`, `mobile/routes.test.ts`, `e2e/paso-8.spec.ts`.
 
 ## Pendiente del dueño
 
-- Aprobar las dos migraciones para producción (respaldo antes).
-- Población y limitaciones faltan en casi todo el catálogo.
-- 63 de 70 referencias de etiquetas de ejercicios no traen DOI ni PMID.
-- Whey, frutos rojos y ensalada sin sodio; la sal de cocina no se cuenta.
+- Aprobar para producción la migración `20261217000300` (población y
+  limitaciones); las 000100 y 000200 se aplican con este cierre.
+- 24 de 70 referencias de ejercicios siguen sin enlace (ninguna coincidió).

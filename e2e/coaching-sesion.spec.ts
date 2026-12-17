@@ -55,7 +55,10 @@ test("siembra: rutina y una sesión anterior en el tope del rango", async () => 
     userId,
     planId: seeded.planId,
     exerciseId: barbell!.id,
-    daysAgo: 3,
+    // Una semana atrás, siempre en la semana anterior: con «hace 3 días»,
+    // de jueves a domingo caía en esta semana y la app (con razón) pedía
+    // confirmar «Ya hiciste este día esta semana» antes de abrir la sesión.
+    daysAgo: 7,
     sets: [10, 10, 10, 10].map((reps) => ({ kg: 60, reps, rir: 2 })),
   });
 });
