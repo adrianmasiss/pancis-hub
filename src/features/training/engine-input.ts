@@ -3,6 +3,7 @@
  * experiencia). Lo comparten la generación («Armar rutina») y el recálculo
  * del copiloto, para que las dos armen exactamente la misma rutina.
  */
+import { scheduledSport } from "@/features/method/lib/sport-days";
 import type { createClient } from "@/lib/supabase/server";
 import {
   parseMethodProfile,
@@ -112,6 +113,8 @@ export async function loadEngineInput(
     phase,
     aggressive: Boolean(inputs?.aggressive),
     trainingDays: p.trainingDays,
+    // D-P9-06: solo si el deporte tiene días y se puede estimar.
+    sportDays: scheduledSport(p)?.weekdays,
     liked: p.exercisesLiked,
     disliked: p.exercisesDisliked,
     feared: p.fearedExercises,

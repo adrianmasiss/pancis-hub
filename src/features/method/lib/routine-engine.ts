@@ -45,6 +45,7 @@ import {
   avoidedBy,
   consecutivePairs,
   injuryRulesFor,
+  legBeforeSport,
 } from "./routine";
 
 const V = reglas.valores;
@@ -95,6 +96,8 @@ export type EngineInput = {
   aggressive?: boolean;
   /** Pregunta 10: qué días puede entrenar. */
   trainingDays?: readonly Weekday[];
+  /** Pregunta 15: días del deporte (D-P9-06), sin pierna pesada el día antes. */
+  sportDays?: readonly Weekday[];
   /** Pregunta 21 y §6.4, con sus palabras. */
   liked?: string;
   disliked?: string;
@@ -1069,6 +1072,7 @@ function permutations(n: number): number[][] {
 function schedule(
   days: WorkDay[],
   trainingDays: readonly Weekday[] | undefined,
+  sportDays: readonly Weekday[] = [],
 ): { order: number[]; weekdays: number[]; conflicts: number } {
   const n = days.length;
   const own = (trainingDays ?? [])
@@ -1100,6 +1104,7 @@ function schedule(
   );
   // Full body × 5 no puede evitar días seguidos: ahí manda solo la alta carga.
   const fullRule = n <= 4;
+  const sport = sportDays.map((d) => WEEKDAYS.indexOf(d)).filter((i) => i >= 0);
   const conflicts = (order: number[], wd: number[]) =>
     consecutivePairs(wd).filter(([i, j]) => {
       const a = order[i]!;
@@ -1107,7 +1112,13 @@ function schedule(
       if (fullRule && days[a]!.type === "full" && days[b]!.type === "full")
         return true;
       return [...load[a]!].some((g) => load[b]!.has(g));
-    }).length;
+    }).length +
+    // D-P9-06: pierna pesada el día antes del deporte cuenta igual.
+    legBeforeSport(
+      order.map((k) => load[k]!),
+      wd,
+      sport,
+    ).length;
   let best: { order: number[]; weekdays: number[]; score: number } | null =
     null;
   for (const wd of sets)
@@ -1434,7 +1445,11 @@ function buildOnce(
     );
 
   // Semana: días y orden sin alta carga seguida.
-  const { order, weekdays, conflicts } = schedule(days, input.trainingDays);
+  const { order, weekdays, conflicts } = schedule(
+    days,
+    input.trainingDays,
+    input.sportDays,
+  );
   const ordered = order.map((i) => days[i]!);
 
   const volume: EngineRoutine["volume"] = {};

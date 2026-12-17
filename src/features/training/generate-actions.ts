@@ -1,5 +1,6 @@
 "use server";
 
+import { sportWeekdayIndexes } from "@/features/method/lib/sport-days";
 import { generateObject } from "ai";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
@@ -144,6 +145,7 @@ async function runGeneration(
     weekdays: routine.days.map((d) => d.weekday),
     legPriority,
     sportDays: p.sportDaysPerWeek,
+    sportWeekdays: sportWeekdayIndexes(p),
   });
   const zoneLabels = injuryZones.flatMap((z) =>
     z === "otra" ? [] : [z === "espalda_baja" ? "espalda baja" : z],
@@ -160,6 +162,7 @@ async function runGeneration(
     legPriority,
     priorities: p.priorities ?? [],
     week,
+    sportWeekdays: sportWeekdayIndexes(p),
   });
   const failed = checks.filter((c) => !c.ok);
   if (failed.length)

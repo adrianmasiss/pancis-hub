@@ -259,8 +259,10 @@ export function QuestionField({
       );
 
     case "days": {
-      const days = answers.trainingDays ?? [];
-      const need = answers.trainingDaysPerWeek;
+      const key = q.key as "trainingDays" | "sportWeekdays";
+      const days = answers[key] ?? [];
+      const need =
+        key === "trainingDays" ? answers.trainingDaysPerWeek : undefined;
       return (
         <div
           className="qf-q"
@@ -281,7 +283,7 @@ export function QuestionField({
                   className="qf-day"
                   onClick={() =>
                     set(
-                      "trainingDays",
+                      key,
                       on
                         ? days.filter((x) => x !== d.id)
                         : WEEKDAYS.map((w) => w.id).filter(

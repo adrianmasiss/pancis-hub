@@ -285,6 +285,32 @@ export function dayHighLoad(day: RoutineDayInput): Set<string> {
   );
 }
 
+/** Grupos de pierna con alta carga (cuádriceps, isquios, glúteo). */
+export const LEG_HIGH_LOAD = new Set<string>([
+  "cuadriceps",
+  "isquios",
+  "gluteos",
+]);
+
+/**
+ * Sesiones con pierna de alta carga el día antes de un día de deporte
+ * (D-P9-06): índices de sesión y los grupos. `weekdays[i]` es el día de la
+ * sesión i (0 = lunes).
+ */
+export function legBeforeSport(
+  loads: readonly Set<string>[],
+  weekdays: readonly number[],
+  sportWeekdays: readonly number[],
+): { session: number; groups: string[] }[] {
+  const sport = new Set(sportWeekdays);
+  return loads.flatMap((load, i) => {
+    const wd = weekdays[i];
+    if (wd === undefined || !sport.has((wd + 1) % 7)) return [];
+    const groups = [...load].filter((g) => LEG_HIGH_LOAD.has(g));
+    return groups.length ? [{ session: i, groups }] : [];
+  });
+}
+
 /** Lo que pide la §5.3 y falta en la semana (rutinas con etiquetas v2). */
 function missingActions(
   days: RoutineDayInput[],
@@ -374,6 +400,11 @@ export type CheckOptions = {
   priorities?: readonly string[];
   /** La semana con el cardio (para RUT-CARDIO-01). */
   week?: ReturnType<typeof weeklyPlan>;
+  /**
+   * Días del deporte, 0 = lunes (D-P9-06): el día antes no va pierna con
+   * alta carga (RUT-DEPORTE-01).
+   */
+  sportWeekdays?: readonly number[];
   /** Bloque de especialización de un avanzado (RUT-VOLMAX-01). */
   specialization?: TrainingCandidate["specialization"];
 };
@@ -560,6 +591,27 @@ export function checkRoutine(
       detail: loadPairs.length ? loadPairs.join("; ") : "Bien repartido",
     });
 
+  if (
+    v2 &&
+    opts.sportWeekdays?.length &&
+    opts.weekdays?.length === days.length
+  ) {
+    const before = legBeforeSport(load, opts.weekdays, opts.sportWeekdays);
+    checks.push({
+      id: "RUT-DEPORTE-01",
+      label: "Sin pierna pesada el día antes del deporte",
+      ok: before.length === 0,
+      detail: before.length
+        ? before
+            .map(
+              (b) =>
+                `${days[b.session]!.name}: ${b.groups.map((g) => GROUP_LABEL[g as VolumeGroup] ?? g).join(", ")}`,
+            )
+            .join("; ")
+        : "Bien repartido",
+    });
+  }
+
   if (opts.volume && v2) {
     const { week: weekSets } = routineVolume(days);
     const week = new Map(Object.entries(weekSets));
@@ -745,6 +797,8 @@ export function weeklyPlan(input: {
   legPriority?: boolean;
   /** Días de deporte o cardio por semana (pregunta 15). */
   sportDays?: number;
+  /** Qué días es el deporte, 0 = lunes (D-P9-06); manda sobre `sportDays`. */
+  sportWeekdays?: readonly number[];
 }): {
   days: {
     weekday: string;
@@ -776,7 +830,20 @@ export function weeklyPlan(input: {
       ? "Tu carrera (reemplaza los intervalos)"
       : "Tu deporte (reemplaza los intervalos)";
   const freeQueue = [...free];
-  for (let k = 0; k < sportSessions; k++) {
+  const fixed = sportSessions ? [...(input.sportWeekdays ?? [])] : [];
+  for (const day of fixed) {
+    const lift = lifting.has(day);
+    push(day, {
+      kind: "deporte",
+      what: lift
+        ? `${sportLabel}: separado de las pesas por varias horas, o después de ellas`
+        : sportLabel,
+      timing: lift ? "separado" : "otro_dia",
+    });
+    const at = freeQueue.indexOf(day);
+    if (at >= 0) freeQueue.splice(at, 1);
+  }
+  for (let k = 0; k < (fixed.length ? 0 : sportSessions); k++) {
     const day = freeQueue.shift();
     if (day !== undefined)
       push(day, { kind: "deporte", what: sportLabel, timing: "otro_dia" });
@@ -838,7 +905,9 @@ export function weeklyPlan(input: {
     notes: [
       `${steps} pasos todos los días, también sin pesas; la caminata cuenta.`,
       "El cardio va en otro día o después de las pesas, nunca antes.",
-      "El cardio ya está contado en tus calorías: no se come extra por él.",
+      fixed.length
+        ? "Tu deporte se suma a las calorías de sus días (lo ves en «Hoy»); el resto del cardio ya está contado: no se come extra por él."
+        : "El cardio ya está contado en tus calorías: no se come extra por él.",
       PAIN_RULE,
     ],
   };

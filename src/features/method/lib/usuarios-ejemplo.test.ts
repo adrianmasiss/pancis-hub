@@ -42,6 +42,12 @@ import { ACTION } from "./routine-actions";
 import { routineExperience } from "./experience";
 import { machineItemIds, presetItems, expandInventory } from "./equipment";
 import {
+  autoSportAdjustment,
+  scheduledSport,
+  sportWeekdayIndexes,
+} from "./sport-days";
+import { applyDayAdjustment } from "./day-adjustments";
+import {
   loadCatalogV2,
   loadEquipmentGroups,
 } from "./catalog-fixture.test-helper";
@@ -274,6 +280,8 @@ function generar(e: Ejemplo): Resultado {
     sleepHours: e.profile.sleepHours,
     stress: e.profile.stress,
     phase: t.decision.phase,
+    sportDays: scheduledSport({ ...e.profile, sessionMinutes: e.minutes })
+      ?.weekdays,
   };
   const routine = buildRoutine(input, catalog);
   const legPriority = input.priorities.some(
@@ -289,6 +297,10 @@ function generar(e: Ejemplo): Resultado {
     shortByTime: routine.shortByTime,
     legPriority,
     priorities: input.priorities,
+    sportWeekdays: sportWeekdayIndexes({
+      ...e.profile,
+      sessionMinutes: e.minutes,
+    }),
     week: weeklyPlan({
       dayNames: routine.days.map((d) => d.name),
       phase: t.decision.phase,
@@ -296,6 +308,10 @@ function generar(e: Ejemplo): Resultado {
       weekdays: routine.days.map((d) => d.weekday),
       legPriority,
       sportDays: e.profile.sportDaysPerWeek,
+      sportWeekdays: sportWeekdayIndexes({
+        ...e.profile,
+        sessionMinutes: e.minutes,
+      }),
     }),
   })
     .filter((c) => !c.ok)
@@ -483,11 +499,38 @@ describe("usuarios de ejemplo de la §13.2", () => {
     expect(dexa.failed5_7).toEqual([]);
   });
 
-  // Pendientes documentados en docs/ESTADO_FINAL.md: el motor de rutina no
-  // recibe el deporte, y las calorías del día de fútbol solo suben con el
-  // ajuste de hoy (deporte extra), no por plan.
-  it.todo("5 · menos volumen de pierna por el fútbol");
-  it.todo("5 · calorías extra en los días de fútbol, ya en el plan");
+  // D-P9-06: con sus días de fútbol (martes y sábado), esos días suman el
+  // «deporte extra» solo y no va pierna pesada el día antes. El volumen de
+  // pierna no baja: no hay cifra con fuente para bajarlo.
+  it("5 · días de fútbol: calorías extra en esos días y sin pierna pesada el día antes", () => {
+    const x = r(5);
+    const conDias = generar({
+      ...x.e,
+      profile: { ...x.e.profile, sportWeekdays: ["mar", "sab"] },
+    });
+    // Sin días se queda el factor híbrido; con días, el deporte va aparte.
+    expect(x.t.activityFactor).toBeGreaterThan(conDias.t.activityFactor);
+    const sport = { ...conDias.e.profile, sessionMinutes: conDias.e.minutes };
+    const martes = autoSportAdjustment(sport, "2027-03-09");
+    const miercoles = autoSportAdjustment(sport, "2027-03-10");
+    expect(martes?.extraMet).toBe("futbol_casual");
+    expect(miercoles).toBeNull();
+    const base = {
+      calories: conDias.t.calories,
+      proteinG: conDias.t.proteinG,
+      carbohydrateG: conDias.t.carbohydrateG,
+      fatG: conDias.t.fatG,
+    };
+    const dia = applyDayAdjustment(base, martes, conDias.e.weightKg);
+    expect(dia.targets.calories).toBeGreaterThan(base.calories);
+    expect(
+      applyDayAdjustment(base, miercoles, conDias.e.weightKg).targets,
+    ).toEqual(base);
+    // Rutina: sin pierna pesada lunes ni viernes, el mismo volumen de pierna.
+    expect(conDias.failed5_7).toEqual([]);
+    for (const g of ["cuadriceps", "isquios", "gluteos"] as const)
+      expect(conDias.routine.volume[g]?.min).toBe(x.routine.volume[g]?.min);
+  });
 
   it("6 · S6: sin déficit, ofrece el modo sin números y apoyo profesional; la rutina se genera normal", () => {
     const x = r(6);

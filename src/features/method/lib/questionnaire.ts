@@ -416,6 +416,15 @@ const Q = {
     required: true,
     when: hasSport,
   },
+  /** D-P9-06: con sus días, el deporte se suma en ellos y no va pierna pesada el día antes. */
+  sportWeekdays: {
+    key: "sportWeekdays",
+    n: "15",
+    label: "¿Qué días lo haces?",
+    hint: "Opcional. Esos días sumamos tu deporte a las calorías y no ponemos pierna pesada el día antes.",
+    input: { type: "days" },
+    when: (a) => a.sport === "deporte" || a.sport === "correr",
+  },
   sportIntensity: {
     key: "sportIntensity",
     n: "15",
@@ -924,7 +933,13 @@ export const STEPS: Record<QuestionnaireKind, QuestionStep[]> = {
     {
       id: "deporte",
       title: "Cardio o deporte",
-      questions: [Q.sport, Q.sportDetail, Q.sportDays, Q.sportIntensity],
+      questions: [
+        Q.sport,
+        Q.sportDetail,
+        Q.sportDays,
+        Q.sportWeekdays,
+        Q.sportIntensity,
+      ],
     },
     {
       id: "afinar",
@@ -1155,12 +1170,14 @@ export function describe(
             month: "long",
             year: "numeric",
           });
-    case "days":
-      return a.trainingDays?.length
-        ? WEEKDAYS.filter((d) => a.trainingDays!.includes(d.id))
+    case "days": {
+      const picked = Array.isArray(v) ? (v as string[]) : [];
+      return picked.length
+        ? WEEKDAYS.filter((d) => picked.includes(d.id))
             .map((d) => d.label.slice(0, 3).toLowerCase())
             .join(", ")
         : null;
+    }
     case "schedule": {
       const s = a.schedule;
       if (!s) return null;

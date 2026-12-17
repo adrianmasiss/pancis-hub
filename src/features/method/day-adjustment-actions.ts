@@ -5,6 +5,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { todayInTimezone } from "@/lib/dates";
 import reglas from "./reglas.json";
+import { autoSportAdjustment } from "./lib/sport-days";
+import { parseMethodProfile } from "./lib/profile";
 
 const FALLO = "No pudimos guardar el ajuste de hoy.";
 const metKeys = Object.keys(reglas.valores.met) as [string, ...string[]];
@@ -33,11 +35,13 @@ async function context() {
   if (!user) return null;
   const { data: p } = await supabase
     .from("profiles")
-    .select("timezone")
+    .select("timezone, method_profile")
     .eq("id", user.id)
     .maybeSingle();
   const date = todayInTimezone(p?.timezone ?? "America/Costa_Rica");
-  return { supabase, userId: user.id, date };
+  // Día de deporte fijo (D-P9-06): sin fila guardada, el deporte ya se suma.
+  const auto = autoSportAdjustment(parseMethodProfile(p?.method_profile), date);
+  return { supabase, userId: user.id, date, auto };
 }
 
 function refresh() {
@@ -71,10 +75,26 @@ export async function saveDayAdjustment(
             extra_minutes: null,
             extra_watch_kcal: v.extra.watchKcal,
           };
+  // En un día de deporte fijo, la primera fila guarda también el deporte que
+  // ya se estaba sumando solo; si no, marcar alcohol lo borraría.
+  let seed = {};
+  if (ctx.auto && v.kind === "alcohol") {
+    const { data: row } = await ctx.supabase
+      .from("daily_target_adjustments")
+      .select("id")
+      .eq("user_id", ctx.userId)
+      .eq("date", ctx.date)
+      .maybeSingle();
+    if (!row)
+      seed = {
+        extra_met: ctx.auto.extraMet,
+        extra_minutes: ctx.auto.extraMinutes,
+      };
+  }
   const { error } = await ctx.supabase
     .from("daily_target_adjustments")
     .upsert(
-      { user_id: ctx.userId, date: ctx.date, ...patch },
+      { user_id: ctx.userId, date: ctx.date, ...seed, ...patch },
       { onConflict: "user_id,date" },
     );
   if (error) return { error: FALLO };
@@ -103,6 +123,18 @@ export async function clearDayAdjustment(
     .select("extra_met, extra_watch_kcal, alcohol_g")
     .maybeSingle();
   if (error) return { error: FALLO };
+  if (ctx.auto) {
+    // Día de deporte fijo: una fila vacía significa «hoy no hubo deporte».
+    // Sin fila todavía, se crea para que el deporte deje de sumarse.
+    if (!data && parsed.data.kind === "extra") {
+      const { error: insertError } = await ctx.supabase
+        .from("daily_target_adjustments")
+        .insert({ user_id: ctx.userId, date: ctx.date });
+      if (insertError) return { error: FALLO };
+    }
+    refresh();
+    return { success: true };
+  }
   // Sin nada marcado, la fila sobra.
   if (data && !data.extra_met && !data.extra_watch_kcal && !data.alcohol_g)
     await ctx.supabase

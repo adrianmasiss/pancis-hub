@@ -115,6 +115,12 @@ export function DayAdjustmentCard({
             ))}
           </ul>
           <ul className="method-warnings">
+            {r?.auto && (
+              <li data-level="info" data-testid="deporte-del-dia">
+                Hoy es día de tu deporte: lo sumamos solo. Si no jugaste,
+                quítalo.
+              </li>
+            )}
             {adjustment.notes.map((n) => (
               <li key={n} data-level="info">
                 {n}
@@ -128,7 +134,7 @@ export function DayAdjustmentCard({
                 disabled={pending}
                 onClick={() => quitar("extra")}
               >
-                Quitar deporte extra
+                {r?.auto ? "Hoy no hice deporte" : "Quitar deporte extra"}
               </button>
             )}
             {hasAlcohol && (

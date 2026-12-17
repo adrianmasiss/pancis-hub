@@ -74,6 +74,9 @@ function fullCheck(input: EngineInput, r: EngineRoutine) {
     shortByTime: r.shortByTime,
     legPriority,
     priorities: input.priorities,
+    sportWeekdays: (input.sportDays ?? []).map((d) =>
+      ["lun", "mar", "mie", "jue", "vie", "sab", "dom"].indexOf(d),
+    ),
     week: weeklyPlan({
       dayNames: r.days.map((d) => d.name),
       phase: null,
@@ -300,6 +303,55 @@ describe("motor de rutina: días, equipo y lesiones", () => {
 
 // §13.1 · Sensibilidad: cambiar una respuesta importante cambia el plan en lo
 // que corresponde, y solo en eso.
+// D-P9-06: con días de deporte, sin pierna pesada el día antes; el volumen
+// de pierna no baja (no hay cifra con fuente para bajarlo).
+describe("motor de rutina: días de deporte (D-P9-06)", () => {
+  const SPORT_SETS = [
+    ["mie", "sab"],
+    ["mar", "jue", "sab"],
+    ["dom"],
+    ["lun", "vie"],
+  ] as const;
+  it.each(
+    [2, 3, 4, 5].flatMap((d) =>
+      SPORT_SETS.map((s) => [d, s.join(",")] as const),
+    ),
+  )("%i días de pesas, deporte %s: sin pierna pesada el día antes", (n, s) => {
+    const sportDays = s.split(",") as EngineInput["sportDays"];
+    for (const priorities of [[], ["pierna"], ["espalda"]] as const)
+      for (const seed of [1, 2]) {
+        const input: EngineInput = {
+          ...base,
+          seed,
+          daysPerWeek: n,
+          experience: "2_5_anos",
+          priorities: [...priorities],
+          sportDays,
+        };
+        const r = buildRoutine(input, catalog);
+        expect(
+          failedIds(input, r).filter((f) => f.startsWith("RUT-DEPORTE")),
+          `${priorities.join("+") || "sin prioridad"} · semilla ${seed}`,
+        ).toEqual([]);
+        // El volumen objetivo es el mismo que sin deporte.
+        const plain = buildRoutine({ ...input, sportDays: undefined }, catalog);
+        for (const g of ["cuadriceps", "isquios", "gluteos"] as const)
+          expect(r.volume[g]?.min).toBe(plain.volume[g]?.min);
+      }
+  });
+
+  it("la lista 5.7 marca la pierna pesada el día antes del deporte", () => {
+    const input: EngineInput = { ...base, daysPerWeek: 4 };
+    const r = buildRoutine(input, catalog);
+    const legDay = r.days.find((d) => d.type === "lower")!;
+    const checks = checkRoutine(routineForCheck(r), {
+      weekdays: r.days.map((d) => d.weekday),
+      sportWeekdays: [(legDay.weekday + 1) % 7],
+    });
+    expect(checks.find((c) => c.id === "RUT-DEPORTE-01")?.ok).toBe(false);
+  });
+});
+
 describe("motor de rutina: sensibilidad (§13.1)", () => {
   const shape = (r: EngineRoutine) => ({
     split: r.split.id,

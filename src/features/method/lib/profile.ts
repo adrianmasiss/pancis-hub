@@ -158,6 +158,14 @@ export const methodProfileSchema = z.object({
   /** Pregunta 15: días por semana e intensidad del cardio o deporte. */
   sportDaysPerWeek: z.number().int().min(1).max(7).optional(),
   sportIntensity: z.enum(["baja", "moderada", "alta"]).optional(),
+  /**
+   * Pregunta 15: qué días juega o hace su deporte (opcional). Con ellos el
+   * deporte se suma en esos días (§4.6) y no va pierna pesada el día antes.
+   */
+  sportWeekdays: z
+    .array(z.enum(WEEKDAYS.map((d) => d.id) as [Weekday, ...Weekday[]]))
+    .max(7)
+    .optional(),
   /** Pregunta 16: tipo de trabajo (los pasos viven en `daily_steps`). */
   job: z.enum(["sentado", "de_pie", "fisico"]).optional(),
   /** Pregunta 18: horario de despertar, entreno y sueño. */
@@ -471,6 +479,7 @@ export function phaseAnswers(
   sportDetail?: string;
   sportDaysPerWeek?: number;
   sportMinutes?: number;
+  sportWeekdays?: Weekday[];
   watchExerciseKcalPerDay?: number;
 } {
   const answeredAt = profile.phaseAnsweredAt
@@ -509,6 +518,7 @@ export function phaseAnswers(
     sportDetail: profile.sportDetail,
     sportDaysPerWeek: profile.sportDaysPerWeek,
     sportMinutes: profile.sportMinutes,
+    sportWeekdays: profile.sportWeekdays,
     watchExerciseKcalPerDay: profile.watchExerciseKcalPerDay,
   };
 }

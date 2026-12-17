@@ -41,6 +41,8 @@ import {
   minimumCaloriesForEnergyAvailability,
 } from "./energy-availability";
 import type { Recalibration } from "./recalibration";
+import { scheduledSport } from "./sport-days";
+import type { Weekday } from "./profile";
 
 const V = reglas.valores;
 export const RULES_VERSION = reglas.version;
@@ -119,6 +121,8 @@ export type MethodAnswers = {
   sportDaysPerWeek?: number;
   /** Minutos habituales del deporte (opcional). */
   sportMinutes?: number;
+  /** Días fijos del deporte (D-P9-06): se suma en esos días, no en el factor. */
+  sportWeekdays?: Weekday[];
   /** kcal diarias de ejercicio de un reloj o una app (opcional). */
   watchExerciseKcalPerDay?: number;
 };
@@ -746,6 +750,23 @@ export function activityFactor(input: MethodTargetsInput): {
   reason: string;
   stepsAreGoal: boolean;
 } {
+  const r = factorFromHabits(input);
+  return scheduledSport(input.answers ?? {})
+    ? {
+        ...r,
+        reason: `${r.reason} Tu deporte no entra en el factor: se suma en sus días (el ${pctRange(V.gasto_extra_cuenta_pct)} de su gasto, §4.6).`,
+      }
+    : r;
+}
+
+const pctRange = (r: readonly number[]) =>
+  `${Math.round(r[0]! * 100)}–${Math.round(r[1]! * 100)} %`;
+
+function factorFromHabits(input: MethodTargetsInput): {
+  factor: number;
+  reason: string;
+  stepsAreGoal: boolean;
+} {
   const F = V.factor_actividad;
   const a = input.answers ?? {};
   const days = input.trainingDaysPerWeek ?? 0;
@@ -764,7 +785,10 @@ export function activityFactor(input: MethodTargetsInput): {
       reason: `${fmt(F.trabajo_fisico, 1)}: trabajo físico y ${days} días de pesas.${recal}`,
       stepsAreGoal: false,
     };
-  if (a.sport === "deporte" || a.sport === "correr")
+  // D-P9-06: con días fijos y un deporte que se puede estimar, el deporte se
+  // suma en sus días (§4.6) y no también en el factor.
+  const sportOnItsDays = scheduledSport(a) !== null;
+  if ((a.sport === "deporte" || a.sport === "correr") && !sportOnItsDays)
     return {
       factor: F.hibrido,
       reason: `${fmt(F.hibrido, 1)} (muy activo): atleta híbrido (pesas y deporte o carrera frecuente).${recal}`,

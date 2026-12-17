@@ -154,6 +154,16 @@ const SPORT_WORDS: [RegExp, MetKey][] = [
   [/caminar|caminata/i, "caminata_5_6_kmh"],
 ];
 
+/** El MET del deporte de la persona (pregunta 15), si su nombre es inequívoco. */
+export function sportMet(
+  sport: "ninguno" | "cardio" | "deporte" | "correr" | undefined,
+  detail: string | undefined,
+): MetKey | null {
+  if (!sport || sport === "ninguno") return null;
+  const text = `${detail ?? ""} ${sport === "correr" ? "correr" : ""}`;
+  return SPORT_WORDS.find(([re]) => re.test(text))?.[1] ?? null;
+}
+
 export type ExerciseEstimate = {
   kcalPerDay: number;
   activities: ExerciseActivity[];
@@ -210,8 +220,7 @@ export function estimateExercise(input: {
   }
   const sportDays = input.sportDaysPerWeek ?? 0;
   if (input.sport && input.sport !== "ninguno" && sportDays > 0) {
-    const text = `${input.sportDetail ?? ""} ${input.sport === "correr" ? "correr" : ""}`;
-    const met = SPORT_WORDS.find(([re]) => re.test(text))?.[1];
+    const met = sportMet(input.sport, input.sportDetail);
     const sportMinutes = input.sportMinutes ?? minutes;
     if (met && sportMinutes) {
       activities.push({

@@ -7,8 +7,14 @@ import {
 } from "./lib/day-adjustments";
 import type { MetKey } from "./lib/energy-availability";
 import reglas from "./reglas.json";
+import { autoSportAdjustment } from "./lib/sport-days";
+import { parseMethodProfile } from "./lib/profile";
 
-export type DayAdjustmentRecord = DayAdjustmentInput & { date: string };
+export type DayAdjustmentRecord = DayAdjustmentInput & {
+  date: string;
+  /** Día de deporte fijo sin nada guardado: el deporte se suma solo (D-P9-06). */
+  auto?: boolean;
+};
 
 const isMet = (k: string | null): k is MetKey =>
   k !== null && k in reglas.valores.met;
@@ -27,7 +33,7 @@ export const getDayAdjustment = cache(
     weightKg: number | null;
   }> => {
     const supabase = await createClient();
-    const [adj, peso] = await Promise.all([
+    const [adj, peso, perfil] = await Promise.all([
       supabase
         .from("daily_target_adjustments")
         .select("date, extra_met, extra_minutes, extra_watch_kcal, alcohol_g")
@@ -43,10 +49,26 @@ export const getDayAdjustment = cache(
         .order("measured_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
+      supabase
+        .from("profiles")
+        .select("method_profile")
+        .eq("id", userId)
+        .maybeSingle(),
     ]);
     const weightKg = peso.data?.weight_kg ? Number(peso.data.weight_kg) : null;
     const r = adj.error ? null : adj.data;
-    if (!r) return { record: null, weightKg };
+    if (!r) {
+      // Lo guardado manda; sin nada guardado, el día de deporte fijo se suma
+      // solo con el ajuste de «deporte extra» (§4.6).
+      const auto = autoSportAdjustment(
+        parseMethodProfile(perfil.data?.method_profile),
+        date,
+      );
+      return {
+        record: auto ? { date, ...auto, auto: true } : null,
+        weightKg,
+      };
+    }
     return {
       record: {
         date: r.date,
