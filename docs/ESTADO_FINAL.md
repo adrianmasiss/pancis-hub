@@ -15,7 +15,7 @@ D-P9-09) y las decisiones en `docs/DECISIONS.md` («Paso 9»).
 | Usuarios de ejemplo de la §13.2 con los criterios de la §13.3 | `usuarios-ejemplo.test.ts`: los 6 pasan; 2 puntos del usuario 5 quedan como `it.todo` (D-P9-06). |
 | Unitarias | 135 archivos, 1614 pasan; 1 «fallo esperado» (D-P9-05) y 2 pendientes (D-P9-06). |
 | Tipos (`tsc --noEmit`) y lint del repo (`eslint src e2e`) | Sin errores ni avisos. |
-| E2E completo, 3 veces seguidas | En curso al cerrar la sesión: falta confirmar las 3 vueltas (`E2E_PORT=3100 npx playwright test`). |
+| E2E completo, 3 veces seguidas | 3 vueltas seguidas: 52 pasan y 1 se salta (Dietly, que necesita su API) en cada una, unos 8 min por vuelta. Una tanda anterior con la Mac saturada (carga 60) falló por tiempos de espera y se repitió completa. |
 
 `npm run lint` sobre todo el directorio marca 5 errores en `desing-reference/`
 y `output/`: son carpetas locales ignoradas por git, no código de la app.
