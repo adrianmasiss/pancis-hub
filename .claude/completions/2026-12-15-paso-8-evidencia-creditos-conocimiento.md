@@ -1,6 +1,9 @@
 # Paso 8 — Evidencia, créditos y base de conocimiento (especificación §2 y §10)
 
-Rama `paso-8` (sin unir a main). Migraciones aplicadas solo en local.
+Unido a main (493bdaa), push y Vercel success. En producción:
+`20261217000100` y `000200` (respaldo `prod-antes-paso-8-20261216-235618.dump`)
+y `20261217000300` tras revisar a mano 5 estudios al azar contra su resumen
+(respaldo `prod-antes-poblacion-limitaciones-20261217-001940.dump`).
 
 ## Qué se hizo
 
@@ -52,6 +55,4 @@ Rama `paso-8` (sin unir a main). Migraciones aplicadas solo en local.
 
 ## Pendiente del dueño
 
-- Aprobar para producción la migración `20261217000300` (población y
-  limitaciones); las 000100 y 000200 se aplican con este cierre.
 - 24 de 70 referencias de ejercicios siguen sin enlace (ninguna coincidió).
