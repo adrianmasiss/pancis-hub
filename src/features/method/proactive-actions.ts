@@ -31,6 +31,8 @@ export async function getProactiveMessage(
     ),
     stepsGoal: c.stepsGoal,
     loadsDown2Weeks: c.input.loadsDown2Weeks,
+    // D-P9-07: sin días con sueño registrado, lo que contestó.
+    answeredSleepHours: mp.sleepHours ?? null,
     recentDays: c.recentDays,
   });
 }

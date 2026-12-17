@@ -637,42 +637,46 @@ guardada), usado en las dos pantallas. **Pruebas:** `source-link.test.ts` y
 
 ## D-P9-05 · 5 días con énfasis de pierna: carga alta seguida del mismo músculo
 
-**PENDIENTE.** En `ul_enfasis5` el día de énfasis queda junto a un día de
-pierna y repite carga alta del mismo grupo en días seguidos (§5.7,
-`RUT-CARGA`); en algunas semillas también `RUT-REDUND` y `RUT-VOLSEM`.
-**Por qué no se arregló:** exige reordenar los días del split, y el orden
-viene de la plantilla del coach; cambiarlo es una decisión de método, no un
-arreglo. La generación no se bloquea: el fallo va a las notas de la rutina.
-**Prueba que lo documenta:** `it.fails("D-P9-05 · 5 días con énfasis de
-pierna…")` en `routine-engine.test.ts` (pasará a fallar cuando se arregle).
+**RESUELTO (2026-12-17, rama `cierre`).** La regla de la §5.7 manda sobre el
+orden de la plantilla. `schedule()` prueba todos los órdenes de días y, si la
+persona no eligió días, también todas las combinaciones de días de la semana;
+se queda con la que no repite carga alta. El día de énfasis solo lleva
+compuestos de los grupos prioritarios; si aun así queda un conflicto, se
+rearma con el énfasis solo de aislados. **Prueba:** `routine-engine.test.ts`,
+cada prioridad sola y cada par, en gimnasio y en casa, con días por defecto
+y lun–vie, 3 semillas: ningún fallo `RUT-CARGA`.
 
 ## D-P9-06 · El deporte no cambia la rutina ni las calorías de esos días
 
-**PENDIENTE.** Usuario 5 de la §13.2 (fútbol 2 veces): la §3.1 (pregunta 15)
-y la §6.1 piden menos volumen de pierna por el deporte y más calorías en los
-días de partido. El motor de rutina no recibe el deporte, y los días de
-deporte del plan semanal no suman calorías (solo «ajustes de hoy → deporte
-extra», que es manual). **Por qué no se arregló:** es una función nueva (dato
-nuevo en el motor y regla con cifra que debe salir de reglas.json), no un
-defecto. **Prueba:** `it.todo` en `usuarios-ejemplo.test.ts`.
+**RESUELTO (2026-12-17, rama `cierre`).** Pregunta nueva «¿Qué días lo
+haces?» (opcional). Con días fijos: en esos días se aplica solo el «deporte
+extra» que ya existía (50–75 % del gasto, §4.6), el factor de actividad deja
+de contar el deporte, y el motor de rutina no pone pierna con carga alta el
+día anterior (`RUT-DEPORTE-01`). El volumen de pierna no baja (no hay cifra
+con fuente). Sin días, todo sigue con el factor híbrido. Ver DECISIONS.md.
+**Pruebas:** `sport-days.test.ts`, `routine-engine.test.ts` («días de
+deporte») y el usuario 5 de `usuarios-ejemplo.test.ts`.
 
 ## D-P9-07 · La tarjeta de sueño no sale de lo que se contestó en el cuestionario
 
-**PENDIENTE.** Usuario 4 (duerme 5 h): la sugerencia de 4 días en vez de 5
-sí sale (`fiveDaySuggestion`), pero la tarjeta de sueño del inicio solo
-aparece después de 3 días registrados con menos de 7 h (`proactive.ts`), no
-desde la respuesta del cuestionario. Cumple en parte la §7.2.
+**RESUELTO (2026-12-17, rama `cierre`).** La tarjeta sigue usando los días
+registrados (`ajustes.sueno_alarma_h`, 3 de los últimos 4). Si no hay ningún
+día con sueño registrado y la respuesta del cuestionario está por debajo,
+sale «Dijiste que duermes unas X h» con el enlace para anotar el sueño.
+**Prueba:** `proactive.test.ts` («tarjeta de sueño sin registros»).
 
 ## D-P9-08 · Cifras de regla escritas en el código
 
-**PENDIENTE.** La §14.1 pide que no haya reglas numéricas a mano. Quedan:
-fruta mínima 100 g y vegetales en 2 comidas (`diet.ts`, `DIET-FRUTA-01` y
-`DIET-VEG-01`), 2900 kcal y las 15:00 para elegir plantilla D10/D11/D7
-(`pickDietTemplate`), 60 años para los pasos (`stepsMinimum`; la cifra de
-pasos sí viene de reglas.json), y el tope de 3 veces por semana de
-`RUT-FREC-01` (`routine.ts`; la Base dice «2–3»). **Por qué no se movieron:**
-pasar una cifra a reglas.json cambia su versión y pide la migración del
-registro de reglas; queda para un paso propio.
+**RESUELTO (2026-12-17, rama `cierre`).** reglas.json 2026.12.17: 24 claves
+nuevas (142 en total), cada una con su registro. Las que no tienen fuente
+científica van con `tipo: "producto"` y nivel D. Los textos que repiten una
+regla se arman con el valor de reglas.json. Los umbrales de las escalas 1–10
+de las fichas de ejercicio quedan en `valoracion_ejercicio`, oculta en
+Evidencia. Migración `20261217121341_registro_reglas_2026_12_17.sql`.
+**Quedan a mano a propósito:** constantes físicas (Atwater 4/4/9, etanol
+0,789 g/ml, días por semana), las cifras de los estudios citados (Morton
+2018, Helms 2014…), las tablas de alimentos y las plantillas D1–D17 (datos de
+Plantillas, no reglas) y la lógica de lectura de rutinas importadas.
 
 ## D-P9-09 · Frecuencia de abdomen en rutinas de 3 días
 

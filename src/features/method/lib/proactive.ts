@@ -4,6 +4,14 @@
  * puede apagar. Puro: recibe los datos y la fecha, decide el código.
  */
 import type { MethodPhase } from "./targets";
+import reglas from "../reglas.json";
+
+const V = reglas.valores;
+const A = V.avisos_proactivos;
+const SLEEP_H = V.ajustes.sueno_alarma_h;
+const span = (r: readonly number[]) =>
+  `${r[0]!.toLocaleString("es-ES")}–${r[1]!.toLocaleString("es-ES")}`;
+const dec = (n: number) => String(n).replace(".", ",");
 
 export type ProactiveInput = {
   /** Fecha local de hoy (YYYY-MM-DD). */
@@ -13,6 +21,11 @@ export type ProactiveInput = {
   daysInPhase: number;
   stepsGoal: number;
   loadsDown2Weeks: boolean;
+  /**
+   * Horas de sueño que contestó en el cuestionario (pregunta 22). Solo
+   * cuentan si no hay días registrados con sueño (D-P9-07).
+   */
+  answeredSleepHours?: number | null;
   /** Del más reciente al más viejo; puede no incluir hoy. */
   recentDays: {
     date: string;
@@ -29,54 +42,100 @@ export type ProactiveMessage = {
 };
 
 const isDeficit = (p: MethodPhase) => p.startsWith("deficit");
+const MONTHS = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
 
 export function proactiveMessage(i: ProactiveInput): ProactiveMessage | null {
   const [, m, d] = i.today.split("-").map(Number) as [number, number, number];
   const weekday = new Date(`${i.today}T12:00:00Z`).getUTCDay();
   const past = i.recentDays.filter((x) => x.date < i.today);
 
-  // 15–17 de diciembre: el diet break del 18 dic al 4 ene (§6 del método).
-  if (m === 12 && d >= 15 && d <= 17 && isDeficit(i.phase))
+  // Los días antes del diet break de diciembre (§6 del método).
+  const [bm, bd] = V.diet_break_diciembre.inicio.split("-").map(Number) as [
+    number,
+    number,
+  ];
+  const [em, ed] = V.diet_break_diciembre.fin.split("-").map(Number) as [
+    number,
+    number,
+  ];
+  if (
+    m === bm &&
+    d >= bd - A.diet_break_dias_antes &&
+    d < bd &&
+    isDeficit(i.phase)
+  )
     return {
       id: "diet-break",
-      title: "Del 18 de diciembre al 4 de enero, diet break",
+      title: `Del ${bd} de ${MONTHS[bm - 1]} al ${ed} de ${MONTHS[em - 1]}, diet break`,
       text: "Las últimas dos semanas del año subes a mantenimiento: es más fácil cumplir en las fiestas y vuelves al déficit con más energía. Proteína y pasos siguen igual.",
       action: { label: "Ver mi check-in", href: "/progreso" },
     };
 
   // Primeros días de un plan nuevo: avisar del agua antes de que pase.
-  if (i.daysInPhase <= 2)
+  if (i.daysInPhase <= A.plan_nuevo_dias)
     return {
       id: "plan-nuevo",
       title: "La primera semana la báscula te puede engañar",
-      text: "Es normal subir 0,5–1,5 kg de agua y glucógeno al empezar un plan (más carbohidratos y entreno). No es grasa: mira el promedio a partir de la semana 2.",
+      text: `Es normal subir ${dec(V.agua_glucogeno_inicio_kg[0]!)}–${dec(V.agua_glucogeno_inicio_kg[1]!)} kg de agua y glucógeno al empezar un plan (más carbohidratos y entreno). No es grasa: mira el promedio a partir de la segunda semana.`,
     };
 
   if (i.loadsDown2Weeks)
     return {
       id: "cargas",
       title: "Tus cargas bajaron dos semanas seguidas",
-      text: "Antes de tocar la rutina revisa tres cosas: si duermes 7 h o más, si estás comiendo todos los carbohidratos del plan y si sumaste cardio de más.",
+      text: `Antes de tocar la rutina revisa tres cosas: si duermes ${SLEEP_H} h o más, si estás comiendo todos los carbohidratos del plan y si sumaste cardio de más.`,
       action: { label: "Ver mi rutina", href: "/entrenamiento" },
     };
 
-  const sleeps = past.slice(0, 4).filter((x) => x.sleepHours !== null);
-  if (sleeps.length >= 3 && sleeps.filter((x) => x.sleepHours! < 7).length >= 3)
+  const sleepTip = `Dormir poco sube el hambre y baja la fuerza; en déficit, se pierde más músculo. Una acción para hoy: deja la pantalla ${A.acostarse_antes_min} minutos antes y acuéstate a la misma hora.`;
+  const sleeps = past
+    .slice(0, A.sueno_dias_ventana)
+    .filter((x) => x.sleepHours !== null);
+  if (
+    sleeps.length >= A.sueno_dias_bajo &&
+    sleeps.filter((x) => x.sleepHours! < SLEEP_H).length >= A.sueno_dias_bajo
+  )
     return {
       id: "sueno",
-      title: "Varios días durmiendo menos de 7 h",
-      text: "Dormir poco sube el hambre y baja la fuerza; en déficit, se pierde más músculo. Una acción para hoy: deja la pantalla 30 minutos antes y acuéstate a la misma hora.",
+      title: `Varios días durmiendo menos de ${SLEEP_H} h`,
+      text: sleepTip,
+    };
+  // D-P9-07: sin ningún día con sueño registrado, lo que contestó.
+  const anySleepLogged = i.recentDays.some((x) => x.sleepHours !== null);
+  if (
+    !anySleepLogged &&
+    i.answeredSleepHours != null &&
+    i.answeredSleepHours < SLEEP_H
+  )
+    return {
+      id: "sueno",
+      title: `Dijiste que duermes unas ${dec(i.answeredSleepHours)} h`,
+      text: `${sleepTip} Si anotas tus horas en el check-in, este aviso sigue tus días reales.`,
+      action: { label: "Anotar mi sueño", href: "/progreso" },
     };
 
-  const steps = past.slice(0, 3);
+  const steps = past.slice(0, A.pasos_dias_bajo);
   if (
-    steps.length === 3 &&
+    steps.length === A.pasos_dias_bajo &&
     steps.every((x) => x.steps !== null && x.steps < i.stepsGoal)
   )
     return {
       id: "pasos",
-      title: "Tres días bajo tu meta de pasos",
-      text: `Tu meta es ${i.stepsGoal.toLocaleString("es-ES")}. Una idea concreta: 20–30 minutos de caminata después de cenar son unos 2500–3500 pasos.`,
+      title: `${A.pasos_dias_bajo} días bajo tu meta de pasos`,
+      text: `Tu meta es ${i.stepsGoal.toLocaleString("es-ES")}. Una idea concreta: ${span(A.caminata_cena_min)} minutos de caminata después de cenar son unos ${span(A.caminata_cena_pasos)} pasos.`,
       action: { label: "Anotar mis pasos", href: "/progreso" },
     };
 

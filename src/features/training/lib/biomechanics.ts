@@ -14,6 +14,11 @@
  *   UI lo dice explicitamente.
  */
 
+import reglas from "@/features/method/reglas.json";
+
+/** Parámetros internos de las escalas 1–10 (nunca se muestran como evidencia). */
+const E = reglas.valores.valoracion_ejercicio;
+
 export type ResistanceProfile =
   "ascendente" | "descendente" | "constante" | "en_campana";
 
@@ -87,7 +92,7 @@ const clamp = (value: number, min = 1, max = 10) =>
   Math.min(max, Math.max(min, Math.round(value)));
 
 /** Valor por defecto prudente cuando el catalogo no tiene el dato. */
-const DEFAULT_SCORE = 5;
+const DEFAULT_SCORE = E.puntaje_por_defecto;
 
 /**
  * Ajuste del ejercicio al objetivo. El perfil de resistencia y el rango
@@ -105,12 +110,15 @@ function rateGoalFit(
 
   if (context.goal === "fuerza") {
     // Para fuerza interesa poder cargar y medir el progreso.
-    const score = clamp(progression * 0.6 + stability * 0.2 + rom * 0.2);
+    const w = E.fuerza.pesos;
+    const score = clamp(
+      progression * w.progresion + stability * w.estabilidad + rom * w.rango,
+    );
     return {
       dimension: "objetivo",
       score,
       reason:
-        progression >= 7
+        progression >= E.fuerza.progresion_alta
           ? "Permite anadir carga de forma medible, que es lo que impulsa la fuerza."
           : "Progresar en carga aqui es mas dificil, asi que rinde menos como ejercicio principal de fuerza.",
     };
@@ -118,12 +126,17 @@ function rateGoalFit(
 
   if (context.goal === "resistencia") {
     // Aguantar series largas es mas facil donde no hay que estabilizar.
-    const score = clamp(stability * 0.5 + rom * 0.3 + (10 - fatigue) * 0.2);
+    const w = E.resistencia.pesos;
+    const score = clamp(
+      stability * w.estabilidad +
+        rom * w.rango +
+        (10 - fatigue) * w.fatiga_inversa,
+    );
     return {
       dimension: "objetivo",
       score,
       reason:
-        stability >= 7
+        stability >= E.resistencia.estabilidad_alta
           ? "Su estabilidad permite series largas sin que la tecnica se degrade por fatiga."
           : "Al fatigarte, la tecnica se degrada antes por la estabilidad que exige.",
     };
@@ -131,14 +144,17 @@ function rateGoalFit(
 
   // Hipertrofia y recomposicion comparten logica: tension en un rango
   // amplio y posibilidad de progresar sin fatiga desproporcionada.
-  const score = clamp(rom * 0.45 + progression * 0.35 + stability * 0.2);
+  const w = E.hipertrofia.pesos;
+  const score = clamp(
+    rom * w.rango + progression * w.progresion + stability * w.estabilidad,
+  );
   return {
     dimension: "objetivo",
     score,
     reason:
-      rom >= 8
+      rom >= E.hipertrofia.rango_amplio
         ? "Trabaja el musculo en un rango amplio, lo que favorece el estimulo de crecimiento."
-        : rom <= 4
+        : rom <= E.hipertrofia.rango_corto
           ? "Su rango de movimiento es corto, asi que aporta menos estimulo por serie."
           : "Ofrece un rango de trabajo intermedio, util como complemento.",
   };
@@ -155,19 +171,25 @@ function rateStability(
 ): ExerciseRating {
   const stability = exercise.stability ?? DEFAULT_SCORE;
 
-  if (context.experience === "principiante" && stability <= 4) {
+  if (
+    context.experience === "principiante" &&
+    stability <= E.estabilidad.baja_hasta
+  ) {
     return {
       dimension: "estabilidad",
-      score: clamp(stability + 1),
+      score: clamp(stability + E.estabilidad.suma_principiante),
       reason:
         "Exige sostener mucho la posicion; empezando, buena parte del esfuerzo se va en estabilizar en vez de en el musculo objetivo.",
     };
   }
 
-  if (context.experience === "avanzado" && stability <= 4) {
+  if (
+    context.experience === "avanzado" &&
+    stability <= E.estabilidad.baja_hasta
+  ) {
     return {
       dimension: "estabilidad",
-      score: clamp(stability + 3),
+      score: clamp(stability + E.estabilidad.suma_avanzado),
       reason:
         "Es poco estable, pero con tu experiencia eso deja de ser el factor limitante.",
     };
@@ -177,7 +199,7 @@ function rateStability(
     dimension: "estabilidad",
     score: stability,
     reason:
-      stability >= 8
+      stability >= E.estabilidad.alta_desde
         ? "El equipo sostiene la carga por ti, asi que puedes concentrarte en el musculo objetivo."
         : "Pide un nivel de control corporal moderado durante la serie.",
   };
@@ -189,9 +211,9 @@ function rateRangeOfMotion(exercise: BiomechanicalExercise): ExerciseRating {
     dimension: "rango",
     score: rom,
     reason:
-      rom >= 8
+      rom >= E.rango.amplio_desde
         ? "Recorre el musculo en un rango amplio, incluida la parte estirada."
-        : rom <= 3
+        : rom <= E.rango.muy_corto_hasta
           ? "El recorrido es muy corto: es un ejercicio de sosten mas que de rango."
           : "Recorrido intermedio, sin llegar a las posiciones mas estiradas.",
   };
@@ -203,9 +225,9 @@ function rateProgression(exercise: BiomechanicalExercise): ExerciseRating {
     dimension: "progresion",
     score: progression,
     reason:
-      progression >= 8
+      progression >= E.progresion.facil_desde
         ? "Admite incrementos pequenos y constantes de carga, facil de progresar semana a semana."
-        : progression <= 4
+        : progression <= E.progresion.dificil_hasta
           ? "Progresar exige saltos grandes o cambiar de variante, asi que avanza mas lento."
           : "Se puede progresar con cierta regularidad.",
   };
@@ -223,19 +245,19 @@ function rateTechnicalDemand(
   const demand = exercise.technicalDemand ?? DEFAULT_SCORE;
   const accessibility = 11 - demand;
 
-  if (context.experience === "principiante" && demand >= 7) {
+  if (context.experience === "principiante" && demand >= E.demanda.alta_desde) {
     return {
       dimension: "demandaTecnica",
-      score: clamp(accessibility - 2),
+      score: clamp(accessibility - E.demanda.ajuste_experiencia),
       reason:
         "Tiene una tecnica exigente: conviene aprenderlo con poca carga o con supervision antes de cargarlo.",
     };
   }
 
-  if (context.experience === "avanzado" && demand >= 7) {
+  if (context.experience === "avanzado" && demand >= E.demanda.alta_desde) {
     return {
       dimension: "demandaTecnica",
-      score: clamp(accessibility + 2),
+      score: clamp(accessibility + E.demanda.ajuste_experiencia),
       reason:
         "Es tecnicamente exigente, pero esta dentro de lo que ya dominas.",
     };
@@ -245,7 +267,7 @@ function rateTechnicalDemand(
     dimension: "demandaTecnica",
     score: clamp(accessibility),
     reason:
-      demand <= 3
+      demand <= E.demanda.baja_hasta
         ? "Tecnica sencilla: se aprende rapido y es dificil hacerlo mal."
         : "Tecnica de dificultad media; vale la pena revisarla de vez en cuando.",
   };
@@ -263,10 +285,14 @@ function rateFatigue(
   const fatigue = exercise.systemicFatigue ?? DEFAULT_SCORE;
   const position = context.positionInSession;
 
-  if (fatigue >= 8 && position !== undefined && position >= 4) {
+  if (
+    fatigue >= E.fatiga.alta_desde &&
+    position !== undefined &&
+    position >= E.fatiga.posicion_tardia_desde
+  ) {
     return {
       dimension: "fatiga",
-      score: clamp(11 - fatigue - 1),
+      score: clamp(11 - fatigue - E.fatiga.penaliza_tarde),
       reason: `Es de los ejercicios mas demandantes y lo tienes en la posicion ${position} de la sesion: llegaras cansado y la calidad de las series baja. Suele rendir mas al principio.`,
     };
   }
@@ -275,9 +301,9 @@ function rateFatigue(
     dimension: "fatiga",
     score: clamp(11 - fatigue),
     reason:
-      fatigue >= 8
+      fatigue >= E.fatiga.alta_desde
         ? "Deja mucha fatiga acumulada: condiciona lo que puedas hacer despues, ese dia y en los siguientes."
-        : fatigue <= 3
+        : fatigue <= E.fatiga.baja_hasta
           ? "Fatiga baja: se puede acumular volumen sin comprometer el resto de la sesion."
           : "Fatiga moderada, manejable dentro de una sesion normal.",
   };

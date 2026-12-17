@@ -16,6 +16,11 @@ import type {
   TrainingGoal,
 } from "@/features/training/lib/biomechanics";
 
+import reglas from "@/features/method/reglas.json";
+
+/** Parámetros internos de las escalas 1–10 (nunca se muestran como evidencia). */
+const E = reglas.valores.valoracion_ejercicio;
+
 export type PrescriptionContext = {
   goal: TrainingGoal;
   experience: ExperienceLevel;
@@ -44,8 +49,11 @@ export type Prescription = {
  */
 export function isCompound(exercise: BiomechanicalExercise): boolean {
   const joints = exercise.joints.length;
-  const fatigue = exercise.systemicFatigue ?? 5;
-  return joints >= 2 || fatigue >= 7;
+  const fatigue = exercise.systemicFatigue ?? E.puntaje_por_defecto;
+  return (
+    joints >= E.compuesto.articulaciones_min ||
+    fatigue >= E.compuesto.fatiga_desde
+  );
 }
 
 /**
@@ -64,13 +72,20 @@ export function isCompound(exercise: BiomechanicalExercise): boolean {
  * del fallo en cualquier fase (la fase la decide la nutricion). Se conserva
  * en la firma porque lo pasan los llamadores.
  */
-const METHOD_SETS = 2;
+const M = reglas.valores;
+const mid = (r: readonly number[]) => (r[0]! + r[1]!) / 2;
+const METHOD_SETS = M.series_por_ejercicio.base;
 /** Series semanales por músculo de referencia (Base §0B, ACSM 2026). */
-const WEEKLY_SETS_REFERENCE = 10;
-const REST = { compound: 240, isolation: 150, heavyCompound: 300 } as const;
+const WEEKLY_SETS_REFERENCE = M.series_semanales_referencia;
+/** Punto medio de cada rango de descanso; el pesado, el tope del compuesto. */
+const REST = {
+  compound: mid(M.descanso_seg.compuesto),
+  isolation: mid(M.descanso_seg.aislado),
+  heavyCompound: M.descanso_seg.compuesto[1]!,
+} as const;
 
 /** Suelo de descanso del metodo: 2 min (40 s «es perjudicial»). */
-export const MIN_REST_SECONDS = 120;
+export const MIN_REST_SECONDS = M.descanso_seg.minimo_compuesto;
 
 const ARM_MUSCLES = new Set([
   "biceps",
@@ -110,43 +125,56 @@ export function recommendPrescription(
   const sets = lowVolume ? METHOD_SETS + 1 : METHOD_SETS;
   if (lowVolume)
     reasons.push(
-      `Este músculo suma ${context.weeklySetsForMuscle} series a la semana; con 3 aquí se acerca a las ~10 que el método toma como punto de partida.`,
+      `Este músculo suma ${context.weeklySetsForMuscle} series a la semana; con ${METHOD_SETS + 1} aquí se acerca a las ~${WEEKLY_SETS_REFERENCE} que el método toma como punto de partida.`,
     );
-  let [repsMin, repsMax] = arm ? [5, 10] : [6, 10];
-  if (context.experience === "avanzado") [repsMin, repsMax] = [5, 8];
+  let [repsMin, repsMax] = (arm ? M.reps_brazos : M.reps.compuesto) as [
+    number,
+    number,
+  ];
+  if (context.experience === "avanzado")
+    [repsMin, repsMax] = M.reps.compuesto_avanzado as [number, number];
 
   // 0–2 RIR. El valor unico es el punto de partida dentro de ese rango.
-  let rir = 1;
+  let rir = mid(M.rir.base);
   if (context.experience === "principiante") {
-    rir = 2;
+    rir = M.rir.principiante_inicio[0]!;
     reasons.push(
-      "Como estás empezando, las primeras semanas quédate a 1–2 repeticiones del fallo mientras aprendes la técnica; después, 0–2.",
+      `Como estás empezando, las primeras semanas quédate a ${M.rir.principiante_inicio[0]}–${M.rir.principiante_inicio[1]} repeticiones del fallo mientras aprendes la técnica; después, ${M.rir.base[0]}–${M.rir.base[1]}.`,
     );
   } else if (context.experience === "avanzado" && !compound) {
-    rir = 0;
+    rir = M.rir.base[0]!;
   }
-  if ((exercise.technicalDemand ?? 5) >= 8) {
-    rir = Math.max(rir, 2);
+  if (
+    (exercise.technicalDemand ?? E.puntaje_por_defecto) >=
+    E.demanda.rir_extra_desde
+  ) {
+    rir = Math.max(rir, M.rir.base[1]!);
     reasons.push(
-      "Tiene una técnica exigente: quédate a ~2 del fallo para que cada repetición salga limpia.",
+      `Tiene una técnica exigente: quédate a ~${M.rir.base[1]} del fallo para que cada repetición salga limpia.`,
     );
   }
 
   let rest: number = compound ? REST.compound : REST.isolation;
-  if (compound && (exercise.systemicFatigue ?? 5) >= 9)
+  if (
+    compound &&
+    (exercise.systemicFatigue ?? E.puntaje_por_defecto) >=
+      E.fatiga.descanso_largo_desde
+  )
     rest = REST.heavyCompound;
   reasons.push(
     compound
-      ? "Es un compuesto: descansa 3–5 min para llegar con fuerza a la siguiente serie. Descansos cortos quitan fuerza y músculo."
-      : "Es un aislado: descansa 2–3 min entre series.",
+      ? `Es un compuesto: descansa ${M.descanso_seg.compuesto[0]! / 60}–${M.descanso_seg.compuesto[1]! / 60} min para llegar con fuerza a la siguiente serie. Descansos cortos quitan fuerza y músculo.`
+      : `Es un aislado: descansa ${M.descanso_seg.aislado[0]! / 60}–${M.descanso_seg.aislado[1]! / 60} min entre series.`,
   );
 
   if (arm)
     reasons.push(
-      "Brazos: pesado y al fallo, 5–10 repeticiones. Puedes llegar a 3 series, y repartirlos 2–3 veces por semana rinde más que sumar ejercicios el mismo día.",
+      `Brazos: pesado y al fallo, ${M.reps_brazos[0]}–${M.reps_brazos[1]} repeticiones. Puedes llegar a ${M.series_por_ejercicio.max} series, y repartirlos ${M.frecuencia_min_por_musculo}–${M.frecuencia_max_por_musculo} veces por semana rinde más que sumar ejercicios el mismo día.`,
     );
   if (context.experience === "avanzado")
-    reasons.push("Con tu experiencia el rango baja a 5–8 repeticiones.");
+    reasons.push(
+      `Con tu experiencia el rango baja a ${M.reps.compuesto_avanzado[0]}–${M.reps.compuesto_avanzado[1]} repeticiones.`,
+    );
   if (exercise.isUnilateral)
     reasons.push(
       "Es unilateral: las series indicadas son POR LADO, y la sesión tomará más tiempo.",
@@ -156,8 +184,8 @@ export function recommendPrescription(
     sets,
     repsMin,
     repsMax,
-    rir: clamp(rir, 0, 2),
-    restSeconds: clamp(rest, MIN_REST_SECONDS, 300),
+    rir: clamp(rir, M.rir.base[0]!, M.rir.base[1]!),
+    restSeconds: clamp(rest, MIN_REST_SECONDS, M.descanso_seg.compuesto[1]!),
     progression: buildProgression(repsMin, repsMax, compound),
     reasons,
   };
@@ -169,7 +197,11 @@ function buildProgression(
   repsMax: number,
   compound: boolean,
 ): string {
-  const increment = compound ? "2.5 a 5 kg" : "1 a 2.5 kg";
+  const kg = M.incrementos_carga.opciones_kg;
+  const n = (x: number) => String(x).replace(".", ",");
+  const increment = compound
+    ? `${n(kg.barra[1]!)} a ${n(kg.barra[2]!)} kg`
+    : `${n(kg.mancuernas[0]!)} a ${n(kg.mancuernas[2]!)} kg`;
   return `Doble progresión: con el mismo peso suma una repetición cada sesión hasta llegar a ${repsMax} en todas las series; entonces sube la carga lo mínimo posible (${increment}) y vuelve a ${repsMin}. Registra peso, repeticiones y RIR de cada serie.`;
 }
 

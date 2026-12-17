@@ -77,8 +77,9 @@ export function limitNote(name: string, rules: InjuryRule[]): string | null {
     : null;
 }
 
-export const PAIN_RULE =
-  "Regla de dolor: molestia de 3/10 o menos que no empeora al día siguiente se puede entrenar; dolor agudo o mayor, cambia el ejercicio; si sigue 2–3 semanas o hay hinchazón, ve al fisioterapeuta o al médico.";
+const span = (r: readonly number[]) => `${r[0]}–${r[1]}`;
+
+export const PAIN_RULE = `Regla de dolor: molestia de ${R.dolor.entrenable_max_de_10}/10 o menos que no empeora al día siguiente se puede entrenar; dolor agudo o mayor, cambia el ejercicio; si sigue ${span(R.dolor.consulta_tras_semanas)} semanas o hay hinchazón, ve al fisioterapeuta o al médico.`;
 
 // ----------------------------------------- valores iniciales del cuestionario
 
@@ -236,7 +237,7 @@ function directGroups(e: RoutineExercise): string[] {
   return g ? [g] : [];
 }
 
-/** Un día es full body si toca torso y pierna con 2+ grupos de cada lado. */
+/** Un día es full body si toca torso y pierna con `full_body_grupos_min_por_lado` grupos de cada lado. */
 function isFullBody(day: RoutineDayInput) {
   const g = new Set(day.exercises.flatMap(directGroups));
   const upper = ["pecho", "espalda", "hombros"].filter((x) => g.has(x)).length;
@@ -245,7 +246,8 @@ function isFullBody(day: RoutineDayInput) {
     ["isquios"],
     ["gluteos", "glúteo"],
   ].filter((xs) => xs.some((x) => g.has(x))).length;
-  return upper >= 2 && lower >= 2;
+  const min = R.full_body_grupos_min_por_lado;
+  return upper >= min && lower >= min;
 }
 
 /** Días por defecto en la semana (0 = lunes), sin días seguidos de más. */
@@ -420,7 +422,7 @@ export function checkRoutine(
 ): RoutineCheck[] {
   const n = days.length;
   const [minDays, maxDays] = R.dias_pesas_rango as [number, number];
-  const short = n <= 2;
+  const short = n <= R.frecuencia_no_aplica_hasta_dias;
   const v2 = days.length > 0 && days.every((d) => d.exercises.every(isV2));
   const weekdays =
     opts.weekdays && opts.weekdays.length === n
@@ -448,11 +450,13 @@ export function checkRoutine(
     (opts.priorities ?? []).flatMap((p) => PRIORITY_TO_GROUPS[p] ?? []),
   );
   const highFreq =
-    n <= 4
+    n <= R.frecuencia_rango_hasta_dias
       ? [...freq]
           .filter(
             ([g, f]) =>
-              (!watched || watched.has(g)) && f > 3 && !prioritized.has(g),
+              (!watched || watched.has(g)) &&
+              f > R.frecuencia_max_por_musculo &&
+              !prioritized.has(g),
           )
           .map(([g]) => GROUP_LABEL[g as VolumeGroup] ?? g)
       : [];
@@ -499,7 +503,7 @@ export function checkRoutine(
 
   // Días seguidos: full body (coach) y alta carga del mismo músculo (§5.1).
   const fullPairs =
-    n <= 4
+    n <= R.frecuencia_rango_hasta_dias
       ? pairs.filter(([i, j]) => isFullBody(days[i]!) && isFullBody(days[j]!))
       : [];
   const load = days.map(dayHighLoad);
@@ -530,19 +534,19 @@ export function checkRoutine(
     {
       id: "RUT-FREC-01",
       label:
-        n <= 4
-          ? "Cada músculo 2–3 veces por semana"
-          : "Cada músculo al menos 2 veces por semana",
+        n <= R.frecuencia_rango_hasta_dias
+          ? `Cada músculo ${R.frecuencia_min_por_musculo}–${R.frecuencia_max_por_musculo} veces por semana`
+          : `Cada músculo al menos ${R.frecuencia_min_por_musculo} veces por semana`,
       ok: short || (lowFreq.length === 0 && highFreq.length === 0),
       detail: lowFreq.length
         ? `Solo 1 vez: ${lowFreq.join(", ")}`
         : highFreq.length
-          ? `Más de 3 veces: ${highFreq.join(", ")}`
+          ? `Más de ${R.frecuencia_max_por_musculo} veces: ${highFreq.join(", ")}`
           : "Bien repartido",
     },
     {
       id: "RUT-REDUND-01",
-      label: "1–2 ejercicios por músculo al día, sin repetir estímulo",
+      label: `1–${R.ejercicios_por_musculo_dia_max} ejercicios por músculo al día, sin repetir estímulo`,
       ok: redundant.length === 0,
       detail: redundant.length
         ? redundant.slice(0, 3).join("; ")
@@ -675,8 +679,9 @@ export function checkRoutine(
       d.exercises
         .filter(
           (e) =>
-            joints.some((j) => (e.jointLoad?.[j] ?? 0) >= 3) ||
-            avoidedBy(e.name, rules),
+            joints.some(
+              (j) => (e.jointLoad?.[j] ?? 0) >= R.carga_articular.excluye_desde,
+            ) || avoidedBy(e.name, rules),
         )
         .map((e) => e.name),
     );
@@ -772,6 +777,7 @@ const WEEK = [
   "Sábado",
   "Domingo",
 ];
+const WEEK_IDS = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"];
 
 export type WeekCardio = {
   kind: "deporte" | "intervalos" | "zona2" | "caminata";
@@ -814,7 +820,11 @@ export function weeklyPlan(input: {
       ? [...input.weekdays]
       : (DEFAULT_WEEKDAYS[n] ?? DEFAULT_WEEKDAYS[4]!);
   const lifting = new Map(slots.map((s, i) => [s, input.dayNames[i]!]));
-  const free = WEEK.map((_, i) => i).filter((i) => !lifting.has(i) && i !== 6);
+  // El día sin cardio (domingo por defecto) queda de descanso.
+  const rest = WEEK_IDS.indexOf(R.cardio_semana.dia_sin_cardio);
+  const free = WEEK.map((_, i) => i).filter(
+    (i) => !lifting.has(i) && i !== rest,
+  );
   const fat = input.phase?.startsWith("deficit") ?? false;
   const leg = Boolean(input.legPriority);
   const cardio = new Map<number, WeekCardio[]>();
@@ -863,8 +873,8 @@ export function weeklyPlan(input: {
       push(day, {
         kind: "intervalos",
         what: leg
-          ? "Intervalos en bici (20–25 min)"
-          : "Intervalos en bici o elíptica (20–25 min)",
+          ? `Intervalos en bici (${span(R.cardio_semana.intervalos_min)} min)`
+          : `Intervalos en bici o elíptica (${span(R.cardio_semana.intervalos_min)} min)`,
         timing: "otro_dia",
       });
   }
@@ -873,15 +883,15 @@ export function weeklyPlan(input: {
     push(z2, {
       kind: "zona2",
       what: leg
-        ? "Zona 2: 30–45 min en bici o caminata inclinada, a ritmo de conversación"
-        : "Zona 2: 30–45 min a ritmo de conversación",
+        ? `Zona 2: ${span(R.cardio_semana.zona2_min)} min en bici o caminata inclinada, a ritmo de conversación`
+        : `Zona 2: ${span(R.cardio_semana.zona2_min)} min a ritmo de conversación`,
       timing: "otro_dia",
     });
   if (fat)
     for (const s of slots)
       push(s, {
         kind: "caminata",
-        what: "30–40 min de caminata inclinada (8–10 %, ~5 km/h)",
+        what: `${span(R.cardio_semana.caminata_inclinada_min)} min de caminata inclinada (${span(R.cardio_semana.caminata_inclinada_pct)} %, ~${R.cardio_semana.caminata_kmh} km/h)`,
         timing: "despues",
       });
 

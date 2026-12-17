@@ -528,6 +528,7 @@ const TORSO_PRIORITIES = new Set<PriorityGroup>([
 ]);
 
 const MONTHS_5_DAYS = V.dias_5_requiere_meses_experiencia;
+const MAX_DAYS = V.dias_pesas_rango[1]!;
 const isBeginner = (e: Experience) => e === "menos_6_meses";
 const lowRecovery = (i: Pick<EngineInput, "sleepHours" | "stress">) =>
   (i.sleepHours !== undefined && i.sleepHours < V.sueno_bajo_h) ||
@@ -547,7 +548,7 @@ export function fiveDaySuggestion(
   i: Pick<EngineInput, "experience" | "sleepHours" | "stress" | "aggressive">,
 ): string | null {
   if (isBeginner(i.experience))
-    return `Los 5 días piden ${MONTHS_5_DAYS}+ meses de experiencia constante: te recomendamos 3 o 4. Si prefieres 5, armamos cuerpo completo con poco volumen por sesión.`;
+    return `Los ${MAX_DAYS} días piden ${MONTHS_5_DAYS}+ meses de experiencia constante: te recomendamos ${MAX_DAYS - 2} o ${MAX_DAYS - 1}. Si prefieres ${MAX_DAYS}, armamos cuerpo completo con poco volumen por sesión.`;
   const reasons = [
     i.sleepHours !== undefined && i.sleepHours < V.sueno_bajo_h
       ? `duermes menos de ${V.sueno_bajo_h} h`
@@ -556,7 +557,7 @@ export function fiveDaySuggestion(
     i.aggressive ? "estás en déficit agresivo" : null,
   ].filter(Boolean);
   return reasons.length
-    ? `Como ${reasons.join(" y ")}, te sugerimos 4 días: recuperas mejor. Si prefieres 5, se respetan con volumen conservador.`
+    ? `Como ${reasons.join(" y ")}, te sugerimos ${MAX_DAYS - 1} días: recuperas mejor. Si prefieres ${MAX_DAYS}, se respetan con volumen conservador.`
     : null;
 }
 
@@ -598,7 +599,7 @@ function chooseSplit(
             : "R1",
       why: isBeginner(input.experience)
         ? "Primeros meses: cuerpo completo 3 días para aprender los básicos y repetirlos seguido."
-        : "3 días: cuerpo completo, cada músculo 2–3 veces por semana.",
+        : `3 días: cuerpo completo, cada músculo ${V.frecuencia_min_por_musculo}–${V.frecuencia_max_por_musculo} veces por semana.`,
       warnings: [],
     };
   }
@@ -770,7 +771,12 @@ export function isValidFor(
   if (!(action.roles ?? DEFAULT_ROLES).includes(e.role ?? "")) return false;
   if (!e.equipment.every((id) => ctx.inventory.has(id))) return false;
   if (action.isolationOnly && isCompound(e)) return false;
-  if (ctx.joints.some((j) => (e.jointLoad[j] ?? 0) >= 3)) return false;
+  if (
+    ctx.joints.some(
+      (j) => (e.jointLoad[j] ?? 0) >= V.carga_articular.excluye_desde,
+    )
+  )
+    return false;
   if (avoidedBy(e.name, ctx.injuryRules)) return false;
   if (
     e.difficulty === "avanzado" &&
@@ -824,7 +830,9 @@ export function scoreExercise(
   const name = norm(e.name);
   const liked = ctx.liked.some((x) => name.includes(x));
   const disliked = ctx.disliked.some((x) => name.includes(x));
-  const joint2 = ctx.joints.some((j) => (e.jointLoad[j] ?? 0) >= 2);
+  const joint2 = ctx.joints.some(
+    (j) => (e.jointLoad[j] ?? 0) >= V.carga_articular.cuidado_desde,
+  );
   const profilePts =
     (SEL.perfil_puntos as Record<string, number>)[e.profile ?? "n/a"] ??
     SEL.perfil_puntos["n/a"];
@@ -975,7 +983,7 @@ export function codeWhy(
   if (prio.has(action.group)) parts.push("es tu prioridad");
   const careful = ctx.input.injuryZones.find((z) => {
     const j = ZONE_JOINT[z];
-    return j && (e.jointLoad[j] ?? 0) === 2;
+    return j && (e.jointLoad[j] ?? 0) === V.carga_articular.cuidado_desde;
   });
   if (careful)
     parts.push(
@@ -1103,7 +1111,7 @@ function schedule(
     ),
   );
   // Full body × 5 no puede evitar días seguidos: ahí manda solo la alta carga.
-  const fullRule = n <= 4;
+  const fullRule = n <= V.frecuencia_rango_hasta_dias;
   const sport = sportDays.map((d) => WEEKDAYS.indexOf(d)).filter((i) => i >= 0);
   const conflicts = (order: number[], wd: number[]) =>
     consecutivePairs(wd).filter(([i, j]) => {

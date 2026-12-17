@@ -406,11 +406,11 @@ export function roleOf(it: { per100: Per100; group?: string | null }): Role {
   const kc = c * 4;
   const kf = f * 9;
   const total = kp + kc + kf;
-  if (total < 5) return "fijo";
+  if (total < V.ajuste_porciones.kcal_min_para_rol) return "fijo";
   // Por la parte de las calorías: el huevo (35 % proteína) es proteína,
   // las nueces o el aguacate (más del 60 % grasa) son grasa.
-  if (kp / total >= 0.3) return "proteina";
-  if (kf / total >= 0.6) return "grasa";
+  if (kp / total >= V.ajuste_porciones.rol_proteina_pct) return "proteina";
+  if (kf / total >= V.ajuste_porciones.rol_grasa_pct) return "grasa";
   return "carbo";
 }
 
@@ -454,37 +454,54 @@ export function minimalAdjust(plan: EditPlan, t: PlanTargets): PlanOp[] {
         }),
       );
 
-  for (let i = 0; i < 6; i++) {
+  const AP = V.ajuste_porciones;
+  for (let i = 0; i < AP.iteraciones; i++) {
     const protP = sumBy("proteina", "p");
     const otherP = planTotals(work).p - protP;
     if (protP > 0)
       scaleRole(
         "proteina",
-        clamp((t.proteinG + Math.min(otherP, 40) - otherP) / protP, 0.4, 2),
+        clamp(
+          (t.proteinG + Math.min(otherP, AP.proteina_de_otros_max_g) - otherP) /
+            protP,
+          AP.escala.proteina[0]!,
+          AP.escala.proteina[1]!,
+        ),
       );
     for (const m of work.meals) {
       const main = m.items
         .filter((x) => roleOf(x) === "proteina")
         .sort((a, b) => itemTotals(b).p - itemTotals(a).p)[0];
       const p = mealTotals(m).p;
-      if (main && p < 26) main.grams += ((26 - p) / main.per100.p) * 100;
+      // Un gramo por encima del mínimo: la lista pide más de esa cifra.
+      const goal = V.proteina_min_por_comida_g + 1;
+      if (main && p < goal) main.grams += ((goal - p) / main.per100.p) * 100;
     }
     const fat = planTotals(work).f;
     const added = sumBy("grasa", "f");
     if (added > 0)
-      // ~22 %: margen para que el redondeo no la deje bajo 20 %.
+      // Un poco sobre el mínimo de grasa: margen para que el redondeo no la deje debajo.
       scaleRole(
         "grasa",
         clamp(
-          (Math.max(t.fatG, (t.calories * 0.22) / 9) - (fat - added)) / added,
-          0.2,
-          5,
+          (Math.max(t.fatG, (t.calories * AP.grasa_margen_pct) / 9) -
+            (fat - added)) /
+            added,
+          AP.escala.grasa[0]!,
+          AP.escala.grasa[1]!,
         ),
       );
     const kcal = planTotals(work).kcal;
     const carbK = sumBy("carbo", "kcal");
     if (carbK > 0)
-      scaleRole("carbo", clamp((t.calories - (kcal - carbK)) / carbK, 0.3, 3));
+      scaleRole(
+        "carbo",
+        clamp(
+          (t.calories - (kcal - carbK)) / carbK,
+          AP.escala.carbo[0]!,
+          AP.escala.carbo[1]!,
+        ),
+      );
   }
 
   const ops: PlanOp[] = [];
@@ -503,8 +520,8 @@ export function minimalAdjust(plan: EditPlan, t: PlanTargets): PlanOp[] {
       const before = original.grams;
       const after = roundG(x.grams);
       if (
-        Math.abs(after - before) >= 10 &&
-        Math.abs(after - before) / before >= 0.1
+        Math.abs(after - before) >= V.cambio_minimo_porcion.g &&
+        Math.abs(after - before) / before >= V.cambio_minimo_porcion.pct
       )
         ops.push({
           op: "gramos",

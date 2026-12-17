@@ -1493,3 +1493,62 @@ avisa, por eso está la prueba unitaria.
    cifras que faltan pasar a reglas.json (cada una cambia la versión del
    método y pide su migración del registro).
 8. **Sin migraciones en el paso 9.**
+
+## 2026-12-17 - Cierre: D-P9-05 a D-P9-08
+
+1. **La regla de la §5.7 manda sobre el orden de la plantilla** (D-P9-05).
+   Con 5 días y énfasis, el motor prueba todos los órdenes de días y, si la
+   persona no eligió días, todas las combinaciones de la semana. Se queda con
+   la que no repite carga alta del mismo músculo en días seguidos; si empata,
+   con los días por defecto. El día de énfasis solo lleva compuestos de los
+   grupos prioritarios. Si aun así queda un conflicto, se rearma con el
+   énfasis solo de aislados.
+2. **Deporte con días fijos: opción 1** (D-P9-06, decidido por el usuario).
+   - Si la persona dice qué días hace su deporte (pregunta nueva, opcional),
+     en esos días se aplica solo el «deporte extra» de los ajustes de hoy:
+     se suma el 50–75 % del gasto estimado (§4.6), casi todo en
+     carbohidratos, y la proteína no cambia.
+   - El factor de actividad deja de contar el deporte: queda el de los pasos
+     y las pesas. Si no dice los días, sigue el factor híbrido
+     (`factor_actividad.hibrido` = 1,7; el 1,8 es `trabajo_fisico`).
+   - Una fila guardada en `daily_target_adjustments` manda sobre lo
+     automático. En un día de deporte, «Hoy no hice deporte» guarda una fila
+     vacía en vez de borrarla.
+   - El día anterior al deporte no va pierna con carga alta
+     (`RUT-DEPORTE-01`). El volumen de pierna no baja: no hay cifra con fuente.
+   - **Diferencia con el factor híbrido, medida en `sport-days.test.ts`**
+     (kcal por semana, ganar músculo, marzo de 2027):
+
+     | Caso | Factor híbrido | Opción 1 | Diferencia |
+     |---|---|---|---|
+     | 72 kg, fútbol 2 × 90 min | 20 300 | 19 495 | −4 % |
+     | 80 kg, fútbol 3 × 60 min | 21 000 | 20 300 | −3,3 % |
+     | 62 kg, correr 3 × 60 min | 17 150 | 16 830 | −1,9 % |
+     | 72 kg, fútbol 1 × 90 min | 20 300 | 19 023 | −6,3 % |
+
+     La diferencia de −2 % a −6 % se acepta: el factor híbrido también es una
+     estimación de grupo, y la recalibración de 2–3 semanas la corrige con
+     datos reales. La prueba exige que la semana quede entre el total que
+     cuenta el 50 % y el que cuenta el 100 % del deporte: nunca sin el
+     deporte ni con el deporte contado dos veces.
+3. **Tarjeta de sueño** (D-P9-07). Siguen mandando los días registrados. Solo
+   si no hay ningún día con sueño registrado se usa lo contestado en el
+   cuestionario. El umbral es `ajustes.sueno_alarma_h`, que ya existía.
+4. **Ninguna cifra de regla a mano** (D-P9-08). reglas.json 2026.12.17 pasa
+   de 118 a 142 claves.
+   - Las claves sin fuente científica llevan `tipo: "producto"` y nivel D.
+     Su fuente dice qué parte es del documento y qué parte es de la app.
+   - Los textos que repiten una regla (cardio, regla de dolor, avisos,
+     fichas del copiloto, prescripción) se arman con el valor de reglas.json.
+   - Los umbrales de las escalas 1–10 de las fichas de ejercicio van en
+     `valoracion_ejercicio`, oculta en Evidencia como `seleccion_ejercicio`
+     (BIO-002).
+   - Se quedan en el código: las constantes físicas, las cifras de los
+     estudios citados, las tablas de alimentos y las plantillas D# (son datos
+     de Plantillas, no reglas) y la lógica de lectura de rutinas.
+   - Un cambio de texto de paso: la prescripción antigua decía «1–2 RIR» para
+     principiantes; ahora sale de `rir.principiante_inicio` (2–3), como manda
+     reglas.json.
+5. **Migración** `20261217121341_registro_reglas_2026_12_17.sql`, generada
+   por `scripts/sembrar-reglas.mts`: 142 filas `ams.*` con `kb_version`
+   2026.12.17. No toca columnas.

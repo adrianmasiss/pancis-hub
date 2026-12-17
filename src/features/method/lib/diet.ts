@@ -300,7 +300,7 @@ export function ensureStructure(
   const fruit = ["berries", "sandia", "manzana", "papaya"].find(
     (s) => !excluded.has(s),
   );
-  if (fruitG < 100 && fruit) {
+  if (fruitG < V.fruta_min_g_dia && fruit) {
     const target =
       plan.meals.find((m) => m.moment === "desayuno") ?? byProtein[0];
     target?.items.push({ slug: fruit, grams: food(fruit).portion.g });
@@ -798,14 +798,14 @@ export function validatePlan(
     {
       id: "DIET-VEG-01",
       label: "Vegetales",
-      ok: vegMeals >= 2,
-      detail: `en ${vegMeals} comidas (mínimo 2)`,
+      ok: vegMeals >= V.vegetales_comidas_min,
+      detail: `en ${vegMeals} comidas (mínimo ${V.vegetales_comidas_min})`,
       fix: "Agregar vegetales o ensalada.",
     },
     {
       id: "DIET-FRUTA-01",
       label: "Fruta",
-      ok: fruitG >= 100,
+      ok: fruitG >= V.fruta_min_g_dia,
       detail: fruitG > 0 ? `${fmt(fruitG)} g en el día` : "ninguna",
       fix: "Agregar una porción (sandía o berries de postre).",
     },
@@ -868,11 +868,11 @@ export function pickDietTemplate(c: DietContext): {
     );
   if (c.cooking === "meal_prep")
     return pick("D4", "cocinas por adelantado para varios días");
-  if (c.calories >= 2900)
+  if (c.calories >= V.plantilla_dieta.kcal_altas_desde)
     return c.phase === "crecimiento_limpio"
       ? pick("D11", "estás en crecimiento con calorías altas")
       : pick("D10", "tus calorías de mantenimiento son altas");
-  if (Number.isFinite(hour) && hour >= 15)
+  if (Number.isFinite(hour) && hour >= V.plantilla_dieta.entreno_tarde_desde_h)
     return pick("D7", "entrenas en la tarde: pre-entreno y cena post-entreno");
   if (c.eatingOut === "seguido")
     return pick(

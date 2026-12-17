@@ -11,6 +11,8 @@ import type { MethodPhase, RuleId } from "./targets";
 
 const V = reglas.valores;
 const A = V.ajustes;
+const L = V.cargas_bajan;
+const dec = (n: number) => String(n).replace(".", ",");
 const F = V.fase_grasa_pct;
 const FM = V.fase_grasa_pct_mujeres;
 
@@ -151,7 +153,9 @@ const fmt = (n: number, d = 1) =>
 export function alarms(i: WeeklyInput): string[] {
   const out: string[] = [];
   if (i.loadsDown2Weeks)
-    out.push("Tus cargas bajaron 2 semanas seguidas: estás perdiendo fuerza.");
+    out.push(
+      `Tus cargas bajaron ${L.semanas} semanas seguidas: estás perdiendo fuerza.`,
+    );
   if (i.sleepAvg !== null && i.sleepAvg < A.sueno_alarma_h)
     out.push(
       `Duermes ${fmt(i.sleepAvg)} h en promedio; el método pide al menos ${A.sueno_alarma_h}.`,
@@ -169,8 +173,7 @@ export function alarms(i: WeeklyInput): string[] {
   return out;
 }
 
-const HUNGER_TEXT =
-  "Llevas 2 semanas o más con hambre alta: suma volumen de comida (verduras, papa, frutas) y prioriza la proteína y la fibra en cada comida.";
+const HUNGER_TEXT = `Llevas ${V.hambre_alta_semanas} semanas o más con hambre alta: suma volumen de comida (verduras, papa, frutas) y prioriza la proteína y la fibra en cada comida.`;
 
 export function weeklyAdjustment(i: WeeklyInput): Adjustment {
   const a = baseAdjustment(i);
@@ -210,8 +213,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       action: "ninguna",
       rule: "FASE-DIC-01",
       title: "Diet break",
-      message:
-        "Estás en el diet break de fin de año: se come en mantenimiento y no se ajusta nada hasta el 4 de enero.",
+      message: `Estás en el diet break de fin de año: se come en mantenimiento y no se ajusta nada hasta el ${Number(V.diet_break_diciembre.fin.split("-")[1])} de enero.`,
     };
 
   // Pausa de dieta en curso (AJ-PAUSA-01): `pausa_dieta_semanas` en
@@ -320,8 +322,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       action: "ninguna",
       rule: "AJ-SEM1-01",
       title: "Semana 1: todavía no se ajusta",
-      message:
-        "Es normal subir 0,5–1,5 kg de agua por los carbohidratos y por volver a entrenar. El primer ajuste se decide la semana que viene.",
+      message: `Es normal subir ${dec(V.agua_glucogeno_inicio_kg[0]!)}–${dec(V.agua_glucogeno_inicio_kg[1]!)} kg de agua por los carbohidratos y por volver a entrenar. El primer ajuste se decide la semana que viene.`,
     };
 
   if (rate === null)
@@ -340,7 +341,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       action: "quitar_intervalos",
       rule: "AJ-CARGAS-01",
       title: "Quita los intervalos esta semana",
-      message: `${rateText}Tus cargas bajaron 2 semanas seguidas: quita la sesión de intervalos y revisa el sueño, los carbohidratos y el tamaño del déficit.`,
+      message: `${rateText}Tus cargas bajaron ${L.semanas} semanas seguidas: quita la sesión de intervalos y revisa el sueño, los carbohidratos y el tamaño del déficit.`,
       review: ["sueño", "carbohidratos", "tamaño del déficit"],
     };
 
@@ -376,7 +377,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
         ...base,
         action: "sin_datos",
         rule: "AJ-CREC-NIVEL-01",
-        title: "Faltan 2 semanas de pesos",
+        title: `Faltan ${V.ajuste_dieta_cada_semanas} semanas de pesos`,
         message: `En crecimiento se ajusta cada ${V.ajuste_dieta_cada_semanas} semanas con la tendencia del peso. Pésate casi todos los días para tener el promedio.`,
       };
     const weeks = V.ajuste_dieta_cada_semanas;
@@ -385,7 +386,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
     const level = growthLevel(i.experience);
     const [lo, hi] = growthBandPctWeek(level);
     const step = V.crecimiento_kcal_paso;
-    const trend = `En 2 semanas tu promedio ${gainPct >= 0 ? "subió" : "bajó"} ${fmt(Math.abs(i.avgCurrent - i.avgTwoWeeksAgo), 2)} kg (${fmt(gainPct, 2)} % por semana); la meta para tu nivel (${level}) es ${fmt(lo, 2)}–${fmt(hi, 2)} %. `;
+    const trend = `En ${weeks} semanas tu promedio ${gainPct >= 0 ? "subió" : "bajó"} ${fmt(Math.abs(i.avgCurrent - i.avgTwoWeeksAgo), 2)} kg (${fmt(gainPct, 2)} % por semana); la meta para tu nivel (${level}) es ${fmt(lo, 2)}–${fmt(hi, 2)} %. `;
     if (gainPct < lo)
       return {
         ...base,
@@ -479,7 +480,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       kcalDelta: A.kcal_paso,
       macro: "carbohidratos",
       title: `Vas muy rápido: +${A.kcal_paso} kcal`,
-      message: `${rateText}Es más del 1 % de tu peso por semana (${fmt(ritmoMax, 2)} kg): sube ${A.kcal_paso} kcal en carbohidratos para no perder músculo.`,
+      message: `${rateText}Es más del ${dec(V.ritmo_max_pct_peso_semana)} % de tu peso por semana (${fmt(ritmoMax, 2)} kg): sube ${A.kcal_paso} kcal en carbohidratos para no perder músculo.`,
     };
 
   if (rate < minRate) {
@@ -520,7 +521,7 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       // recorte sale de los carbohidratos.
       macro: "carbohidratos",
       title: `Baja ${A.kcal_paso} kcal`,
-      message: `${rateText}Ya subiste los pasos y sigue lento: quita ${A.kcal_paso} kcal de los carbohidratos (último recurso; la grasa no baja de 20 %).`,
+      message: `${rateText}Ya subiste los pasos y sigue lento: quita ${A.kcal_paso} kcal de los carbohidratos (último recurso; la grasa no baja de ${Math.round(V.grasa_pct * 100)} %).`,
     };
   }
 
@@ -566,11 +567,12 @@ export function loadsDownTwoWeeks(
 ): boolean {
   const [w0, w1, w2] = weeks; // de la más vieja a la más nueva
   const common = [...w2.keys()].filter((k) => w1.has(k) && w0.has(k));
-  if (common.length < 2) return false;
+  if (common.length < L.ejercicios_min) return false;
+  const keep = 1 - L.caida_pct;
   const down = common.filter(
-    (k) => w1.get(k)! < w0.get(k)! * 0.99 && w2.get(k)! < w1.get(k)! * 0.99,
+    (k) => w1.get(k)! < w0.get(k)! * keep && w2.get(k)! < w1.get(k)! * keep,
   ).length;
-  return down / common.length > 0.5;
+  return down / common.length > L.mayoria;
 }
 
 export { epley } from "./progression";

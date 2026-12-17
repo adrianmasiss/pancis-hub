@@ -16,6 +16,7 @@
  * Puro: sin red ni base de datos.
  */
 import { parseSections, normalize, type MethodSection } from "./knowledge";
+import reglas from "../reglas.json";
 
 export type KnowledgeTopic =
   | "nutricion"
@@ -140,7 +141,7 @@ function topicsOf(sectionId: string, text: string): KnowledgeTopic[] {
       n: plain.match(new RegExp(TOPIC_WORDS[t], "g"))?.length ?? 0,
     }))
     // Un tema extra necesita varias menciones: una palabra suelta no basta.
-    .filter((x) => x.n >= 3)
+    .filter((x) => x.n >= reglas.valores.busqueda_tema_menciones_min)
     .map((x) => x.t);
   return [...new Set([main, ...extra])];
 }

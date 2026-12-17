@@ -11,9 +11,9 @@
  * actualización del método», especificación §2): «dieta», «rutina» o ninguno
  * (suplementos, seguridad del chat, ajustes de un solo día…).
  *
- * `hidden`: parámetros internos que no se muestran en Evidencia. Hoy solo los
- * pesos de puntuación de ejercicios, que mezclan las escalas 1–10 del
- * catálogo (BIO-002: nunca se muestran como evidencia).
+ * `hidden`: parámetros internos que no se muestran en Evidencia: los pesos de
+ * puntuación de ejercicios y los umbrales de las fichas, que usan las escalas
+ * 1–10 del catálogo (BIO-002: nunca se muestran como evidencia).
  */
 export type RulePlan = "dieta" | "rutina" | null;
 
@@ -366,6 +366,83 @@ export const RULE_LABELS: Record<string, RuleLabel> = {
   sodio_max_mg_dia_hipertension: {
     label: "Sodio máximo con presión alta",
     plan: "dieta",
+  },
+  fruta_min_g_dia: { label: "Fruta mínima del día", plan: "dieta" },
+  vegetales_comidas_min: {
+    label: "Comidas con vegetales como mínimo",
+    plan: "dieta",
+  },
+  plantilla_dieta: {
+    label:
+      "Cuándo usar las plantillas de muchas calorías o de entreno en la tarde",
+    plan: "dieta",
+  },
+  pasos_60_desde_edad: {
+    label: "Edad de la meta de pasos reducida",
+    plan: "dieta",
+  },
+  frecuencia_max_por_musculo: {
+    label: "Veces por semana como máximo por músculo",
+    plan: "rutina",
+  },
+  frecuencia_rango_hasta_dias: {
+    label: "Días de pesas hasta los que se pide el rango de frecuencia",
+    plan: "rutina",
+  },
+  frecuencia_no_aplica_hasta_dias: {
+    label: "Días de pesas en los que la frecuencia la da el split",
+    plan: "rutina",
+  },
+  full_body_grupos_min_por_lado: {
+    label: "Grupos de torso y de pierna para contar un día de cuerpo completo",
+    plan: "rutina",
+  },
+  carga_articular: {
+    label: "Carga articular que excluye o pide cuidado con molestias",
+    plan: "rutina",
+  },
+  cardio_semana: { label: "Cardio de la semana (duraciones)", plan: "rutina" },
+  dolor: { label: "Regla de dolor al entrenar", plan: null },
+  reps_brazos: { label: "Repeticiones de brazos", plan: "rutina" },
+  avisos_proactivos: {
+    label: "Cuándo salen los avisos del inicio",
+    plan: null,
+  },
+  agua_glucogeno_inicio_kg: {
+    label: "Peso de agua y glucógeno al empezar un plan",
+    plan: null,
+  },
+  tarjetas_dias_minimos: {
+    label: "Días de datos para las tarjetas de tendencia",
+    plan: null,
+  },
+  comida_pre_entreno_h: { label: "Comida antes de entrenar", plan: null },
+  crecimiento_ajuste: {
+    label: "Ajustes durante el crecimiento limpio",
+    plan: null,
+  },
+  cambio_minimo_porcion: {
+    label: "Cambio mínimo de una porción para proponerlo",
+    plan: null,
+  },
+  edad_max_valida: { label: "Edad máxima aceptada en el registro", plan: null },
+  sesion_minutos_opciones: {
+    label: "Opciones de duración de la sesión",
+    plan: null,
+  },
+  busqueda_tema_menciones_min: {
+    label: "Menciones para sumar un tema en la búsqueda",
+    plan: null,
+  },
+  ajuste_porciones: {
+    label: "Ajuste automático de porciones al cambiar un alimento",
+    plan: null,
+  },
+  cargas_bajan: { label: "Cuándo cuenta que bajaron las cargas", plan: null },
+  valoracion_ejercicio: {
+    label: "Umbrales internos de las fichas de ejercicio (escalas 1–10)",
+    plan: null,
+    hidden: true,
   },
 };
 

@@ -278,6 +278,8 @@ export type MethodTargets = NutritionTargets & {
 };
 
 const round = (n: number, step = 1) => Math.round(n / step) * step;
+/** «100–200» desde un rango de reglas.json. */
+const span = (r: readonly number[]) => `${fmt(r[0]!)}–${fmt(r[1]!)}`;
 const fmt = (n: number, d = 0) =>
   n.toLocaleString("es-ES", {
     minimumFractionDigits: d,
@@ -638,7 +640,7 @@ function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
       },
       "Acabas de terminar un déficit: toca reverse diet. Sube las calorías por escalones, casi todo en carbohidratos, hasta encontrar tu nuevo mantenimiento, con los mismos pasos y cardio.",
       [
-        "Estas cifras son el punto de llegada estimado. Sube hacia él en escalones de ~100–200 kcal cada 1–2 semanas, mirando la tendencia de peso.",
+        `Estas cifras son el punto de llegada estimado. Sube hacia él en escalones de ~${span(V.salida_deficit_kcal_paso)} kcal cada ${span(V.salida_deficit_semanas_paso)} semanas, mirando la tendencia de peso.`,
       ],
     );
 
@@ -725,9 +727,9 @@ function decidePhaseByRules(input: MethodTargetsInput): PhaseDecision {
 
   return plain(
     CRECIMIENTO,
-    `Con ~${fmt(bf)} % de grasa toca crecimiento limpio: subir de peso sin subir el %, ajustando las calorías un poco cada ~15 días.`,
+    `Con ~${fmt(bf)} % de grasa toca crecimiento limpio: subir de peso sin subir el %, ajustando las calorías un poco cada ~${V.crecimiento_ajuste.cada_dias} días.`,
     [
-      `El superávit inicial es pequeño a propósito (+${V.crecimiento_limpio_kcal} kcal). Si en 2–4 semanas el peso no sube, sube otras 100–200 kcal en carbohidratos.`,
+      `El superávit inicial es pequeño a propósito (+${V.crecimiento_limpio_kcal} kcal). Si en ${span(V.crecimiento_ajuste.revisar_semanas)} semanas el peso no sube, sube otras ${span(V.crecimiento_ajuste.subir_kcal)} kcal en carbohidratos.`,
     ],
   );
 }
@@ -853,12 +855,12 @@ export function proteinPerKg(
 }
 
 /**
- * Pasos diarios: 10 000 del método (para el gasto en déficit). Variante
- * desde los 60 años: 8000, el techo del beneficio a esa edad según la Base
- * científica §6.
+ * Pasos diarios: `pasos_minimos` del método (para el gasto en déficit).
+ * Variante desde `pasos_60_desde_edad`: `pasos_minimos_60`, el techo del
+ * beneficio a esa edad según la Base científica §6.
  */
 export function stepsMinimum(ageYears?: number | null): number {
-  return ageYears != null && ageYears >= 60
+  return ageYears != null && ageYears >= V.pasos_60_desde_edad
     ? V.pasos_minimos_60
     : V.pasos_minimos;
 }

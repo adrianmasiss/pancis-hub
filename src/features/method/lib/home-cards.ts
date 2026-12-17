@@ -151,7 +151,12 @@ function strengthCard(i: CardsInput): CoachCard | null {
   const changes = [...byExercise(i.sessions).values()].flatMap((e) => {
     const first = e.sessions[0];
     const last = e.sessions.at(-1);
-    if (!first || !last || daysBetween(first.date, last.date) < 7) return [];
+    if (
+      !first ||
+      !last ||
+      daysBetween(first.date, last.date) < V.tarjetas_dias_minimos.fuerza
+    )
+      return [];
     const a = bestE1rm(first.sets);
     const b = bestE1rm(last.sets);
     return a > 0 && b > 0 ? [{ name: e.name, pct: ((b - a) / a) * 100 }] : [];
@@ -212,7 +217,12 @@ export function planWeekdays(
 /** Un músculo con menos del 70 % de sus series de la semana. */
 function neglectedCard(i: CardsInput): CoachCard | null {
   const plan = i.plan;
-  if (!plan || daysBetween(plan.since, i.today) < 7) return null;
+  if (
+    !plan ||
+    daysBetween(plan.since, i.today) <
+      V.tarjetas_dias_minimos.musculo_descuidado
+  )
+    return null;
   // La semana de lunes a hoy: lo que tocaba a esta altura son las series
   // de los días de la rutina planeados hasta hoy (no la meta repartida igual
   // entre 7 días, que avisaba antes de que tocara entrenar ese músculo).
@@ -245,9 +255,7 @@ function neglectedCard(i: CardsInput): CoachCard | null {
       m,
       n,
       // Sin días de la semana conocidos, la parte proporcional.
-      due: weekdays
-        ? (dueSoFar.get(m) ?? 0)
-        : Math.round((n * elapsed) / 7),
+      due: weekdays ? (dueSoFar.get(m) ?? 0) : Math.round((n * elapsed) / 7),
       d: done.get(m) ?? 0,
     }))
     .filter((x) => x.due >= 1 && x.d / x.due < V.musculo_descuidado_pct)

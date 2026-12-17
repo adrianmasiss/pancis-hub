@@ -23,6 +23,11 @@ import {
 } from "./dsf-functions";
 import { grupoDe } from "./library-groups";
 
+import reglas from "@/features/method/reglas.json";
+
+/** Parámetros internos de las escalas 1–10 (nunca se muestran como evidencia). */
+const E = reglas.valores.valoracion_ejercicio;
+
 export type FindingPriority =
   "alta" | "mejora" | "opcional" | "observacion" | "sin_cambios";
 
@@ -258,7 +263,7 @@ export function analyzeRoutine(days: RoutineDay[]): RoutineAnalysis {
   const oncePerWeek = frequencyByMuscle.filter((entry) => entry.days === 1);
   const highVolumeOnce = oncePerWeek.filter((entry) => {
     const sets = volume.get(entry.muscle) ?? 0;
-    return sets >= 12;
+    return sets >= E.analisis.series_una_vez_alto;
   });
   if (highVolumeOnce.length > 0) {
     findings.push({
@@ -302,7 +307,7 @@ export function analyzeRoutine(days: RoutineDay[]): RoutineAnalysis {
       );
     }
     for (const [pattern, count] of patternCount) {
-      if (count >= 3) {
+      if (count >= E.analisis.patron_repetido_dia) {
         findings.push({
           priority: "observacion",
           title: `Patron repetido en ${day.name ?? `dia ${day.dayIndex}`}`,
@@ -319,11 +324,13 @@ export function analyzeRoutine(days: RoutineDay[]): RoutineAnalysis {
     const ordered = [...day.exercises].sort((a, b) => a.position - b.position);
     const heavyLate = ordered.filter(
       (exercise) =>
-        (exercise.systemicFatigue ?? 0) >= 8 && exercise.position >= 4,
+        (exercise.systemicFatigue ?? 0) >= E.fatiga.alta_desde &&
+        exercise.position >= E.fatiga.posicion_tardia_desde,
     );
     const lightEarly = ordered.filter(
       (exercise) =>
-        (exercise.systemicFatigue ?? 10) <= 3 && exercise.position <= 2,
+        (exercise.systemicFatigue ?? 10) <= E.fatiga.baja_hasta &&
+        exercise.position <= E.fatiga.posicion_temprana_hasta,
     );
     if (heavyLate.length > 0 && lightEarly.length > 0) {
       findings.push({

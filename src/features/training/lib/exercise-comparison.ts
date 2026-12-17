@@ -11,6 +11,11 @@ import {
   type BiomechanicalExercise,
 } from "@/features/training/lib/biomechanics";
 
+import reglas from "@/features/method/reglas.json";
+
+/** Parámetros internos de las escalas 1–10 (nunca se muestran como evidencia). */
+const E = reglas.valores.valoracion_ejercicio;
+
 export type ExerciseComparison = {
   /** 0-10: que tan buen sustituto es del original. */
   compatibility: number;
@@ -276,10 +281,10 @@ function buildRecommendation(
   if (!samePrimary) {
     return `Trabaja otro musculo principal, asi que no sustituye a ${source.name}: uselo solo si quieres cambiar el enfoque de la sesion.`;
   }
-  if (compatibility >= 8) {
+  if (compatibility >= E.sustituto.muy_cercano_desde) {
     return `Sustituto muy cercano de ${source.name}: mismo musculo y estimulo parecido.`;
   }
-  if (compatibility >= 6) {
+  if (compatibility >= E.sustituto.razonable_desde) {
     return `Sustituto razonable de ${source.name}, aunque el estimulo no es identico. Revisa las diferencias antes de cambiarlo.`;
   }
   return `Comparte el musculo principal con ${source.name}, pero el estimulo cambia bastante. Sirve como alternativa de emergencia.`;

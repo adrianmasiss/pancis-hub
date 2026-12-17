@@ -1,19 +1,22 @@
-# Estado final de la especificación (paso 9)
+# Estado final de la especificación (paso 9 y cierre)
 
-**Fecha:** 2026-12-17 · **Rama:** `paso-9` · **Fuente:**
+**Fecha:** 2026-12-17 · **Ramas:** `paso-9` (unida a `main`) y `cierre` · **Fuente:**
 `docs/contexto/01-metodo-y-ia/especificacion.md` (secciones 13 y 14).
 
 Este documento dice qué de la especificación está listo, qué falta y por qué.
 Los defectos con detalle están en `docs/DEFECTOS_CONOCIDOS.md` (D-P9-01 a
-D-P9-09) y las decisiones en `docs/DECISIONS.md` («Paso 9»).
+D-P9-09) y las decisiones en `docs/DECISIONS.md` («Paso 9» y «Cierre»).
+
+**Lista 14.1: 13 de 13 cumplen.** La ronda de cierre resolvió D-P9-05 a
+D-P9-08; solo D-P9-09 (menor) sigue pendiente.
 
 ## Cómo se verificó
 
 | Qué | Resultado |
 | --- | --- |
 | Pruebas de la §13.1 (cálculos, rutina, progresión, ajustes, seguridad) | Pasan. Se agregó «Sensibilidad» del motor de rutina (lesión, prioridad, equipo, minutos). |
-| Usuarios de ejemplo de la §13.2 con los criterios de la §13.3 | `usuarios-ejemplo.test.ts`: los 6 pasan; 2 puntos del usuario 5 quedan como `it.todo` (D-P9-06). |
-| Unitarias | 135 archivos, 1614 pasan; 1 «fallo esperado» (D-P9-05) y 2 pendientes (D-P9-06). |
+| Usuarios de ejemplo de la §13.2 con los criterios de la §13.3 | `usuarios-ejemplo.test.ts`: los 6 pasan, también el fútbol del usuario 5 (D-P9-06). |
+| Unitarias (cierre) | 136 archivos, 1671 pasan; ningún «fallo esperado» ni pendiente. |
 | Tipos (`tsc --noEmit`) y lint del repo (`eslint src e2e`) | Sin errores ni avisos. |
 | E2E completo, 3 veces seguidas | 3 vueltas seguidas: 52 pasan y 1 se salta (Dietly, que necesita su API) en cada una, unos 8 min por vuelta. Una tanda anterior con la Mac saturada (carga 60) falló por tiempos de espera y se repitió completa. |
 
@@ -24,14 +27,14 @@ y `output/`: son carpetas locales ignoradas por git, no código de la app.
 
 | # | Punto | Estado | Qué falta |
 | --- | --- | --- | --- |
-| 1 | Los 3 documentos cargados, indexados y versionados; sin reglas numéricas a mano | **Cumple en parte** | Documentos, índice y versión: sí (paso 8). Quedan cifras en el código: fruta 100 g, vegetales en 2 comidas, 2900 kcal y 15:00 para elegir plantilla, 60 años para los pasos, tope de 3 veces por semana (D-P9-08). |
+| 1 | Los 3 documentos cargados, indexados y versionados; sin reglas numéricas a mano | **Cumple** | Cierre: las cifras pasaron a reglas.json 2026.12.17 (142 claves); las de producto van marcadas como tales (D-P9-08). |
 | 2 | Registro de reglas y motores que leen de ahí | **Cumple** | — |
 | 3 | Registro con datos personales y S1–S6; cuestionarios precargados | **Cumple** | — (e2e nuevo: menor de 18 bloqueado, S6 cambia el plan). |
-| 4 | Opción de 5 días con los splits y reglas de la §5.1 | **Cumple en parte** | Los splits existen y se sugiere 4 días con poca experiencia o poco sueño. `ul_enfasis5` repite carga alta del mismo músculo en días seguidos (D-P9-05). |
+| 4 | Opción de 5 días con los splits y reglas de la §5.1 | **Cumple** | Cierre: `ul_enfasis5` ya no repite carga alta del mismo músculo en días seguidos, con cualquier prioridad (D-P9-05). |
 | 5 | Calorías, macros, volumen y progresión en código, con pruebas 13.1 | **Cumple** | — |
 | 6 | Migraciones de la biblioteca (etiquetas v2, 51 descartados) y columnas §5.4 | **Cumple** | — |
 | 7 | Selección con semilla y validación de la lista 5.7 | **Cumple** | La validación corre en cada generación. Sobre 4032 combinaciones, 732 rutinas aún traen algún aviso en sus notas (antes 1424), sobre todo abdomen 1 vez en 3 días (D-P9-09). |
-| 8 | Metas por serie (7.1) y tarjetas del inicio (7.2) | **Cumple** | La tarjeta de sueño sale de lo registrado, no de lo contestado (D-P9-07). |
+| 8 | Metas por serie (7.1) y tarjetas del inicio (7.2) | **Cumple** | Cierre: sin días registrados, la tarjeta de sueño usa lo contestado (D-P9-07). |
 | 9 | Revisión semanal y ajustes con confirmación (7.3 y 7.4) | **Cumple** | — (e2e nuevo del check-in con hambre y estrés). |
 | 10 | Copiloto con herramientas y confirmación (§8) | **Cumple** | — |
 | 11 | Validador de límites duros tras cada generación (§9) | **Cumple** | — |
@@ -51,14 +54,19 @@ y `output/`: son carpetas locales ignoradas por git, no código de la app.
 | Evidencia: créditos, fuentes con enlace y grado, aviso de actualización | `e2e/paso-8.spec.ts`, `e2e/paso-9.spec.ts`, `source-link.test.ts`, `method-update.test.ts` |
 | General: teléfono y computadora, claro y oscuro, sin contenido duplicado al entrar | `e2e/action-families.spec.ts`, `e2e/render-performance.spec.ts`, `e2e/nutrition-today-add.spec.ts`, D-E2E-07 |
 
+## Resuelto en el cierre
+
+| Defecto | Cómo |
+| --- | --- |
+| D-P9-05 · orden de días de `ul_enfasis5` | La §5.7 manda sobre la plantilla: se prueban órdenes y días; énfasis sin compuestos ajenos. |
+| D-P9-06 · deporte con días fijos | Pregunta «¿Qué días lo haces?»; «deporte extra» automático en esos días, sin pierna pesada el día antes, volumen de pierna igual. |
+| D-P9-07 · tarjeta de sueño | Sin registros, sale de lo contestado. |
+| D-P9-08 · cifras a mano | reglas.json 2026.12.17 y migración `20261217121341_registro_reglas_2026_12_17.sql`. |
+
 ## Pendiente y por qué
 
 | Pendiente | Por qué no se hizo ahora |
 | --- | --- |
-| D-P9-05 · orden de días de `ul_enfasis5` | El orden viene de la plantilla del coach; cambiarlo es decisión de método. |
-| D-P9-06 · el deporte del usuario baja el volumen de pierna y sube las calorías de esos días | Función nueva con cifra propia que debe entrar en reglas.json. |
-| D-P9-07 · tarjeta de sueño desde el cuestionario | Cambio de comportamiento del inicio; conviene decidir el texto. |
-| D-P9-08 · cifras que faltan pasar a reglas.json | Cada una cambia la versión del método y pide migración del registro de reglas. |
 | D-P9-09 · abdomen 1 vez en parte de las rutinas de 3 días | Menor; avisa en las notas, no bloquea. |
 | Proteína total de la dieta por encima de la meta en el usuario 5 (190 g frente a 115 g; animal 118 g) | Es el criterio actual: la lista mide la proteína animal y los cereales suman aparte. Revisar si el método quiere medir la total. |
 

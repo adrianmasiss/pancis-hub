@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16",
+  "version": "2026.12.17",
   "valores": {
     "proteina_g_kg": 1.6,
     "proteina_max_g_kg": 2.2,
@@ -301,7 +301,150 @@
       "con_diabetes": [0.6, 0.8],
       "dialisis": [1.0, 1.2]
     },
-    "sodio_max_mg_dia_hipertension": 2000
+    "sodio_max_mg_dia_hipertension": 2000,
+    "fruta_min_g_dia": 100,
+    "vegetales_comidas_min": 2,
+    "plantilla_dieta": {
+      "kcal_altas_desde": 2900,
+      "entreno_tarde_desde_h": 15
+    },
+    "pasos_60_desde_edad": 60,
+    "frecuencia_max_por_musculo": 3,
+    "frecuencia_rango_hasta_dias": 4,
+    "frecuencia_no_aplica_hasta_dias": 2,
+    "full_body_grupos_min_por_lado": 2,
+    "carga_articular": {
+      "excluye_desde": 3,
+      "cuidado_desde": 2
+    },
+    "cardio_semana": {
+      "intervalos_min": [20, 25],
+      "zona2_min": [30, 45],
+      "caminata_inclinada_min": [30, 40],
+      "caminata_inclinada_pct": [8, 10],
+      "caminata_kmh": 5,
+      "dia_sin_cardio": "dom"
+    },
+    "dolor": {
+      "entrenable_max_de_10": 3,
+      "consulta_tras_semanas": [2, 3]
+    },
+    "reps_brazos": [5, 10],
+    "avisos_proactivos": {
+      "diet_break_dias_antes": 3,
+      "plan_nuevo_dias": 2,
+      "sueno_dias_ventana": 4,
+      "sueno_dias_bajo": 3,
+      "pasos_dias_bajo": 3,
+      "acostarse_antes_min": 30,
+      "caminata_cena_min": [20, 30],
+      "caminata_cena_pasos": [2500, 3500]
+    },
+    "agua_glucogeno_inicio_kg": [0.5, 1.5],
+    "tarjetas_dias_minimos": {
+      "fuerza": 7,
+      "musculo_descuidado": 7
+    },
+    "comida_pre_entreno_h": [1, 3],
+    "crecimiento_ajuste": {
+      "revisar_semanas": [2, 4],
+      "subir_kcal": [100, 200],
+      "cada_dias": 15
+    },
+    "cambio_minimo_porcion": {
+      "g": 10,
+      "pct": 0.1
+    },
+    "edad_max_valida": 120,
+    "sesion_minutos_opciones": [45, 60, 75, 90],
+    "busqueda_tema_menciones_min": 3,
+    "valoracion_ejercicio": {
+      "puntaje_por_defecto": 5,
+      "compuesto": {
+        "articulaciones_min": 2,
+        "fatiga_desde": 7
+      },
+      "fuerza": {
+        "pesos": {
+          "progresion": 0.6,
+          "estabilidad": 0.2,
+          "rango": 0.2
+        },
+        "progresion_alta": 7
+      },
+      "resistencia": {
+        "pesos": {
+          "estabilidad": 0.5,
+          "rango": 0.3,
+          "fatiga_inversa": 0.2
+        },
+        "estabilidad_alta": 7
+      },
+      "hipertrofia": {
+        "pesos": {
+          "rango": 0.45,
+          "progresion": 0.35,
+          "estabilidad": 0.2
+        },
+        "rango_amplio": 8,
+        "rango_corto": 4
+      },
+      "estabilidad": {
+        "baja_hasta": 4,
+        "alta_desde": 8,
+        "suma_principiante": 1,
+        "suma_avanzado": 3
+      },
+      "rango": {
+        "amplio_desde": 8,
+        "muy_corto_hasta": 3
+      },
+      "progresion": {
+        "facil_desde": 8,
+        "dificil_hasta": 4
+      },
+      "demanda": {
+        "alta_desde": 7,
+        "baja_hasta": 3,
+        "ajuste_experiencia": 2,
+        "rir_extra_desde": 8
+      },
+      "fatiga": {
+        "alta_desde": 8,
+        "baja_hasta": 3,
+        "posicion_tardia_desde": 4,
+        "posicion_temprana_hasta": 2,
+        "penaliza_tarde": 1,
+        "descanso_largo_desde": 9
+      },
+      "sustituto": {
+        "muy_cercano_desde": 8,
+        "razonable_desde": 6
+      },
+      "analisis": {
+        "series_una_vez_alto": 12,
+        "patron_repetido_dia": 3
+      }
+    },
+    "cargas_bajan": {
+      "semanas": 2,
+      "ejercicios_min": 2,
+      "caida_pct": 0.01,
+      "mayoria": 0.5
+    },
+    "ajuste_porciones": {
+      "iteraciones": 6,
+      "kcal_min_para_rol": 5,
+      "rol_proteina_pct": 0.3,
+      "rol_grasa_pct": 0.6,
+      "proteina_de_otros_max_g": 40,
+      "grasa_margen_pct": 0.22,
+      "escala": {
+        "proteina": [0.4, 2],
+        "grasa": [0.2, 5],
+        "carbo": [0.3, 3]
+      }
+    }
   },
   "registro": {
     "proteina_g_kg": {
@@ -1066,6 +1209,150 @@
       "nivel": "A",
       "tipo": "evidencia",
       "fuente": "OMS 2012 (Guideline: Sodium intake for adults and children): menos de 2 g de sodio al día en adultos, incluida la hipertensión; ACC/AHA 2017 propone ~1,5 g como meta óptima en hipertensión"
+    },
+    "fruta_min_g_dia": {
+      "unidad": "g/día",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Base §5 (postre de fruta en el plan del coach) y Plantillas D1–D17; la cantidad mínima, una porción, es de la app"
+    },
+    "vegetales_comidas_min": {
+      "unidad": "comidas/día",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §4.5 (vegetales en la fórmula de cada comida); mínimo de la lista de control de la app"
+    },
+    "plantilla_dieta": {
+      "unidad": "kcal; hora del día",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Plantillas D7 (entreno en la tarde) y D10–D11 (~3000 y ~3300 kcal); los umbrales para elegirlas son de la app"
+    },
+    "pasos_60_desde_edad": {
+      "unidad": "años",
+      "nivel": "B",
+      "tipo": "evidencia",
+      "fuente": "Base científica §6 (Paluch 2022: 6 000–8 000 pasos desde los 60)"
+    },
+    "frecuencia_max_por_musculo": {
+      "unidad": "veces/semana",
+      "nivel": "B",
+      "tipo": "metodo",
+      "fuente": "Base §0B y §8 (2–3 veces por semana); Base científica §11 (respaldada: al menos 2)"
+    },
+    "frecuencia_rango_hasta_dias": {
+      "unidad": "días de pesas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.1 (con 5 días el cuerpo completo va seguido y cambia el reparto)"
+    },
+    "frecuencia_no_aplica_hasta_dias": {
+      "unidad": "días de pesas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.1 (con 2 días, cuerpo completo: la frecuencia la da el split)"
+    },
+    "full_body_grupos_min_por_lado": {
+      "unidad": "grupos de torso y de pierna",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.1 (qué cuenta como día de cuerpo completo)"
+    },
+    "carga_articular": {
+      "unidad": "escala 0–3 del catálogo",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.4 y §13.1 (con molestia, nada con carga 3 en esa articulación; carga 2 con cuidado)"
+    },
+    "cardio_semana": {
+      "unidad": "minutos; % de pendiente; km/h",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §5.7 y Base científica §6 (cardio aparte de las pesas; bici o caminata inclinada si la pierna es prioridad); las duraciones son de la app"
+    },
+    "dolor": {
+      "unidad": "escala 0–10; semanas",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §9.2 (dolor agudo: cambiar el ejercicio; si sigue, fisioterapeuta o médico); el umbral 3/10 y las 2–3 semanas son de la app"
+    },
+    "reps_brazos": {
+      "unidad": "repeticiones",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §8 (brazos: pesado, al fallo, 5–10 repeticiones)"
+    },
+    "avisos_proactivos": {
+      "unidad": "días; minutos; pasos",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Guía §14.5; Especificación §7.2 («intenta acostarte 30 min antes»)"
+    },
+    "agua_glucogeno_inicio_kg": {
+      "unidad": "kg",
+      "nivel": "C",
+      "tipo": "producto",
+      "fuente": "Base §5 (al subir carbohidratos el peso sube por agua y glucógeno); el rango es de la app"
+    },
+    "tarjetas_dias_minimos": {
+      "unidad": "días",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §7.2 (tendencias con al menos una semana de datos)"
+    },
+    "comida_pre_entreno_h": {
+      "unidad": "horas antes de entrenar",
+      "nivel": "C",
+      "tipo": "metodo",
+      "fuente": "Especificación §4.4 (comida con proteína y carbohidratos 1–3 h antes de entrenar)"
+    },
+    "crecimiento_ajuste": {
+      "unidad": "semanas; kcal; días",
+      "nivel": "C",
+      "tipo": "metodo",
+      "fuente": "Base §0 (tendencia de 2–4 semanas) y §11B (crecimiento limpio: ajustar cada 15 días a 3 semanas); los 100–200 kcal por escalón son de la app"
+    },
+    "cambio_minimo_porcion": {
+      "unidad": "gramos; fracción",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §8 (cambios con el antes y el después: no se proponen cambios mínimos)"
+    },
+    "edad_max_valida": {
+      "unidad": "años",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Validación de la fecha de nacimiento (no es regla del método)"
+    },
+    "sesion_minutos_opciones": {
+      "unidad": "minutos (límite alto de cada opción)",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §3.1, pregunta 11 (30–45 · 45–60 · 60–75 · 75–90)"
+    },
+    "busqueda_tema_menciones_min": {
+      "unidad": "menciones",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Especificación §2 (búsqueda en la base: un tema extra necesita varias menciones)"
+    },
+    "valoracion_ejercicio": {
+      "unidad": "escalas 1–10 del catálogo",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Parámetros internos de las fichas y el comparador de ejercicios (BIO-002: las escalas 1–10 nunca se muestran como evidencia)"
+    },
+    "cargas_bajan": {
+      "unidad": "semanas; ejercicios; fracción",
+      "nivel": "C",
+      "tipo": "producto",
+      "fuente": "Base científica §5 (fuerza que baja 2–3 semanas seguidas es señal de reducir); cuántos ejercicios y cuánta caída cuentan es de la app"
+    },
+    "ajuste_porciones": {
+      "unidad": "iteraciones; kcal; fracción; g",
+      "nivel": "D",
+      "tipo": "producto",
+      "fuente": "Parámetros del ajuste automático de porciones al cambiar un alimento (especificación §8: se propone con el antes y el después); no son reglas del método"
     }
   },
   "reglas": [
@@ -1684,6 +1971,13 @@
       "texto": "El copiloto solo cita fuentes del catálogo (research_sources y la Base científica). Las reglas del coach se atribuyen al método de Daniel Solís, no a Pancis Hub.",
       "fuente": "Especificación §8.2, §10 y §13.1",
       "desde": "2026-12-16"
+    },
+    {
+      "id": "RUT-DEPORTE-01",
+      "tipo": "complemento",
+      "texto": "Con días de deporte fijos: el día antes no va pierna con alta carga; el deporte se suma a las calorías de su día (50–75 % del gasto, §4.6) y no también en el factor de actividad.",
+      "fuente": "Especificación §4.6, §5.1 y §5.7",
+      "desde": "2026-12-17"
     }
   ]
 }

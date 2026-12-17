@@ -456,7 +456,7 @@ function checkSupplements(
         ? `Antes de los ${V.edad_minima} años la app no recomienda suplementos con cafeína ni pre-entrenos.`
         : "Con presión alta la app no te recomienda estimulantes (pre-entrenos, suplementos de cafeína, sinefrina o yohimbina): suben la presión y el pulso. Entrenar sí puedes.",
       alternative: p.safety.minor
-        ? "Come algo con carbohidratos 1–3 h antes de entrenar y duerme bien: rinde igual."
+        ? `Come algo con carbohidratos ${V.comida_pre_entreno_h[0]}–${V.comida_pre_entreno_h[1]} h antes de entrenar y duerme bien: rinde igual.`
         : "Consúltalo con tu médico; mientras tanto, una comida con carbohidratos antes de entrenar.",
     });
   else {

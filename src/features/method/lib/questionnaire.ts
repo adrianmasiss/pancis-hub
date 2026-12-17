@@ -96,6 +96,8 @@ export type FlowContext = {
 
 const V = reglas.valores as unknown as {
   edad_minima: number;
+  edad_max_valida: number;
+  sesion_minutos_opciones: number[];
   prioridades_max: number;
   dias_pesas_rango: [number, number];
   dias_5_requiere_meses_experiencia: number;
@@ -149,7 +151,7 @@ const Q = {
       const age = ageOn(a.birthDate);
       if (age < V.edad_minima)
         return `Pancis Hub es para personas de ${V.edad_minima} años o más.`;
-      if (age > 120) return "Revisa la fecha.";
+      if (age > V.edad_max_valida) return "Revisa la fecha.";
       return null;
     },
   },
@@ -315,12 +317,11 @@ const Q = {
     input: {
       type: "choice",
       grid: true,
-      options: [
-        { value: 45, label: "30–45 min" },
-        { value: 60, label: "45–60 min" },
-        { value: 75, label: "60–75 min" },
-        { value: 90, label: "75–90 min" },
-      ],
+      // Cada opción es el límite alto de su tramo (pregunta 11).
+      options: V.sesion_minutos_opciones.map((v, i, all) => ({
+        value: v,
+        label: `${i ? all[i - 1] : v - (all[1]! - all[0]!)}–${v} min`,
+      })),
     },
     required: true,
   },
