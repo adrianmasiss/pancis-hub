@@ -1404,3 +1404,60 @@ y `stress` ya existían.
     Evidencia, Base científica y «Acerca de» (Configuración en escritorio,
     perfil en el teléfono), con la versión y la fecha de la base.
 
+
+## 2026-12-17 - Parche de React dentro de Next (`patches/next+16.2.10.patch`)
+
+**Qué arregla.** D-E2E-08 (`docs/DEFECTOS_CONOCIDOS.md`): tras una acción en
+«Hoy» la pantalla podía quedarse congelada aunque el servidor respondiera bien.
+La causa es un defecto de React en la copia que trae Next 16.2.10
+(`next/dist/compiled/react-dom`, React 19.2): en `pingSuspendedRoot`, si la
+promesa de una transición suspendida se resuelve mientras el render está en
+curso, el aviso se descarta y el carril no se vuelve a intentar nunca. Es
+react/react#35821, corregido upstream en react/react#36134.
+
+**Qué cambia el parche.** Solo esa función, en
+`react-dom-client.production.js` y `react-dom-client.development.js` de
+`next/dist/compiled/react-dom/cjs/`: con el render en curso, el aviso queda
+anotado en `workInProgressRootPingedLanes` (la rama que agrega #36134). Se
+parcha el bundle estable, no `react-dom-experimental`: es el que usa el build
+aunque esté activo `experimental.viewTransition`. Lo aplica `patch-package`
+en `postinstall`, también en Vercel. En el JS minificado de producción se
+reconoce como `…&&0==(2&uE)?sa(e,0):uD|=n` (los nombres cortos cambian por
+build).
+
+**Por qué un parche y no subir de versión.** La línea 16.2 de Next todavía no
+trae un React con #36134, y subir de menor a ciegas por un solo defecto
+arrastra cambios que no hemos revisado. El parche es de dos líneas, idéntico
+al arreglo upstream, y se midió: 40 de 40 corridas seguidas de
+`ajustes-del-dia` sin fallo con la máquina cargada (antes, hasta 10 de 15
+fallaban).
+
+**Qué lo cubre.**
+
+- `src/lib/framework/react-ping-patch.test.ts` (unitaria): lee los dos
+  bundles de `node_modules` y falla si `pingSuspendedRoot` ya no tiene la
+  rama `? prepareFreshStack(root, 0) : (workInProgressRootPingedLanes |= pingedLanes)`.
+  Impide que el parche se pierda en silencio.
+- `e2e/ajustes-del-dia.spec.ts`: el recorrido donde apareció. El defecto es
+  intermitente, así que una corrida verde no basta; repetirla
+  (`npx playwright test e2e/ajustes-del-dia.spec.ts --repeat-each=20`).
+
+**Al actualizar Next.** El nombre del parche lleva la versión: con otra,
+`patch-package` avisa del desajuste e intenta aplicarlo igual. Si los
+fragmentos no encajan, en CI (Vercel) el `postinstall` falla; en local solo
+avisa, por eso está la prueba unitaria.
+
+1. Quitar el parche y reinstalar limpio: mover `patches/next+16.2.10.patch`
+   fuera de `patches/`, `rm -rf node_modules && npm ci`.
+2. Correr `npx vitest run src/lib/framework/react-ping-patch.test.ts`.
+   - **Pasa** sin el parche: el React de la versión nueva ya trae #36134.
+     Borrar el parche. La prueba puede quedarse como guardia.
+   - **Falla**: mirar `pingSuspendedRoot` en
+     `node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js`.
+     Si el arreglo está con otra forma (la prueba busca un texto concreto),
+     comprobarlo contra el diff de #36134 y ajustar la prueba. Si no está,
+     rehacer el parche para la versión nueva: editar los dos archivos igual
+     que ahora, `npx patch-package next` y borrar el archivo de la versión
+     vieja.
+3. En cualquier caso, `e2e/ajustes-del-dia.spec.ts` con `--repeat-each=20`
+   antes de unir.
