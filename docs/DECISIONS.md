@@ -1371,23 +1371,35 @@ y `stress` ya existían.
    (§11) con filtro por veredicto, leídos del documento. El nivel A/B/C/X sale
    del documento; población, limitaciones y DOI/PMID, de `research_sources`
    cuando el estudio citado está en el catálogo. Lo que el catálogo no tiene
-   se dice («no registrada», «sin enlace»), no se rellena.
+   se dice («no registrada», «sin enlace»), no se rellena. Población y
+   limitaciones (migración `20261217000300`) salen solo del resumen del
+   artículo (Europe PMC o Crossref), empezando por los estudios que
+   respaldan reglas; lo que el resumen no dice sigue «no registrada»
+   (`scripts/datos/poblacion-limitaciones.json`).
 7. **Nombres legibles** para las 118 reglas (`rule-labels.ts`, sin cifras).
    Una prueba exige que toda clave de `reglas.json` tenga nombre. Los pesos
    de selección de ejercicios (`seleccion_ejercicio`) mezclan las escalas 1–10
    y no se muestran.
 8. **Ejercicios**: la ficha muestra los músculos de `muscles_v2` por rol
    (directo, indirecto, menor; conteo fraccional de Pelland 2026), el nivel de
-   la etiqueta y sus referencias de `exercise_tag_references.csv`. La
+   la etiqueta y sus referencias de `exercise_tag_references.csv`. El DOI y
+   el PMID se buscaron con el verificador de evidencia-ams
+   (`scripts/etiquetas-ejercicios-verificar.mjs`): solo se agregan si
+   coinciden primer autor, título, año y revista; 46 de 70 tienen enlace. La
    puntuación por dimensión (/10) de la ficha de escritorio se retira: salía
    de las escalas 1–10 del catálogo (BIO-002). El motor las sigue usando.
-9. **Sodio**: los 41 alimentos del método llevan el sodio de USDA FoodData
-   Central (`sodio-alimentos.json`, con el fdcId y la descripción de cada
-   uno); 3 sin dato (whey, frutos rojos, ensalada) quedan marcados y no
-   cuentan como cero. Con presión alta, el generador cambia el alimento más
-   salado por un sustituto del mismo papel con menos sodio y la lista de
-   control (DIET-SODIO-01) bloquea guardar un plan por encima del tope. La sal
-   de cocina no se cuenta.
+9. **Sodio** (respuestas del dueño 2026-12-16): los 41 alimentos del método
+   llevan el sodio de USDA FoodData Central (`sodio-alimentos.json`, con el
+   fdcId y la descripción de cada uno). Frutos rojos y ensalada usan un
+   equivalente de USDA, dicho en el archivo (fresa cruda; ensalada de lechuga
+   con verduras sin aderezo, FNDDS). La whey queda «sin dato» (cambia por
+   marca) salvo que la persona haya registrado su whey como alimento propio
+   con el sodio de la etiqueta: entonces se usa esa y la lista de control lo
+   dice. Sin margen inventado. Con presión alta, el generador cambia el
+   alimento más salado por un sustituto del mismo papel con menos sodio y la
+   lista de control (DIET-SODIO-01) bloquea guardar un plan por encima del
+   tope. El generador y el aviso de Hoy dicen siempre que el total no incluye
+   la sal de cocina.
 10. **Créditos** (§10): el texto de la especificación, palabra por palabra, en
     Evidencia, Base científica y «Acerca de» (Configuración en escritorio,
     perfil en el teléfono), con la versión y la fecha de la base.

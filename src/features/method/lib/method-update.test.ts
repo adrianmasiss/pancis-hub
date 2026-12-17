@@ -102,8 +102,13 @@ describe("aviso «Hay una actualización del método» (§2)", () => {
   it("los rangos se leen con guion y las tablas con sus nombres", () => {
     expect(showRuleValue([3, 5])).toBe("3–5");
     expect(showRuleValue({ compuesto: [6, 10], brazos_max: 12 })).toBe(
-      "compuesto: 6–10; brazos max: 12",
+      "compuesto: 6–10; brazos máx.: 12",
     );
+    // Las claves sin tildes se escriben como se leen.
+    expect(showRuleValue(["2_5_anos", "mas_5_anos"])).toBe(
+      "2–5 años, más 5 años",
+    );
+    expect(showRuleValue({ sueno_alarma_h: 7 })).toBe("sueño alarma h: 7");
   });
 
   it("el orden de las claves (jsonb lo cambia) no cuenta como cambio", () => {
@@ -114,5 +119,15 @@ describe("aviso «Hay una actualización del método» (§2)", () => {
         { reps: { a: 1, b: [1, 2] } },
       ),
     ).toEqual([]);
+  });
+
+  it("en una tabla solo muestra las entradas que cambiaron", () => {
+    const [c] = ruleChanges(
+      "rutina",
+      { reps: { compuesto: [6, 10], brazos_max: 12, viejo: 1 } },
+      { reps: { compuesto: [6, 12], brazos_max: 12, nuevo: 2 } },
+    );
+    expect(c!.before).toBe("compuesto: 6–10; viejo: 1");
+    expect(c!.after).toBe("compuesto: 6–12; nuevo: 2");
   });
 });

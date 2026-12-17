@@ -61,10 +61,12 @@ export function ScienceExplorer({
       >
         {(
           [
-            ["temas", "Por tema"],
-            ["contraste", "Método frente a la ciencia"],
+            ["temas", "Por tema", "Por tema"],
+            // En el teléfono el nombre largo se partía en dos líneas y la
+            // píldora del segmento quedaba descuadrada.
+            ["contraste", "Método frente a la ciencia", "Frente a la ciencia"],
           ] as const
-        ).map(([id, label]) => (
+        ).map(([id, label, short]) => (
           <button
             key={id}
             type="button"
@@ -85,7 +87,7 @@ export function ScienceExplorer({
             {phone && view === id ? (
               <span className="m-seg-thumb" aria-hidden="true" />
             ) : null}
-            <span className="relative">{label}</span>
+            <span className="relative">{phone ? short : label}</span>
           </button>
         ))}
       </div>
@@ -95,7 +97,12 @@ export function ScienceExplorer({
           <dl className="text-muted-foreground grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-2">
             {library.legend.map((l) => (
               <div key={l.grade} className="flex gap-2">
-                <dt className={cn("font-semibold", GRADE_TONE[l.grade])}>
+                <dt
+                  className={cn(
+                    "font-semibold whitespace-nowrap",
+                    GRADE_TONE[l.grade],
+                  )}
+                >
                   Nivel {l.grade}
                 </dt>
                 <dd>{l.meaning}</dd>

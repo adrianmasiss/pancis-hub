@@ -10,6 +10,16 @@
 .pc-dialog.xd-sheet {
   gap: 0;
   padding: 0;
+  /* Se desplaza el cuerpo, no el diálogo: el filo giratorio (`::after` de
+     `.pc-live-edge`, absoluto) se movía con el contenido y quedaba cruzando
+     el texto a media ficha. */
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.pc-dialog.xd-sheet > .xd-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .xd-head {
@@ -422,6 +432,11 @@
   gap: 10px;
 }
 .muscle-model.xd-model {
+  /* El ancho lo pone la columna (132px) y el alto sale de la proporción; si
+     se estiraba con la fila, la proporción la ensanchaba y tapaba los
+     rótulos de al lado. */
+  width: 100%;
+  align-self: start;
   height: auto;
   min-height: 176px;
   aspect-ratio: 3 / 4;

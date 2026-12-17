@@ -51,9 +51,15 @@ devuelve claves y puntaje (`ts_rank_cd`, términos en OR, sin críticas). No
 guarda datos de usuarios. Solo tablas y funciones nuevas.
 
 `20261217000200_sodio_alimentos_metodo.sql` (paso 8): solo datos. Llena
-`foods.sodium_mg` de los 38 alimentos del método con dato en USDA FoodData
+`foods.sodium_mg` de los 40 alimentos del método con dato en USDA FoodData
 Central (generada por `scripts/sodio-alimentos-metodo.mjs`, que también
 escribe `src/features/method/sodio-alimentos.json`).
+
+`20261217000300_poblacion_limitaciones.sql` (paso 8): solo datos. Llena
+`research_sources.population` y `limitations` donde estaban vacías, con lo
+que dice el resumen del artículo (generada por
+`scripts/poblacion-limitaciones-migracion.mjs` desde
+`scripts/datos/poblacion-limitaciones.json`). Nunca pisa un valor existente.
 
 Aplicar todo desde cero:
 

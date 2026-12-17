@@ -40,7 +40,8 @@ const MOBILE_READY: readonly RegExp[] = [
   /^\/nutricion\/dieta$/,
   /^\/asistente$/,
   // La biblioteca de evidencia, dentro del marco movil (sin el anillo 3D).
-  /^\/evidencia(\/metodo)?$/,
+  // Paso 8: la Base científica también (se bifurca con `isPhone()`).
+  /^\/evidencia(\/metodo|\/ciencia)?$/,
   /^\/progreso$/,
   /^\/configuracion(\/metodo)?$/,
   /^\/nutricion\/(generar|chat|pdf)$/,
