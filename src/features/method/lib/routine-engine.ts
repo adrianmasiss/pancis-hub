@@ -649,10 +649,19 @@ function priorityGroups(priorities: readonly PriorityGroup[]): VolumeGroup[] {
 }
 
 /** El día de énfasis (UL/UL + énfasis): los huecos extra de las prioridades. */
-function emphasisDay(priorities: readonly PriorityGroup[]): DayTemplate {
+function emphasisDay(
+  priorities: readonly PriorityGroup[],
+  isolated = false,
+): DayTemplate {
   const groups = priorityGroups(priorities);
   const actions = [
-    ...new Set(groups.flatMap((g) => (EXTRA_ACTIONS[g] ?? []).slice(0, 2))),
+    ...new Set(
+      groups.flatMap((g) =>
+        (EXTRA_ACTIONS[g] ?? [])
+          .filter((id) => !isolated || !ACTION[id].compound)
+          .slice(0, 2),
+      ),
+    ),
   ].slice(0, 6);
   return {
     name: `Énfasis: ${priorities.map((x) => x).join(" y ")}`,
@@ -661,10 +670,20 @@ function emphasisDay(priorities: readonly PriorityGroup[]): DayTemplate {
   };
 }
 
-function splitDays(id: SplitId, input: EngineInput): DayTemplate[] {
+function splitDays(
+  id: SplitId,
+  input: EngineInput,
+  emphasisIsolated = false,
+): DayTemplate[] {
   if (id === "ul_enfasis5") {
     const ul = SPLIT_DAYS.ul4;
-    return [ul[0]!, ul[1]!, ul[2]!, ul[3]!, emphasisDay(input.priorities)];
+    return [
+      ul[0]!,
+      ul[1]!,
+      ul[2]!,
+      ul[3]!,
+      emphasisDay(input.priorities, emphasisIsolated),
+    ];
   }
   return SPLIT_DAYS[id];
 }
@@ -1050,14 +1069,27 @@ function permutations(n: number): number[][] {
 function schedule(
   days: WorkDay[],
   trainingDays: readonly Weekday[] | undefined,
-): { order: number[]; weekdays: number[] } {
+): { order: number[]; weekdays: number[]; conflicts: number } {
   const n = days.length;
   const own = (trainingDays ?? [])
     .map((d) => WEEKDAYS.indexOf(d))
     .filter((i) => i >= 0)
     .sort((a, b) => a - b);
+  // Sin días propios: primero el reparto de siempre y, si con él no se puede
+  // evitar la alta carga seguida (§5.7), cualquier otro de la semana. Con 5
+  // días el de énfasis carga pierna y espalda: necesita un día aislado.
+  const fallback = DEFAULT_WEEKDAYS[n];
   const sets =
-    own.length >= n ? combinations(own, n) : [DEFAULT_WEEKDAYS[n] ?? own];
+    own.length >= n
+      ? combinations(own, n)
+      : fallback
+        ? [
+            fallback,
+            ...combinations([0, 1, 2, 3, 4, 5, 6], n).filter(
+              (c) => c.join() !== fallback.join(),
+            ),
+          ]
+        : [own];
   const load = days.map((d) =>
     highLoadGroups(
       d.slots.map((s) => ({
@@ -1083,7 +1115,11 @@ function schedule(
       const score = conflicts(order, wd) * 100 + consecutivePairs(wd).length;
       if (!best || score < best.score) best = { order, weekdays: wd, score };
     }
-  return { order: best!.order, weekdays: best!.weekdays };
+  return {
+    order: best!.order,
+    weekdays: best!.weekdays,
+    conflicts: Math.floor(best!.score / 100),
+  };
 }
 
 // ─────────────────────────────────────────────────────── el motor
@@ -1092,9 +1128,23 @@ export function buildRoutine(
   input: EngineInput,
   catalog: readonly EngineExercise[],
 ): EngineRoutine {
+  const first = buildOnce(input, catalog, false);
+  // §5.7: si con los días disponibles el énfasis no puede quedar aislado y
+  // repite alta carga junto a otro día, se arma con aislados de las
+  // prioridades; sus compuestos quedan en los días de torso y pierna.
+  if (first.split.id !== "ul_enfasis5" || first.loadConflicts === 0)
+    return first.routine;
+  return buildOnce(input, catalog, true).routine;
+}
+
+function buildOnce(
+  input: EngineInput,
+  catalog: readonly EngineExercise[],
+  emphasisIsolated: boolean,
+): { routine: EngineRoutine; split: { id: SplitId }; loadConflicts: number } {
   const n = clampDays(input.daysPerWeek);
   const split = chooseSplit(input, n);
-  const templates = splitDays(split.id, input);
+  const templates = splitDays(split.id, input, emphasisIsolated);
   const targets = volumeTargets(input);
   const prio = new Set(priorityGroups(input.priorities));
   const budget = input.sessionMinutes;
@@ -1304,6 +1354,14 @@ export function buildRoutine(
                   s.exercise.primaryGroup === action.group,
               )
             ) &&
+            // El día de énfasis es de las prioridades: un compuesto de otro
+            // grupo le daría alta carga junto a los días de torso o pierna
+            // (§5.7, RUT-CARGA-01).
+            !(
+              day.type === "enfasis" &&
+              action.compound &&
+              (emphasisIsolated || !prio.has(g))
+            ) &&
             exercisesForGroupInDay(day, action.group) <
               V.ejercicios_por_musculo_dia_max,
         )
@@ -1376,7 +1434,7 @@ export function buildRoutine(
     );
 
   // Semana: días y orden sin alta carga seguida.
-  const { order, weekdays } = schedule(days, input.trainingDays);
+  const { order, weekdays, conflicts } = schedule(days, input.trainingDays);
   const ordered = order.map((i) => days[i]!);
 
   const volume: EngineRoutine["volume"] = {};
@@ -1435,7 +1493,7 @@ export function buildRoutine(
     "Fallo solo en máquinas y aislados; en sentadilla, peso muerto y los compuestos libres, sin llegar al fallo. Sin tempo fijo: sube controlado y baja sin dejar caer.",
   );
 
-  return {
+  const routine: EngineRoutine = {
     split: {
       id: split.id,
       label: SPLIT_LABEL[split.id],
@@ -1476,6 +1534,7 @@ export function buildRoutine(
     warnings,
     notes,
   };
+  return { routine, split, loadConflicts: conflicts };
 }
 
 /** Los ejercicios de la rutina como los lee `checkRoutine`. */

@@ -15,6 +15,7 @@ import {
 import { ACTION } from "./routine-actions";
 import { growthLevel } from "./adjust";
 import { routineExperience } from "./experience";
+import { PRIORITY_GROUPS } from "./profile";
 import { volumeTargets } from "./routine-engine";
 import { checkRoutine, weeklyPlan } from "./routine";
 import {
@@ -219,7 +220,7 @@ describe("motor de rutina: días, equipo y lesiones", () => {
         for (const a of ["abduccion_cadera", "aduccion_cadera"])
           if (!r.unavailable.includes(ACTION[a as keyof typeof ACTION].label))
             expect(actions.has(a), `${a} (semilla ${seed})`).toBe(true);
-        // Con 5 días el split con énfasis tiene su propio defecto (D-P9-05).
+        // Con 5 días el split con énfasis se prueba aparte (D-P9-05).
         const failed = failedIds(input, r);
         if (daysPerWeek === 5)
           expect(failed.filter((f) => f.startsWith("RUT-COBERTURA"))).toEqual(
@@ -230,28 +231,41 @@ describe("motor de rutina: días, equipo y lesiones", () => {
     },
   );
 
-  // D-P9-05 (docs/DEFECTOS_CONOCIDOS.md), pendiente: con 5 días y
-  // prioridades, el día de énfasis cae junto a uno de pierna con alta carga
-  // del mismo músculo. Cuando se arregle, esta prueba empieza a fallar:
-  // quitar `.fails`.
-  it.fails(
-    "D-P9-05 · 5 días con énfasis de pierna: sin alta carga seguida",
-    () => {
-      const priorities = ["gluteo", "pierna"] as const;
-      for (const seed of [1, 2, 3]) {
-        const input = {
-          ...base,
-          seed,
-          daysPerWeek: 5,
-          experience: "2_5_anos" as const,
-          priorities,
-        };
-        const r = buildRoutine(input, catalog);
-        expect(r.split.id).toBe("ul_enfasis5");
-        expect(
-          failedIds(input, r).filter((f) => f.startsWith("RUT-CARGA")),
-        ).toEqual([]);
-      }
+  // D-P9-05 (resuelto): con 5 días y prioridades, ningún músculo con alta
+  // carga dos días seguidos (§5.7), con cualquier prioridad o par de
+  // prioridades, en casa o en el gimnasio, con los días por defecto o con
+  // 5 días seguidos elegidos por la persona.
+  const IDS = PRIORITY_GROUPS.map((g) => g.id);
+  const PRIORITY_SETS = [
+    ...IDS.map((a) => [a]),
+    ...IDS.flatMap((a, i) => IDS.slice(i + 1).map((b) => [a, b])),
+  ];
+  it.each(PRIORITY_SETS.map((p) => [p.join(" y ")] as const))(
+    "D-P9-05 · 5 días con prioridad %s: sin alta carga seguida",
+    (label) => {
+      const priorities = label.split(" y ") as EngineInput["priorities"];
+      for (const inventory of [GYM, HOME])
+        for (const trainingDays of [
+          undefined,
+          ["lun", "mar", "mie", "jue", "vie"] as const,
+        ])
+          for (const seed of [1, 2, 3]) {
+            const input: EngineInput = {
+              ...base,
+              seed,
+              daysPerWeek: 5,
+              experience: "2_5_anos",
+              priorities,
+              inventory,
+              trainingDays: trainingDays ? [...trainingDays] : undefined,
+            };
+            const r = buildRoutine(input, catalog);
+            expect(r.split.id).toBe("ul_enfasis5");
+            expect(
+              failedIds(input, r).filter((f) => f.startsWith("RUT-CARGA")),
+              `${label} · semilla ${seed} · ${trainingDays ? "lun–vie" : "por defecto"}`,
+            ).toEqual([]);
+          }
     },
   );
 
