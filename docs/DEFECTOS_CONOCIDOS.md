@@ -684,3 +684,21 @@ Plantillas, no reglas) y la lógica de lectura de rutinas importadas.
 vez (`RUT-FREC-01`), y con 3 días de 45 min a veces falta la cobertura de
 deltoide medio o extensión de rodilla. Son la mayoría de las 732 rutinas con
 avisos de la medición. No bloquean: van a las notas.
+
+## Pruebas inestables (e2e)
+
+### `flujo-minimo` › «corregir un alimento del catálogo»
+
+**INESTABLE (2026-12-17, rama `entreno-mejoras`).** Una vez en dos corridas
+completas, la lista «Resultados» de «Agregar comida» no mostró «Avena en
+hojuelas» en los 5 s de espera de `toContainText`, con la Mac a carga ~14.
+Como `flujo-minimo` es serie, las 13 pruebas siguientes no corrieron. Al
+repetir el archivo pasó 17/17, y en la otra corrida completa también pasó. No
+toca nada de entrenamiento. Si vuelve a pasar con la máquina tranquila,
+alargar la espera de esa búsqueda.
+
+### `flujo-minimo` › «tema, cierre de sesión y persistencia» (reingreso)
+
+**VIGILAR.** Falló una vez el 2026-12-17 con la máquina saturada (el
+reingreso se quedó en /login). En las dos corridas completas siguientes pasó.
+Se anota aquí si vuelve a fallar.
