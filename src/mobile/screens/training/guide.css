@@ -1,0 +1,551 @@
+/* Guía de la rutina, miniaturas de ejercicio y navegación de la sesión
+   (entreno-mejoras). Colores: el acento cuando va bien y ámbar cuando no
+   (criterio de «va mal»: ámbar, no rojo), rojo solo para el tope. */
+
+/* ── Miniatura del ejercicio (imagen o GIF) ──────────────────────────── */
+.m-ex-thumb {
+  flex: none;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  color: #6b6b6b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 1px var(--m-line);
+}
+.m-ex-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.m-ex-thumb img[data-contain] {
+  object-fit: contain;
+}
+.m-option .m-ex-thumb {
+  margin: -2px 0;
+}
+
+/* Opciones con imagen: más alto y fácil de tocar. */
+.m-option[data-thumb] {
+  min-height: 76px;
+  padding: 10px 14px 10px 10px;
+}
+
+/* Botones chicos del editor: el mismo aspecto, el toque de 44 px. */
+.m-editor-actions .m-btn[data-size="sm"],
+.m-touch.m-btn[data-size="sm"] {
+  height: 44px;
+  padding: 0 16px;
+}
+.m-editor-actions {
+  flex-wrap: wrap;
+}
+
+/* ── Panel de la guía ─────────────────────────────────────────────────── */
+.m-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.m-guide-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.m-guide-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.m-guide-bars li {
+  display: grid;
+  grid-template-columns: 92px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  --g-color: var(--m-positive);
+}
+.m-guide-bars li[data-status="bajo"],
+.m-guide-bars li[data-status="sin"] {
+  --g-color: var(--m-bad);
+}
+.m-guide-bars li[data-status="alto"] {
+  --g-color: color-mix(in srgb, var(--m-caution) 50%, var(--m-critical));
+}
+.m-guide-bars li[data-status="tope"] {
+  --g-color: var(--m-critical);
+}
+.m-guide-bar-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--m-text-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.m-guide-prio {
+  color: var(--m-accent-line);
+  flex: none;
+}
+.m-guide-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--m-surface-2);
+  overflow: hidden;
+}
+.m-guide-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--m-text) 14%, transparent);
+  border-left: 1.5px solid color-mix(in srgb, var(--m-text) 45%, transparent);
+}
+.m-guide-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--g-color);
+  transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-guide-fill {
+    transition: none;
+  }
+}
+.m-guide-bar-value {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.m-guide-bar-value small {
+  font-size: 11px;
+  color: var(--m-muted);
+  font-weight: 500;
+}
+.m-guide-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--m-muted);
+}
+.m-guide-legend span[data-status]::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 5px;
+  background: var(--m-positive);
+}
+.m-guide-legend span[data-status="bajo"]::before {
+  background: var(--m-bad);
+}
+.m-guide-legend span[data-status="alto"]::before {
+  background: color-mix(in srgb, var(--m-caution) 50%, var(--m-critical));
+}
+.m-guide-legend span[data-status="tope"]::before {
+  background: var(--m-critical);
+}
+.m-guide-legend-band::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  background: color-mix(in srgb, var(--m-text) 14%, transparent);
+  border-left: 1.5px solid color-mix(in srgb, var(--m-text) 45%, transparent);
+}
+.m-guide-note,
+.m-guide-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--m-muted);
+}
+.m-guide-line {
+  font-size: 13px;
+  color: var(--m-text-soft);
+}
+.m-guide-line strong {
+  color: var(--m-text);
+}
+.m-guide-times {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.m-guide-times li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--m-text-soft);
+}
+.m-guide-times li .m-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.m-guide-times li[data-long] .m-num {
+  color: var(--m-bad-text);
+}
+.m-guide-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.m-guide-checks li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--m-bad-text);
+}
+.m-guide-checks li[data-ok] {
+  color: var(--m-positive);
+}
+.m-guide-checks li > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.m-guide-checks strong {
+  display: block;
+  color: var(--m-text);
+  font-weight: 600;
+}
+.m-guide-detail {
+  display: block;
+  color: var(--m-muted);
+  font-weight: 500;
+}
+.m-guide-resp {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--m-surface-2);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--m-text-soft);
+}
+
+/* ── Antes y después de un cambio ───────────────────────────────────── */
+.m-vdelta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--m-surface);
+  box-shadow: var(--m-card-edge);
+}
+.m-vdelta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.m-vdelta-table th,
+.m-vdelta-table td {
+  padding: 6px 4px;
+  text-align: right;
+  font-weight: 500;
+  color: var(--m-text-soft);
+  border-bottom: 1px solid var(--m-divider);
+}
+.m-vdelta-table thead th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--m-muted);
+}
+.m-vdelta-table th[scope="row"],
+.m-vdelta-table thead th:first-child {
+  text-align: left;
+  color: var(--m-text);
+  font-weight: 600;
+}
+.m-vdelta-table tr[data-status="bajo"] strong,
+.m-vdelta-table tr[data-status="sin"] strong {
+  color: var(--m-bad-text);
+}
+.m-vdelta-table tr[data-status="tope"] strong {
+  color: var(--m-critical);
+}
+.m-vdelta-table tr[data-status="alto"] strong {
+  color: color-mix(in srgb, var(--m-caution) 50%, var(--m-critical));
+}
+.m-vdelta-arrow {
+  margin-left: 4px;
+  font-size: 9px;
+  color: var(--m-muted);
+}
+.m-vdelta-warn {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m-vdelta-warn li,
+.m-vdelta-ok {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--m-bad-text);
+}
+.m-vdelta-warn li > svg,
+.m-vdelta-ok > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.m-vdelta-ok {
+  color: var(--m-positive);
+}
+
+/* ── Grupos para elegir (otro músculo) ──────────────────────────────── */
+.m-group-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  margin: 0 -16px;
+  padding-inline: 16px;
+  scrollbar-width: none;
+}
+.m-group-chips::-webkit-scrollbar {
+  display: none;
+}
+.m-group-chips .m-filter {
+  flex: none;
+  min-height: 40px;
+}
+.m-group-chips .m-filter[data-warn]:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1.5px var(--m-bad);
+}
+
+/* ── Sesión: lista de ejercicios y navegación ───────────────────────── */
+.m-session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.m-session-item {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 20px;
+  background: var(--m-surface);
+  border: 1.5px solid transparent;
+  text-align: left;
+}
+.m-session-item[aria-current="step"] {
+  border-color: var(--m-accent-line);
+}
+.m-session-item-state {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--m-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.m-session-item[data-done] .m-session-item-state {
+  color: var(--m-accent-line);
+}
+.m-foot-ring {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  min-width: 48px;
+  min-height: 48px;
+}
+.m-set-row[data-tone="done"] .m-set-pill:not(:disabled) {
+  cursor: pointer;
+}
+
+/* ── Preguntar ─────────────────────────────────────────────────────── */
+.m-ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.m-ask-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  border: 1px solid var(--m-line, rgb(255 255 255 / 0.1));
+  background: var(--m-surface-2, rgb(255 255 255 / 0.06));
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.m-ask-chip:disabled {
+  opacity: 0.5;
+}
+.m-ask-focus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--m-surface-2, rgb(255 255 255 / 0.06));
+  font-size: 13px;
+  font-weight: 500;
+}
+.m-ask-focus strong {
+  font-weight: 700;
+}
+
+/* ── Rutina armada a mano ───────────────────────────────────────────── */
+.m-builder {
+  padding-bottom: calc(150px + env(safe-area-inset-bottom));
+}
+.m-builder-foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, var(--m-fade), var(--m-bg) 30%);
+}
+.m-builder-summary {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  border: 0;
+  background: var(--m-surface-2);
+  color: var(--m-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.m-builder-summary .m-sub {
+  font-size: 12px;
+}
+.m-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 22px;
+  background: var(--m-surface-2);
+  padding: 2px;
+}
+.m-stepper button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--m-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.m-stepper button:disabled {
+  opacity: 0.35;
+}
+.m-stepper .m-num {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+}
+.m-builder-tips {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--m-text-soft);
+}
+.m-builder-tips small {
+  color: var(--m-muted);
+  font-size: 11px;
+}
+
+/* «Preguntar» en cada ejercicio de la lista de días: discreto, 44 px. */
+.m-day-acc-ask {
+  background: transparent;
+  color: var(--m-muted);
+  margin: -8px -10px -8px -4px;
+}
+.m-day-acc-ask:active {
+  color: var(--m-accent-line);
+}
+
+/* Dentro de pantallas en columna flexible, las tarjetas no se encogen. */
+.m-vdelta,
+.m-guide,
+.m-replace .m-body > * {
+  flex-shrink: 0;
+}
+
+/* En el armador el nombre del ejercicio puede ir en dos líneas. */
+.m-builder .m-session-item .m-list-row-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.m-builder .m-session-item {
+  gap: 10px;
+}
+
+/* La guía dentro de la revisión del editor: sin las viñetas de .rut-checks. */
+.rut-checks .m-guide li::before {
+  content: none;
+}
+.rut-checks .m-guide li[data-ok] {
+  opacity: 1;
+}
+.rut-checks .m-guide ul {
+  margin: 0;
+}
+.rut-checks .m-guide {
+  margin-top: 12px;
+}

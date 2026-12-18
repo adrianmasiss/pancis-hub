@@ -13,8 +13,20 @@ import {
 } from "@/features/training/routine-chat-actions";
 import type { RoutineProposalView } from "@/features/training/routine-chat";
 import { FormScreen } from "@/mobile/ui/form-screen";
+import "@/mobile/screens/training/guide.css";
 
 const BACK = "/entrenamiento";
+
+/**
+ * De qué se pregunta al abrir el chat desde «Preguntar»: un ejercicio de la
+ * rutina o la rutina entera. Trae las preguntas sugeridas ya redactadas.
+ */
+export type ChatFocus = {
+  /** «Press de banca · Día 1» o el nombre de la rutina. */
+  title: string;
+  /** El texto que se manda (con el contexto) y el que se ve en el botón. */
+  questions: { label: string; message: string }[];
+};
 const n1 = (x: number) =>
   x.toLocaleString("es-ES", { maximumFractionDigits: 1 });
 
@@ -28,9 +40,15 @@ export function RoutineChat({
   initial,
   phone,
   autoRecalculate = false,
+  focus = null,
+  back = BACK,
 }: {
   initial: RoutineChatState;
   phone: boolean;
+  /** Llegó desde «Preguntar»: el contexto y las preguntas sugeridas. */
+  focus?: ChatFocus | null;
+  /** A dónde vuelve «atrás». */
+  back?: string;
   /** Llegó desde el aviso «Hay una actualización del método»: arma la
    *  propuesta del motor de una vez (sigue esperando Confirmar). */
   autoRecalculate?: boolean;
@@ -89,12 +107,13 @@ export function RoutineChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const send = () => {
-    const message = text.trim();
+  const send = (typed?: string) => {
+    const message = (typed ?? text).trim();
     if (!message) return;
-    setText("");
+    if (typed === undefined) setText("");
     run(() => sendRoutineChat({ planId: state.planId, message }));
   };
+  const [askedSuggestion, setAskedSuggestion] = useState(false);
 
   const lastFor = new Map<string, string>();
   for (const m of state.messages)
@@ -122,7 +141,43 @@ export function RoutineChat({
           Recalcular
         </button>
       </div>
-      {state.messages.length === 0 && !pending && (
+      {focus && !askedSuggestion && (
+        <div className="m-stack" style={{ gap: 10, margin: "4px 0 12px" }}>
+          <p className="m-ask-focus">
+            <span>
+              Preguntas sobre <strong>{focus.title}</strong>
+            </span>
+          </p>
+          <div
+            className="m-ask-chips"
+            role="group"
+            aria-label="Preguntas sugeridas"
+          >
+            {focus.questions.map((q) => (
+              <button
+                key={q.label}
+                type="button"
+                className="m-ask-chip m-press"
+                disabled={pending || !state.aiEnabled}
+                onClick={() => {
+                  setAskedSuggestion(true);
+                  send(q.message);
+                }}
+              >
+                {q.label}
+              </button>
+            ))}
+          </div>
+          <p
+            className="pc-empty"
+            style={{ margin: 0, fontSize: 13, opacity: 0.75 }}
+          >
+            Si la respuesta propone un cambio, verás el antes y el después y
+            solo se aplica cuando confirmes.
+          </p>
+        </div>
+      )}
+      {state.messages.length === 0 && !pending && !focus && (
         <div className="pc-empty">
           <p>
             Pregunta por qué tu rutina está armada así o pide un cambio: «cambia
@@ -216,7 +271,7 @@ export function RoutineChat({
     return (
       <FormScreen
         title="Chat de la rutina"
-        back={BACK}
+        back={back}
         backLabel="Volver a la rutina"
         footer={composer}
       >

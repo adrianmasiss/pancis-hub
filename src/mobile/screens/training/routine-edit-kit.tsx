@@ -1,13 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Dialog } from "radix-ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeftRight, ChevronLeft, Dumbbell, Search } from "lucide-react";
+import { ArrowLeftRight, ChevronLeft, Search } from "lucide-react";
 import { searchExercises } from "@/features/training/actions";
 import { planReplacementOptions } from "@/features/training/plan-edit-actions";
 import { searchSubstitutes } from "@/features/training/session-swap-actions";
+import {
+  searchFeasibleExercises,
+  type GuideComparison,
+} from "@/features/training/routine-guide-actions";
 import type { SubstituteMatch } from "@/features/training/lib/session-substitutes";
+import { Segmented } from "@/mobile/ui/controls";
+import { ExerciseThumb, VolumeDelta } from "./guide-ui";
+import { MusclePicker, PickRow } from "./muscle-picker";
 import { capital, musculo } from "@/features/training/components/training-ui";
 import { MOBILE_PORTAL_ID } from "@/mobile/routes";
 import { Sheet } from "@/mobile/ui/sheet";
@@ -32,6 +40,8 @@ export type CatalogPick = {
   primaryMuscle: string;
   secondaryMuscles: string[];
   equipment: string | null;
+  /** La animación o la foto del catálogo. */
+  image?: string | null;
 };
 
 /** Lo que se edita de cada ejercicio de la rutina. */
@@ -213,10 +223,16 @@ export function ExerciseValuesSheet({
 
 type Option = { exercise: CatalogPick; similarity?: number };
 
+/** Lo que cambia en la semana si entra `pick` (null: sin vista previa). */
+export type PickPreview = (
+  pick: CatalogPick,
+) => Promise<GuideComparison | { error: string }>;
+
 /**
- * Pantalla de reemplazo: el ejercicio actual arriba con sus musculos, hasta
- * cinco alternativas con su % de similitud, musculos y equipo, y busqueda
- * en todo el catalogo. Sin `source` (agregar uno nuevo) solo busca.
+ * Pantalla de reemplazo: el ejercicio actual arriba con sus musculos, las
+ * alternativas parecidas con su % de similitud, otro músculo (solo lo que
+ * su equipo permite) y busqueda. Cada opcion con su imagen. Con `preview`,
+ * elegir muestra antes el cambio de series por músculo de la semana.
  *
  * Entra desde la derecha, como una pantalla mas, sin perder lo editado.
  */
@@ -227,6 +243,10 @@ export function ReplaceScreen({
   title,
   onPick,
   suggestions,
+  preview,
+  warnGroups,
+  exclude,
+  feasibleOnly = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -235,6 +255,13 @@ export function ReplaceScreen({
   onPick: (pick: CatalogPick) => void;
   /** Propuestas de antemano (p. ej. las de la IA al importar). */
   suggestions?: CatalogPick[];
+  preview?: PickPreview;
+  /** Músculos bajos o sin cubrir, para marcarlos en «Otro músculo». */
+  warnGroups?: string[];
+  /** Ejercicios que ya están (no se ofrecen otra vez). */
+  exclude?: string[];
+  /** Buscar solo entre lo que la persona puede hacer con su equipo. */
+  feasibleOnly?: boolean;
 }) {
   const reduce = useReducedMotion();
   const container =
@@ -266,6 +293,10 @@ export function ReplaceScreen({
                   onClose={onClose}
                   onPick={onPick}
                   suggestions={suggestions}
+                  preview={preview}
+                  warnGroups={warnGroups}
+                  exclude={exclude}
+                  feasibleOnly={feasibleOnly}
                 />
               </motion.div>
             </Dialog.Content>
@@ -282,17 +313,32 @@ function ReplaceBody({
   onClose,
   onPick,
   suggestions,
+  preview,
+  warnGroups = [],
+  exclude = [],
+  feasibleOnly,
 }: {
   source: CatalogPick | null;
   title: string;
   onClose: () => void;
   onPick: (pick: CatalogPick) => void;
   suggestions?: CatalogPick[];
+  preview?: PickPreview;
+  warnGroups?: string[];
+  exclude?: string[];
+  feasibleOnly: boolean;
 }) {
   const [alternatives, setAlternatives] = useState<Option[] | null>(
     source ? null : [],
   );
   const [term, setTerm] = useState("");
+  const [tab, setTab] = useState<"parecidos" | "musculo">(
+    source ? "parecidos" : "musculo",
+  );
+  const [confirm, setConfirm] = useState<{
+    pick: CatalogPick;
+    comparison: GuideComparison | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!source) return;
@@ -306,6 +352,10 @@ function ReplaceBody({
   }, [source]);
 
   const results = useSearch<Option>(term, async (q) => {
+    if (feasibleOnly) {
+      const r = await searchFeasibleExercises({ term: q });
+      return "error" in r ? null : r.results.map((e) => ({ exercise: e }));
+    }
     if (source) {
       const r = await searchSubstitutes({ exerciseId: source.id, query: q });
       return "error" in r ? null : r.results.map(toOption);
@@ -316,8 +366,96 @@ function ReplaceBody({
       : r.results.slice(0, 15).map((e) => ({ exercise: e }));
   });
 
+  /** Con vista previa, primero el antes y el después; si no, directo. */
+  const choose = (pick: CatalogPick) => {
+    if (!preview) {
+      onPick(pick);
+      return;
+    }
+    setConfirm({ pick, comparison: null });
+    void preview(pick).then((r) => {
+      if ("error" in r) {
+        toast.error(r.error);
+        setConfirm(null);
+        return;
+      }
+      setConfirm((c) => (c?.pick.id === pick.id ? { pick, comparison: r } : c));
+    });
+  };
+
   const buscando = term.trim().length >= 2;
   const m = source ? musclesOf(source) : null;
+
+  if (confirm) {
+    const p = confirm.pick;
+    const pm = musclesOf(p);
+    return (
+      <>
+        <header className="m-step-head">
+          <button
+            type="button"
+            className="m-icon-btn m-press"
+            aria-label="Elegir otro ejercicio"
+            onClick={() => setConfirm(null)}
+          >
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <Dialog.Title asChild>
+            <span style={{ fontSize: 17, fontWeight: 800 }}>
+              Revisa el cambio
+            </span>
+          </Dialog.Title>
+        </header>
+        <div className="m-body">
+          <section className="m-card m-replace-current" data-size="sm">
+            <span className="m-eyebrow">
+              {source ? `En lugar de ${source.name}` : "Agregar"}
+            </span>
+            <span className="m-row" style={{ gap: 12 }}>
+              <ExerciseThumb src={p.image} size={72} />
+              <span className="m-stack" style={{ gap: 4, minWidth: 0 }}>
+                <span className="m-card-title">{p.name}</span>
+                <MuscleLine
+                  primary={pm.primary}
+                  secondary={pm.secondary}
+                  equipment={p.equipment}
+                />
+              </span>
+            </span>
+          </section>
+          {confirm.comparison ? (
+            <VolumeDelta comparison={confirm.comparison} scope="cada semana" />
+          ) : (
+            <p className="m-sub" role="status">
+              Calculando cómo cambian tus series por músculo…
+            </p>
+          )}
+          <button
+            type="button"
+            className="m-btn m-press"
+            data-variant="primary"
+            data-block=""
+            disabled={!confirm.comparison}
+            onClick={() => onPick(p)}
+          >
+            {source ? "Usar este ejercicio" : "Agregar este ejercicio"}
+          </button>
+          <button
+            type="button"
+            className="m-btn m-press"
+            data-variant="ghost"
+            data-block=""
+            onClick={() => setConfirm(null)}
+          >
+            Elegir otro
+          </button>
+          <p className="m-sub" style={{ fontSize: 12 }}>
+            Se aplica al guardar la rutina; hasta entonces puedes cambiarlo.
+          </p>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -338,12 +476,17 @@ function ReplaceBody({
         {source && m && (
           <section className="m-card m-replace-current">
             <span className="m-eyebrow">Actual</span>
-            <span className="m-card-title">{source.name}</span>
-            <MuscleLine
-              primary={m.primary}
-              secondary={m.secondary}
-              equipment={source.equipment}
-            />
+            <span className="m-row" style={{ gap: 12 }}>
+              <ExerciseThumb src={source.image} size={56} />
+              <span className="m-stack" style={{ gap: 4, minWidth: 0 }}>
+                <span className="m-card-title">{source.name}</span>
+                <MuscleLine
+                  primary={m.primary}
+                  secondary={m.secondary}
+                  equipment={source.equipment}
+                />
+              </span>
+            </span>
           </section>
         )}
 
@@ -352,7 +495,11 @@ function ReplaceBody({
           <span className="sr-only">Buscar en la biblioteca</span>
           <input
             type="search"
-            placeholder="Buscar cualquier ejercicio"
+            placeholder={
+              feasibleOnly
+                ? "Buscar entre lo que puedes hacer"
+                : "Buscar cualquier ejercicio"
+            }
             value={term}
             onChange={(ev) => setTerm(ev.target.value)}
           />
@@ -362,26 +509,47 @@ function ReplaceBody({
           <OptionList
             label="Resultados"
             options={results}
-            onPick={onPick}
+            onPick={choose}
             empty={`Sin resultados para «${term.trim()}».`}
           />
         ) : (
           <>
-            {suggestions && suggestions.length > 0 && (
-              <OptionList
-                label="Sugerencias de la IA"
-                options={suggestions.map((e) => ({ exercise: e }))}
-                onPick={onPick}
+            {source && (
+              <Segmented
+                label="Qué ofrecer"
+                value={tab}
+                onChange={setTab}
+                options={[
+                  { value: "parecidos", label: "Parecidos" },
+                  { value: "musculo", label: "Otro músculo" },
+                ]}
               />
             )}
-            {source && (
-              <OptionList
-                label="Alternativas"
-                options={alternatives ?? []}
-                onPick={onPick}
-                loading={alternatives === null}
-                empty="No encontramos alternativas parecidas. Búscalo arriba."
+            {tab === "musculo" ? (
+              <MusclePicker
+                onPick={(r) => choose(r)}
+                exclude={[...exclude, ...(source ? [source.id] : [])]}
+                warnGroups={warnGroups}
               />
+            ) : (
+              <>
+                {suggestions && suggestions.length > 0 && (
+                  <OptionList
+                    label="Sugerencias de la IA"
+                    options={suggestions.map((e) => ({ exercise: e }))}
+                    onPick={choose}
+                  />
+                )}
+                {source && (
+                  <OptionList
+                    label="Alternativas"
+                    options={alternatives ?? []}
+                    onPick={choose}
+                    loading={alternatives === null}
+                    empty="No encontramos alternativas parecidas. Búscalo arriba o elige otro músculo."
+                  />
+                )}
+              </>
             )}
           </>
         )}
@@ -435,35 +603,23 @@ function OptionList({
       ) : options.length === 0 ? (
         empty && <p className="m-sub">{empty}</p>
       ) : (
-        options.map((o) => {
-          const m = musclesOf(o.exercise);
-          return (
-            <button
+        <div className="m-stack" role="list">
+          {options.map((o) => (
+            <PickRow
               key={o.exercise.id}
-              type="button"
-              className="m-option m-press"
-              onClick={() => onPick(o.exercise)}
-            >
-              <span className="m-option-icon" aria-hidden="true">
-                <Dumbbell size={18} strokeWidth={2} />
-              </span>
-              <span className="m-list-row-main">
-                <span className="m-list-row-title">{o.exercise.name}</span>
-                <MuscleLine
-                  primary={m.primary}
-                  secondary={m.secondary}
-                  equipment={o.exercise.equipment}
-                />
-              </span>
-              {o.similarity !== undefined && (
-                <span className="m-option-score">
-                  <span className="m-num">{o.similarity}%</span>
-                  <small>similitud</small>
-                </span>
-              )}
-            </button>
-          );
-        })
+              pick={o.exercise}
+              onPick={() => onPick(o.exercise)}
+              trail={
+                o.similarity !== undefined && (
+                  <span className="m-option-score">
+                    <span className="m-num">{o.similarity}%</span>
+                    <small>similitud</small>
+                  </span>
+                )
+              }
+            />
+          ))}
+        </div>
       )}
     </section>
   );

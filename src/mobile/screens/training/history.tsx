@@ -93,9 +93,7 @@ export function TrainingHistory({
             {fechaLarga(selected)}
           </div>
           {day.length === 0 ? (
-            <div className="m-card-title">
-              Sin entreno
-            </div>
+            <div className="m-card-title">Sin entreno</div>
           ) : (
             day.map((s) => {
               const eff = s.sets.filter((x) => !x.isWarmup);

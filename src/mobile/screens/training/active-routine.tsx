@@ -8,7 +8,7 @@ import {
   AlertTriangle,
   Check,
   ChevronDown,
-  MessageCircle,
+  MessageCircleQuestion,
   Pencil,
 } from "lucide-react";
 import type {
@@ -23,6 +23,8 @@ import { Tag } from "@/mobile/ui/display";
 import { DiscardSheet, ExerciseAvatar, usePlanEditor } from "./routine-editor";
 import { dayTitle } from "./week-data";
 import { Haptic } from "@/mobile/ui/haptic";
+import { askHref } from "./ask";
+import "./guide.css";
 
 /**
  * Entrenar · Hoy › Tu rutina: solo la activa (las demas viven en Rutinas).
@@ -90,6 +92,8 @@ export function ActiveRoutine({
 export function OriginTag({ origin }: { origin: PlanOrigin }) {
   return origin === "ia" ? (
     <Tag tone="ia">CREADA POR IA</Tag>
+  ) : origin === "manual" ? (
+    <Tag tone="accent">CREADA POR TI</Tag>
   ) : (
     <Tag tone="coach">DEL COACH</Tag>
   );
@@ -149,17 +153,17 @@ function RoutineView({
         trail={
           <span className="m-row" style={{ gap: 6 }}>
             <Link
-              href="/entrenamiento/chat"
-              className="m-btn m-press"
+              href={askHref({ planId: plan.id, back: "/entrenamiento" })}
+              className="m-btn m-press m-touch"
               data-size="sm"
-              aria-label="Chat de la rutina"
+              aria-label={`Preguntar sobre la rutina ${plan.name}`}
             >
-              <MessageCircle size={14} aria-hidden="true" />
-              Chat
+              <MessageCircleQuestion size={14} aria-hidden="true" />
+              Preguntar
             </Link>
             <button
               type="button"
-              className="m-btn m-press"
+              className="m-btn m-press m-touch"
               data-size="sm"
               onClick={onEdit}
             >
@@ -180,6 +184,8 @@ function RoutineView({
         days={plan.days}
         images={images}
         openDay={openDay}
+        askPlanId={plan.id}
+        askBack="/entrenamiento"
         selectedDayId={selectedDayId}
         onToggle={(id) => {
           if (openDay === id) {
@@ -223,6 +229,8 @@ export function DayList({
   todayDayId,
   selectedDayId,
   badge,
+  askPlanId,
+  askBack,
 }: {
   days: PlanDayView[];
   images: Record<string, string>;
@@ -233,6 +241,9 @@ export function DayList({
   selectedDayId?: string | null;
   /** Lo que va a la derecha del dia (si falta: «Hoy» en el de hoy). */
   badge?: (day: PlanDayView) => React.ReactNode;
+  /** Con la rutina, cada ejercicio lleva su «Preguntar». */
+  askPlanId?: string;
+  askBack?: string;
 }) {
   if (days.length === 0) return null;
   return (
@@ -289,6 +300,19 @@ export function DayList({
                       <span className="m-num m-day-acc-scheme">
                         {e.sets ?? "—"} × {reps(e)}
                       </span>
+                      {askPlanId && (
+                        <Link
+                          href={askHref({
+                            planId: askPlanId,
+                            exerciseId: e.exerciseId,
+                            back: askBack,
+                          })}
+                          className="m-icon-btn m-press m-day-acc-ask"
+                          aria-label={`Preguntar sobre ${e.name}`}
+                        >
+                          <MessageCircleQuestion size={17} aria-hidden="true" />
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ol>

@@ -51,6 +51,7 @@ export async function planReplacementOptions(
       dsfFunction: r.dsf_function,
       dsfSecondary: r.dsf_secondary ?? [],
       dsfProfile: r.dsf_profile,
+      image: r.gif_url ?? r.image_url ?? null,
     }));
     const source = todos.find((e) => e.id === parsed.data.exerciseId);
     if (!source) return { error: "No pudimos cargar alternativas." };

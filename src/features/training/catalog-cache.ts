@@ -13,6 +13,9 @@ type CatalogRow = {
   dsf_function: string | null;
   dsf_secondary: string[] | null;
   dsf_profile: string | null;
+  /** Animación o foto, para las listas con imagen. */
+  image_url: string | null;
+  gif_url: string | null;
 };
 
 /* SERVER-ONLY. El catálogo entero (unos 2.200 ejercicios) en memoria del servidor por
@@ -29,7 +32,7 @@ export async function loadExerciseCatalog(): Promise<CatalogRow[]> {
     const { data, error } = await supabase
       .from("exercise_catalog")
       .select(
-        "id, name, primary_muscle, secondary_muscles, movement_pattern, equipment, difficulty, dsf_function, dsf_secondary, dsf_profile",
+        "id, name, primary_muscle, secondary_muscles, movement_pattern, equipment, difficulty, dsf_function, dsf_secondary, dsf_profile, image_url, gif_url",
       )
       .is("deleted_at", null)
       .order("id")

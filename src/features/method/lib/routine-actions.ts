@@ -437,3 +437,18 @@ export const PRIORITY_TO_GROUPS: Record<string, VolumeGroup[]> = {
   pierna: ["cuadriceps", "isquios"],
   abdomen: ["abdomen"],
 };
+
+/** Los grupos que se eligen al cambiar de músculo o armar una rutina (§5.2–5.3). */
+export const PICKABLE_GROUPS = [
+  "pecho",
+  "espalda",
+  "hombros",
+  "biceps",
+  "triceps",
+  "cuadriceps",
+  "isquios",
+  "gluteos",
+  "pantorrilla",
+  "abdomen",
+  "aductores",
+] as const satisfies readonly VolumeGroup[];

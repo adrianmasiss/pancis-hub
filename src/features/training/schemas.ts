@@ -82,6 +82,14 @@ export const logSetSchema = z.object({
 
 export const setIdSchema = z.object({ setId: z.uuid() });
 
+/** Corregir una serie ya registrada (volver a un ejercicio en la sesión). */
+export const updateSetSchema = z.object({
+  setId: z.uuid(),
+  weightKg: z.number().min(0).max(1000).nullable(),
+  repetitions: z.number().int().positive().max(200),
+  rir: z.number().min(0).max(10).nullable(),
+});
+
 export const sessionPauseSchema = z.object({
   sessionId: z.uuid(),
   seconds: z.number().int().min(1).max(86400),

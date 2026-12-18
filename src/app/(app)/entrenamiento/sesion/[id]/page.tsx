@@ -11,6 +11,7 @@ import { todayInTimezone } from "@/lib/dates";
 import { ActiveWorkout } from "@/mobile/screens/training/active-workout";
 import { createClient } from "@/lib/supabase/server";
 import { messages } from "@/i18n/es-419";
+import { exerciseImages } from "@/features/training/exercise-images";
 
 const t = messages.training;
 
@@ -50,7 +51,10 @@ export default async function SessionPage({
         session={session}
         history={overview.history}
         coach={overview}
-        images={{}}
+        images={await exerciseImages([
+          ...session.plannedExercises.map((e) => e.exerciseId),
+          ...session.sets.map((s) => s.exerciseId),
+        ])}
         backHref="/entrenamiento?vista=hoy"
         today={today}
         timezone={timezone}

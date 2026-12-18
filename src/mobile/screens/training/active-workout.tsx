@@ -9,12 +9,15 @@ import {
   useTransition,
 } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeftRight,
   ArrowRight,
+  Check,
   ChevronLeft,
   Dumbbell,
+  MessageCircleQuestion,
   Pause,
   Play,
   Plus,
@@ -52,6 +55,7 @@ import {
   finishSession,
   logSet,
   searchExercises,
+  updateSet,
 } from "@/features/training/actions";
 import type {
   PlanExerciseView,
@@ -77,6 +81,8 @@ import { useUnits } from "@/mobile/units";
 import { WorkoutSummary } from "./summary";
 import { SwapSheet } from "./swap-sheet";
 import { Haptic } from "@/mobile/ui/haptic";
+import { ExerciseThumb } from "./guide-ui";
+import { askHref } from "./ask";
 
 type LoggedSet = {
   id: string;
@@ -194,10 +200,15 @@ export function ActiveWorkout({
   /* ── Series registradas (optimistas) ── */
   const [sets, applySet] = useOptimistic(
     session.sets as LoggedSet[],
-    (state: LoggedSet[], action: { add: LoggedSet } | { remove: string }) =>
+    (
+      state: LoggedSet[],
+      action: { add: LoggedSet } | { remove: string } | { edit: LoggedSet },
+    ) =>
       "add" in action
         ? [...state, action.add]
-        : state.filter((s) => s.id !== action.remove),
+        : "edit" in action
+          ? state.map((s) => (s.id === action.edit.id ? action.edit : s))
+          : state.filter((s) => s.id !== action.remove),
   );
 
   /* ── Por donde ibas (en el telefono: sobrevive a cerrar la app) ── */
@@ -427,6 +438,49 @@ export function ActiveWorkout({
     });
   };
 
+  /* ── Corregir una serie ya marcada (volver a un ejercicio) ── */
+  const [fixing, setFixing] = useState<{ set: LoggedSet; draft: Draft } | null>(
+    null,
+  );
+  const openFix = (set: LoggedSet) =>
+    setFixing({
+      set,
+      draft: {
+        kg: set.weightKg ?? 0,
+        reps: set.repetitions ?? 1,
+        rir: set.rir ?? 0,
+      },
+    });
+  const saveFix = () => {
+    if (!fixing) return;
+    const { set, draft: d } = fixing;
+    setFixing(null);
+    const same =
+      (set.weightKg ?? 0) === d.kg &&
+      (set.repetitions ?? 0) === d.reps &&
+      (set.rir ?? null) === d.rir;
+    if (same || set.id.startsWith("tmp-")) return;
+    startLog(async () => {
+      applySet({
+        edit: {
+          ...set,
+          weightKg: d.kg > 0 ? d.kg : null,
+          repetitions: d.reps,
+          rir: d.rir,
+        },
+      });
+      const result = await updateSet({
+        setId: set.id,
+        weightKg: d.kg > 0 ? d.kg : null,
+        repetitions: d.reps,
+        rir: d.rir,
+      });
+      if (result && "error" in result)
+        toast.error("No se guardó la corrección. Intenta de nuevo.");
+      else toast.success("Serie corregida.");
+    });
+  };
+
   /* ── Borrar y sumar filas ── */
   /** Una serie hecha: se borra con su fila; «Deshacer» la vuelve a anotar. */
   const removeDone = (ex: PlanExerciseView, set: LoggedSet) => {
@@ -481,6 +535,8 @@ export function ActiveWorkout({
   const [pauseOpen, setPauseOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [summary, setSummary] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [leftOpen, setLeftOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
 
@@ -542,6 +598,16 @@ export function ActiveWorkout({
       />
     );
   }
+
+  /** Ejercicios con series por hacer (los que se saltaron siguen ahí). */
+  const pendingOf = (ex: PlanExerciseView) =>
+    Math.max(0, rowsOf(ex, progress) - effective(ex.exerciseId).length);
+  const left = exercises.filter((ex) => pendingOf(ex) > 0);
+  const goTo = (i: number) => {
+    triggerHaptic("selection");
+    setIndex(i);
+    setEditing(false);
+  };
 
   const image = e ? images[e.exerciseId] : undefined;
   const imageEnd = e ? imageEnds[e.exerciseId] : undefined;
@@ -672,6 +738,9 @@ export function ActiveWorkout({
                     };
               const tone = set ? "done" : current ? "current" : "future";
               const editable = current && !paused;
+              // Una serie hecha se corrige tocándola (peso, reps o RIR).
+              const fixable = Boolean(set) && !paused;
+              const onValue = () => (set ? openFix(set) : setEditing(true));
               return (
                 <SwipeRow
                   key={set ? set.id : `p-${i}`}
@@ -695,9 +764,9 @@ export function ActiveWorkout({
                   <button
                     type="button"
                     className="m-set-pill"
-                    disabled={!editable}
-                    aria-label={`Serie ${i + 1}, peso ${vals.kg ? u.fmtWeight(vals.kg) : 0} ${u.weightUnit}${editable ? ". Editar" : ""}`}
-                    onClick={() => setEditing(true)}
+                    disabled={!editable && !fixable}
+                    aria-label={`Serie ${i + 1}, peso ${vals.kg ? u.fmtWeight(vals.kg) : 0} ${u.weightUnit}${editable ? ". Editar" : fixable ? ". Corregir" : ""}`}
+                    onClick={onValue}
                   >
                     <span className="m-num">
                       {vals.kg ? u.fmtWeight(vals.kg) : "—"}
@@ -707,9 +776,9 @@ export function ActiveWorkout({
                   <button
                     type="button"
                     className="m-set-pill"
-                    disabled={!editable}
-                    aria-label={`Serie ${i + 1}, ${vals.reps} repeticiones${editable ? ". Editar" : ""}`}
-                    onClick={() => setEditing(true)}
+                    disabled={!editable && !fixable}
+                    aria-label={`Serie ${i + 1}, ${vals.reps} repeticiones${editable ? ". Editar" : fixable ? ". Corregir" : ""}`}
+                    onClick={onValue}
                   >
                     <span className="m-num">{vals.reps || "—"}</span>
                     <small>reps</small>
@@ -717,9 +786,9 @@ export function ActiveWorkout({
                   <button
                     type="button"
                     className="m-set-pill"
-                    disabled={!editable}
-                    aria-label={`Serie ${i + 1}, RIR ${vals.rir ?? "sin dato"}${editable ? ". Editar" : ""}`}
-                    onClick={() => setEditing(true)}
+                    disabled={!editable && !fixable}
+                    aria-label={`Serie ${i + 1}, RIR ${vals.rir ?? "sin dato"}${editable ? ". Editar" : fixable ? ". Corregir" : ""}`}
+                    onClick={onValue}
                   >
                     <span className="m-num">{vals.rir ?? "—"}</span>
                   </button>
@@ -775,8 +844,9 @@ export function ActiveWorkout({
               : before
                 ? "En gris, tu sesión anterior. "
                 : ""}
-            Toca un valor de la serie actual para editarlo; desliza una serie a
-            la izquierda para borrarla.
+            Toca un valor de la serie actual para editarlo, o el de una serie
+            hecha para corregirlo; desliza una serie a la izquierda para
+            borrarla.
           </p>
           <div className="m-row">
             {session.plannedExercises.length > 0 && (
@@ -798,6 +868,20 @@ export function ActiveWorkout({
                 <Dumbbell size={16} aria-hidden="true" />
                 Ejercicio
               </button>
+            )}
+            {session.planId && (
+              <Link
+                href={askHref({
+                  planId: session.planId,
+                  exerciseId: e.daySwap?.exerciseId ?? e.exerciseId,
+                  back: "/entrenamiento?vista=sesion",
+                })}
+                className="m-btn m-press"
+                aria-label={`Preguntar sobre ${e.name}`}
+              >
+                <MessageCircleQuestion size={16} aria-hidden="true" />
+                Preguntar
+              </Link>
             )}
           </div>
           <ModelDisclosure key={e.exerciseId} exercises={[e]} />
@@ -875,15 +959,32 @@ export function ActiveWorkout({
       </AnimatePresence>
 
       <div className="m-active-foot">
-        <Ring
-          value={exercises.length ? (index + 1) / exercises.length : 0}
-          size={48}
-          label={`Ejercicio ${index + 1} de ${exercises.length}`}
+        {index > 0 && (
+          <button
+            type="button"
+            className="m-icon-btn m-press"
+            aria-label={`Volver a ${exercises[index - 1]?.name ?? "el anterior"}`}
+            onClick={() => goTo(index - 1)}
+          >
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          className="m-foot-ring m-press"
+          aria-label={`Ejercicio ${index + 1} de ${exercises.length}. Ver todos`}
+          disabled={exercises.length === 0}
+          onClick={() => setListOpen(true)}
         >
-          <span className="m-num" style={{ fontSize: 13 }}>
-            {exercises.length ? `${index + 1}/${exercises.length}` : "—"}
-          </span>
-        </Ring>
+          <Ring
+            value={exercises.length ? (index + 1) / exercises.length : 0}
+            size={48}
+          >
+            <span className="m-num" style={{ fontSize: 13 }}>
+              {exercises.length ? `${index + 1}/${exercises.length}` : "—"}
+            </span>
+          </Ring>
+        </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="m-sub" style={{ fontSize: 12 }}>
             {next ? "Siguiente" : "Último ejercicio"}
@@ -902,7 +1003,9 @@ export function ActiveWorkout({
             if (next) {
               setIndex(index + 1);
               setEditing(false);
-            } else setSummary(true);
+            } else if (left.some((ex) => ex.exerciseId !== e?.exerciseId))
+              setLeftOpen(true);
+            else setSummary(true);
           }}
         >
           <Haptic />
@@ -1074,6 +1177,112 @@ export function ActiveWorkout({
         </button>
       </Sheet>
 
+      <Sheet
+        open={listOpen}
+        onOpenChange={setListOpen}
+        title="Ejercicios de hoy"
+        description="Toca uno para ir. Lo registrado y lo que ibas escribiendo se guardan al moverte."
+      >
+        <ol className="m-session-list">
+          {exercises.map((ex, i) => {
+            const hechas = effective(ex.exerciseId).length;
+            const total = rowsOf(ex, progress);
+            const done = total > 0 && hechas >= total;
+            return (
+              <li key={ex.id}>
+                <button
+                  type="button"
+                  className="m-session-item m-press"
+                  aria-current={i === index ? "step" : undefined}
+                  data-done={done ? "" : undefined}
+                  onClick={() => {
+                    goTo(i);
+                    setListOpen(false);
+                  }}
+                >
+                  <ExerciseThumb src={images[ex.exerciseId]} size={52} />
+                  <span className="m-list-row-main">
+                    <span className="m-list-row-title">{ex.name}</span>
+                    <span className="m-list-row-sub">
+                      {i === index
+                        ? "En pantalla"
+                        : hechas === 0
+                          ? "Sin empezar"
+                          : done
+                            ? "Hecho"
+                            : "A medias"}
+                    </span>
+                  </span>
+                  <span className="m-session-item-state m-num">
+                    {done && (
+                      <Check size={14} strokeWidth={2.6} aria-hidden="true" />
+                    )}
+                    {hechas}/{total}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </Sheet>
+
+      <Sheet
+        open={leftOpen}
+        onOpenChange={setLeftOpen}
+        title="Te quedan ejercicios sin terminar"
+        description="Puedes volver a ellos ahora o terminar igual; lo que no hiciste no se registra."
+      >
+        <div className="m-stack">
+          {left.map((ex) => (
+            <button
+              key={ex.id}
+              type="button"
+              className="m-session-item m-press"
+              onClick={() => {
+                goTo(exercises.indexOf(ex));
+                setLeftOpen(false);
+              }}
+            >
+              <ExerciseThumb src={images[ex.exerciseId]} size={44} />
+              <span className="m-list-row-main">
+                <span className="m-list-row-title">{ex.name}</span>
+                <span className="m-list-row-sub">
+                  {pendingOf(ex) === 1
+                    ? "Falta 1 serie"
+                    : `Faltan ${pendingOf(ex)} series`}
+                </span>
+              </span>
+              <span className="m-session-item-state">Ir</span>
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="m-btn m-press"
+          data-block=""
+          onClick={() => {
+            setLeftOpen(false);
+            setSummary(true);
+          }}
+        >
+          Terminar igual
+        </button>
+      </Sheet>
+
+      {fixing && (
+        <SetWheelsSheet
+          open
+          onClose={saveFix}
+          title="Corregir serie"
+          draft={fixing.draft}
+          equipment={
+            exercises.find((x) => x.exerciseId === fixing.set.exerciseId)
+              ?.equipment ?? null
+          }
+          onChange={(d) => setFixing((f) => (f ? { ...f, draft: d } : f))}
+        />
+      )}
+
       <AddExerciseSheet
         open={addOpen}
         onOpenChange={setAddOpen}
@@ -1125,9 +1334,11 @@ function AddExerciseSheet({
           <button
             key={r.id}
             type="button"
-            className="m-list-row m-press"
+            className="m-option m-press"
+            data-thumb=""
             onClick={() => onPick(r)}
           >
+            <ExerciseThumb src={r.image} />
             <span className="m-list-row-main">
               <span className="m-list-row-title">{r.name}</span>
               <span className="m-list-row-sub">

@@ -10,6 +10,7 @@ import {
   Layers,
   Play,
   Sparkles,
+  ListChecks,
 } from "lucide-react";
 import { toast } from "sonner";
 import { startSession } from "@/features/training/actions";
@@ -217,7 +218,8 @@ export function TrainingToday({
           </div>
           <h2 className="m-card-title">Tu primera rutina empieza aquí</h2>
           <p className="m-sheet-text">
-            Importa la de tu coach, deja que la IA arme una o entrena libre.
+            Importa la de tu coach, deja que la IA arme una, ármala a mano con
+            la guía del método o entrena libre.
           </p>
           <div className="m-stack">
             <Link
@@ -236,6 +238,14 @@ export function TrainingToday({
             >
               <Sparkles size={18} aria-hidden="true" />
               Crear con IA
+            </Link>
+            <Link
+              href="/entrenamiento?vista=rutinas&paso=manual"
+              className="m-btn m-press"
+              data-block=""
+            >
+              <ListChecks size={18} aria-hidden="true" />
+              Armar a mano
             </Link>
             <button
               type="button"

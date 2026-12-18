@@ -49,6 +49,8 @@ function toCandidate(row: {
   dsf_function: string | null;
   dsf_secondary: string[] | null;
   dsf_profile: string | null;
+  image_url?: string | null;
+  gif_url?: string | null;
 }): SubstituteCandidate {
   return {
     id: row.id,
@@ -60,6 +62,7 @@ function toCandidate(row: {
     dsfFunction: row.dsf_function,
     dsfSecondary: row.dsf_secondary ?? [],
     dsfProfile: row.dsf_profile,
+    image: row.gif_url ?? row.image_url ?? null,
   };
 }
 

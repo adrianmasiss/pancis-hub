@@ -35,6 +35,7 @@ import {
   PRIORITY_TO_GROUPS,
   ROUTINE_ACTIONS,
   TARGET_GROUPS,
+  actionOfFamily,
   type ActionId,
   type DayType,
   type RoutineAction,
@@ -769,8 +770,20 @@ export function isValidFor(
 ): boolean {
   if (!action.families.includes(e.family)) return false;
   if (!(action.roles ?? DEFAULT_ROLES).includes(e.role ?? "")) return false;
-  if (!e.equipment.every((id) => ctx.inventory.has(id))) return false;
   if (action.isolationOnly && isCompound(e)) return false;
+  return canDo(e, ctx);
+}
+
+/**
+ * Lo que la persona puede hacer, sin mirar el hueco (§5.4 paso 1): su equipo,
+ * sus molestias y su experiencia. Lo usa también el cambio por otro músculo y
+ * la rutina armada a mano (RUT-EQUIPO-01, RUT-LESION-01).
+ */
+export function canDo(
+  e: EngineExercise,
+  ctx: Pick<Ctx, "inventory" | "joints" | "injuryRules" | "input">,
+): boolean {
+  if (!e.equipment.every((id) => ctx.inventory.has(id))) return false;
   if (
     ctx.joints.some(
       (j) => (e.jointLoad[j] ?? 0) >= V.carga_articular.excluye_desde,
@@ -1590,4 +1603,61 @@ export function routineForCheck(r: Pick<EngineRoutine, "days">) {
       why: s.why,
     })),
   }));
+}
+
+// ──────────────────────────────── piezas sueltas (rutina armada a mano)
+
+/** Lo que el filtro y la prescripción necesitan de la persona, sin armar rutina. */
+export function personContext(input: EngineInput) {
+  return {
+    input,
+    inventory: new Set(expandInventory(input.inventory)),
+    machines: new Set(input.machineItems),
+    joints: injuredJoints(input.injuryZones),
+    injuryRules: injuryRulesFor(
+      input.injuryZones.map((z) => ZONE_LABEL[z] ?? z),
+    ),
+  };
+}
+
+/** El hueco de la §5.3 de un ejercicio; sin hueco, uno de su grupo principal. */
+export function actionFor(e: EngineExercise): RoutineAction {
+  const action = actionOfFamily(e.family);
+  if (action) return action;
+  const group = (e.primaryGroup ?? "abdomen") as VolumeGroup;
+  return {
+    id: "libre",
+    label: `Trabajo de ${GROUP_LABEL[group] ?? group}`,
+    group,
+    families: [e.family],
+    compound: isCompound(e),
+    days: [],
+    tier: 3,
+    coverage: "no",
+  };
+}
+
+/**
+ * La prescripción del método para un ejercicio elegido a mano: la de su hueco
+ * con las series base (RUT-VOL-01), y su «por qué» del código. Los números
+ * salen de `prescribe` (reglas.json), nunca de la pantalla.
+ */
+export function prescriptionFor(
+  e: EngineExercise,
+  input: EngineInput,
+): Prescription & { why: string; compound: boolean } {
+  const ctx = personContext(input);
+  const action = actionFor(e);
+  const { ruleIds: _ids, ...rx } = prescribe(
+    action,
+    e,
+    V.series_por_ejercicio.base,
+    { input, machines: ctx.machines, strengthMain: false },
+  );
+  void _ids;
+  return {
+    ...rx,
+    why: codeWhy(action, e, ctx),
+    compound: slotIsCompound(action, e),
+  };
 }

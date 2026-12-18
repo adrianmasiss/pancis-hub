@@ -61,6 +61,12 @@ que dice el resumen del artículo (generada por
 `scripts/poblacion-limitaciones-migracion.mjs` desde
 `scripts/datos/poblacion-limitaciones.json`). Nunca pisa un valor existente.
 
+`20261218000100_rutina_manual.sql` — amplía la restricción
+`workout_plans_origin_check` para aceptar `origin = 'manual'` (rutina armada
+por la persona con la guía del método; queda bajo su responsabilidad). No
+cambia la columna ni los datos; las filas existentes siguen siendo `coach` o
+`ia`. La política RLS de `workout_plans` no cambia.
+
 Aplicar todo desde cero:
 
 ```bash

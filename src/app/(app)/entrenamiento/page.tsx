@@ -248,11 +248,14 @@ export default async function TrainingPage({
                   empty:
                     "Responde unas preguntas y la IA arma una rutina para ti. Puedes tenerla aunque entrenes con coach.",
                 },
+                // Las armadas a mano con la guía (teléfono): solo si hay.
+                { origin: "manual", title: "Creadas por ti", empty: "" },
               ] as const
             ).map((group) => {
               const plans = overview.plans
                 .filter((plan) => plan.origin === group.origin)
                 .sort((a, b) => Number(b.active) - Number(a.active));
+              if (group.origin === "manual" && plans.length === 0) return null;
               return (
                 <section
                   key={group.origin}

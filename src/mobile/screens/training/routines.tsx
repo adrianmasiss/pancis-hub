@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, FileUp, Pencil, Sparkles } from "lucide-react";
+import {
+  ChevronDown,
+  FileUp,
+  ListChecks,
+  MessageCircleQuestion,
+  Pencil,
+  Sparkles,
+} from "lucide-react";
 import { toast } from "sonner";
 import { setActivePlan } from "@/features/training/actions";
 import type {
@@ -16,10 +23,12 @@ import { Fab } from "@/mobile/ui/fab";
 import { Haptic } from "@/mobile/ui/haptic";
 import { Sheet } from "@/mobile/ui/sheet";
 import { DayList } from "./active-routine";
+import { askHref } from "./ask";
 
 const GRUPOS: { origin: PlanOrigin; label: string; filtro: string }[] = [
   { origin: "coach", label: "Del coach", filtro: "Del coach" },
   { origin: "ia", label: "Creadas con IA", filtro: "Con IA" },
+  { origin: "manual", label: "Creadas por ti", filtro: "Tuyas" },
 ];
 
 /**
@@ -91,8 +100,8 @@ export function Routines({
       )}
       {plans.length === 0 && (
         <p className="m-sub">
-          Aún no tienes rutinas. Toca «+» para importar la de tu coach o crear
-          una con IA.
+          Aún no tienes rutinas. Toca «+» para importar la de tu coach, crear
+          una con IA o armarla a mano con la guía del método.
         </p>
       )}
       {visibles.map((g) => (
@@ -164,6 +173,8 @@ export function Routines({
                     <DayList
                       days={planDays[plan.id] ?? []}
                       images={images}
+                      askPlanId={plan.id}
+                      askBack="/entrenamiento?vista=rutinas"
                       openDay={openDay}
                       onToggle={(id) => setOpenDay(openDay === id ? null : id)}
                       todayDayId={plan.active ? todayDayId : null}
@@ -188,6 +199,17 @@ export function Routines({
                       >
                         <Pencil size={15} aria-hidden="true" />
                         Editar
+                      </Link>
+                      <Link
+                        href={askHref({
+                          planId: plan.id,
+                          back: "/entrenamiento?vista=rutinas",
+                        })}
+                        className="m-btn m-press"
+                        aria-label={`Preguntar sobre ${plan.name}`}
+                      >
+                        <MessageCircleQuestion size={15} aria-hidden="true" />
+                        Preguntar
                       </Link>
                     </div>
                   </div>
@@ -215,6 +237,12 @@ export function Routines({
             icon: Sparkles,
             href: "/entrenamiento?vista=rutinas&paso=ia",
             disabled: !aiEnabled,
+          },
+          {
+            label: "Armar a mano",
+            sub: "Elige cada ejercicio; la guía del método te muestra qué cubres.",
+            icon: ListChecks,
+            href: "/entrenamiento?vista=rutinas&paso=manual",
           },
         ]}
       />

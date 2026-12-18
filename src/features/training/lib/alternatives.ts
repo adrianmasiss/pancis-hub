@@ -18,4 +18,6 @@ export type CatalogExercise = {
   dsfFunction?: string | null;
   dsfSecondary?: string[];
   dsfProfile?: string | null;
+  /** La animación o la foto del catálogo (listas con imagen). */
+  image?: string | null;
 };

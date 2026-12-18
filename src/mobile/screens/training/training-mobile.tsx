@@ -19,6 +19,9 @@ import { ActiveWorkout } from "./active-workout";
 import { Routines } from "./routines";
 import { ImportRoutine } from "./import-routine";
 import { AiQuestionnaire } from "./ai-questionnaire";
+import { ManualBuilder } from "./manual-builder";
+import { exerciseImages } from "@/features/training/exercise-images";
+import { loadGuideContext } from "@/features/training/routine-guide";
 import { getSavedNotes } from "@/features/method/notes-analysis";
 import { TrainingHistory } from "./history";
 import { ExerciseLibrary } from "./library";
@@ -45,7 +48,7 @@ export type TrainingParams = {
 /** Titulo de cada seccion: el mismo criterio que Nutricion. */
 const TITULOS = {
   hoy: { title: "Entrenar", subtitle: "" },
-  rutinas: { title: "Rutinas", subtitle: "Las del coach y las creadas por IA" },
+  rutinas: { title: "Rutinas", subtitle: "Del coach, con IA o armadas por ti" },
   historial: { title: "Historial", subtitle: "Lo que entrenaste, día por día" },
   biblioteca: { title: "Biblioteca", subtitle: "Ejercicios con su técnica" },
 } as const;
@@ -140,23 +143,6 @@ async function exerciseImageEnds(
   );
 }
 
-/** Imagen de cada ejercicio del catalogo, por id: la animacion si la
- *  tiene (enseña el movimiento), si no la foto. */
-async function exerciseImages(ids: string[]): Promise<Record<string, string>> {
-  if (ids.length === 0) return {};
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("exercise_catalog")
-    .select("id, image_url, gif_url")
-    .in("id", ids);
-  return Object.fromEntries(
-    (data ?? []).flatMap((r) => {
-      const src = r.gif_url ?? r.image_url;
-      return src ? [[r.id, src]] : [];
-    }),
-  );
-}
-
 /**
  * Entrenar en telefono: una sola ruta (`/entrenamiento`) con la seccion en
  * `?vista=`, como en escritorio. Los datos y las acciones son los mismos; lo
@@ -205,6 +191,11 @@ export async function TrainingMobile({
 
   if (vista === "rutinas" && params.paso === "importar") {
     return <ImportRoutine aiEnabled={aiEnabled} />;
+  }
+  if (vista === "rutinas" && params.paso === "manual") {
+    const supabase = await createClient();
+    const ctx = await loadGuideContext(supabase, userId);
+    return <ManualBuilder defaultDays={ctx.engineInput.daysPerWeek} />;
   }
   if (vista === "rutinas" && params.paso === "ia") {
     const supabase = await createClient();

@@ -45,6 +45,7 @@ import {
   sessionIdSchema,
   sessionPauseSchema,
   setIdSchema,
+  updateSetSchema,
   startSessionSchema,
   substitutePlanExerciseSchema,
   updatePlanExerciseSchema,
@@ -388,6 +389,8 @@ type ExerciseRow = {
   dsf_secondary?: string[] | null;
   dsf_profile?: string | null;
   dsf_kind?: string | null;
+  image_url?: string | null;
+  gif_url?: string | null;
 };
 
 function toCatalogExercise(row: ExerciseRow): CatalogExercise & {
@@ -405,6 +408,7 @@ function toCatalogExercise(row: ExerciseRow): CatalogExercise & {
     dsfSecondary: row.dsf_secondary ?? [],
     dsfProfile: row.dsf_profile ?? null,
     dsfKind: row.dsf_kind ?? null,
+    image: row.gif_url ?? row.image_url ?? null,
   };
 }
 
@@ -851,6 +855,40 @@ export async function logSet(input: unknown): Promise<TrainingActionResult> {
     rest_seconds: parsed.data.restSeconds ?? null,
     notes: parsed.data.notes || null,
   });
+  if (error) return fail;
+  revalidateTraining();
+  return { success: true };
+}
+
+/**
+ * Corrige peso, reps y RIR de una serie de una sesión que sigue abierta. Las
+ * sesiones terminadas no se reescriben desde aquí.
+ */
+export async function updateSet(input: unknown): Promise<TrainingActionResult> {
+  const parsed = updateSetSchema.safeParse(input);
+  const { supabase, user } = await requireUser();
+  if (!parsed.success || !user) return fail;
+
+  const { data: row } = await supabase
+    .from("workout_sets")
+    .select("id, workout_sessions!inner(user_id, completed_at)")
+    .eq("id", parsed.data.setId)
+    .eq("workout_sessions.user_id", user.id)
+    .is("workout_sessions.completed_at", null)
+    .maybeSingle();
+  if (!row) return fail;
+
+  const { error } = await supabase
+    .from("workout_sets")
+    .update({
+      weight_kg:
+        parsed.data.weightKg && parsed.data.weightKg > 0
+          ? parsed.data.weightKg
+          : null,
+      repetitions: parsed.data.repetitions,
+      rir: parsed.data.rir,
+    })
+    .eq("id", parsed.data.setId);
   if (error) return fail;
   revalidateTraining();
   return { success: true };

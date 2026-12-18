@@ -1552,3 +1552,36 @@ avisa, por eso está la prueba unitaria.
 5. **Migración** `20261217121341_registro_reglas_2026_12_17.sql`, generada
    por `scripts/sembrar-reglas.mts`: 142 filas `ams.*` con `kb_version`
    2026.12.17. No toca columnas.
+
+## 2026-12-17 - Mejoras del entrenamiento (rama `entreno-mejoras`)
+
+1. **Rutina armada a mano: origen nuevo `manual`** (decidido por el
+   usuario). La guía aplica las reglas del método y avisa; no bloquea. Lo
+   único que bloquea es la seguridad: aprobación médica pendiente y los
+   límites duros de la §9.1 (por ejemplo, menos de 2 días de pesas). El
+   texto de la pantalla y la nota guardada dicen que la rutina queda bajo
+   responsabilidad de la persona. Las series, reps, RIR y descanso de cada
+   ejercicio elegido salen de `prescribe()` (RUT-VOL-01), no de una cifra
+   escrita a mano; el editor dejó de usar el 3 × 8–12 fijo al agregar.
+2. **Cambiar por otro músculo, en los dos lugares** (decidido por el
+   usuario): en el editor (permanente, «cada semana») y en «Cambiar solo
+   hoy» («esta semana»). Antes de confirmar se ve la tabla de series por
+   músculo antes/después con su meta. Solo se ofrecen ejercicios que la
+   persona puede hacer con su inventario y sus molestias (`canDo` del
+   motor).
+3. **Avisos del antes/después: solo lo que el cambio empeora.** «Queda bajo»
+   o «sin series» solo cuando las series de ese músculo bajan; subir series
+   en un músculo que sigue bajo es avanzar, no un aviso. El tope prudente,
+   «sobre su rango» y la frecuencia mínima avisan siempre que el cambio los
+   provoque.
+4. **Con 2 días, la lista 5.7 no exige frecuencia ni cobertura**
+   (`frecuencia_no_aplica_hasta_dias`); la guía lo dice junto al ✓ para que
+   «Falta…» no parezca un error.
+5. **«Preguntar» abre el chat de esa rutina** (decidido por el usuario) con
+   el ejercicio como contexto y cuatro preguntas sugeridas. Lo que el chat
+   proponga sigue el flujo de confirmación (§8.4). `volver` solo acepta
+   rutas propias de la app.
+6. **Imágenes de las máquinas del inventario: pendiente de aprobar la
+   fuente.** No se agregó ninguna imagen; ver la propuesta en
+   `.claude/completions/2026-12-17-entreno-mejoras.md`.
+

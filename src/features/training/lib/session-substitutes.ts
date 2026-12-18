@@ -26,6 +26,7 @@ export type SubstituteCandidate = Pick<
   | "dsfFunction"
   | "dsfSecondary"
   | "dsfProfile"
+  | "image"
 >;
 
 export type SubstituteMatch<

@@ -124,6 +124,19 @@ El asistente tendra una interfaz y una capa de abstraccion:
 - **Chat de la rutina** (`/entrenamiento/chat`): `training/routine-chat.ts`
   (núcleo compartido con la herramienta) y `routine-chat-actions.ts`; las
   fotos de la rutina y su escritura viven en `training/plan-snapshot.ts`.
+- **Guía de la rutina** (entreno-mejoras): `method/lib/routine-guide.ts`
+  (puro: series por músculo contra la meta de la §5.2, sin cubrir, minutos,
+  énfasis, lista 5.7 y `compareGuides` para el antes y el después),
+  `training/routine-guide.ts` (contexto de la persona y borrador → foto) y
+  `training/routine-guide-actions.ts` (`guideDraft`, `previewSessionSwap`,
+  `exercisesForGroup` con solo lo posible con su equipo, `methodPrescriptions`
+  y `createManualRoutine`). En el teléfono: `guide-ui.tsx` (panel, barras,
+  tabla antes/después, miniatura), `muscle-picker.tsx`, `manual-builder.tsx`
+  (`?vista=rutinas&paso=manual`) y `ask.ts` («Preguntar» →
+  `/entrenamiento/chat?plan=&ejercicio=&volver=`).
+- **Sesión en el teléfono**: se puede volver y saltar entre ejercicios (anillo
+  → lista), corregir una serie hecha (`updateSet`, solo con la sesión
+  abierta) y, al terminar con pendientes, se avisa antes del resumen.
 - **Modo sin números** (S6): el layout pone `data-sin-numeros`; el CSS oculta
   lo marcado con `data-numeros` y muestra `data-solo-sin-numeros`.
 

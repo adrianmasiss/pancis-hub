@@ -35,7 +35,12 @@ import type {
 import { parseMethodProfile } from "@/features/method/lib/profile";
 
 /** Quién escribió la rutina: el coach (importada o a mano) o la IA. */
-export type PlanOrigin = "coach" | "ia";
+export type PlanOrigin = "coach" | "ia" | "manual";
+
+/** El origen guardado; lo desconocido se lee como del coach (lo escribió una persona). */
+export function planOrigin(origin: string | null | undefined): PlanOrigin {
+  return origin === "ia" || origin === "manual" ? origin : "coach";
+}
 
 export type PlanSummary = {
   id: string;
@@ -113,6 +118,8 @@ export type SessionDetail = {
   /** Lo que la sesion estuvo en pausa (vista movil); no cuenta como entreno. */
   pausedSeconds: number;
   notes: string | null;
+  /** La rutina de la que nacio (para «Preguntar» en su chat). */
+  planId: string | null;
   planName: string | null;
   dayName: string | null;
   /** Ejercicios guia del dia del plan (si la sesion nacio de un plan). */
@@ -339,7 +346,7 @@ function mapPlanDetail(plan: PlanRow): PlanDetail {
     name: plan.name,
     objective: plan.objective,
     active: plan.active,
-    origin: plan.origin === "ia" ? "ia" : "coach",
+    origin: planOrigin(plan.origin),
     days: [...plan.workout_plan_days]
       .sort((a, b) => a.day_index - b.day_index)
       .map((day) => ({
@@ -434,7 +441,7 @@ export async function getSessionDetail(
   const { data: session } = await supabase
     .from("workout_sessions")
     .select(
-      "id, started_at, completed_at, paused_seconds, notes, workout_plans(name), workout_plan_days(name, workout_plan_exercises(id, exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rir_min, target_rir_max, target_rpe, tempo, rest_seconds, rest_seconds_min, rest_seconds_max, notes, exercise_catalog(name, primary_muscle, secondary_muscles, equipment))), workout_sets(id, exercise_id, set_number, is_warmup, weight_kg, repetitions, rir, rpe, tempo, rest_seconds, notes, created_at, exercise_catalog(name))",
+      "id, started_at, completed_at, paused_seconds, notes, workout_plan_id, workout_plans(name), workout_plan_days(name, workout_plan_exercises(id, exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rir_min, target_rir_max, target_rpe, tempo, rest_seconds, rest_seconds_min, rest_seconds_max, notes, exercise_catalog(name, primary_muscle, secondary_muscles, equipment))), workout_sets(id, exercise_id, set_number, is_warmup, weight_kg, repetitions, rir, rpe, tempo, rest_seconds, notes, created_at, exercise_catalog(name))",
     )
     .eq("id", sessionId)
     .eq("user_id", userId)
@@ -458,6 +465,7 @@ export async function getSessionDetail(
     completedAt: session.completed_at,
     pausedSeconds: session.paused_seconds ?? 0,
     notes: session.notes,
+    planId: session.workout_plan_id ?? null,
     planName: session.workout_plans?.name ?? null,
     dayName: session.workout_plan_days?.name ?? null,
     plannedExercises: applyExerciseDaySwaps(
@@ -623,7 +631,7 @@ const getTrainingOverviewCached = cache(
         name: plan.name,
         objective: plan.objective,
         active: plan.active,
-        origin: plan.origin === "ia" ? "ia" : "coach",
+        origin: planOrigin(plan.origin),
         dayCount: (plan.workout_plan_days ?? []).length,
       })),
       activePlan: activePlanResult.data

@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { savePlanEdits } from "@/features/training/plan-edit-actions";
+import { guideDraft } from "@/features/training/routine-guide-actions";
+import reglas from "@/features/method/reglas.json";
 import type { PlanDetail } from "@/features/training/queries";
 import { triggerHaptic } from "@/lib/haptics";
 import { goBack } from "@/mobile/ui/back-button";
@@ -29,6 +31,13 @@ import {
   type ExerciseValues,
 } from "./routine-edit-kit";
 import { dayTitle } from "./week-data";
+import { ExerciseThumb, GuidePanel, guideHeadline } from "./guide-ui";
+import {
+  prescriptionOf,
+  toDraft,
+  useRoutineGuide,
+  warnGroupsOf,
+} from "./use-routine-guide";
 
 type Row = CatalogPick &
   ExerciseValues & {
@@ -36,6 +45,12 @@ type Row = CatalogPick &
     key: string;
     /** La fila de `workout_plan_exercises`; nueva, sin id. */
     rowId?: string;
+    /** Rangos y «por qué» del motor (para la guía). */
+    rirMin?: number | null;
+    rirMax?: number | null;
+    restMin?: number | null;
+    restMax?: number | null;
+    notes?: string | null;
   };
 
 type Day = {
@@ -66,6 +81,11 @@ function fromPlan(plan: PlanDetail): Day[] {
       repsMax: e.repsMax,
       rir: e.rir,
       restSeconds: e.restSeconds,
+      rirMin: e.rirMin,
+      rirMax: e.rirMax,
+      restMin: e.restMin,
+      restMax: e.restMax,
+      notes: e.notes,
     })),
   }));
 }
@@ -166,6 +186,12 @@ export function usePlanEditor(
     });
   };
 
+  /* La guía en vivo: series por músculo de la semana con lo editado. */
+  const draft = toDraft(
+    days.map((d) => ({ name: d.name || d.title, rows: d.rows })),
+  );
+  const { guide } = useRoutineGuide(draft);
+
   const pick = (p: CatalogPick) => {
     if (!replacing) return;
     const { day, key } = replacing;
@@ -174,21 +200,49 @@ export function usePlanEditor(
         rows.map((r) => (r.key === key ? { ...r, ...p, key: r.key } : r)),
       );
     } else {
-      setRows(day, (rows) => [
-        ...rows,
-        {
-          ...p,
-          key: `nuevo-${Date.now()}`,
-          sets: 3,
-          repsMin: 8,
-          repsMax: 12,
-          rir: 2,
-          restSeconds: 90,
-        },
-      ]);
+      // Series, reps, RIR y descanso del método (RUT-VOL-01), no a ojo.
+      const rowKey = `nuevo-${Date.now()}`;
+      void prescriptionOf(p).then((v) =>
+        setRows(day, (rows) => [...rows, { ...p, ...v, key: rowKey }]),
+      );
     }
     triggerHaptic("success");
     setReplacing(null);
+  };
+
+  /** El antes y el después de la semana si entra `p`. */
+  const preview = async (p: CatalogPick) => {
+    if (!replacing) return { error: "No hay nada que cambiar." };
+    const { day, key } = replacing;
+    const after = days.map((d, i) =>
+      i !== day
+        ? d
+        : {
+            ...d,
+            rows: key
+              ? d.rows.map((r) => (r.key === key ? { ...r, id: p.id } : r))
+              : [
+                  ...d.rows,
+                  {
+                    ...p,
+                    key: "vista-previa",
+                    sets: reglas.valores.series_por_ejercicio.base,
+                    repsMin: null,
+                    repsMax: null,
+                    rir: null,
+                    restSeconds: null,
+                  },
+                ],
+          },
+    );
+    const r = await guideDraft({
+      days: toDraft(
+        after.map((d) => ({ name: d.name || d.title, rows: d.rows })),
+      ),
+      before: draft,
+    });
+    if ("error" in r) return r;
+    return r.comparison ?? { error: "No pudimos comparar." };
   };
 
   const save = () =>
@@ -257,7 +311,7 @@ export function usePlanEditor(
           <EditorRow
             key={row.key}
             row={row}
-            image={images[row.id]}
+            image={images[row.id] ?? row.image ?? undefined}
             onEdit={() => setEditing({ day: d, key: row.key })}
             onReplace={() => setReplacing({ day: d, key: row.key })}
             onDelete={() => remove(d, row)}
@@ -294,9 +348,21 @@ export function usePlanEditor(
       <ReplaceScreen
         open={replacing !== null}
         onClose={() => setReplacing(null)}
-        source={replaceRow}
+        source={
+          replaceRow
+            ? {
+                ...replaceRow,
+                image: images[replaceRow.id] ?? replaceRow.image,
+              }
+            : null
+        }
         title={replaceRow ? "Cambiar ejercicio" : "Agregar ejercicio"}
         onPick={pick}
+        preview={preview}
+        warnGroups={warnGroupsOf(guide)}
+        exclude={
+          replacing ? (days[replacing.day]?.rows.map((r) => r.id) ?? []) : []
+        }
       />
 
       <Sheet
@@ -347,6 +413,8 @@ export function usePlanEditor(
     dirty,
     coach,
     saving,
+    guide,
+    dayNames: days.map((d) => d.name || d.title),
     askSave: () => setConfirm(true),
     name,
     setName,
@@ -480,6 +548,14 @@ export function RoutineEditorMobile({
           Arrastra desde el asa para reordenar; desliza a la izquierda para
           quitar.
         </p>
+        {ed.guide && (
+          <details className="m-card rut-checks" data-size="sm" open>
+            <summary className="m-section">
+              Guía en vivo · {guideHeadline(ed.guide)}
+            </summary>
+            <GuidePanel guide={ed.guide} dayNames={ed.dayNames} />
+          </details>
+        )}
         {methodChecks.length > 0 && (
           <details className="m-card rut-checks" data-size="sm">
             <summary className="m-section">
@@ -562,7 +638,7 @@ function EditorRow({
       <span className="m-editor-handle" data-drag-handle="" aria-hidden="true">
         <GripVertical size={18} />
       </span>
-      <ExerciseAvatar image={image} />
+      <ExerciseThumb src={image} size={48} />
       <span className="m-editor-main">
         <span className="m-list-row-title">{row.name}</span>
         <span className="m-list-row-sub">
