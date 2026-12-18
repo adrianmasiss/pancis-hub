@@ -15,6 +15,10 @@ const eslintConfig = defineConfig([
     // Material que no es codigo de la app: el runtime del prototipo de diseno
     // y las skills de agentes instaladas. Ninguno se compila ni se despliega.
     "design_handoff_pancis_hub/**",
+    // Referencias de diseño y salidas locales (capturas, scripts sueltos):
+    // ignoradas por git, no son código de la app.
+    "desing-reference/**",
+    "output/**",
     ".claude/**",
     ".agents/**",
   ]),
