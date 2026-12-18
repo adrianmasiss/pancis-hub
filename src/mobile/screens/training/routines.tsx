@@ -24,6 +24,7 @@ import { Haptic } from "@/mobile/ui/haptic";
 import { Sheet } from "@/mobile/ui/sheet";
 import { DayList } from "./active-routine";
 import { askHref } from "./ask";
+import "./guide.css";
 
 const GRUPOS: { origin: PlanOrigin; label: string; filtro: string }[] = [
   { origin: "coach", label: "Del coach", filtro: "Del coach" },
@@ -80,7 +81,11 @@ export function Routines({
   return (
     <div className="m-body m-stagger">
       {grupos.length > 1 && (
-        <div className="m-row" role="group" aria-label="Ver rutinas">
+        <div
+          className="m-row m-routine-filters"
+          role="group"
+          aria-label="Ver rutinas"
+        >
           {[{ origin: null, filtro: "Todas" }, ...GRUPOS].map((g) => (
             <button
               key={g.filtro}
@@ -206,10 +211,10 @@ export function Routines({
                           back: "/entrenamiento?vista=rutinas",
                         })}
                         className="m-btn m-press"
-                        aria-label={`Preguntar sobre ${plan.name}`}
+                        aria-label={`Preguntar a la IA sobre ${plan.name}`}
                       >
                         <MessageCircleQuestion size={15} aria-hidden="true" />
-                        Preguntar
+                        Preguntar a la IA
                       </Link>
                     </div>
                   </div>

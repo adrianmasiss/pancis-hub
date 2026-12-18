@@ -334,7 +334,8 @@ export function VolumeDelta({
         changes.length > 0 && (
           <p className="m-vdelta-ok">
             <Check size={14} strokeWidth={2.6} aria-hidden="true" />
-            Este cambio no empeora ningún músculo: ninguno baja de su rango ni pasa el tope.
+            Este cambio no empeora ningún músculo: ninguno baja de su rango ni
+            pasa el tope.
           </p>
         )
       )}

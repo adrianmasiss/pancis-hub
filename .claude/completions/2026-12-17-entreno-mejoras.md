@@ -1,6 +1,6 @@
 # 2026-12-17 — Mejoras del entrenamiento (rama `entreno-mejoras`)
 
-Sin unir a main (lo decide el usuario). Migración aplicada solo en local.
+Sin unir a main (lo decide el usuario). Migración aplicada en local y, el mismo día, en producción (ver ronda 2).
 
 ## Qué se hizo
 

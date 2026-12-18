@@ -295,6 +295,13 @@ export function ActiveWorkout({
   /* La meta de hoy (SES-META-01): de ahí salen los valores sugeridos. */
   const goalOf = (ex: PlanExerciseView) => goalFor(ex, coach, today);
   const goal = e ? goalOf(e) : null;
+  /* El RIR que pide la rutina: se dice una vez, en la indicación. La entrada
+     es solo la fila de un toque; la columna muestra lo ya registrado. */
+  const rirTarget = !e
+    ? null
+    : e.rirMin != null && e.rirMax != null && e.rirMin !== e.rirMax
+      ? `${e.rirMin}–${e.rirMax}`
+      : (e.rir ?? e.rirMin ?? e.rirMax ?? null);
 
   /* ── Valores de la serie actual ── */
   const drafts = progress.drafts;
@@ -709,6 +716,9 @@ export function ActiveWorkout({
       {e ? (
         <div className="m-active-body">
           {goal && <p className="m-goal">{goal.text}</p>}
+          {rirTarget !== null && (
+            <p className="m-goal-rir">RIR objetivo: {rirTarget}</p>
+          )}
           <div className="m-set-grid m-eyebrow" aria-hidden="true">
             <span>#</span>
             <span>Peso</span>
@@ -783,15 +793,24 @@ export function ActiveWorkout({
                     <span className="m-num">{vals.reps || "—"}</span>
                     <small>reps</small>
                   </button>
-                  <button
-                    type="button"
-                    className="m-set-pill"
-                    disabled={!editable && !fixable}
-                    aria-label={`Serie ${i + 1}, RIR ${vals.rir ?? "sin dato"}${editable ? ". Editar" : fixable ? ". Corregir" : ""}`}
-                    onClick={onValue}
-                  >
-                    <span className="m-num">{vals.rir ?? "—"}</span>
-                  </button>
+                  {set ? (
+                    <button
+                      type="button"
+                      className="m-set-pill"
+                      disabled={!fixable}
+                      aria-label={`Serie ${i + 1}, RIR ${set.rir ?? "sin dato"}${fixable ? ". Corregir" : ""}`}
+                      onClick={onValue}
+                    >
+                      <span className="m-num">{set.rir ?? "—"}</span>
+                    </button>
+                  ) : (
+                    // Sin registrar: el RIR se elige abajo, con un toque.
+                    <span
+                      className="m-set-pill"
+                      data-empty=""
+                      aria-hidden="true"
+                    />
+                  )}
                   <CheckCircle
                     checked={Boolean(set)}
                     current={current}
@@ -840,7 +859,7 @@ export function ActiveWorkout({
           </button>
           <p className="m-sub" style={{ fontSize: 12, fontWeight: 500 }}>
             {goal
-              ? "En gris, la meta de cada serie. "
+              ? "En gris, la meta de peso y reps de cada serie; el RIR se marca abajo con un toque. "
               : before
                 ? "En gris, tu sesión anterior. "
                 : ""}
@@ -848,7 +867,7 @@ export function ActiveWorkout({
             hecha para corregirlo; desliza una serie a la izquierda para
             borrarla.
           </p>
-          <div className="m-row">
+          <div className="m-row m-ex-actions">
             {session.plannedExercises.length > 0 && (
               <button
                 type="button"
@@ -877,10 +896,10 @@ export function ActiveWorkout({
                   back: "/entrenamiento?vista=sesion",
                 })}
                 className="m-btn m-press"
-                aria-label={`Preguntar sobre ${e.name}`}
+                aria-label={`Preguntar a la IA sobre ${e.name}`}
               >
                 <MessageCircleQuestion size={16} aria-hidden="true" />
-                Preguntar
+                Preguntar a la IA
               </Link>
             )}
           </div>

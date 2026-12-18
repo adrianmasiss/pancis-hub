@@ -8,7 +8,7 @@ import {
 
 /**
  * Mejoras del entrenamiento en el teléfono (entreno-mejoras, dic 2026):
- * rutina armada a mano con la guía del método, «Preguntar» con contexto y
+ * rutina armada a mano con la guía del método, «Preguntar a la IA» con contexto y
  * cambiar por otro músculo con el antes y el después.
  */
 const password = "password-e2e-entreno";
@@ -79,7 +79,12 @@ test("armar a mano: la guía mide en vivo y guarda con origen manual", async ({
   await expect(
     page.getByRole("columnheader", { name: "Después" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Agregar este ejercicio" }).click();
+  // El botón principal, fijo abajo, dice el ejercicio y avisa al tocarlo.
+  const agregar = page
+    .locator(".m-replace-foot")
+    .getByRole("button", { name: /^Agregar .+/ });
+  await agregar.click();
+  await expect(page.getByText(/^Listo: .+ agregado\.$/)).toBeVisible();
 
   // Con un solo día con ejercicios no deja guardar (límite duro §9.1).
   await expect(
@@ -88,7 +93,7 @@ test("armar a mano: la guía mide en vivo y guarda con origen manual", async ({
   await page.getByRole("button", { name: /Agregar ejercicio a Día 2/ }).click();
   await page.getByRole("button", { name: "Pecho", exact: true }).click();
   await opciones.nth(1).click({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Agregar este ejercicio" }).click();
+  await agregar.click();
 
   // La guía en vivo cuenta las series de pecho.
   const guia = page.getByRole("region", { name: "Guía del método" });
@@ -121,7 +126,7 @@ test("armar a mano: la guía mide en vivo y guarda con origen manual", async ({
   await expect(page.getByText("Creadas por ti")).toBeVisible();
 });
 
-test("Preguntar abre el chat de la rutina con el ejercicio y preguntas sugeridas", async ({
+test("Preguntar a la IA abre el chat de la rutina con el ejercicio y preguntas sugeridas", async ({
   page,
 }) => {
   await login(page);

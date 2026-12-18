@@ -433,16 +433,6 @@ function ReplaceBody({
           <button
             type="button"
             className="m-btn m-press"
-            data-variant="primary"
-            data-block=""
-            disabled={!confirm.comparison}
-            onClick={() => onPick(p)}
-          >
-            {source ? "Usar este ejercicio" : "Agregar este ejercicio"}
-          </button>
-          <button
-            type="button"
-            className="m-btn m-press"
             data-variant="ghost"
             data-block=""
             onClick={() => setConfirm(null)}
@@ -452,6 +442,26 @@ function ReplaceBody({
           <p className="m-sub" style={{ fontSize: 12 }}>
             Se aplica al guardar la rutina; hasta entonces puedes cambiarlo.
           </p>
+        </div>
+        {/* El botón principal, fijo abajo: se ve sin desplazar. */}
+        <div className="m-replace-foot">
+          <button
+            type="button"
+            className="m-btn m-press m-use-btn"
+            data-variant="primary"
+            data-block=""
+            disabled={!confirm.comparison}
+            onClick={() => {
+              toast.success(
+                source
+                  ? `Listo: ${p.name} en lugar de ${source.name}. Se aplica al guardar.`
+                  : `Listo: ${p.name} agregado.`,
+              );
+              onPick(p);
+            }}
+          >
+            {source ? `Usar ${p.name}` : `Agregar ${p.name}`}
+          </button>
         </div>
       </>
     );

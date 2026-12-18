@@ -123,7 +123,7 @@ export function SwapSheet({
         toast.error(result.error);
         return;
       }
-      toast.success(`Hoy: ${picked.name}. Tu rutina no cambia.`);
+      toast.success(`Listo: hoy haces ${picked.name}. Tu rutina no cambia.`);
       onOpenChange(false);
       router.refresh();
     });
@@ -233,21 +233,7 @@ export function SwapSheet({
         </div>
       )}
 
-      <button
-        type="button"
-        className="m-btn m-press"
-        data-variant="primary"
-        data-block=""
-        disabled={!picked || pending}
-        onClick={use}
-      >
-        {pending
-          ? "Cambiando…"
-          : picked
-            ? `Usar ${picked.name} hoy`
-            : "Elige un ejercicio"}
-      </button>
-      {e.daySwap ? (
+      {e.daySwap && (
         <button
           type="button"
           className="m-btn"
@@ -258,17 +244,24 @@ export function SwapSheet({
         >
           Volver a {e.daySwap.name}
         </button>
-      ) : (
+      )}
+      {/* El botón principal, fijo abajo de la hoja: se ve sin desplazar. */}
+      <div className="m-sheet-sticky-foot">
         <button
           type="button"
-          className="m-btn"
-          data-variant="ghost"
+          className="m-btn m-press m-use-btn"
+          data-variant="primary"
           data-block=""
-          onClick={() => onOpenChange(false)}
+          disabled={!picked || pending}
+          onClick={use}
         >
-          Cancelar
+          {pending
+            ? "Cambiando…"
+            : picked
+              ? `Usar ${picked.name} hoy`
+              : "Elige un ejercicio"}
         </button>
-      )}
+      </div>
     </Sheet>
   );
 }

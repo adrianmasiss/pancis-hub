@@ -549,3 +549,75 @@
 .rut-checks .m-guide {
   margin-top: 12px;
 }
+
+/* RIR: el objetivo en la indicación; la columna solo lo ya registrado. */
+.m-goal-rir {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--m-text-soft);
+}
+.m-set-row .m-set-pill[data-empty],
+.m-set-row[data-tone] .m-set-pill[data-empty] {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* Botón principal fijo abajo de la hoja («Usar … hoy»). */
+.m-sheet-sticky-foot {
+  position: sticky;
+  bottom: calc(-24px - env(safe-area-inset-bottom));
+  z-index: 3;
+  margin: 0 -20px calc(-24px - env(safe-area-inset-bottom));
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  background: var(--m-bg);
+  border-top: 1px solid var(--m-glass-line);
+}
+/* En la pantalla de reemplazo del editor: fijo abajo de la pantalla. */
+.m-replace-foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 12px max(16px, env(safe-area-inset-right))
+    calc(16px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: var(--m-bg);
+  border-top: 1px solid var(--m-glass-line);
+}
+.m-replace .m-body:has(+ .m-replace-foot) {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+/* El nombre del ejercicio cabe en dos líneas sin cortarse. */
+.m-use-btn {
+  height: auto;
+  min-height: 52px;
+  padding-block: 10px;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+
+/* Acciones del ejercicio en la sesión: pasan a otra línea si no caben. */
+.m-ex-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Filtros de rutinas: en una línea; en pantallas angostas se desplazan. */
+.m-routine-filters {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -16px;
+  padding-inline: 16px;
+}
+.m-routine-filters::-webkit-scrollbar {
+  display: none;
+}
+.m-routine-filters .m-filter {
+  flex: none;
+  white-space: nowrap;
+}

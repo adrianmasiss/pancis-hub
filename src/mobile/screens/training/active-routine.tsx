@@ -114,7 +114,8 @@ function RoutineHead({
 }) {
   return (
     <div className="m-routine-band">
-      <span className="m-row" style={{ gap: 6 }}>
+      {/* En pantallas angostas los botones pasan a la línea de abajo. */}
+      <span className="m-row" style={{ gap: 6, flexWrap: "wrap", rowGap: 10 }}>
         <OriginTag origin={plan.origin} />
         <span style={{ flex: 1 }} />
         {trail}
@@ -151,15 +152,15 @@ function RoutineView({
       <RoutineHead
         plan={plan}
         trail={
-          <span className="m-row" style={{ gap: 6 }}>
+          <span className="m-row" style={{ gap: 6, flexWrap: "wrap" }}>
             <Link
               href={askHref({ planId: plan.id, back: "/entrenamiento" })}
               className="m-btn m-press m-touch"
               data-size="sm"
-              aria-label={`Preguntar sobre la rutina ${plan.name}`}
+              aria-label={`Preguntar a la IA sobre la rutina ${plan.name}`}
             >
               <MessageCircleQuestion size={14} aria-hidden="true" />
-              Preguntar
+              Preguntar a la IA
             </Link>
             <button
               type="button"
@@ -308,7 +309,7 @@ export function DayList({
                             back: askBack,
                           })}
                           className="m-icon-btn m-press m-day-acc-ask"
-                          aria-label={`Preguntar sobre ${e.name}`}
+                          aria-label={`Preguntar a la IA sobre ${e.name}`}
                         >
                           <MessageCircleQuestion size={17} aria-hidden="true" />
                         </Link>
