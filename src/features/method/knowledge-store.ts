@@ -32,7 +32,7 @@ import {
 import {
   chunkDocuments,
   chunkTitle,
-  citedInCatalog,
+  citedPassages,
   formatChunk,
   pairMethodAndEvidence,
   searchChunksLocal,
@@ -161,7 +161,8 @@ export function chunkSource(c: KnowledgeChunk): ToolSource {
   };
 }
 
-function catalogSource(ref: CatalogRef): ToolSource {
+/** Un estudio del catálogo con la parte del documento que lo cita. */
+export function catalogSource(ref: CatalogRef, passage: string): ToolSource {
   return {
     title: ref.title,
     year: ref.year,
@@ -174,7 +175,8 @@ function catalogSource(ref: CatalogRef): ToolSource {
     population: null,
     limitations: null,
     role: null,
-    note: null,
+    // Lo que respalda: solo la parte que lo cita, no su resumen.
+    note: passage,
     isProductParameter: false,
   };
 }
@@ -215,18 +217,21 @@ export async function retrieveKnowledge(
       : loadCitationCatalog().catch(() => [] as CatalogRef[]),
   ]);
   const chunks = pairMethodAndEvidence(search.hits, KNOWLEDGE_CHUNKS, message);
-  const cited = new Map<string, CatalogRef>();
+  const cited = new Map<string, { ref: CatalogRef; passage: string }>();
   const parts = chunks.map((c) => {
-    const found = citedInCatalog(c.content, refs);
-    for (const r of found) cited.set(r.title, r);
-    return formatChunk(c) + sourcesLine(found);
+    // Cada estudio, con la parte que lo cita; sin parte aislable, no se cita.
+    const found = citedPassages(c.content, refs, { doc: c.doc });
+    for (const { entry, passage } of found)
+      if (!cited.has(entry.title))
+        cited.set(entry.title, { ref: entry, passage });
+    return formatChunk(c) + sourcesLine(found.map((f) => f.entry));
   });
   return {
     text: parts.join("\n\n"),
     chunks,
     sources: [
       ...chunks.map(chunkSource),
-      ...[...cited.values()].map(catalogSource),
+      ...[...cited.values()].map((c) => catalogSource(c.ref, c.passage)),
     ],
     engine: search.engine,
   };

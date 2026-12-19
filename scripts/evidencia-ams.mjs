@@ -11,11 +11,20 @@
  *   node scripts/evidencia-ams.mjs [--seco]    # 3. migración
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { DOC, referencias } from "./evidencia-ams-parse.mjs";
+import { DOC } from "./evidencia-ams-parse.mjs";
+import {
+  claimOf,
+  parseReferences,
+  parseUnits,
+} from "../src/features/evidence/lib/claims.ts";
 
 const SECO = process.argv.includes("--seco");
+/*
+ * Cada cambio del texto va en una migración nueva (nunca se reescribe una
+ * aplicada). 20261206000000 creó las filas; esta solo actualiza su texto.
+ */
 const MIGRACION =
-  "supabase/migrations/20261206000000_evidencia_base_cientifica.sql";
+  "supabase/migrations/20261219000100_evidencia_citas_por_parte.sql";
 const meta = JSON.parse(
   readFileSync("scripts/datos/evidencia-ams.json", "utf8"),
 );
@@ -28,113 +37,14 @@ const decision = (ref) =>
   ] ?? {};
 const md = readFileSync(DOC, "utf8");
 
-/* ---------- 1. Unidades citables del documento (secciones 0–11) ---------- */
-const unidades = [];
-{
-  let h2 = "",
-    h3 = "";
-  for (const linea of md
-    .slice(0, md.indexOf("## 12. Referencias"))
-    .split("\n")) {
-    const a = linea.match(/^## (.+)/),
-      b = linea.match(/^### (.+)/);
-    if (a) {
-      h2 = a[1].trim();
-      h3 = "";
-      continue;
-    }
-    // §0 (cómo usar el documento) nombra a las sociedades en general.
-    if (h2.startsWith("0.")) continue;
-    if (b) {
-      h3 = b[1].trim();
-      continue;
-    }
-    const t = linea.trim();
-    if (
-      !t ||
-      /^\|\s*-/.test(t) ||
-      /^\| (Regla del creador|Nivel|Situación)/.test(t)
-    )
-      continue;
-    if (t.startsWith("|")) {
-      const c = t
-        .split("|")
-        .slice(1, -1)
-        .map((s) => s.trim());
-      if (h2.startsWith("11") && c.length === 4)
-        unidades.push({
-          h2,
-          h3,
-          tipo: "regla",
-          regla: c[0],
-          veredicto: c[1],
-          aplicar: c[2],
-          fuente: c[3],
-          texto: c.join(" "),
-        });
-      else unidades.push({ h2, h3, tipo: "tabla", texto: c.join(" · ") });
-      continue;
-    }
-    unidades.push({ h2, h3, tipo: "texto", texto: t.replace(/^- /, "") });
-  }
-}
-
-/* ---------- 2. Cómo se nombra cada referencia en el texto ---------- */
-const ALIAS = [
-  [/^ACSM/, /ACSM[^.|]{0,30}2026|ACSM \(2026\)/],
-  [/^Bull FC/, /OMS,? 2020|Bull/],
-  [/^Watson NF/, /AASM|Watson/],
-  [/^USDA/, /EE\. ?UU\. 2025–2030|2025–2030/],
-  [/^NIH/, /\bNIH\b/],
-  [/^EFSA/, /EFSA/],
-  [/^Ensayo de restricción/, /Coastal Carolina|NCT06079658/],
-  [/^Maughan/, /\bIOC\b|\bCOI\b|Maughan/],
-  [/^Demay/, /Endocrine Society|Demay/],
-  [/^Meeusen/, /Meeusen|ECSS/],
-  [/^Sawka/, /Sawka/],
-  [/^Monteyne/, /otro ensayo en 2023 con ~2 g\/kg/],
-];
-/* Mismo apellido y año en varias referencias: la palabra del tema decide. */
-const DESEMPATE = [
-  [/^Schoenfeld BJ y cols\. \(2017\)\. Weekly/, /volumen/i],
-  [/^Schoenfeld BJ y cols\. \(2017\)\. Low/, /carga|liger|pesad/i],
-  [/^Schoenfeld BJ y cols\. \(2016\)\. Training frequency/, /frecuencia/i],
-  [/^Schoenfeld BJ y cols\. \(2016\)\. Rest/, /descanso|minutos/i],
-  [/^Schoenfeld BJ y cols\. \(2018\)\. Mind/, /mente|conexión|atención/i],
-  [/^Schoenfeld BJ y cols\. \(2015\)/, /comida/i],
-  [/^Schoenfeld BJ, Aragon/, /Aragon/],
-];
-const sinTilde = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-function patron(ref) {
-  const alias = ALIAS.find(([k]) => k.test(ref.cita));
-  if (alias) return { alias: alias[1] };
-  const apellido = ref.autores.replace(/^de /, "").match(/^[\p{L}'-]+/u)[0];
-  return { apellido: sinTilde(apellido).toLowerCase(), anio: String(ref.anio) };
-}
-function cita(ref, u) {
-  const p = patron(ref);
-  const texto = u.tipo === "regla" ? u.fuente : u.texto;
-  // Con alias vale también el apartado («Mínimos de salud (OMS, 2020)»).
-  if (p.alias)
-    return p.alias.test(texto) || (u.tipo !== "regla" && p.alias.test(u.h3));
-  const plano = sinTilde(texto).toLowerCase();
-  if (!plano.includes(p.apellido) || !texto.includes(p.anio)) return false;
-  // El apellido y el año tienen que ir juntos (≤ 40 caracteres).
-  // En cualquier orden: «(Morton y cols., 2018)» o «un estudio de 2023 (Trommelen…)».
-  const i = plano.indexOf(p.apellido);
-  const cerca = plano
-    .slice(Math.max(0, i - 40), i + p.apellido.length + 40)
-    .includes(p.anio);
-  if (!cerca) return false;
-  const d = DESEMPATE.find(([k]) => k.test(ref.cita));
-  if (d && !d[1].test(u.tipo === "regla" ? u.texto : u.texto)) {
-    // Schoenfeld y Aragon 2018 no es «Schoenfeld 2018» de conexión mente-músculo.
-    return false;
-  }
-  if (/^Schoenfeld BJ y cols\. \(2018\)/.test(ref.cita) && /Aragon/.test(texto))
-    return false;
-  return true;
-}
+/*
+ * 1–2. Unidades citables (§1–§11) y qué parte de cada una respalda cada
+ * referencia: src/features/evidence/lib/claims.ts, lo mismo que usan el
+ * copiloto y la prueba de la biblioteca. Una fila con varias fuentes ya no
+ * se le atribuye entera a cada una (King 2022 respaldaba texto de DIETFITS).
+ */
+const refs = parseReferences(md);
+const unidades = parseUnits(md);
 
 /* ---------- 3. Tipo, nivel y tema ---------- */
 function tipo(ref, m) {
@@ -247,6 +157,7 @@ function nivel(pasajes) {
 /* ---------- 4. Texto (solo del documento) ---------- */
 const limpio = (s) =>
   s
+    .replace(/^\p{Ll}/u, (c) => c.toUpperCase())
     .replace(/\*\*Nivel ([ABCX])\.?\*\*/g, "(Nivel $1)")
     .replace(/\*\*/g, "")
     .replace(/\s+/g, " ")
@@ -255,21 +166,25 @@ const lugar = (u) =>
   `${u.h2.replace(/^(\d+)\. /, "§$1 ")}${u.h3 ? " › " + u.h3.replace(/^\d+\.\d+ /, "") : ""}`;
 
 const filas = [];
-for (const [i, ref] of referencias().entries()) {
+for (const [i, ref] of refs.entries()) {
   const m = meta[ref.cita];
   if (!m) throw new Error(`sin metadatos: ${ref.cita}`);
-  const pasajes = unidades.filter((u) => cita(ref, u));
+  // Cada pasaje con la parte que respalda esta referencia.
+  const pasajes = unidades.flatMap((u) => {
+    const parte = claimOf(ref, u, refs);
+    return parte ? [{ ...u, parte }] : [];
+  });
   const textos = pasajes.filter((u) => u.tipo !== "regla");
   const reglas = pasajes.filter((u) => u.tipo === "regla");
   const resumen = textos[0]
-    ? limpio(textos[0].texto)
+    ? limpio(textos[0].parte)
     : reglas[0]
-      ? limpio(`${reglas[0].aplicar}.`)
+      ? limpio(`${reglas[0].parte}.`)
       : `La Base científica AMS la cita entre sus referencias (${ref.grupo.toLowerCase()}).`;
   const puntos = [
     ...reglas.map((u) =>
       limpio(
-        `Regla del creador «${u.regla.replace(/"/g, "")}»: ${u.veredicto.toLowerCase()}. ${u.aplicar}.`,
+        `Regla del creador «${u.regla.replace(/"/g, "")}»: ${u.veredicto.toLowerCase()}. ${limpio(u.parte)}.`,
       ),
     ),
     ...(ref.creador ? ["La menciona el creador original en sus videos."] : []),
@@ -279,7 +194,7 @@ for (const [i, ref] of referencias().entries()) {
     .slice(textos[0] ? 1 : 0)
     .concat(textos[0] ? [] : [])
     // Cada párrafo: la sección en la primera línea y el pasaje debajo.
-    .map((u) => `${lugar(u)}\n${limpio(u.texto)}`);
+    .map((u) => `${lugar(u)}\n${limpio(u.parte)}`);
   filas.push({
     n: i + 1,
     ref,
@@ -287,7 +202,7 @@ for (const [i, ref] of referencias().entries()) {
     tipo: tipo(ref, m),
     nivel: nivel(pasajes),
     tema: tema(ref, pasajes),
-    resumen: textos[0] ? `${limpio(textos[0].texto)}` : resumen,
+    resumen,
     lugar: textos[0] ? lugar(textos[0]) : null,
     puntos,
     cuerpo: cuerpo.join("\n\n") || null,
@@ -303,82 +218,40 @@ if (SECO) {
   process.exit(0);
 }
 
-/* ---------- 5. Migración ---------- */
+/* ---------- 5. Migración (solo el texto; las filas ya existen) ---------- */
 const q = (v) =>
   v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`;
 const arr = (a) =>
   a.length ? `array[${a.map(q).join(", ")}]::text[]` : "null";
-const hoy = "2026-12-06";
-let sql = `-- Evidencia: las ${filas.length} referencias de la Base científica AMS (sección 12),
--- verificadas una por una en PubMed y Crossref el ${hoy}.
+const hoy = "2026-12-19";
+let sql = `-- Evidencia: cada estudio respalda solo la parte que estudió (${hoy}).
 -- Generada por scripts/evidencia-ams.mjs: no editar a mano.
 --
--- El resumen, los puntos y el texto son pasajes del propio documento (con su
--- nivel A/B/C) y las reglas de la sección 11; nada lo redactó la IA.
+-- Antes, una fila de la Base científica con varias fuentes se le atribuía
+-- entera a cada una: King 2022 (carbohidratos antes de entrenar) «respaldaba»
+-- el texto de DIETFITS y de un metaanálisis de dietas cetogénicas. Ahora cada
+-- parte cita su estudio en línea y cada referencia guarda solo la suya
+-- (src/features/evidence/lib/claims.ts; prueba en claims.test.ts).
 --
--- Las 20 fuentes anteriores no se borran: respaldan las fórmulas
--- (formula_version_sources). Las que no están en la Base científica dejan de
--- aparecer en la biblioteca (in_library = false).
-
-alter table public.research_sources
-  add column if not exists in_library boolean not null default false,
-  add column if not exists library_place text;
-
-comment on column public.research_sources.in_library is
-  'true si es una referencia de la Base científica AMS (lo que lista Evidencia).';
-comment on column public.research_sources.library_place is
-  'Dónde la cita la Base científica AMS (sección › apartado), para la vista de lectura.';
-
-update public.research_sources set in_library = false;
+-- Solo actualiza resumen, puntos, texto y lugar de las ${filas.length} referencias que
+-- ya creó 20261206000000 (el nivel y el tema no cambian). No crea filas ni
+-- cambia columnas.
 `;
-for (const [i, f] of filas.entries()) {
-  const id = `20000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
+for (const f of filas) {
   const m = f.m;
   const donde = m.pmid
     ? `pmid = ${q(m.pmid)}${m.doi ? ` or lower(doi) = lower(${q(m.doi)})` : ""}`
     : m.doi
       ? `lower(doi) = lower(${q(m.doi)})`
       : `url = ${q(m.url)}`;
-  const revista =
-    [m.revista, m.volumen && `${m.volumen}${m.paginas ? ":" + m.paginas : ""}`]
-      .filter(Boolean)
-      .join(" ") || null;
-  const campos = {
-    title: m.titulo,
-    authors: m.autores,
-    year: m.anio,
-    journal: revista,
-    doi: m.doi,
-    pmid: m.pmid,
-    url: m.url ?? null,
-    source_type: f.tipo,
-    evidence_grade: f.nivel,
-    topic: f.tema,
-    summary: f.resumen,
-    is_open_access: Boolean(m.acceso_abierto),
-  };
-  const set = Object.entries(campos).map(
-    ([k, v]) =>
-      `${k} = ${typeof v === "boolean" ? v : typeof v === "number" ? v : q(v)}`,
-  );
   sql += `
 -- ${f.n}. ${f.ref.cita.slice(0, 110)}
 update public.research_sources set
-  ${set.join(",\n  ")},
+  summary = ${q(f.resumen)},
   key_points = ${arr(f.puntos)},
   body = ${q(f.cuerpo)},
-  library_place = ${q(f.lugar)},
-  in_library = true,
-  verified_at = '${hoy}'
-where ${donde};
-insert into public.research_sources
-  (id, ${Object.keys(campos).join(", ")}, key_points, body, library_place, in_library, verified_at)
-select ${q(id)}, ${Object.values(campos)
-    .map((v) => (typeof v === "boolean" ? v : typeof v === "number" ? v : q(v)))
-    .join(
-      ", ",
-    )}, ${arr(f.puntos)}, ${q(f.cuerpo)}, ${q(f.lugar)}, true, '${hoy}'
-where not exists (select 1 from public.research_sources where ${donde});
+  library_place = ${q(f.lugar)}
+where in_library and (${donde});
 `;
 }
 writeFileSync(MIGRACION, sql);

@@ -1624,3 +1624,68 @@ avisa, por eso está la prueba unitaria.
    - **La barra «Entrenando» no se monta** sobre el campo del copiloto, las
      barras de guardar ni Entrenar › Hoy (que ya muestra «Sesión en curso»).
      Con el «+», la pantalla deja aire extra al final.
+
+## 2026-12-19 - Cada estudio respalda solo lo que estudió (rama `entreno-mejoras`)
+
+La hoja de una cita del copiloto mostraba King 2022 (comer carbohidratos
+antes de entrenar) respaldando texto de DIETFITS y de un metaanálisis de
+dietas cetogénicas. Había dos causas:
+
+1. **El registro.** Una fila de la §11 de la Base científica con varias
+   fuentes se le atribuía entera a cada una. Además, el buscador confundía
+   apellidos: «Bell» estaba dentro de «Campbell», y «un ensayo del NIH» se
+   tomaba por la ficha del magnesio.
+2. **El copiloto.** Adjuntaba todo estudio nombrado en un fragmento
+   recuperado, con `note: null`. La hoja mostraba entonces el resumen de la
+   biblioteca bajo «Lo que respalda la respuesta».
+
+Decisiones:
+
+- **Cada parte cita su estudio en línea.** En la Base científica, una fila o
+  un párrafo con varias fuentes dice «… (King 2022)» en cada parte. Una
+  práctica sin estudio dice «(regla del método)». Lo que no tiene estudio en
+  la biblioteca dice «(sin fuente verificada …)»: se muestra tal cual y la
+  prueba lo cuenta (13). No se agregaron referencias nuevas.
+- **Una sola lógica para las tres partes:** `features/evidence/lib/claims.ts`
+  (pura). La usan el generador de la biblioteca (`scripts/evidencia-ams.mjs`)
+  y la prueba de la biblioteca. Para el copiloto,
+  `citedPassages` (`method/lib/knowledge-chunks.ts`) aplica la misma idea a
+  los fragmentos de los dos documentos.
+- **La prueba revisa tema y población.** `claims.test.ts` y el mapa revisado
+  `claim-topics.ts` tienen, para cada estudio, las palabras de su tema y su
+  población particular, sacadas del título y el resumen en PubMed. La
+  prueba falla en estos casos:
+  - una fuente nombrada no está en la §12;
+  - una fila con varias fuentes no reparte sus partes;
+  - una parte no es del tema de su estudio;
+  - una parte no dice su población (obesidad, entrenados, atletas…);
+  - un estudio nuevo no tiene tema revisado.
+
+  Contra el documento anterior detecta 21 filas sin repartir, 18 partes de
+  otro tema y 29 sin la población.
+- **El copiloto adjunta cada estudio con su parte** (`note`), y la hoja
+  muestra solo esa parte como «Lo que respalda la respuesta». El resumen de
+  la biblioteca, si se muestra, va aparte con otro título. Cómo lee cada
+  tabla:
+  - En la §11 toma «Qué aplicar».
+  - En la §12 del método toma «Qué dice la evidencia».
+  - En la tabla de videos toma «Qué encontró el estudio».
+  - En la tabla de resumen toma «Lo que está respaldado».
+  - En las notas del método toma solo la frase o la parte que cita.
+
+  Una fila con dos fuentes y sin citas en línea no se le atribuye a ninguna:
+  mejor no citar que adjuntar texto de otro. Dos estudios del mismo autor y
+  año (Schoenfeld 2016 y 2017) se distinguen por el tema del título.
+- **Migración nueva solo de texto:** `20261219000100_evidencia_citas_por_parte.sql`
+  actualiza resumen, puntos, texto y lugar de las 83 referencias. No toca el
+  nivel ni el tema, no crea filas y no cambia columnas. El generador ya no
+  reescribe `20261206000000`.
+- **Quedan para el dueño** (no se cambiaron):
+  - `cafeina_corte_h_antes_dormir` (8–10 h): Gardiner 2023 da ≥8,8 h para un
+    café, pero ≥13,2 h para un pre-entreno, y 3–6 mg/kg es dosis de
+    pre-entreno.
+  - `proteina_deficit_g_kg` y `proteina_agresivo_g_kg` (2,0–2,4 y 2,2) están
+    marcadas como evidencia, pero ningún estudio de la biblioteca da esos
+    rangos.
+  - El estudio de Nutrients 2024 citado en la §12 del método (keto) no se
+    ha revisado.

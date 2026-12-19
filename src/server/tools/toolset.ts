@@ -34,11 +34,12 @@ import {
 } from "@/features/method/lib/assistant";
 import {
   KNOWLEDGE_CHUNKS,
+  catalogSource,
   chunkSource,
   searchKnowledge,
 } from "@/features/method/knowledge-store";
 import {
-  citedInCatalog,
+  citedPassages,
   formatChunk,
   pairMethodAndEvidence,
 } from "@/features/method/lib/knowledge-chunks";
@@ -551,30 +552,20 @@ export function buildAssistantToolset({
             nota: "No hay nada en la base sobre eso. Dilo en la respuesta y no inventes estudios.",
           };
         const fragmentos = chunks.map((c) => {
-          const refs = citedInCatalog(c.content, catalog);
+          // Cada estudio con SOLO la parte del fragmento que lo cita: eso es
+          // lo que respalda y lo que muestra la hoja de la cita.
+          const found = citedPassages(c.content, catalog, {
+            doc: c.doc,
+          });
           onSources([
             chunkSource(c),
-            ...refs.map((r) => ({
-              title: r.title,
-              year: r.year,
-              identifier: r.pmid
-                ? `PMID ${r.pmid}`
-                : r.doi
-                  ? `DOI ${r.doi}`
-                  : null,
-              evidenceGrade: null,
-              population: null,
-              limitations: null,
-              role: null,
-              note: null,
-              isProductParameter: false,
-            })),
+            ...found.map((f) => catalogSource(f.entry, f.passage)),
           ]);
           return {
             texto: formatChunk(c),
-            fuentesDelCatalogo: refs.map(
-              (r) =>
-                `${r.title}${r.year ? ` (${r.year})` : ""}${r.pmid ? `, PMID ${r.pmid}` : r.doi ? `, DOI ${r.doi}` : ""}`,
+            fuentesDelCatalogo: found.map(
+              ({ entry: r, passage }) =>
+                `${r.title}${r.year ? ` (${r.year})` : ""}${r.pmid ? `, PMID ${r.pmid}` : r.doi ? `, DOI ${r.doi}` : ""} — respalda solo: «${passage}»`,
             ),
           };
         });

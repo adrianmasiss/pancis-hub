@@ -15,6 +15,7 @@
  *
  * Puro: sin red ni base de datos.
  */
+import { clauses, sentences } from "@/features/evidence/lib/claims";
 import { parseSections, normalize, type MethodSection } from "./knowledge";
 import reglas from "../reglas.json";
 
@@ -390,16 +391,193 @@ export function citedInCatalog<T extends CatalogEntry>(
   catalog: readonly T[],
 ): T[] {
   const plain = normalize(text);
-  return catalog.filter((entry) => {
-    const surname = firstSurname(entry.authors);
-    if (!surname || !entry.year) return false;
-    let from = plain.indexOf(surname);
-    while (from >= 0) {
-      const window = plain.slice(from, from + surname.length + 60);
-      if (window.includes(String(entry.year))) return true;
-      from = plain.indexOf(surname, from + 1);
+  return catalog.filter((entry) => mentions(plain, entry));
+}
+
+/**
+ * ¿El texto (ya normalizado) nombra esta entrada? Apellido como palabra
+ * entera («Bell» no está en «Campbell») y el año a menos de 60 caracteres.
+ */
+function mentions(plain: string, entry: CatalogEntry): boolean {
+  const surname = firstSurname(entry.authors);
+  if (!surname || !entry.year) return false;
+  const re = new RegExp(
+    `(?<![a-z])${surname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z])`,
+    "g",
+  );
+  for (const m of plain.matchAll(re)) {
+    const window = plain.slice(m.index, m.index + surname.length + 60);
+    if (window.includes(String(entry.year))) return true;
+  }
+  return false;
+}
+
+/** Veredicto de la §11 de la Base científica (segunda columna). */
+const VERDICT = /^(Respaldada|Con matiz|Se corrige|Sin evidencia)$/;
+
+/**
+ * Las entradas del catálogo que cita un fragmento, cada una con SOLO la
+ * parte que la cita (dic 2026). Antes, cada estudio nombrado en un fragmento
+ * se adjuntaba a la respuesta sin decir qué respaldaba, y la hoja de la cita
+ * mostraba su resumen: King 2022 «respaldaba» lo que dijeron DIETFITS y un
+ * metaanálisis de dietas cetogénicas.
+ *
+ * Tablas de cuatro columnas, según su forma:
+ * - Base científica §11 (regla | veredicto | qué aplicar | fuente): la parte
+ *   de «Qué aplicar» que cita el estudio en línea; si la fila tiene una sola
+ *   fuente, todo «Qué aplicar».
+ * - Método §12 (regla | qué dice la evidencia | veredicto | fuente) y tabla
+ *   de resumen (tema | lo que está respaldado | fuente | ¿coincide?): el
+ *   texto de la evidencia, solo si la fila tiene una sola fuente.
+ * - Videos (video | estudio que cita | qué encontró | ¿lo usa bien?): lo que
+ *   encontró el estudio, no lo que dijo el video.
+ *
+ * Párrafos: en la Base científica, las frases que lo citan (el párrafo entero
+ * si todos sus estudios se citan juntos); en el método, que mezcla reglas
+ * del creador con notas de evidencia, solo la frase o la parte que lo cita.
+ *
+ * Dos estudios del mismo autor y año (Schoenfeld 2016: frecuencia y
+ * descanso) se distinguen por el tema; si no se puede, no se cita ninguno.
+ * Un estudio cuya parte no se puede aislar no se devuelve: mejor no citarlo
+ * que adjuntarle texto de otro.
+ */
+export function citedPassages<T extends CatalogEntry>(
+  text: string,
+  catalog: readonly T[],
+  opts: { doc?: KnowledgeChunk["doc"] } = {},
+): { entry: T; passage: string }[] {
+  const byParagraph = opts.doc === undefined || opts.doc === "cientifica";
+  const found = new Map<T, string[]>();
+  const add = (entry: T, passage: string) => {
+    const clean = passage
+      .replace(/\s*\*\*Nivel [ABCX]\.?\*\*/g, "")
+      .replace(/\*\*/g, "")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/\\~/g, "~")
+      .trim()
+      // «(No respaldado como tope: Pelland 2026 encontró…», sin su cierre.
+      .replace(/^\((?![^()]*\))/, "");
+    if (!clean) return;
+    const list = found.get(entry) ?? [];
+    if (!list.includes(clean)) list.push(clean);
+    found.set(entry, list);
+  };
+  // Las entradas que nombra `s`; `context` desempata autor y año repetidos.
+  const cited = (s: string, context = s) =>
+    disambiguate(
+      catalog.filter((entry) => mentions(normalize(s), entry)),
+      normalize(context),
+    );
+  const single = (cell: string) => splitSources(cell).length === 1;
+
+  for (const raw of text.split("\n")) {
+    const line = raw.trim().replace(/^[-*] /, "");
+    if (!line) continue;
+    const cells = line.startsWith("|")
+      ? line
+          .split("|")
+          .slice(1, -1)
+          .map((c) => c.trim())
+      : null;
+    if (cells) {
+      if (cells.length !== 4) continue;
+      const [c0 = "", c1 = "", c2 = "", c3 = ""] = cells;
+      if (VERDICT.test(c1)) {
+        const refs = cited(c3, line);
+        for (const entry of refs) {
+          const parts = clauses(c2).filter((c) =>
+            cited(c, `${c} ${c0}`).includes(entry),
+          );
+          if (parts.length) add(entry, parts.join("; "));
+          else if (refs.length === 1 && !cited(c2).length) add(entry, c2);
+        }
+      } else if (cited(c3, line).length && cited(c1).length) {
+        // Método §12 citado en línea: cada estudio, su parte.
+        for (const entry of cited(c3, line)) {
+          const parts = clauses(c1).filter((c) =>
+            cited(c, `${c} ${c0}`).includes(entry),
+          );
+          if (parts.length) add(entry, parts.join("; "));
+        }
+      } else if (cited(c3, line).length === 1 && single(c3))
+        add(cited(c3, line)[0]!, c1);
+      else if (cited(c2, line).length === 1 && single(c2) && !cited(c1).length)
+        add(cited(c2, line)[0]!, c1);
+      else if (cited(c1, line).length === 1 && !cited(c0).length)
+        add(cited(c1, line)[0]!, c2);
+      continue;
     }
-    return false;
+    const refs = cited(line);
+    if (!refs.length) continue;
+    const all = sentences(line);
+    if (byParagraph) {
+      const groups = new Set(
+        all
+          .map((s) =>
+            cited(s, line)
+              .map((e) => e.title)
+              .join("|"),
+          )
+          .filter(Boolean),
+      );
+      for (const entry of refs) {
+        if (refs.length === 1 || groups.size === 1) add(entry, line);
+        else {
+          const own = all.filter((s) => cited(s, line).includes(entry));
+          if (own.length) add(entry, own.join(" "));
+        }
+      }
+      continue;
+    }
+    // Método: la parte de la frase que lo cita («(Parcial: comer antes
+    // ayuda a rendir en sesiones largas (King 2022); no está probado…)»).
+    for (const entry of refs)
+      for (const s of all) {
+        const inner = s.replace(/^\(([\s\S]*)\)\.?$/, "$1");
+        const parts = clauses(inner).filter((c) =>
+          cited(c, line).includes(entry),
+        );
+        if (parts.length) add(entry, parts.join("; "));
+      }
+  }
+  return [...found].map(([entry, list]) => ({
+    entry,
+    passage: list.slice(0, 2).join(" … "),
+  }));
+}
+
+/** Fuentes de una celda: «[Iraki 2019] (nivel 3); [Helms 2023]» son dos. */
+function splitSources(cell: string): string[] {
+  return cell
+    .replace(/\([^)]*\)/g, "")
+    .split(/;|·/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** El tema de un título del catálogo, para desempatar autor y año. */
+const TITLE_TOPICS: [RegExp, RegExp][] = [
+  [/single meal/i, /comida|proteina/],
+  [/meal frequency/i, /comida|comer/],
+  [/weekly|volume/i, /volumen|series/],
+  [/frequency/i, /frecuencia|veces/],
+  [/\brest\b|interset|inter-set/i, /descanso/],
+  [/load/i, /carga|repeticiones|reps/],
+  [/attentional|mind/i, /mente|enfoc/],
+];
+
+function disambiguate<T extends CatalogEntry>(
+  entries: T[],
+  context: string,
+): T[] {
+  const key = (e: T) => `${firstSurname(e.authors)}|${e.year}`;
+  return entries.filter((e) => {
+    const twins = entries.filter((o) => key(o) === key(e));
+    if (twins.length === 1) return true;
+    const fits = (o: T) =>
+      TITLE_TOPICS.find(([t]) => t.test(o.title))?.[1].test(context) ?? false;
+    const winners = twins.filter(fits);
+    return winners.length === 1 && winners[0] === e;
   });
 }
 

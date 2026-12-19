@@ -53,9 +53,11 @@ export function CitationSheet({
   const grade = a?.evidenceGrade ?? source?.evidenceGrade ?? null;
   const role = source?.role ? ROLE[source.role] : undefined;
   const meta = [a?.journal, a?.year].filter(Boolean).join(" · ");
-  // Lo que respalda la respuesta: el matiz del claim y, si no hay, el
-  // pasaje de la Base científica AMS (texto del documento, no de la IA).
-  const passage = source?.note ?? a?.summary ?? a?.keyPoints[0] ?? null;
+  // Lo que respalda la respuesta: solo la parte del documento que cita este
+  // estudio (o la nota del claim). El resumen de la biblioteca no respalda
+  // la respuesta: si no hay parte, se muestra aparte como lo que estudió.
+  const passage = source?.note ?? null;
+  const studied = passage ? null : (a?.summary ?? a?.keyPoints[0] ?? null);
 
   return (
     <Sheet
@@ -98,7 +100,16 @@ export function CitationSheet({
               Lo que respalda la respuesta
             </h3>
             <blockquote>{passage}</blockquote>
-            {a?.libraryPlace && !source?.note && (
+          </section>
+        )}
+
+        {studied && (
+          <section className="m-cite-passage" aria-labelledby="m-cite-studied">
+            <h3 id="m-cite-studied" className="m-eyebrow">
+              Qué dice la Base científica de este estudio
+            </h3>
+            <blockquote>{studied}</blockquote>
+            {a?.libraryPlace && (
               <p className="m-cite-place">
                 Base científica AMS · {a.libraryPlace}
               </p>

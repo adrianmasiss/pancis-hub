@@ -64,7 +64,7 @@ Para perder grasa sin perder músculo, lo mejor es un déficit moderado de 0,5�
 
 ### Pausas en la dieta (diet breaks)
 
-- En el ensayo ICECAP, alternar 3 semanas de déficit con 1 semana en mantenimiento dio la misma pérdida de grasa y la misma masa libre de grasa que la dieta continua (Peos y cols., 2021). Solo alarga el proceso. **Nivel B.**
+- En el ensayo ICECAP, con adultos entrenados, alternar 3 semanas de déficit con 1 semana en mantenimiento dio la misma pérdida de grasa y la misma masa libre de grasa que la dieta continua (Peos y cols., 2021). Solo alarga el proceso. **Nivel B.**
 
 - Los resultados se repitieron en mujeres entrenadas con un déficit de 25 %. Las pausas sirven como alivio psicológico, no como ventaja fisiológica. **Nivel B.**
 
@@ -105,7 +105,7 @@ Para ganar o mantener músculo, la meta es 1,6–2,2 g de proteína por kg de pe
 
 ### Fuente de la proteína
 
-- Con 1,6 g/kg/día, veganos y omnívoros ganaron la misma masa muscular y fuerza en 12 semanas (Hevia-Larraín y cols., 2021). Lo confirmó otro ensayo en 2023 con ~2 g/kg. Lo que importa es la cantidad total, no el origen. **Nivel B.**
+- Con 1,6 g/kg/día, veganos y omnívoros ganaron la misma masa muscular y fuerza en 12 semanas (Hevia-Larraín y cols., 2021). Lo confirmó otro ensayo en 2023 con ~2 g/kg: veganos y omnívoros ganaron el mismo músculo (Monteyne y cols., 2023). Lo que importa es la cantidad total, no el origen. **Nivel B.**
 
 ### Seguridad
 
@@ -119,13 +119,15 @@ Una vez fijadas las calorías y la proteína, el reparto entre carbohidratos y g
 
 ### Carbohidratos y grasas
 
-- Dieta baja en grasa y dieta baja en carbohidratos dieron la misma pérdida de peso a 12 meses (ensayo DIETFITS, Gardner y cols., JAMA 2018). Ninguna es superior si las calorías son iguales. **Nivel A.**
+- En adultos con sobrepeso, una dieta baja en grasa y una baja en carbohidratos (ambas saludables) dieron la misma pérdida de peso a 12 meses (ensayo DIETFITS, Gardner y cols., JAMA 2018). Ninguna fue superior. **Nivel A.**
 
-- Carbohidratos según actividad (ACSM, Academy of Nutrition and Dietetics y Dietitians of Canada, 2016): 3–5 g/kg con entrenamiento moderado, 5–7 g/kg con más volumen.
+- Carbohidratos según actividad (ACSM, Academy of Nutrition and Dietetics y Dietitians of Canada, 2016; sin fuente verificada: no está en la biblioteca): 3–5 g/kg con entrenamiento moderado, 5–7 g/kg con más volumen.
 
 - En levantadores de fuerza bastan 3–5 g/kg. **Nivel B.**
 
-- Grasas: no bajar de ~20 % de las calorías, por la salud hormonal y la absorción de vitaminas. Mantener la grasa saturada por debajo de ~10 % de las calorías. La guía de EE. UU. 2025–2030 conservó ese límite. **Nivel A.**
+- Grasas: no bajar de ~20 % de las calorías, por la salud hormonal y la absorción de vitaminas (sin fuente verificada en la biblioteca).
+
+- Mantener la grasa saturada por debajo de ~10 % de las calorías: la guía de EE. UU. 2025–2030 conservó ese límite. **Nivel A.**
 
 ### Fibra y calidad de los alimentos
 
@@ -139,9 +141,9 @@ Una vez fijadas las calorías y la proteína, el reparto entre carbohidratos y g
 
 ### Horario de comidas y ayuno intermitente
 
-- En un ensayo de 12 meses (Liu y cols., NEJM 2022), comer en una ventana de 8 horas más restricción calórica no fue mejor que solo la restricción calórica. No mejoró peso, grasa ni marcadores metabólicos. **Nivel A.**
+- En un ensayo de 12 meses con adultos con obesidad (Liu y cols., NEJM 2022), comer en una ventana de 8 horas más restricción calórica no fue mejor que solo la restricción calórica. No mejoró peso, grasa ni marcadores metabólicos. **Nivel A.**
 
-- Otro ensayo de 12 meses (Lin y cols., 2023) mostró lo mismo: la ventana de 8 horas funciona mejor que no hacer nada, pero no mejor que reducir calorías. **Nivel B.**
+- Otro ensayo de 12 meses con adultos con obesidad (Lin y cols., 2023) mostró lo mismo: la ventana de 8 horas funciona mejor que no hacer nada, pero no mejor que reducir calorías. **Nivel B.**
 
 - Conclusión: el ayuno intermitente es una herramienta para comer menos, no tiene un efecto especial. Úsalo solo si a la persona le resulta fácil, y cuida de llegar a la proteína diaria.
 
@@ -435,27 +437,27 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 
 | Regla del creador | Veredicto | Qué aplicar | Fuente |
 | --- | --- | --- | --- |
-| Déficit de −500 kcal, ~0,5 kg por semana | Respaldada | 0,5–1 % del peso por semana; no pasar de ~500 kcal/día si se quiere ganar o conservar músculo | Murphy y Koehler 2022; Garthe 2011 |
-| Déficit agresivo de 8 semanas solo con ≤15–16 % de grasa | Con matiz | Válido como fase corta, pero cuesta más masa magra; subir la proteína a 2,2–2,4 g/kg y mantener el volumen de entrenamiento | Refalo 2025; Roth 2022 |
+| Déficit de −500 kcal, ~0,5 kg por semana | Respaldada | Bajar 0,5–1 % del peso por semana para conservar el músculo (Helms 2014); en atletas, perder 0,7 % por semana conservó más masa magra que perder 1,4 % (Garthe 2011); un déficit de ~500 kcal/día ya anuló la ganancia de masa magra del entrenamiento, así que no pasarlo si se quiere ganar o conservar músculo (Murphy y Koehler 2022) | Murphy y Koehler 2022; Garthe 2011; Helms 2014 |
+| Déficit agresivo de 8 semanas solo con ≤15–16 % de grasa | Con matiz | Válido como fase corta, pero en atletas perder rápido conservó menos masa magra (Garthe 2011); en déficit, más proteína se asoció a mejor retención de masa libre de grasa (Refalo 2025); subir la proteína a 2,2–2,4 g/kg (sin fuente verificada: ningún estudio de la biblioteca da ese rango); hacer 10 o más series semanales por músculo se asoció a poca o ninguna pérdida de masa magra (Roth 2022) | Refalo 2025; Roth 2022; Garthe 2011 |
 | "La dieta grande se hace una sola vez" | Sin evidencia | Es una estrategia razonable, no un dato probado | — |
-| Proteína 1,6 g/kg | Respaldada | 1,6 g/kg es el punto de corte promedio; usar 1,6–2,2 g/kg, y 1,9–2,4 en déficit | Morton 2018; Nunes 2022 |
-| "1,6 g por kilo de masa muscular" (un video) | Se corrige | La cifra de los estudios es por kilo de peso corporal | Morton 2018 |
-| Subir "un poco" la proteína en déficit agresivo | Respaldada | Usar ~2,2–2,4 g/kg (o 2,3–3,1 g/kg de masa magra) | Jäger 2017 (ISSN); Refalo 2025 |
-| Al menos 4 comidas con >25 g de proteína | Con matiz | Buena forma de repartir la proteína; comer más veces no mejora la composición por sí solo y no existe un tope de 30–40 g por comida | Schoenfeld 2015; Trommelen 2023; Leidy 2011 |
-| Grasas ~20 % y el resto en carbohidratos | Respaldada | No bajar de 20 %; dentro del rango oficial | ACSM/AND/DC 2016; Helms 2014 |
-| Carbohidratos altos todos los días; nada de low carb | Con matiz | Con calorías y proteína iguales, bajo en carbos y bajo en grasa pierden lo mismo; keto puede restar algo de masa magra (en parte agua). Carbos altos ayudan a rendir en sesiones largas | Gardner 2018 (DIETFITS); Vargas-Molina 2022; King 2022 |
+| Proteína 1,6 g/kg | Respaldada | Usar 1,6–2,2 g/kg: por encima de ~1,6 g/kg/día la proteína extra no sumó más masa libre de grasa (Morton 2018); en menores de 65 años que entrenan fuerza, 1,6 g/kg/día o más dio algo más de masa magra (Nunes 2022); en déficit, 1,9–2,4 g/kg (sin fuente verificada: ningún estudio de la biblioteca da ese rango) | Morton 2018; Nunes 2022 |
+| "1,6 g por kilo de masa muscular" (un video) | Se corrige | La cifra de proteína de los estudios es por kilo de peso corporal | Morton 2018 |
+| Subir "un poco" la proteína en déficit agresivo | Respaldada | Usar ~2,2–2,4 g/kg (sin fuente verificada: ningún estudio de la biblioteca da ese rango); la ISSN da 2,3–3,1 g/kg/día en déficit para quienes entrenan fuerza (Jäger 2017); 2,3–3,1 g por kilo de masa magra es la cifra de la revisión para culturistas naturales (Helms 2014); en déficit, más proteína se asoció a mejor retención de masa libre de grasa (Refalo 2025) | Jäger 2017 (ISSN); Helms 2014; Refalo 2025 |
+| Al menos 4 comidas con >25 g de proteína | Con matiz | Buena forma de repartir la proteína: 0,4 g/kg por comida en al menos 4 comidas (Schoenfeld y Aragon 2018); comer más veces no mejoró la composición corporal por sí solo (Schoenfeld 2015); más de 3 comidas al día casi no cambia el apetito ni lo que se come (Leidy 2011); no existe un tope de 30–40 g por comida: 100 g dieron una síntesis mayor y más larga que 25 g (Trommelen 2023) | Schoenfeld y Aragon 2018; Schoenfeld 2015; Leidy 2011; Trommelen 2023 |
+| Grasas ~20 % y el resto en carbohidratos | Respaldada | No bajar de 20 % (regla del método); queda dentro del 15–30 % de las calorías en grasa que sugiere la revisión para culturistas naturales (Helms 2014) | Helms 2014; ACSM/AND/DC 2016 (sin fuente verificada: no está en la biblioteca) |
+| Carbohidratos altos todos los días; nada de low carb | Con matiz | En adultos con sobrepeso, una dieta baja en grasa y una baja en carbohidratos dieron la misma pérdida de peso a 12 meses (Gardner 2018); en personas entrenadas, la dieta cetogénica no cambió la masa libre de grasa frente a la dieta de control (Vargas-Molina 2022); comer carbohidratos antes de entrenar aumenta el volumen de la sesión, sobre todo si dura más de 45 min o tras 8 h o más de ayuno (King 2022) | Gardner 2018 (DIETFITS); Vargas-Molina 2022; King 2022 |
 | Carb cycling es contraproducente | Sin evidencia | No hay estudios a favor ni en contra; opinión del creador | — |
-| Fibra 15–20 g por 1000 kcal | Respaldada | Por encima del mínimo oficial (14 g/1000 kcal); el mayor beneficio aparece desde 25–29 g/día | Reynolds 2019; Academy of Nutrition and Dietetics |
+| Fibra 15–20 g por 1000 kcal | Respaldada | Por encima del mínimo oficial de 14 g por 1000 kcal (Academy of Nutrition and Dietetics; sin fuente verificada: no está en la biblioteca); el mayor beneficio aparece desde 25–29 g/día (Reynolds 2019) | Reynolds 2019; Academy of Nutrition and Dietetics (sin fuente verificada: no está en la biblioteca) |
 | La fibra da saciedad (~400 kcal menos) | Respaldada | +14 g/día de fibra se asoció a ~10 % menos de ingesta | Howarth 2001 |
 | Cada g de carbohidrato guarda 3–4 g de agua | Respaldada | Explica subidas de peso al aumentar carbos | Fernández-Elías 2015 |
 | "Digerir lechuga gasta 50–70 % de sus calorías" | Se corrige | El efecto térmico de los alimentos es ~5–15 % del gasto diario; no existen "calorías negativas" | Westerterp 2004 |
-| Entrenar en ayunas "destruye el progreso" | Se corrige | Comer antes ayuda a rendir en sesiones largas, pero no hay prueba de menos músculo a largo plazo; el ayuno intermitente no es superior ni inferior si se cumple la proteína | King 2022; Dai 2024; Liu 2022 |
-| Ultraprocesados y "eat real food" | Respaldada | Basar la dieta en alimentos poco procesados facilita el déficit | Hall 2019; DGA 2025–2030 |
-| Superávit máx. ~200 kcal | Respaldada | Superávit pequeño (5–10 %); más superávit solo suma grasa | Helms 2023 |
+| Entrenar en ayunas "destruye el progreso" | Se corrige | Comer carbohidratos antes ayuda a rendir en sesiones de más de 45 min o tras un ayuno de 8 h o más (King 2022); no hay prueba de menos músculo a largo plazo (sin fuente verificada); comer en una ventana horaria junto con ejercicio bajó algo más el peso y la grasa que el control con ejercicio (Dai 2024); en adultos con obesidad, comer en una ventana de 8 h más restricción calórica no fue mejor que solo la restricción (Liu 2022) | King 2022; Dai 2024; Liu 2022 |
+| Ultraprocesados y "eat real food" | Respaldada | Basar la dieta en alimentos poco procesados facilita el déficit: con la dieta ultraprocesada se comieron ~500 kcal más al día (Hall 2019); la guía de EE. UU. 2025–2030 pide priorizar alimentos poco procesados (DGA 2025–2030) | Hall 2019; DGA 2025–2030 |
+| Superávit máx. ~200 kcal | Respaldada | Superávit pequeño (5–10 %): en levantadores entrenados, un superávit de 15 % no ganó más músculo que uno de 5 % y solo sumó grasa más rápido | Helms 2023 |
 | Calorías extra para músculo: 60/45/20 kcal/día | Sin evidencia | Estimación del creador; usar la tasa de ganancia de peso | — |
 | "Empujar el techo metabólico" | Sin evidencia | Ganar músculo y moverse más sí sube el gasto; el concepto de "techo" no está probado | Trexler 2014 |
-| Reverse diet obligatorio tras el déficit | Sin evidencia | Práctica razonable para encontrar el nuevo mantenimiento, no demostrada | NCT03434431 (registrado) |
-| Diet breaks casi obligatorios en procesos largos | Con matiz | En personas entrenadas no mejoran la pérdida de grasa ni el músculo; sirven como alivio psicológico. El beneficio de MATADOR fue en hombres con obesidad | Peos 2021 (ICECAP); Campbell 2023; Byrne 2018 |
+| Reverse diet obligatorio tras el déficit | Sin evidencia | Práctica razonable para encontrar el nuevo mantenimiento, no demostrada | NCT03434431 (registrado, sin resultados; sin fuente verificada: no está en la biblioteca) |
+| Diet breaks casi obligatorios en procesos largos | Con matiz | En personas entrenadas no mejoraron la pérdida de grasa ni la masa libre de grasa (Peos 2021; Campbell 2023); en adultos entrenados bajaron el hambre (Peos 2021); en mujeres entrenadas frenaron la desinhibición al comer (Campbell 2023); el beneficio de MATADOR fue en hombres con obesidad (Byrne 2018) | Peos 2021 (ICECAP); Campbell 2023; Byrne 2018 |
 | Recomposición con mantenimiento (>14 % de grasa) | Respaldada | Posible también en entrenados, con proteína alta | Barakat 2020 |
 | El metabolismo se adapta en déficit | Respaldada | Es real pero moderada; se compensa con pasos y ajustes | Trexler 2014 |
 
@@ -463,28 +465,28 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 
 | Regla del creador | Veredicto | Qué aplicar | Fuente |
 | --- | --- | --- | --- |
-| Entrenar cerca del fallo; la intensidad es el pilar n.º 1 | Respaldada | 0–2 RIR en hipertrofia; el fallo total es opcional y da más fatiga | Robinson 2024; Refalo 2023 y 2024 |
+| Entrenar cerca del fallo; la intensidad es el pilar n.º 1 | Respaldada | 0–2 RIR en hipertrofia: acercarse al fallo mejora la hipertrofia (Robinson 2024); el fallo total es opcional: solo da una ventaja trivial (Refalo 2023); en entrenados, dejar 1–2 RIR dio la misma hipertrofia que el fallo, que da más fatiga (Refalo 2024) | Robinson 2024; Refalo 2023 y 2024 |
 | Solo las ~5 últimas repeticiones son "efectivas" | Sin evidencia | Modelo teórico; la evidencia apoya acercarse al fallo, no contar "reps efectivas" | Robinson 2024 |
-| Volumen: importa la sesión, el semanal "no significa nada" | Se corrige | El volumen semanal sí importa: más series dan más crecimiento con rendimientos decrecientes. Por sesión rinde hasta ~6–11 series por músculo | Pelland 2026; Remmert 2025; Schoenfeld 2017 |
-| Máximo ~10 series por músculo a la semana; ~2 series por ejercicio | Se corrige | ~10 series es el punto de partida (ACSM 2026), no el techo; usar 10–20 según respuesta y recuperación | ACSM 2026; Pelland 2026 |
-| "1 serie 3 veces > 8 series en una sesión" | Con matiz | Con el mismo volumen semanal la frecuencia cambia poco; repartir sirve para que cada serie sea de calidad | Pelland 2026; Schoenfeld 2016 |
-| Cada músculo 2–3 veces por semana | Respaldada | Al menos 2 veces por semana | ACSM 2026; Schoenfeld 2016 |
+| Volumen: importa la sesión, el semanal "no significa nada" | Se corrige | El volumen semanal sí importa: más series dan más crecimiento, con rendimientos decrecientes (Pelland 2026; Schoenfeld 2017); por sesión la hipertrofia sigue mejorando hasta unas 11 series fraccionadas por músculo (Remmert 2025) | Pelland 2026; Remmert 2025; Schoenfeld 2017 |
+| Máximo ~10 series por músculo a la semana; ~2 series por ejercicio | Se corrige | ~10 series es el punto de partida, no el techo (ACSM 2026); más series semanales siguen sumando crecimiento, con rendimientos decrecientes (Pelland 2026); usar 10–20 según respuesta y recuperación (regla del método) | ACSM 2026; Pelland 2026 |
+| "1 serie 3 veces > 8 series en una sesión" | Con matiz | Con el mismo volumen semanal la frecuencia cambia poco la hipertrofia (Pelland 2026); en un metaanálisis anterior, 2 veces por semana superó a 1 con el mismo volumen, y 3 frente a 2 quedó sin resolver (Schoenfeld 2016); repartir sirve para que cada serie sea de calidad (regla del método) | Pelland 2026; Schoenfeld 2016 |
+| Cada músculo 2–3 veces por semana | Respaldada | Al menos 2 veces por semana (ACSM 2026; Schoenfeld 2016) | ACSM 2026; Schoenfeld 2016 |
 | 3–4 días por semana, 45–60 min | Respaldada | Suficiente si se cumple el volumen; la constancia pesa más que el plan perfecto | ACSM 2026 |
-| Rango 6–10 reps; nunca >12 en brazos | Con matiz | Funciona, pero 5–30 reps dan el mismo músculo cerca del fallo; las cargas altas son mejores para la fuerza máxima | Schoenfeld 2017; López 2021 |
-| Descanso 3–5 min en compuestos; 40 s es perjudicial | Respaldada | Más de 60 s; 2–3 min en compuestos. 3 min superó a 1 min en entrenados | Schoenfeld 2016 (JSCR); Singer 2024 |
+| Rango 6–10 reps; nunca >12 en brazos | Con matiz | Funciona, pero 5–30 reps dan el mismo músculo cerca del fallo (Schoenfeld 2017; López 2021); las cargas altas son mejores para la fuerza máxima (Schoenfeld 2017; López 2021) | Schoenfeld 2017; López 2021 |
+| Descanso 3–5 min en compuestos; 40 s es perjudicial | Respaldada | Más de 60 s da un beneficio pequeño en hipertrofia (Singer 2024); en entrenados, 3 min de descanso superó a 1 min (Schoenfeld 2016); 2–3 min en compuestos (regla del método) | Schoenfeld 2016 (JSCR); Singer 2024 |
 | Doble progresión y registro de cargas | Respaldada | Base de la sobrecarga progresiva | ACSM 2026 |
-| Elegir ejercicios por biomecánica y perfil de resistencia | Respaldada | Rango completo con énfasis en la posición estirada | Wolf 2023; Kassiano 2023 |
+| Elegir ejercicios por biomecánica y perfil de resistencia | Respaldada | Rango completo, que supera al parcial en general (Wolf 2023); con énfasis en la posición estirada, donde varios músculos crecieron más (Kassiano 2023) | Wolf 2023; Kassiano 2023 |
 | "La conexión mente-músculo no existe" | Se corrige | En aislamientos, enfocarse en el músculo aumentó la hipertrofia del bíceps; no hace falta "sentir" un ejercicio para que funcione | Schoenfeld 2018 |
-| Entrenar a primera hora como no negociable | Sin evidencia | La hora del día no cambia la hipertrofia ni la fuerza a largo plazo; elegir la hora que se pueda sostener | Grgic 2019; Bruggisser y cols. 2023 |
+| Entrenar a primera hora como no negociable | Sin evidencia | Entrenar en la mañana o en la tarde dio la misma ganancia de músculo y de fuerza (Grgic 2019); ninguna hora del día resultó mejor (Bruggisser 2023); elegir la hora que se pueda sostener (regla del método) | Grgic 2019; Bruggisser y cols. 2023 |
 | No hacer full body dos días seguidos | Sin evidencia | Práctica razonable para la fatiga, no probada | — |
 | Sin drop sets, super sets ni "intensificadores" | Con matiz | No son necesarios; pueden ahorrar tiempo sin perder resultados | ACSM 2026 |
 | No estirar antes de pesas | Con matiz | El estiramiento estático baja ~3,7 % el rendimiento inmediato; con calentamiento dinámico después el efecto es mínimo | Behm 2016 |
 | El cardio no mata las ganancias | Respaldada | No reduce hipertrofia ni fuerza máxima; separarlo de las pesas | Schumann 2022 |
 | Mínimo ~10 000 pasos | Con matiz | El beneficio en mortalidad llega a 8 000–10 000 (<60 años) y 6 000–8 000 (≥60); los 10 000 vienen de una campaña publicitaria | Paluch 2022 |
-| Ante estancamiento, subir pasos antes que bajar comida | Respaldada | Mantiene el gasto y la masa magra sin déficit más grande | Murphy y Koehler 2022 |
-| Días de descanso: "crecemos al recuperarnos" | Con matiz | La recuperación es parte del proceso; si el rendimiento baja varias sesiones, reducir volumen o hacer una descarga | Bell 2023; Meeusen 2013 |
+| Ante estancamiento, subir pasos antes que bajar comida | Respaldada | Subir pasos mantiene el gasto sin un déficit más grande (sin fuente verificada); un déficit de más de ~500 kcal/día anula la ganancia de masa magra (Murphy y Koehler 2022) | Murphy y Koehler 2022 |
+| Días de descanso: "crecemos al recuperarnos" | Con matiz | La recuperación es parte del proceso: sobrecarga sin recuperación suficiente lleva al sobreentrenamiento (Meeusen 2013); si el rendimiento baja varias sesiones, reducir volumen o hacer una descarga (Bell 2023) | Bell 2023; Meeusen 2013 |
 | Baños de hielo frenan la hipertrofia | Respaldada | Evitar agua fría justo después de pesas si la meta es músculo | Roberts 2015 |
-| InBody y bioimpedancia no son confiables | Con matiz | Tienen márgenes de error amplios; usar tendencias, fotos, medidas y cargas. El "8 % de error fijo" no está probado | — |
+| InBody y bioimpedancia no son confiables | Con matiz | Tienen márgenes de error amplios; usar tendencias, fotos, medidas y cargas. El "8 % de error fijo" no está probado | Sin fuente verificada: no hay estudio en la biblioteca |
 
 ### 11.3 Sueño, recuperación, suplementos y hormonas
 
@@ -493,17 +495,17 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 | Dormir 7–9 h con horario constante | Respaldada | 7 h o más, horario regular | Watson 2015 (AASM/SRS) |
 | Dormir <7 h en déficit hace perder más músculo | Respaldada | Con el mismo déficit, dormir 5,5 h bajó 55 % la grasa perdida | Nedeltcheva 2010 |
 | "Recuperar sueño" el fin de semana no compensa | Respaldada | Dormir menos entre semana redujo la grasa perdida aunque se durmiera más el fin de semana | Wang 2018 |
-| Dormir poco baja la testosterona | Respaldada | ~10–15 % menos con 1 semana a ~5 h; −24 % con 1 noche sin dormir | Leproult y Van Cauter 2011; Lamon 2021 |
+| Dormir poco baja la testosterona | Respaldada | ~10–15 % menos con 1 semana a ~5 h (Leproult y Van Cauter 2011); −24 % con 1 noche sin dormir (Lamon 2021) | Leproult y Van Cauter 2011; Lamon 2021 |
 | Carbohidratos en la noche ayudan a dormir "por la serotonina" | Se corrige | La revisión que él mismo muestra cuestiona ese mecanismo; cenar carbohidratos es aceptable, pero no por esa razón | Benton 2022 |
 | Baño o ducha caliente 1–2 h antes de dormir | Respaldada | 40–42,5 °C mejora la calidad del sueño y acorta el tiempo para dormirse | Haghayegh 2019 |
 | Melatonina 0,5–3 mg, 2–3 h antes | Respaldada | El momento de la toma predice el efecto; consultar si se usa a diario | Cruz-Sanabria 2024 |
 | Meta de 3–5 h de sueño profundo + REM | Sin evidencia | No hay una meta validada; los wearables estiman mal las fases. Usar horas totales y cómo se siente | — |
-| Cafeína 3–6 mg/kg antes de entrenar | Respaldada | Igual a la ISSN; cortar ~8–10 h antes de dormir | Guest 2021 (ISSN); Gardiner 2023 |
-| Creatina 1 g por cada 10 kg (0,1 g/kg) | Respaldada | Misma dosis que 3–5 g/día; segura a largo plazo | Kreider 2017 (ISSN) |
+| Cafeína 3–6 mg/kg antes de entrenar | Respaldada | 3–6 mg/kg mejoran el rendimiento, igual que la ISSN (Guest 2021); un café (~107 mg) debe tomarse al menos 8,8 h antes de dormir y un pre-entreno (~217 mg) al menos 13,2 h antes (Gardiner 2023); cortar ~8–10 h antes de dormir (regla del método) | Guest 2021 (ISSN); Gardiner 2023 |
+| Creatina 1 g por cada 10 kg (0,1 g/kg) | Respaldada | 0,1 g/kg equivale a 3–5 g/día solo con 30–50 kg de peso (regla del método); la ISSN usa 3–5 g/día de mantenimiento y la considera segura a largo plazo (Kreider 2017) | Kreider 2017 (ISSN) |
 | Vitamina D 4 000–8 000 UI para todos | Se corrige | Adultos sanos <75 años: 600 UI/día. Dosis mayores solo con indicación médica; el máximo tolerable es 4 000 UI/día | Demay 2024 (Endocrine Society) |
-| Vitamina D sube la testosterona | Con matiz | Solo en un estudio pequeño con hombres con déficit; no se repitió en hombres sin déficit | Pilz 2011 |
+| Vitamina D sube la testosterona | Con matiz | Solo en un estudio pequeño con hombres con déficit que bajaban de peso (Pilz 2011); en hombres sin déficit no se ha probado (sin fuente verificada) | Pilz 2011 |
 | 40 % de los hombres tiene déficit de vitamina D | Con matiz | Dato de EE. UU. (41,6 %); varía por país y no justifica suplementar sin medir | Forrest y Stuhldreher 2011 |
-| Magnesio 400–600 mg en suplemento | Se corrige | Máximo 350 mg/día en suplementos (sin contar comida) | NIH ODS; IOM |
+| Magnesio 400–600 mg en suplemento | Se corrige | Máximo 350 mg/día en suplementos (sin contar comida) | NIH ODS (límite del IOM) |
 | Omega 3: 3–4 g de EPA+DHA | Con matiz | Seguro hasta 5 g/día; sin beneficio demostrado para el físico | EFSA 2012 |
 | Ashwagandha y magnesio para dormir | Sin evidencia | Evidencia limitada; opinión del creador | — |
 | Alcohol "no aporta nada" | Respaldada | Dosis altas tras entrenar bajan 24–37 % la síntesis muscular | Parr 2014 |
@@ -511,7 +513,7 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 | Agua con electrolitos y luz solar al despertar | Sin evidencia | Hábito razonable; la luz de la mañana ayuda al ritmo circadiano, pero no hay ensayos sobre físico | — |
 | Gafas para luz azul | Sin evidencia | Bajar brillo y usar modo nocturno es suficiente | — |
 | Testosterona, péptidos, nicotina, "turkesterona" | Se corrige | No son suplementos; solo con médico. Los casos de clientes que los usaron no muestran lo que logra el método solo | Maughan 2018 (IOC) |
-| Resultados de clientes (−10 kg en 6 semanas, etc.) | Sin evidencia | Son casos individuales; lo realista es 0,5–1 % del peso por semana | Helms 2014; Garthe 2011 |
+| Resultados de clientes (−10 kg en 6 semanas, etc.) | Sin evidencia | Son casos individuales: lo realista es 0,5–1 % del peso por semana (Helms 2014); en atletas, perder 0,7 % por semana conservó más masa magra que 1,4 % (Garthe 2011) | Helms 2014; Garthe 2011 |
 
 **Resumen del contraste.** El núcleo del método está bien respaldado: déficit moderado, proteína alta, entrenar cerca del fallo con sobrecarga progresiva, frecuencia de 2+ veces por músculo, descansos largos, superávit pequeño, sueño suficiente, pasos, creatina y cafeína. Las correcciones importantes son el tope de volumen semanal, las dosis de vitamina D y magnesio, el ayuno "destructivo", el mecanismo de la serotonina, la cifra de la deshidratación y el uso de hormonas sin médico.
 
