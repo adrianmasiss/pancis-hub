@@ -7,5 +7,4 @@
   <path d="M10 34h76" stroke="var(--eq-accent, #ff5a36)" stroke-width="3"/>
   <rect x="12" y="24" width="7" height="20" rx="2"/>
   <rect x="77" y="24" width="7" height="20" rx="2"/>
-  <path d="M28 20v6M68 20v6" opacity=".5"/>
 </svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Prensa de piernas">
+  <path d="M8 86h80" opacity=".35"/>
+  <path d="M8 84h80"/>
+  <path d="M34 84 86 32M42 84 88 38" opacity=".45"/>
+  <rect x="6" y="70" width="26" height="7" rx="3.5"/>
+  <path d="M10 68 4 44" stroke-width="7"/>
+  <path d="M19 77v7"/>
+  <rect x="56" y="52" width="20" height="9" rx="2" transform="rotate(-45 66 56.5)"/>
+  <path d="M54 54l6 6" opacity=".7"/>
+  <path d="M38 46 56 64" stroke="var(--eq-accent, #ff5a36)" stroke-width="7"/>
+</svg>

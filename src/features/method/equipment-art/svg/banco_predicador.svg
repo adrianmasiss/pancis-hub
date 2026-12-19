@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Banco predicador">
+  <path d="M8 86h80" opacity=".35"/>
+  <path d="M30 84h36M48 84V40"/>
+  <rect x="18" y="56" width="22" height="7" rx="3.5"/>
+  <path d="M30 63v21"/>
+  <path d="M50 34 74 54" stroke="var(--eq-accent, #ff5a36)" stroke-width="7"/>
+  <path d="M48 40h6"/>
+</svg>

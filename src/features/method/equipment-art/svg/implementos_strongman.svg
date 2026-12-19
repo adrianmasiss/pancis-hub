@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Implementos de strongman">
+  <path d="M8 86h80" opacity=".35"/>
+  <circle cx="28" cy="66" r="18"/>
+  <path d="M18 58q10-6 20 0" opacity=".5"/>
+  <rect x="48" y="58" width="40" height="14" rx="7" stroke="var(--eq-accent, #ff5a36)" stroke-width="3.5"/>
+  <path d="M60 58v14M76 58v14" opacity=".6"/>
+</svg>

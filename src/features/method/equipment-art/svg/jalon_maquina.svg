@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Jalón en máquina">
+  <path d="M8 86h80" opacity=".35"/>
+  <path d="M64 84V10h10v74M58 84h22"/>
+  <rect x="24" y="64" width="24" height="7" rx="3.5"/>
+  <path d="M36 71v13M26 84h20"/>
+  <rect x="26" y="52" width="20" height="6" rx="3" opacity=".6"/>
+  <circle cx="64" cy="16" r="3"/>
+  <path d="M61 16 30 34" stroke="var(--eq-accent, #ff5a36)" stroke-width="3.5"/>
+  <path d="M30 28v12" stroke="var(--eq-accent, #ff5a36)" stroke-width="4"/>
+</svg>

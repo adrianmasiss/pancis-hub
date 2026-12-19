@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Discos">
+  <path d="M8 86h80" opacity=".35"/>
+  <circle cx="38" cy="56" r="28"/>
+  <circle cx="38" cy="56" r="7" stroke="var(--eq-accent, #ff5a36)" stroke-width="3.5"/>
+  <path d="M38 34v4M38 74v4M16 56h4M56 56h4" opacity=".5"/>
+  <path d="M70 86a18 18 0 1 1 0-36" opacity=".6"/>
+  <path d="M70 50a18 18 0 0 1 0 36" opacity=".6"/>
+  <circle cx="70" cy="68" r="4" opacity=".6"/>
+</svg>

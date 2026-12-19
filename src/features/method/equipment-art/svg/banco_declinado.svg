@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Banco declinado">
+  <path d="M8 86h80" opacity=".35"/>
+  <path d="M14 66 76 40" stroke="var(--eq-accent, #ff5a36)" stroke-width="7"/>
+  <path d="M22 64v18M70 44v38M14 82h16M62 82h16"/>
+  <circle cx="84" cy="34" r="4"/>
+  <circle cx="84" cy="46" r="4"/>
+  <path d="M76 40l8-2"/>
+</svg>

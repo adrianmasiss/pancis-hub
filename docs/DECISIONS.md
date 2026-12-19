@@ -1581,7 +1581,16 @@ avisa, por eso está la prueba unitaria.
    el ejercicio como contexto y cuatro preguntas sugeridas. Lo que el chat
    proponga sigue el flujo de confirmación (§8.4). `volver` solo acepta
    rutas propias de la app.
-6. **Imágenes de las máquinas del inventario: pendiente de aprobar la
-   fuente.** No se agregó ninguna imagen; ver la propuesta en
-   `.claude/completions/2026-12-17-entreno-mejoras.md`.
+6. **Imágenes del equipo: ilustraciones propias en SVG** (opción A, estilo
+   aprobado por el usuario el 2026-12-19). Una por cada id de
+   `equipment_items` (73). Son dibujos de línea sin marcas, logos ni texto,
+   con una tinta (`currentColor`) y la pieza que se usa en el acento
+   (`--eq-accent`). La fuente son los archivos de
+   `src/features/method/equipment-art/svg/`; `npm run equipo` genera
+   `art.generated.ts`, y una prueba exige que haya exactamente una por id del
+   catálogo. Se muestran en el inventario (cuestionario y perfil), en la
+   sección «Equipo» de la ficha del ejercicio (con `equipment_required`, la
+   pieza exacta) y en el chip de equipo del editor. El chip usa el equipo
+   grueso de la ficha y **solo lleva dibujo cuando no hay duda**: «balón»,
+   «cuerda» y «máquina» van sin dibujo, porque mostrar uno sería adivinar.
 

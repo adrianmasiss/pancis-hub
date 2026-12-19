@@ -621,3 +621,41 @@
   flex: none;
   white-space: nowrap;
 }
+
+/* Ficha del ejercicio: el equipo que pide, con su dibujo. */
+.m-ex-equipo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.m-ex-equipo li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 16px;
+  background: var(--m-surface-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.m-ex-equipo-art {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--m-surface-3);
+}
+
+/* Chip de equipo con su dibujo pequeño. */
+.m-eq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.m-eq-chip .eq-art {
+  stroke-width: 5;
+}

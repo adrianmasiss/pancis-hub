@@ -25,6 +25,7 @@
     "unidades": "node --env-file=.env.local scripts/unidades-alimentos.mjs",
     "verificar": "node --env-file=.env.local scripts/verificar-nutricion.mjs",
     "metodo": "node scripts/generar-metodo.mjs",
+    "equipo": "node scripts/equipo-svg.mjs",
     "clasificar:ejercicios": "node --env-file=.env.local scripts/clasificar-ejercicios.mts",
     "unificar:catalogo": "node --env-file=.env.local scripts/unificar-catalogo.mts"
   },

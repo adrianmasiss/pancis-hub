@@ -226,8 +226,21 @@ export async function TrainingMobile({
         .flatMap((d) => d.exercises)
         .find((e) => e.exerciseId === params.ejercicio);
       const images = await exerciseImages([params.ejercicio]);
+      /* Las piezas exactas que pide el ejercicio, para dibujarlas. */
+      const supabase = await createClient();
+      const { data: eq } = await supabase
+        .from("exercise_catalog")
+        .select("equipment_required")
+        .eq("id", params.ejercicio)
+        .maybeSingle();
+      const equipmentIds = Array.isArray(eq?.equipment_required)
+        ? (eq.equipment_required as unknown[]).filter(
+            (x): x is string => typeof x === "string",
+          )
+        : [];
       return (
         <ExerciseDetail
+          equipmentIds={equipmentIds}
           detail={detail}
           planned={planned ?? null}
           history={overview.history[params.ejercicio] ?? null}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Rodillo de espuma">
+  <path d="M8 86h80" opacity=".35"/>
+  <ellipse cx="18" cy="58" rx="8" ry="20"/>
+  <path d="M18 38h60M18 78h60"/>
+  <path d="M78 38a8 20 0 0 1 0 40"/>
+  <path d="M36 40v36M50 40v36M64 40v36" stroke="var(--eq-accent, #ff5a36)" stroke-width="3"/>
+</svg>

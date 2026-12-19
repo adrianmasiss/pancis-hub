@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Polea baja">
+  <path d="M8 86h80" opacity=".35"/>
+  <path d="M58 84V10h20v74"/>
+  <path d="M54 84h28"/>
+  <path d="M61 22h14M61 28h14M61 34h14M61 40h14M61 46h14"/>
+  <circle cx="52" cy="78" r="4"/>
+  <path d="M48 78H22" stroke="var(--eq-accent, #ff5a36)"/>
+  <path d="M22 70v16" stroke="var(--eq-accent, #ff5a36)" stroke-width="4"/>
+</svg>

@@ -104,6 +104,10 @@ El asistente tendra una interfaz y una capa de abstraccion:
 
 ### Copiloto y seguridad (paso 7, especificación §8 y §9)
 
+- **Ilustraciones del equipo** (`features/method/equipment-art/`): un SVG
+  por pieza de `equipment_items` en `svg/`, `art.generated.ts` generado con
+  `npm run equipo` y `<EquipmentArt id size decorative>`. En tamaño chico el
+  trazo engruesa (`.eq-art[data-small]`).
 - **Validador único** (`features/method/lib/hard-limits.ts`): calorías
   mínimas, disponibilidad energética, velocidad de pérdida, elegibilidad del
   agresivo, grasa mínima, tope de proteína, días y volumen, y suplementos.

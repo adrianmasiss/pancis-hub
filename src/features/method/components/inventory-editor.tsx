@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { EquipmentArt } from "@/features/method/equipment-art/equipment-art";
 import {
   EQUIPMENT_GROUPS,
   EQUIPMENT_PRESETS,
@@ -142,11 +143,15 @@ export function InventoryEditor({
                         key={c.id}
                         type="button"
                         aria-pressed={inv.items.includes(c.id)}
-                        className="qf-chip"
+                        className="qf-chip qf-eq-chip"
                         data-left=""
                         onClick={() => toggle(c.id)}
                       >
-                        {c.label}
+                        {/* El nombre ya va escrito: el dibujo es decorativo. */}
+                        <span className="qf-eq-art">
+                          <EquipmentArt id={c.id} size={34} decorative />
+                        </span>
+                        <span>{c.label}</span>
                       </button>
                     ))}
                   </div>

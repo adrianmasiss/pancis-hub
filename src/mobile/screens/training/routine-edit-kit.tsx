@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import {
+  EquipmentArt,
+  artForCatalogEquipment,
+} from "@/features/method/equipment-art/equipment-art";
 import { Dialog } from "radix-ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeftRight, ChevronLeft, Search } from "lucide-react";
@@ -585,7 +589,20 @@ function MuscleLine({
     <span className="m-replace-muscles">
       {primary && <strong>{primary}</strong>}
       {secondary.length > 0 && <span>{secondary.join(", ")}</span>}
-      {equipment && <span className="m-chip">{capital(equipment)}</span>}
+      {equipment && (
+        <span className="m-chip m-eq-chip">
+          {/* El dibujo solo cuando no hay duda de la pieza («barra», no
+              «máquina»); el nombre siempre va escrito. */}
+          {artForCatalogEquipment(equipment) && (
+            <EquipmentArt
+              id={artForCatalogEquipment(equipment)!}
+              size={20}
+              decorative
+            />
+          )}
+          {capital(equipment)}
+        </span>
+      )}
     </span>
   );
 }

@@ -29,6 +29,11 @@ import { ModelDisclosure } from "@/mobile/ui/exercise-model";
 import { BackButton } from "@/mobile/ui/back-button";
 import { useUnits } from "@/mobile/units";
 import { Haptic } from "@/mobile/ui/haptic";
+import "./guide.css";
+import {
+  EquipmentArt,
+  equipmentArtLabel,
+} from "@/features/method/equipment-art/equipment-art";
 
 /**
  * Detalle de ejercicio: foto arriba con boton de vidrio; series × reps de la
@@ -42,6 +47,7 @@ export function ExerciseDetail({
   imageUrl,
   sessionId,
   favorite,
+  equipmentIds = [],
 }: {
   detail: Detail;
   planned: PlanExerciseView | null;
@@ -49,6 +55,8 @@ export function ExerciseDetail({
   imageUrl: string | null;
   sessionId: string | null;
   favorite: boolean;
+  /** Ids de `equipment_items` que pide el ejercicio ([] = peso corporal). */
+  equipmentIds?: string[];
 }) {
   const ex = detail.exercise;
   const dsf = describeDsf(ex);
@@ -251,6 +259,30 @@ export function ExerciseDetail({
             </div>
           )}
         </section>
+
+        {equipmentIds.length > 0 && (
+          <section
+            className="m-stack"
+            style={{ gap: 10 }}
+            aria-labelledby="m-ex-equipo"
+          >
+            <h2 id="m-ex-equipo" className="m-section">
+              Equipo
+            </h2>
+            <ul className="m-ex-equipo">
+              {equipmentIds.map((id) => (
+                <li key={id}>
+                  <span className="m-ex-equipo-art">
+                    <EquipmentArt id={id} size={44} decorative />
+                  </span>
+                  <span>
+                    {equipmentArtLabel(id) ?? capital(id.replace(/_/g, " "))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <ModelDisclosure exercises={[ex]} withSecondary />
 

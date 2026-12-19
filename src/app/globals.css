@@ -7870,6 +7870,43 @@ html[data-carga-envio="pantalla"]
 .qf-flow .qf-chip:disabled {
   opacity: 0.4;
 }
+/* Ilustraciones del equipo (src/features/method/equipment-art). En tamaño
+   chico el trazo engruesa para que se lean en la miniatura. */
+.eq-art {
+  flex: none;
+  display: block;
+}
+.eq-art[data-small] {
+  stroke-width: 3.5;
+}
+/* Inventario: cada aparato con su dibujo a la izquierda del nombre. */
+.qf-flow .qf-eq-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  min-height: 52px;
+}
+.qf-eq-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--qf-soft);
+}
+/* Marcado, el botón es del acento: el dibujo conserva su fondo y sus dos
+   tintas para no perderse en el naranja. */
+.qf-flow .qf-eq-chip[aria-pressed="true"] .qf-eq-art {
+  background: var(--qf-bg);
+  color: var(--m-text, var(--foreground, #f1efec));
+}
+.qf-eq-chip > span:last-child {
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
 .qf-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

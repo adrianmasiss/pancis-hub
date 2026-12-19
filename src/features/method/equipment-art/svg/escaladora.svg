@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Escaladora">
+  <path d="M8 86h80" opacity=".35"/>
+  <path d="M14 84V64h14V50h14V36h14V22" stroke="var(--eq-accent, #ff5a36)" stroke-width="3.5"/>
+  <path d="M56 22h6v62M14 84h56"/>
+  <path d="M70 84V14M62 30h20" />
+  <rect x="64" y="8" width="18" height="8" rx="3"/>
+</svg>

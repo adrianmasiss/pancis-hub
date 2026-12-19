@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Remo en máquina">
+  <path d="M8 86h80" opacity=".35"/><path d="M70 84V14h18v70"/><path d="M73 60h12M73 66h12M73 72h12M73 78h12"/>
+  <rect x="14" y="58" width="20" height="7" rx="3.5"/>
+  <path d="M24 65v19M14 84h20"/>
+  <rect x="44" y="28" width="7" height="24" rx="3.5"/>
+  <path d="M51 40h12" opacity=".6"/>
+  <path d="M34 38h-2" />
+  <path d="M56 34H30" stroke="var(--eq-accent, #ff5a36)" stroke-width="3.5"/>
+  <path d="M30 28v12" stroke="var(--eq-accent, #ff5a36)" stroke-width="4"/>
+</svg>

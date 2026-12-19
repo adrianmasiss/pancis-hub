@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pec deck">
+  <path d="M8 86h80" opacity=".35"/>
+  <rect x="40" y="18" width="16" height="40" rx="5"/>
+  <rect x="38" y="60" width="20" height="7" rx="3.5"/>
+  <path d="M48 67v17M38 84h20"/>
+  <path d="M48 14V8M48 8H22M48 8h26" opacity=".6"/>
+  <path d="M22 8v14M74 8v14" opacity=".6"/>
+  <rect x="16" y="22" width="9" height="30" rx="4.5" stroke="var(--eq-accent, #ff5a36)" stroke-width="3.5"/>
+  <rect x="71" y="22" width="9" height="30" rx="4.5" stroke="var(--eq-accent, #ff5a36)" stroke-width="3.5"/>
+</svg>
