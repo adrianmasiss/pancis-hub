@@ -1594,3 +1594,33 @@ avisa, por eso está la prueba unitaria.
    grueso de la ficha y **solo lleva dibujo cuando no hay duda**: «balón»,
    «cuerda» y «máquina» van sin dibujo, porque mostrar uno sería adivinar.
 
+7. **Ronda 4 (probada en iPhone, 2026-12-19).**
+   - **RIR en la fila de cada serie, único control.** La casilla muestra el
+     objetivo de la rutina en gris hasta que la persona elige otro valor en
+     las ruedas; la fila de un toque «RIR 0 1 2 3 4+» se quitó. La lógica
+     vive en `features/training/lib/session-clock.ts` (`rirCell`).
+   - **Pausa tocando el tiempo, sin hojas.** Detiene la sesión y el
+     descanso. Al reanudar, o al terminar en pausa, los segundos se
+     descuentan de la duración (`addSessionPause`). Las pistas «Toca el
+     tiempo para pausar» y «Toca para ver todos» salen una sola vez por
+     teléfono (`localStorage`, `pancis:pista:*`).
+   - **La guía del armador se calcula en el teléfono.** `guideKit` trae una
+     sola vez el contexto de la persona, para cada número de días del
+     método, junto con la ficha y la prescripción de cada ejercicio. Desde
+     ahí agregar, quitar o cambiar actualiza la guía en el mismo cuadro,
+     con el mismo código puro que el servidor (`lib/guide-draft.ts`). Antes
+     cada cambio esperaba 400 ms y un viaje al servidor.
+   - **«Series por músculo» es un solo componente (`MuscleFill`)** en el
+     armador, en el editor y en el antes y después. Nunca bloquea: pasar la
+     meta o el tope prudente solo se avisa.
+   - **«Dónde y con qué» tiene acceso directo** en Perfil y en el perfil del
+     método. Se guarda solo con `saveEquipment`, sin recorrer el
+     cuestionario de la rutina. Antes solo aparecía después de responder
+     «¿Dónde entrenas?», en el paso 3 de 7.
+   - **Las citas del copiloto se abren en una hoja** encima del chat
+     (`citationPreview`). Solo muestra lo que está en la biblioteca y lo que
+     trae la respuesta: el nivel de evidencia es la letra A–D tal cual, sin
+     interpretación inventada.
+   - **La barra «Entrenando» no se monta** sobre el campo del copiloto, las
+     barras de guardar ni Entrenar › Hoy (que ya muestra «Sesión en curso»).
+     Con el «+», la pantalla deja aire extra al final.

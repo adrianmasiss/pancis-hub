@@ -253,6 +253,11 @@ export function ProfileView({ summary: s }: { summary: ProfileSummary }) {
               }
               href="/entrenamiento?vista=rutinas"
             />
+            <Row
+              label="Dónde y con qué"
+              value="Tu equipo"
+              href="/configuracion/metodo?seccion=equipo"
+            />
             <div className="m-pref-row" style={{ alignItems: "flex-start" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span className="m-pref-label" style={{ display: "block" }}>

@@ -9,7 +9,12 @@ import { loadQuestionnaireData } from "@/features/method/questionnaire-data";
 export const metadata: Metadata = { title: "Tu perfil del método" };
 
 /** Las respuestas del Método AMS por momento (especificación §3.0 y §6.4). */
-export default async function MethodProfilePage() {
+export default async function MethodProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ seccion?: string }>;
+}) {
+  const { seccion } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -22,6 +27,8 @@ export default async function MethodProfilePage() {
     catalog: data.catalog,
     hasDiet: data.hasDiet,
     hasRoutine: data.hasRoutine,
+    // Perfil → «Dónde y con qué» abre directo el equipo.
+    initialOpen: seccion === "equipo" ? ("equipo" as const) : null,
   };
 
   if (await isPhone()) return <MethodProfileHub {...props} phone />;

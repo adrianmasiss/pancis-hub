@@ -76,9 +76,12 @@ test("armar a mano: la guía mide en vivo y guarda con origen manual", async ({
   await expect(page.getByText("Series por músculo cada semana")).toBeVisible({
     timeout: 30_000,
   });
-  await expect(
-    page.getByRole("columnheader", { name: "Después" }),
-  ).toBeVisible();
+  // Ronda 4: barras que se llenan (MuscleFill) en vez de la tabla.
+  const cambio = page.getByRole("list", {
+    name: /Series por músculo .*antes y después/,
+  });
+  await expect(cambio).toBeVisible();
+  await expect(cambio.getByText(/^Pecho: de 0 a [1-9]/)).toBeAttached();
   // El botón principal, fijo abajo, dice el ejercicio y avisa al tocarlo.
   const agregar = page
     .locator(".m-replace-foot")

@@ -14,8 +14,16 @@ import {
 import { safetyStatus } from "@/features/method/lib/safety";
 import { BackButton } from "@/mobile/ui/back-button";
 import { useConfirm } from "@/components/shared/confirm-dialog";
-import { setNoNumbersMode } from "@/features/method/questionnaire-actions";
+import {
+  saveEquipment,
+  setNoNumbersMode,
+} from "@/features/method/questionnaire-actions";
+import { EquipmentArt } from "@/features/method/equipment-art/equipment-art";
+import { inventorySummary } from "./inventory-editor";
 import { QuestionFlow } from "./question-flow";
+
+/** El acceso directo a «Dónde y con qué», aparte del cuestionario. */
+type Open = QuestionnaireKind | "equipo";
 
 const SECTIONS: {
   kind: QuestionnaireKind;
@@ -57,6 +65,7 @@ export function MethodProfileHub({
   hasDiet,
   hasRoutine,
   phone,
+  initialOpen = null,
 }: {
   answers: ProfileAnswers;
   inventories: Inventory[];
@@ -64,9 +73,11 @@ export function MethodProfileHub({
   hasDiet: boolean;
   hasRoutine: boolean;
   phone: boolean;
+  /** Abrir directo una sección (`?seccion=equipo` desde Perfil). */
+  initialOpen?: Open | null;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState<QuestionnaireKind | null>(null);
+  const [open, setOpen] = useState<Open | null>(initialOpen);
   const ctx = { inventoryLocations: inventories.map((i) => i.location) };
   const profile = completeness(answers);
   const safety = safetyStatus(answers, answers.biologicalSex);
@@ -100,6 +111,52 @@ export function MethodProfileHub({
     );
     router.refresh();
   };
+
+  if (open === "equipo") {
+    const flow = (
+      <QuestionFlow
+        kind="rutina"
+        title="Dónde y con qué"
+        submitLabel="Guardar"
+        initial={answers}
+        initialInventories={inventories}
+        catalog={catalog}
+        embedded={!phone}
+        only={{
+          stepId: "equipo",
+          save: (a, inv) =>
+            saveEquipment({
+              location: a.location,
+              inventories: inv.map((i) => ({
+                location: i.location,
+                preset: i.preset,
+                items: i.items,
+                maxDumbbellKg: i.maxDumbbellKg ?? null,
+                maxKettlebellKg: i.maxKettlebellKg ?? null,
+                dumbbellsAdjustable: i.dumbbellsAdjustable ?? null,
+              })),
+            }),
+        }}
+        onExit={() => setOpen(null)}
+        onSaved={() => {
+          toast.success(
+            hasRoutine
+              ? "Guardado. Tu rutina no cambia; si quieres que use este equipo, pídele una nueva o edítala."
+              : "Guardado.",
+          );
+          setOpen(null);
+          router.refresh();
+        }}
+      />
+    );
+    return phone ? (
+      <div className="m-screen" data-m-fullscreen="">
+        {flow}
+      </div>
+    ) : (
+      flow
+    );
+  }
 
   if (open) {
     const flow = (
@@ -226,6 +283,33 @@ export function MethodProfileHub({
             </li>
           );
         })}
+      </ul>
+
+      {/* Acceso directo: el equipo se cambia sin recorrer todo el
+          cuestionario de la rutina. */}
+      <ul className="qf-summary">
+        <li>
+          <button
+            type="button"
+            className="qf-summary-row qf-eq-row"
+            onClick={() => setOpen("equipo")}
+          >
+            <span className="qf-eq-art" aria-hidden="true">
+              <EquipmentArt id="mancuernas" size={34} decorative />
+            </span>
+            <span className="qf-summary-text">
+              <span className="qf-summary-value" style={{ fontWeight: 600 }}>
+                Dónde y con qué
+              </span>
+              <span className="qf-summary-title" style={{ fontWeight: 400 }}>
+                {answers.location && inventories.length > 0
+                  ? inventorySummary(answers.location, inventories)
+                  : "Falta: dónde entrenas y con qué equipo"}
+              </span>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </li>
       </ul>
     </div>
   );

@@ -20,6 +20,7 @@ import type { SubstituteMatch } from "@/features/training/lib/session-substitute
 import { Segmented } from "@/mobile/ui/controls";
 import { ExerciseThumb, VolumeDelta } from "./guide-ui";
 import { MusclePicker, PickRow } from "./muscle-picker";
+import { GuidePrefetch } from "./use-routine-guide";
 import { capital, musculo } from "@/features/training/components/training-ui";
 import { MOBILE_PORTAL_ID } from "@/mobile/routes";
 import { Sheet } from "@/mobile/ui/sheet";
@@ -251,6 +252,7 @@ export function ReplaceScreen({
   warnGroups,
   exclude,
   feasibleOnly = false,
+  prefetch,
 }: {
   open: boolean;
   onClose: () => void;
@@ -266,6 +268,8 @@ export function ReplaceScreen({
   exclude?: string[];
   /** Buscar solo entre lo que la persona puede hacer con su equipo. */
   feasibleOnly?: boolean;
+  /** Pide por adelantado los datos de la opción que se está tocando. */
+  prefetch?: (id: string) => void;
 }) {
   const reduce = useReducedMotion();
   const container =
@@ -290,18 +294,20 @@ export function ReplaceScreen({
                     : { type: "spring", bounce: 0, duration: 0.45 }
                 }
               >
-                <ReplaceBody
-                  key={source?.id ?? "nuevo"}
-                  source={source}
-                  title={title}
-                  onClose={onClose}
-                  onPick={onPick}
-                  suggestions={suggestions}
-                  preview={preview}
-                  warnGroups={warnGroups}
-                  exclude={exclude}
-                  feasibleOnly={feasibleOnly}
-                />
+                <GuidePrefetch.Provider value={prefetch ?? null}>
+                  <ReplaceBody
+                    key={source?.id ?? "nuevo"}
+                    source={source}
+                    title={title}
+                    onClose={onClose}
+                    onPick={onPick}
+                    suggestions={suggestions}
+                    preview={preview}
+                    warnGroups={warnGroups}
+                    exclude={exclude}
+                    feasibleOnly={feasibleOnly}
+                  />
+                </GuidePrefetch.Provider>
               </motion.div>
             </Dialog.Content>
           </Dialog.Portal>

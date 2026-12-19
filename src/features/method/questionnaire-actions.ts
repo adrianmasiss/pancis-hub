@@ -594,3 +594,72 @@ async function createInitialTargets(
   });
   return !error;
 }
+
+const equipmentInput = z.object({
+  location: z.enum(["gimnasio", "casa", "ambos"]),
+  inventories: z.array(inventoryInput).min(1).max(2),
+});
+
+/**
+ * «Dónde y con qué» por sí solo (ronda 4): desde Perfil se puede guardar el
+ * lugar y el inventario sin recorrer el cuestionario entero de la rutina.
+ * Solo cambia esas respuestas; ningún plan se toca (si el equipo cambia lo
+ * que la rutina puede usar, se propone aparte, como siempre).
+ */
+export async function saveEquipment(
+  input: unknown,
+): Promise<{ error: string } | { success: true }> {
+  const parsed = equipmentInput.safeParse(input);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!parsed.success || !user) return { error: FALLO };
+  const { location, inventories } = parsed.data;
+
+  // Un inventario por cada lugar donde entrena.
+  const need = location === "ambos" ? ["gimnasio", "casa"] : [location];
+  if (!need.every((l) => inventories.some((i) => i.location === l)))
+    return { error: "Falta el equipo de un lugar." };
+  const { data: catalog } = await supabase.from("equipment_items").select("id");
+  const known = new Set((catalog ?? []).map((c) => c.id));
+  if (inventories.some((i) => i.items.some((id) => !known.has(id))))
+    return { error: FALLO };
+
+  const { data: row } = await supabase
+    .from("profiles")
+    .select("method_profile")
+    .eq("id", user.id)
+    .maybeSingle();
+  const current =
+    row?.method_profile && typeof row.method_profile === "object"
+      ? (row.method_profile as Record<string, unknown>)
+      : {};
+  const checked = methodProfileSchema.safeParse({ ...current, location });
+  if (!checked.success) return { error: FALLO };
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({
+      method_profile: checked.data,
+    } as Database["public"]["Tables"]["profiles"]["Update"])
+    .eq("id", user.id);
+  if (profileError) return { error: FALLO };
+
+  for (const inv of inventories.filter((i) => need.includes(i.location))) {
+    const { error } = await supabase.from("user_equipment_inventories").upsert(
+      {
+        user_id: user.id,
+        location: inv.location,
+        preset: inv.preset,
+        items: [...new Set(inv.items)],
+        max_dumbbell_kg: inv.maxDumbbellKg ?? null,
+        max_kettlebell_kg: inv.maxKettlebellKg ?? null,
+        dumbbells_adjustable: inv.dumbbellsAdjustable ?? null,
+      },
+      { onConflict: "user_id,location" },
+    );
+    if (error) return { error: FALLO };
+  }
+  revalidatePath("/", "layout");
+  return { success: true };
+}

@@ -22,8 +22,12 @@ export type NextTarget = {
   text: string;
 };
 
+/**
+ * Kilos con coma y hasta dos decimales, sin ceros de más: 1,25 (un disco por
+ * lado), 2,5 y 60. Antes se redondeaba a un decimal y 1,25 salía «1,3».
+ */
 export const fmtKg = (kg: number) =>
-  Number.isInteger(kg) ? `${kg}` : kg.toFixed(1).replace(".", ",");
+  String(Math.round(kg * 100) / 100).replace(".", ",");
 
 /** Epley: 1RM estimado de una serie. */
 export const epley = (kg: number, reps: number) => kg * (1 + reps / 30);

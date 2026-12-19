@@ -64,9 +64,13 @@ export function LoadStepsEditor({
         que tienes; con cargas chicas, primero se suman repeticiones.
       </p>
       {KINDS.map((k) => (
+        // Las tres filas con la misma forma: nombre y descripción a la
+        // izquierda, valores a la derecha; sin espacio, las tres pasan los
+        // valores abajo (consulta de contenedor en globals.css).
         <div key={k.kind} className="ls-row">
           <p className="ls-label" id={`ls-${k.kind}`}>
-            {k.label} <span className="ls-hint">{k.hint}</span>
+            {k.label}
+            <span className="ls-hint">{k.hint}</span>
           </p>
           <div
             className="ls-options"

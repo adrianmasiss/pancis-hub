@@ -30,7 +30,9 @@ import {
   guideOf,
   loadGuideContext,
   type DraftExercise,
+  type GuideCtx,
 } from "./routine-guide";
+import type { CatalogExercise } from "@/features/method/lib/routine-edit";
 import { savePlanVersion } from "./version-actions";
 
 /**
@@ -80,40 +82,6 @@ export type GuideComparison = {
   warnings: string[];
   minutes: number[][];
 };
-
-/**
- * La guía del borrador; con `before`, también el antes y el después (lo que
- * cambia al reemplazar un ejercicio).
- */
-export async function guideDraft(
-  input: unknown,
-): Promise<
-  | { error: string }
-  | { guide: RoutineGuide; comparison: GuideComparison | null }
-> {
-  const parsed = z
-    .object({ days: draftDaysSchema, before: draftDaysSchema.optional() })
-    .safeParse(input);
-  const { supabase, user } = await requireUser();
-  if (!parsed.success || !user) return { error: FALLO };
-  try {
-    const { days, before } = parsed.data;
-    const [ctx, catalog] = await Promise.all([
-      loadGuideContext(supabase, user.id, days.length || undefined),
-      routineCatalog(),
-    ]);
-    const guide = guideOf(draftToSnapshot(days, catalog), catalog, ctx);
-    if (!before) return { guide, comparison: null };
-    const prev = guideOf(draftToSnapshot(before, catalog), catalog, ctx);
-    return {
-      guide,
-      comparison: { before: prev, after: guide, ...compareGuides(prev, guide) },
-    };
-  } catch (error) {
-    console.error("[guía de rutina]", error);
-    return { error: FALLO };
-  }
-}
 
 /**
  * «Cambiar solo hoy» por otro ejercicio (quizá de otro músculo): la semana de
@@ -285,30 +253,51 @@ export async function searchFeasibleExercises(
 }
 
 /**
- * Series, reps, RIR, descanso y «por qué» del método para ejercicios elegidos
- * a mano (RUT-VOL-01, RUT-RANGOS-01, RUT-PORQUE-01). Los números salen del
- * motor, no de la pantalla.
+ * Lo que el teléfono necesita para calcular la guía sin volver al servidor
+ * (ronda 4): el contexto de la persona para cada número de días que pide,
+ * las fichas de los ejercicios y sus series, reps, RIR y descanso del
+ * método. Se pide una vez por ejercicio; después todo es local.
  */
-export async function methodPrescriptions(
-  input: unknown,
-): Promise<{ error: string } | { values: Record<string, DraftExercise> }> {
+export async function guideKit(input: unknown): Promise<
+  | { error: string }
+  | {
+      contexts: Record<string, GuideCtx>;
+      entries: CatalogExercise[];
+      prescriptions: Record<string, DraftExercise>;
+    }
+> {
   const parsed = z
-    .object({ exerciseIds: z.array(z.uuid()).min(1).max(40) })
+    .object({
+      ids: z.array(z.uuid()).max(120),
+      dayCounts: z.array(z.number().int().min(1).max(14)).max(14).optional(),
+    })
     .safeParse(input);
   const { supabase, user } = await requireUser();
   if (!parsed.success || !user) return { error: FALLO };
   try {
-    const [{ engineInput }, catalog] = await Promise.all([
-      loadGuideContext(supabase, user.id),
-      loadEngineCatalog(),
+    const { ids, dayCounts = [] } = parsed.data;
+    const counts = [...new Set(dayCounts)];
+    const [ctxs, base, catalog, engine] = await Promise.all([
+      Promise.all(counts.map((n) => loadGuideContext(supabase, user.id, n))),
+      ids.length ? loadGuideContext(supabase, user.id) : null,
+      routineCatalog(),
+      ids.length ? loadEngineCatalog() : Promise.resolve([]),
     ]);
-    const byId = new Map(catalog.map((e) => [e.id, e]));
-    const values: Record<string, DraftExercise> = {};
-    for (const id of parsed.data.exerciseIds) {
+    const contexts: Record<string, GuideCtx> = {};
+    counts.forEach((n, i) => {
+      const { targets, maxMinutes, options } = ctxs[i]!;
+      contexts[String(n)] = { targets, maxMinutes, options };
+    });
+    const byId = new Map(engine.map((e) => [e.id, e]));
+    const entries: CatalogExercise[] = [];
+    const prescriptions: Record<string, DraftExercise> = {};
+    for (const id of new Set(ids)) {
+      const c = catalog.get(id);
+      if (c) entries.push(c);
       const e = byId.get(id);
-      if (!e) continue;
-      const rx = prescriptionFor(e, engineInput);
-      values[id] = {
+      if (!e || !base) continue;
+      const rx = prescriptionFor(e, base.engineInput);
+      prescriptions[id] = {
         exerciseId: id,
         sets: rx.sets,
         repsMin: rx.repsMin,
@@ -322,9 +311,9 @@ export async function methodPrescriptions(
         notes: rx.why,
       };
     }
-    return { values };
+    return { contexts, entries, prescriptions };
   } catch (error) {
-    console.error("[prescripción a mano]", error);
+    console.error("[guía local]", error);
     return { error: FALLO };
   }
 }

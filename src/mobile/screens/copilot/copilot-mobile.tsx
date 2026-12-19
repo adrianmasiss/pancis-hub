@@ -26,6 +26,7 @@ import type {
 import { triggerHaptic } from "@/lib/haptics";
 import { messages } from "@/i18n/es-419";
 import { ScreenHeader } from "@/mobile/shell/screen-header";
+import { CitationSheet, type ReplySource } from "./citation-sheet";
 
 type Entry =
   | { role: "user"; text: string; image?: string; deep?: boolean }
@@ -384,6 +385,8 @@ function Reply({
   onDeeper?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  // La cita abierta en su hoja, encima del chat (sin salir de él).
+  const [cite, setCite] = useState<ReplySource | null>(null);
   const sources = reply.sources ?? [];
   const basadoEn = sources.filter((s) => !s.isProductParameter).slice(0, 3);
   return (
@@ -394,16 +397,18 @@ function Reply({
       {basadoEn.length > 0 && (
         <div className="m-based-on">
           {basadoEn.map((s) => (
-            <Link
+            <button
+              type="button"
               key={s.identifier ?? s.title}
-              href={`/evidencia?ref=${encodeURIComponent(s.identifier ?? s.title)}`}
               className="m-based-chip m-press"
+              aria-haspopup="dialog"
+              onClick={() => setCite(s)}
             >
               <BookOpen size={13} aria-hidden="true" />
               <span>
                 Basado en: <strong>{tituloCorto(s.title)}</strong>
               </span>
-            </Link>
+            </button>
           ))}
         </div>
       )}
@@ -449,12 +454,14 @@ function Reply({
                   {s.isProductParameter ? (
                     <span className="m-evidence-title">{s.title}</span>
                   ) : (
-                    <Link
-                      href={`/evidencia?ref=${encodeURIComponent(s.identifier ?? s.title)}`}
+                    <button
+                      type="button"
                       className="m-evidence-title m-evidence-link"
+                      aria-haspopup="dialog"
+                      onClick={() => setCite(s)}
                     >
                       {s.title}
-                    </Link>
+                    </button>
                   )}
                   <span className="m-evidence-meta">
                     {s.isProductParameter ? (
@@ -512,6 +519,7 @@ function Reply({
           {t.copilot.deeper}
         </button>
       )}
+      <CitationSheet source={cite} onClose={() => setCite(null)} />
       {open && (
         <div className="m-stack" style={{ gap: 6 }}>
           <p className="m-sheet-text">{reply.interpretation}</p>

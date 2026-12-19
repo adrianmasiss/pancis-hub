@@ -15,8 +15,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { savePlanEdits } from "@/features/training/plan-edit-actions";
-import { guideDraft } from "@/features/training/routine-guide-actions";
-import reglas from "@/features/method/reglas.json";
 import type { PlanDetail } from "@/features/training/queries";
 import { triggerHaptic } from "@/lib/haptics";
 import { goBack } from "@/mobile/ui/back-button";
@@ -33,9 +31,9 @@ import {
 import { dayTitle } from "./week-data";
 import { ExerciseThumb, GuidePanel, guideHeadline } from "./guide-ui";
 import {
-  prescriptionOf,
   toDraft,
   useRoutineGuide,
+  valuesFor,
   warnGroupsOf,
 } from "./use-routine-guide";
 
@@ -190,7 +188,8 @@ export function usePlanEditor(
   const draft = toDraft(
     days.map((d) => ({ name: d.name || d.title, rows: d.rows })),
   );
-  const { guide } = useRoutineGuide(draft);
+  const live = useRoutineGuide(draft);
+  const { guide } = live;
 
   const pick = (p: CatalogPick) => {
     if (!replacing) return;
@@ -200,11 +199,19 @@ export function usePlanEditor(
         rows.map((r) => (r.key === key ? { ...r, ...p, key: r.key } : r)),
       );
     } else {
-      // Series, reps, RIR y descanso del método (RUT-VOL-01), no a ojo.
+      // Series, reps, RIR y descanso del método (RUT-VOL-01), no a ojo; ya
+      // llegaron con la vista previa, así que la fila entra al instante.
       const rowKey = `nuevo-${Date.now()}`;
-      void prescriptionOf(p).then((v) =>
-        setRows(day, (rows) => [...rows, { ...p, ...v, key: rowKey }]),
-      );
+      const { values, exact } = valuesFor(p, live.prescription);
+      setRows(day, (rows) => [...rows, { ...p, ...values, key: rowKey }]);
+      if (!exact)
+        void live.ensure([p.id]).then(() => {
+          const v = live.prescription(p.id);
+          if (v)
+            setRows(day, (rows) =>
+              rows.map((r) => (r.key === rowKey ? { ...r, ...v } : r)),
+            );
+        });
     }
     triggerHaptic("success");
     setReplacing(null);
@@ -214,6 +221,8 @@ export function usePlanEditor(
   const preview = async (p: CatalogPick) => {
     if (!replacing) return { error: "No hay nada que cambiar." };
     const { day, key } = replacing;
+    await live.ensure([p.id]);
+    const { values } = valuesFor(p, live.prescription);
     const after = days.map((d, i) =>
       i !== day
         ? d
@@ -221,28 +230,13 @@ export function usePlanEditor(
             ...d,
             rows: key
               ? d.rows.map((r) => (r.key === key ? { ...r, id: p.id } : r))
-              : [
-                  ...d.rows,
-                  {
-                    ...p,
-                    key: "vista-previa",
-                    sets: reglas.valores.series_por_ejercicio.base,
-                    repsMin: null,
-                    repsMax: null,
-                    rir: null,
-                    restSeconds: null,
-                  },
-                ],
+              : [...d.rows, { ...p, ...values, key: "vista-previa" }],
           },
     );
-    const r = await guideDraft({
-      days: toDraft(
-        after.map((d) => ({ name: d.name || d.title, rows: d.rows })),
-      ),
-      before: draft,
-    });
-    if ("error" in r) return r;
-    return r.comparison ?? { error: "No pudimos comparar." };
+    return live.compare(
+      draft,
+      toDraft(after.map((d) => ({ name: d.name || d.title, rows: d.rows }))),
+    );
   };
 
   const save = () =>
@@ -359,6 +353,7 @@ export function usePlanEditor(
         title={replaceRow ? "Cambiar ejercicio" : "Agregar ejercicio"}
         onPick={pick}
         preview={preview}
+        prefetch={live.prefetch}
         warnGroups={warnGroupsOf(guide)}
         exclude={
           replacing ? (days[replacing.day]?.rows.map((r) => r.id) ?? []) : []

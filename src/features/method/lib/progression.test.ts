@@ -13,6 +13,7 @@ import {
   sessionSummaryNotes,
   suggestRaise,
   type DatedExerciseSession,
+  fmtKg,
 } from "./progression";
 
 const V = reglas.valores;
@@ -352,5 +353,17 @@ describe("escalones de carga por equipo (parámetros de producto)", () => {
     expect(
       exerciseGoal([day("2026-12-12", 90, 10, 10)], p, "2026-12-15").reason,
     ).toBe("subir_peso");
+  });
+});
+
+describe("fmtKg", () => {
+  it("un disco por lado es 1,25 kg, sin redondear a 1,3", () => {
+    expect(fmtKg(1.25)).toBe("1,25");
+    expect(fmtKg(61.25)).toBe("61,25");
+  });
+  it("sin ceros de más", () => {
+    expect(fmtKg(2.5)).toBe("2,5");
+    expect(fmtKg(60)).toBe("60");
+    expect(fmtKg(0.1 + 0.2)).toBe("0,3");
   });
 });

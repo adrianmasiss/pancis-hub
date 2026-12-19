@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   GROUP_LABEL,
   PICKABLE_GROUPS,
@@ -13,6 +13,7 @@ import {
 import { capital, musculo } from "@/features/training/components/training-ui";
 import { triggerHaptic } from "@/lib/haptics";
 import { ExerciseThumb } from "./guide-ui";
+import { GuidePrefetch } from "./use-routine-guide";
 
 /**
  * Elegir un ejercicio de cualquier músculo: los grupos arriba (los que van
@@ -139,6 +140,7 @@ export function PickRow({
   trail,
 }: {
   pick: {
+    id?: string;
     name: string;
     primaryMuscle: string;
     secondaryMuscles: string[];
@@ -152,6 +154,7 @@ export function PickRow({
   const muscles = [pick.primaryMuscle, ...pick.secondaryMuscles.slice(0, 2)]
     .filter(Boolean)
     .map((m) => capital(musculo(m)));
+  const prefetch = useContext(GuidePrefetch);
   return (
     <button
       type="button"
@@ -159,6 +162,9 @@ export function PickRow({
       className="m-option m-press"
       data-thumb=""
       aria-current={selected ? "true" : undefined}
+      // Al apoyar el dedo ya se piden sus datos: al soltar, la vista previa
+      // suele estar lista.
+      onPointerDown={() => pick.id && prefetch?.(pick.id)}
       onClick={onPick}
     >
       <ExerciseThumb src={pick.image} />

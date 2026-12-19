@@ -986,7 +986,15 @@ html:not(.dark) .m-sheet-grabber {
   font-size: 14px;
   animation: m-live-in 0.4s var(--m-ease) both;
 }
-.m-app:has([data-m-fullscreen]) .m-live-bar {
+.m-app:has([data-m-fullscreen]) .m-live-bar,
+/* Donde hay un campo o una acción fija abajo (el copiloto, las barras de
+   guardar), la mini barra no se monta encima (ronda 4: tapaba el campo
+   del copiloto). La sesión sigue a un toque desde Entrenar. */
+.m-app:has(.m-composer-wrap) .m-live-bar,
+.m-app:has(.m-inline-foot) .m-live-bar,
+/* Entrenar › Hoy ya muestra «Sesión en curso» arriba: la barra repetida
+   tapaba «Continuar entrenamiento» (ronda 4). */
+.m-app:has(.m-list-row[data-live]) .m-live-bar {
   display: none;
 }
 .m-app:has(.m-live-bar):not(:has([data-m-fullscreen])) .m-screen {
@@ -6681,6 +6689,11 @@ html .m-app :is(.m-input, .m-search input, .m-composer-input):focus-visible {
 .m-app:has(.m-live-bar) .m-fab {
   bottom: calc(var(--m-dock) + 134px);
 }
+/* Con la barra «Entrenando» el «+» sube; el aire al final sube con él para
+   que no tape lo último (ronda 4: tapaba «Cuánto sube la carga»). */
+.m-app:has(.m-fab):has(.m-live-bar):not(:has([data-m-fullscreen])) .m-screen {
+  padding-bottom: calc(var(--m-dock) + 214px);
+}
 .m-app:has([data-m-fullscreen]) .m-fab,
 .m-app:has(.m-inline-foot) .m-fab {
   display: none;
@@ -10129,7 +10142,7 @@ html:not(.dark) .m-card.m-prog-body {
   gap: 4px;
 }
 
-/* ── Paso 6: meta de hoy y RIR con un toque (especificación §7.1) ───────── */
+/* ── Paso 6: meta de hoy (especificación §7.1) ────────────────────────── */
 .m-goal {
   margin: 0;
   font-size: 14px;
@@ -10137,28 +10150,69 @@ html:not(.dark) .m-card.m-prog-body {
   line-height: 1.4;
   color: var(--m-text);
 }
-.m-rir-taps {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.m-rir-taps .m-eyebrow {
-  margin-right: 4px;
-}
-.m-rir-taps .m-chip-toggle {
-  height: 34px;
-  min-width: 40px;
-  padding: 0 10px;
-  font-variant-numeric: tabular-nums;
-}
-.m-rir-taps .m-chip-toggle[aria-checked="true"] {
-  background: var(--m-accent);
-  color: var(--m-on-accent);
-  box-shadow: 0 8px 20px -10px var(--m-accent-line);
-}
-
 /* Escalones de carga (§7.1) bajo las rutinas. */
 .m-load-steps {
   margin: 16px 16px 24px;
+}
+
+/* ── Cita del copiloto en su hoja (ronda 4) ─────────────────────────── */
+button.m-based-chip {
+  border: 0;
+  color: var(--m-text-soft);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.m-evidence-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.m-cite-byline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.m-cite {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.m-cite-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.m-cite-passage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--m-surface);
+  box-shadow: var(--m-card-edge);
+}
+.m-cite-passage blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--m-accent-line);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--m-text);
+  text-wrap: pretty;
+}
+.m-cite-place,
+.m-cite-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--m-text-soft);
+}
+.m-cite-line strong {
+  color: var(--m-text);
+  font-weight: 600;
 }

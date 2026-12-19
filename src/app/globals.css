@@ -8844,23 +8844,37 @@ html[data-carga-envio="pantalla"]
   line-height: 1.45;
   opacity: 0.7;
 }
+.ls {
+  container-type: inline-size;
+}
 .ls-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 12px;
-  padding: 8px 0;
+  gap: 8px 12px;
+  padding: 10px 0;
 }
 .ls-row + .ls-row {
   border-top: 1px solid color-mix(in oklab, currentColor 8%, transparent);
 }
+/* Si los valores no caben al lado del nombre, las tres filas los pasan
+   abajo (no solo una). */
+@container (max-width: 330px) {
+  .ls-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .ls-label {
   margin: 0;
+  min-width: 0;
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 1.3;
 }
 .ls-hint {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
   font-weight: 400;
   opacity: 0.6;
 }
@@ -8868,18 +8882,26 @@ html[data-carga-envio="pantalla"]
   display: flex;
   gap: 6px;
 }
-.ls-chip {
+/* El valor va al tamaño del texto de la tarjeta, y el resaltado lo envuelve
+   con margen (el botón del teléfono traía 16 px y sin relleno). */
+.ls .ls-chip {
   height: 30px;
-  padding: 0 11px;
+  min-width: 44px;
+  padding: 0 10px;
   border-radius: 15px;
   border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
   background: transparent;
   color: inherit;
-  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.ls-chip[aria-checked="true"] {
+.ls .ls-chip[aria-checked="true"] {
   border-color: transparent;
   background: var(--m-accent, var(--primary, #ff5a1f));
   color: var(--m-on-accent, var(--primary-foreground, #fff));
@@ -9727,4 +9749,9 @@ html[data-carga-envio="pantalla"]
 }
 [data-sin-numeros] [data-numeros] {
   display: none !important;
+}
+/* Perfil del método: acceso directo a «Dónde y con qué». */
+.qf-summary-row.qf-eq-row {
+  gap: 12px;
+  align-items: center;
 }

@@ -13,10 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import reglas from "@/features/method/reglas.json";
-import {
-  createManualRoutine,
-  guideDraft,
-} from "@/features/training/routine-guide-actions";
+import { createManualRoutine } from "@/features/training/routine-guide-actions";
 import { FormScreen } from "@/mobile/ui/form-screen";
 import { Sheet } from "@/mobile/ui/sheet";
 import { triggerHaptic } from "@/lib/haptics";
@@ -29,9 +26,9 @@ import {
   type ExerciseValues,
 } from "./routine-edit-kit";
 import {
-  prescriptionOf,
   toDraft,
   useRoutineGuide,
+  valuesFor,
   warnGroupsOf,
   type GuideRow,
 } from "./use-routine-guide";
@@ -80,7 +77,8 @@ export function ManualBuilder({
   const guideRef = useRef<HTMLDivElement>(null);
 
   const draft = toDraft(days);
-  const { guide } = useRoutineGuide(draft);
+  const live = useRoutineGuide(draft);
+  const { guide } = live;
   const total = days.reduce((n, d) => n + d.rows.length, 0);
 
   const setRows = (d: number, f: (rows: Row[]) => Row[]) =>
@@ -109,15 +107,25 @@ export function ManualBuilder({
     const key = `${p.id}-${Date.now()}`;
     setAdding(null);
     triggerHaptic("success");
-    // Series, reps, RIR y descanso del método (RUT-VOL-01) con su «por qué».
-    void prescriptionOf(p).then((v) =>
-      setRows(d, (rows) => [...rows, { ...p, ...v, key }]),
-    );
+    // Series, reps, RIR y descanso del método (RUT-VOL-01) con su «por qué»:
+    // ya llegaron con la vista previa, así que la fila entra al instante.
+    const { values, exact } = valuesFor(p, live.prescription);
+    setRows(d, (rows) => [...rows, { ...p, ...values, key }]);
+    if (!exact)
+      void live.ensure([p.id]).then(() => {
+        const v = live.prescription(p.id);
+        if (v)
+          setRows(d, (rows) =>
+            rows.map((r) => (r.key === key ? { ...r, ...v } : r)),
+          );
+      });
   };
 
   /** El antes y el después de la semana si entra `p` en el día elegido. */
   const preview = async (p: CatalogPick) => {
     if (adding === null) return { error: "Elige un día." };
+    await live.ensure([p.id]);
+    const { values } = valuesFor(p, live.prescription);
     const after = days.map((d, i) =>
       i !== adding
         ? d
@@ -127,19 +135,13 @@ export function ManualBuilder({
               ...d.rows,
               {
                 ...p,
+                ...values,
                 key: "vista-previa",
-                sets: V.series_por_ejercicio.base,
-                repsMin: null,
-                repsMax: null,
-                rir: null,
-                restSeconds: null,
               },
             ],
           },
     );
-    const r = await guideDraft({ days: toDraft(after), before: draft });
-    if ("error" in r) return r;
-    return r.comparison ?? { error: "No pudimos comparar." };
+    return live.compare(draft, toDraft(after));
   };
 
   const move = (d: number, i: number, by: -1 | 1) => {
@@ -424,6 +426,7 @@ export function ManualBuilder({
         title={`Agregar a ${adding !== null ? days[adding]?.name || dayName(adding) : ""}`}
         onPick={add}
         preview={preview}
+        prefetch={live.prefetch}
         warnGroups={warnGroupsOf(guide)}
         exclude={
           adding !== null ? (days[adding]?.rows.map((r) => r.id) ?? []) : []

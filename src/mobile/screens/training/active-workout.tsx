@@ -1,10 +1,19 @@
 "use client";
 
+import {
+  resumeFromPause,
+  restRemainingMs,
+  rirCell,
+  rirTargetLabel,
+  sessionElapsedMs,
+  targetRir,
+} from "@/features/training/lib/session-clock";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   useEffect,
   useMemo,
   useOptimistic,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -17,9 +26,9 @@ import {
   Check,
   ChevronLeft,
   Dumbbell,
+  ListOrdered,
   MessageCircleQuestion,
   Pause,
-  Play,
   Plus,
   Search,
   Timer,
@@ -68,7 +77,7 @@ import {
   summaryFor,
   type GoalContext,
 } from "@/features/training/lib/session-goals";
-import { RIR_TAPS, suggestRaise } from "@/features/method/lib/progression";
+import { suggestRaise } from "@/features/method/lib/progression";
 import { useNow, mmss } from "@/features/training/components/live-session";
 import { capital, musculo } from "@/features/training/components/training-ui";
 import { triggerHaptic } from "@/lib/haptics";
@@ -93,7 +102,16 @@ type LoggedSet = {
   rir: number | null;
 };
 
-type Draft = { kg: number; reps: number; rir: number };
+/**
+ * Lo que se va a anotar. `rirSet`: la persona eligió el RIR; si no, la
+ * casilla muestra el objetivo en gris y se anota ese.
+ */
+type Draft = { kg: number; reps: number; rir: number; rirSet?: boolean };
+
+/** Las pistas de la primera sesión, una vez por teléfono. */
+const HINTS = ["pausa", "anillo"] as const;
+type Hint = (typeof HINTS)[number];
+const hintKey = (h: Hint) => `pancis:pista:${h}`;
 
 /** Por donde ibas: se guarda en el telefono (live-store.ts). */
 type Progress = {
@@ -159,10 +177,11 @@ function freeExercise(ex: {
 /**
  * Entrenamiento activo, a pantalla completa.
  *
- * Arriba la foto con el reloj de la sesion y la pausa; en medio una fila por
- * serie (#, peso, reps, RIR y check). Los valores en gris son los de la vez
- * anterior y un punto marca la serie actual. Abajo, el anillo del avance por
- * ejercicio, el siguiente y «Siguiente». Lo registrado se ve al instante; el
+ * Arriba la foto con el reloj de la sesion: tocarlo pausa y reanuda (sin
+ * hojas). En medio una fila por serie (#, peso, reps, RIR y check, del mismo
+ * alto); en gris la meta de cada serie y el RIR objetivo, y un punto marca la
+ * serie actual. Abajo, el anillo del avance por ejercicio (con su señal de
+ * lista: tocarlo muestra todos), el siguiente y «Siguiente». Lo registrado se ve al instante; el
  * servidor lo confirma detras (las mismas acciones que escritorio).
  */
 export function ActiveWorkout({
@@ -295,13 +314,9 @@ export function ActiveWorkout({
   /* La meta de hoy (SES-META-01): de ahí salen los valores sugeridos. */
   const goalOf = (ex: PlanExerciseView) => goalFor(ex, coach, today);
   const goal = e ? goalOf(e) : null;
-  /* El RIR que pide la rutina: se dice una vez, en la indicación. La entrada
-     es solo la fila de un toque; la columna muestra lo ya registrado. */
-  const rirTarget = !e
-    ? null
-    : e.rirMin != null && e.rirMax != null && e.rirMin !== e.rirMax
-      ? `${e.rirMin}–${e.rirMax}`
-      : (e.rir ?? e.rirMin ?? e.rirMax ?? null);
+  /* El RIR que pide la rutina: en la indicación y, en gris, en la casilla
+     de RIR de cada serie por hacer. La casilla es el único control. */
+  const rirTarget = rirTargetLabel(e ?? null);
 
   /* ── Valores de la serie actual ── */
   const drafts = progress.drafts;
@@ -318,7 +333,7 @@ export function ActiveWorkout({
     return {
       kg: last?.weightKg ?? target?.kg ?? h?.weightKg ?? 0,
       reps: target?.reps ?? last?.repetitions ?? ex.repsMax ?? ex.repsMin ?? 10,
-      rir: last?.rir ?? ex.rir ?? 2,
+      rir: targetRir(ex) ?? last?.rir ?? 2,
     };
   };
   const draft = e ? draftFor(e) : { kg: 0, reps: 10, rir: 2 };
@@ -341,12 +356,16 @@ export function ActiveWorkout({
   const [sent, setSent] = useState({ base: session.pausedSeconds, ms: 0 });
   const sentMs = sent.base === session.pausedSeconds ? sent.ms : 0;
   const paused = pause.since !== null;
-  const pausedMs =
-    session.pausedSeconds * 1000 +
-    sentMs +
-    (paused && now ? now - pause.since! : 0);
-  const elapsed = now ? now - Date.parse(session.startedAt) - pausedMs : 0;
-  const restLeft = rest && now ? rest.endsAt - now : 0;
+  const elapsed = now
+    ? sessionElapsedMs({
+        now,
+        startedAt: Date.parse(session.startedAt),
+        pausedSeconds: session.pausedSeconds,
+        sentMs,
+        pauseSince: pause.since,
+      })
+    : 0;
+  const restLeft = now ? restRemainingMs(rest, now, pause.since) : 0;
 
   /* iPhone sólo deja sonar audio tras un toque: el primero lo prepara. */
   useEffect(() => {
@@ -372,20 +391,23 @@ export function ActiveWorkout({
 
   const togglePause = () => {
     if (paused) {
-      const extraMs = Date.now() - pause.since!;
-      setPause({ since: null, ms: 0 });
-      setSent({
-        base: session.pausedSeconds,
-        ms: sentMs + Math.round(extraMs / 1000) * 1000,
+      const r = resumeFromPause({
+        now: Date.now(),
+        pauseSince: pause.since!,
+        rest,
       });
+      setPause({ since: null, ms: 0 });
+      setSent({ base: session.pausedSeconds, ms: sentMs + r.seconds * 1000 });
       // La pausa se descuenta de la duracion guardada de la sesion.
-      const seconds = Math.round(extraMs / 1000);
-      if (seconds >= 1)
-        void addSessionPause({ sessionId: session.id, seconds }).then((r) => {
-          if (r && "error" in r) toast.error("No se guardó la pausa.");
+      if (r.seconds >= 1)
+        void addSessionPause({
+          sessionId: session.id,
+          seconds: r.seconds,
+        }).then((res) => {
+          if (res && "error" in res) toast.error("No se guardó la pausa.");
         });
       // El descanso se congelo con la pausa: se corre lo mismo.
-      if (rest) setRest({ ...rest, endsAt: rest.endsAt + extraMs });
+      if (r.rest && rest) setRest({ ...rest, endsAt: r.rest.endsAt });
     } else {
       setPause({ since: Date.now(), ms: 0 });
     }
@@ -539,13 +561,60 @@ export function ActiveWorkout({
 
   /* ── Hojas ── */
   const [swapOpen, setSwapOpen] = useState(false);
-  const [pauseOpen, setPauseOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [summary, setSummary] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [leftOpen, setLeftOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
+
+  /* ── Pistas de la primera sesión: una a la vez, se cierran solas. La
+     del anillo espera a que el anillo esté a la vista. ── */
+  const [hint, setHint] = useState<Hint | null>(null);
+  const ringRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const seen = (h: Hint) => {
+      try {
+        return localStorage.getItem(hintKey(h)) !== null;
+      } catch {
+        return true; // sin almacenamiento, mejor no insistir
+      }
+    };
+    const pending = HINTS.filter((h) => !seen(h));
+    if (pending.length === 0) return;
+    let timer = 0;
+    let io: IntersectionObserver | null = null;
+    const showFor = (h: Hint, then?: () => void) => {
+      try {
+        localStorage.setItem(hintKey(h), "1");
+      } catch {}
+      setHint(h);
+      timer = window.setTimeout(() => {
+        setHint((x) => (x === h ? null : x));
+        then?.();
+      }, 3800);
+    };
+    const ring = () => {
+      const el = ringRef.current;
+      if (!pending.includes("anillo") || !el) return;
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return;
+          io?.disconnect();
+          timer = window.setTimeout(() => showFor("anillo"), 450);
+        },
+        { threshold: 1 },
+      );
+      io.observe(el);
+    };
+    if (pending.includes("pausa"))
+      timer = window.setTimeout(() => showFor("pausa", ring), 900);
+    else ring();
+    return () => {
+      window.clearTimeout(timer);
+      io?.disconnect();
+    };
+  }, []);
 
   /* ── Salir: «Volver» y el atras del sistema preguntan ── */
   const router = useRouter();
@@ -577,6 +646,16 @@ export function ActiveWorkout({
 
   const finish = () =>
     startFinish(async () => {
+      // Terminar en pausa: esa pausa tampoco cuenta en la duración.
+      if (pause.since !== null) {
+        const { seconds } = resumeFromPause({
+          now: Date.now(),
+          pauseSince: pause.since,
+          rest: null,
+        });
+        if (seconds >= 1)
+          await addSessionPause({ sessionId: session.id, seconds });
+      }
       clearLive(session.id);
       const result = await finishSession({
         sessionId: session.id,
@@ -659,35 +738,44 @@ export function ActiveWorkout({
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
-          <div
-            className="m-active-clock"
-            role="timer"
-            aria-label="Tiempo de la sesión"
-          >
-            <Timer size={16} strokeWidth={2} aria-hidden="true" />
-            <span className="m-num">{now ? mmss(elapsed) : "—"}</span>
-            {session.dayName && (
-              <span className="m-active-day">{session.dayName}</span>
-            )}
+          <div className="m-active-clock-wrap">
+            {/* Tocar el tiempo pausa y reanuda; sin hojas. En pausa se
+                atenúa y su ícono pasa a pausa. */}
+            <button
+              type="button"
+              className="m-active-clock m-press"
+              data-paused={paused ? "" : undefined}
+              aria-pressed={paused}
+              aria-label={paused ? "Sesión en pausa. Seguir" : "Pausar sesión"}
+              onClick={() => {
+                triggerHaptic("selection");
+                togglePause();
+                if (hint === "pausa") setHint(null);
+              }}
+            >
+              {paused ? (
+                <Pause
+                  size={16}
+                  fill="currentColor"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              ) : (
+                <Timer size={16} strokeWidth={2} aria-hidden="true" />
+              )}
+              <span className="m-num" role="timer">
+                {now ? mmss(elapsed) : "—"}
+              </span>
+              {session.dayName && (
+                <span className="m-active-day">{session.dayName}</span>
+              )}
+            </button>
+            <HintBubble show={hint === "pausa"} side="below">
+              Toca el tiempo para pausar
+            </HintBubble>
           </div>
-          <button
-            type="button"
-            aria-label={
-              paused ? "Reanudar entrenamiento" : "Pausar entrenamiento"
-            }
-            className="m-icon-btn m-press"
-            data-variant="primary"
-            onClick={() => {
-              if (!paused) togglePause();
-              setPauseOpen(true);
-            }}
-          >
-            {paused ? (
-              <Play size={16} fill="currentColor" aria-hidden="true" />
-            ) : (
-              <Pause size={16} fill="currentColor" aria-hidden="true" />
-            )}
-          </button>
+          {/* Equilibra el «volver» para que el tiempo quede al centro. */}
+          <span className="m-active-top-spacer" aria-hidden="true" />
         </div>
         <div className="m-active-title">
           <div className="m-sub">
@@ -744,8 +832,16 @@ export function ActiveWorkout({
                         goal?.sets[i]?.reps ??
                         before?.repetitions ??
                         draft.reps,
-                      rir: e.rir ?? draft.rir,
+                      rir: draft.rir,
                     };
+              // Sin elegir, la casilla de RIR muestra el objetivo en gris.
+              const { text: rirText, hint: rirHint } = rirCell({
+                done: set ? { rir: set.rir } : undefined,
+                current,
+                rirSet: Boolean(draft.rirSet),
+                target: rirTarget,
+                draftRir: draft.rir,
+              });
               const tone = set ? "done" : current ? "current" : "future";
               const editable = current && !paused;
               // Una serie hecha se corrige tocándola (peso, reps o RIR).
@@ -793,25 +889,18 @@ export function ActiveWorkout({
                     <span className="m-num">{vals.reps || "—"}</span>
                     <small>reps</small>
                   </button>
-                  {set ? (
-                    <button
-                      type="button"
-                      className="m-set-pill"
-                      disabled={!fixable}
-                      aria-label={`Serie ${i + 1}, RIR ${set.rir ?? "sin dato"}${fixable ? ". Corregir" : ""}`}
-                      onClick={onValue}
-                    >
-                      <span className="m-num">{set.rir ?? "—"}</span>
-                    </button>
-                  ) : (
-                    // Sin registrar: el RIR se elige abajo, con un toque.
-                    <span
-                      className="m-set-pill"
-                      data-empty=""
-                      aria-hidden="true"
-                    />
-                  )}
+                  <button
+                    type="button"
+                    className="m-set-pill"
+                    data-hint={rirHint ? "" : undefined}
+                    disabled={!editable && !fixable}
+                    aria-label={`Serie ${i + 1}, RIR ${rirText}${rirHint ? " (objetivo)" : ""}${editable ? ". Editar" : fixable ? ". Corregir" : ""}`}
+                    onClick={onValue}
+                  >
+                    <span className="m-num">{rirText}</span>
+                  </button>
                   <CheckCircle
+                    size="sm"
                     checked={Boolean(set)}
                     current={current}
                     disabled={(!set && !current) || pendingLog || paused}
@@ -826,28 +915,6 @@ export function ActiveWorkout({
               );
             })}
           </ol>
-          {done.length < rowsCount && (
-            <div
-              className="m-rir-taps"
-              role="radiogroup"
-              aria-label={`RIR de la serie ${done.length + 1}: repeticiones que te quedaron en reserva`}
-            >
-              <span className="m-eyebrow">RIR</span>
-              {RIR_TAPS.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={draft.rir === t.value}
-                  className="m-chip-toggle m-press"
-                  disabled={paused}
-                  onClick={() => setDraft(e, { ...draft, rir: t.value })}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          )}
           <button
             type="button"
             className="m-set-add m-press"
@@ -857,15 +924,13 @@ export function ActiveWorkout({
             <Plus size={16} aria-hidden="true" />
             Serie
           </button>
-          <p className="m-sub" style={{ fontSize: 12, fontWeight: 500 }}>
-            {goal
-              ? "En gris, la meta de peso y reps de cada serie; el RIR se marca abajo con un toque. "
+          <p className="m-sets-help">
+            {goal || rirTarget !== null
+              ? "En gris, la meta de cada serie. "
               : before
                 ? "En gris, tu sesión anterior. "
                 : ""}
-            Toca un valor de la serie actual para editarlo, o el de una serie
-            hecha para corregirlo; desliza una serie a la izquierda para
-            borrarla.
+            Toca un valor para cambiarlo; desliza a la izquierda para borrar.
           </p>
           <div className="m-row m-ex-actions">
             {session.plannedExercises.length > 0 && (
@@ -923,7 +988,7 @@ export function ActiveWorkout({
       <div className="m-active-spacer" />
 
       <AnimatePresence>
-        {rest && (paused || restLeft > 0) && (
+        {rest && restLeft > 0 && (
           <motion.div
             key="rest"
             className="m-rest"
@@ -938,9 +1003,7 @@ export function ActiveWorkout({
               <div className="m-sub" style={{ fontSize: 12 }}>
                 {paused ? "Descanso en pausa" : "Descanso"}
               </div>
-              <div className="m-num m-rest-time">
-                {mmss(paused ? rest.endsAt - pause.since! : restLeft)}
-              </div>
+              <div className="m-num m-rest-time">{mmss(restLeft)}</div>
             </div>
             <button
               type="button"
@@ -988,22 +1051,34 @@ export function ActiveWorkout({
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
         )}
-        <button
-          type="button"
-          className="m-foot-ring m-press"
-          aria-label={`Ejercicio ${index + 1} de ${exercises.length}. Ver todos`}
-          disabled={exercises.length === 0}
-          onClick={() => setListOpen(true)}
-        >
-          <Ring
-            value={exercises.length ? (index + 1) / exercises.length : 0}
-            size={48}
+        <span className="m-foot-ring-wrap" ref={ringRef}>
+          <button
+            type="button"
+            className="m-foot-ring m-press"
+            aria-label={`Ejercicio ${index + 1} de ${exercises.length}. Ver todos`}
+            disabled={exercises.length === 0}
+            onClick={() => {
+              if (hint === "anillo") setHint(null);
+              setListOpen(true);
+            }}
           >
-            <span className="m-num" style={{ fontSize: 13 }}>
-              {exercises.length ? `${index + 1}/${exercises.length}` : "—"}
+            <Ring
+              value={exercises.length ? (index + 1) / exercises.length : 0}
+              size={48}
+            >
+              <span className="m-num" style={{ fontSize: 13 }}>
+                {exercises.length ? `${index + 1}/${exercises.length}` : "—"}
+              </span>
+            </Ring>
+            {/* La señal de que abre la lista de todos los ejercicios. */}
+            <span className="m-foot-ring-badge" aria-hidden="true">
+              <ListOrdered size={11} strokeWidth={2.6} />
             </span>
-          </Ring>
-        </button>
+          </button>
+          <HintBubble show={hint === "anillo"} side="above">
+            Toca para ver todos los ejercicios
+          </HintBubble>
+        </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="m-sub" style={{ fontSize: 12 }}>
             {next ? "Siguiente" : "Último ejercicio"}
@@ -1097,56 +1172,6 @@ export function ActiveWorkout({
           onOpenChange={setSwapOpen}
         />
       )}
-
-      <Sheet
-        open={pauseOpen}
-        onOpenChange={(o) => {
-          setPauseOpen(o);
-          if (!o && paused && !discardOpen) togglePause();
-        }}
-        title="Entrenamiento en pausa"
-        description="El reloj y el descanso se detienen hasta que sigas."
-      >
-        <button
-          type="button"
-          className="m-btn m-press"
-          data-variant="primary"
-          data-block=""
-          onClick={() => {
-            togglePause();
-            setPauseOpen(false);
-          }}
-        >
-          <Play size={16} fill="currentColor" aria-hidden="true" />
-          Seguir entrenando
-        </button>
-        <button
-          type="button"
-          className="m-btn m-press"
-          data-block=""
-          onClick={() => {
-            togglePause();
-            setPauseOpen(false);
-            setSummary(true);
-          }}
-        >
-          Terminar y revisar
-        </button>
-        <button
-          type="button"
-          className="m-btn m-press"
-          data-variant="danger"
-          data-block=""
-          disabled={finishing}
-          onClick={() => {
-            setPauseOpen(false);
-            setDiscardOpen(true);
-          }}
-        >
-          <Trash2 size={16} aria-hidden="true" />
-          Descartar sesión
-        </button>
-      </Sheet>
 
       {/* Descartar es irreversible: hoja propia, roja, que dice que se pierde. */}
       <Sheet
@@ -1436,7 +1461,7 @@ function SetWheelsSheet({
             label="Repeticiones en reserva"
             options={rirs}
             value={draft.rir}
-            onChange={(v) => onChange({ ...draft, rir: v })}
+            onChange={(v) => onChange({ ...draft, rir: v, rirSet: true })}
           />
         </WheelGroup>
       </Wheels>
@@ -1450,5 +1475,40 @@ function SetWheelsSheet({
         Listo
       </button>
     </Sheet>
+  );
+}
+
+/**
+ * Pista breve de la primera sesión: aparece junto a lo que explica y se va
+ * sola. Entra desde su ancla (sube o baja 4 px con un leve zoom); con
+ * «reducir movimiento», solo un fundido.
+ */
+function HintBubble({
+  show,
+  side,
+  children,
+}: {
+  show: boolean;
+  side: "above" | "below";
+  children: React.ReactNode;
+}) {
+  const reduce = useReducedMotion();
+  const dy = side === "below" ? -4 : 4;
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.span
+          className="m-hint"
+          data-side={side}
+          role="status"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: dy, scale: 0.96 }}
+          animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: dy, scale: 0.98 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+        >
+          {children}
+        </motion.span>
+      )}
+    </AnimatePresence>
   );
 }

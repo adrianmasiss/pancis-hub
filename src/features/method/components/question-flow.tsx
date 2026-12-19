@@ -70,6 +70,7 @@ export function QuestionFlow({
   busy = false,
   embedded = false,
   save = saveQuestionnaire,
+  only,
 }: {
   kind: QuestionnaireKind;
   initial: ProfileAnswers;
@@ -92,6 +93,17 @@ export function QuestionFlow({
   /** Dentro de un diálogo o tarjeta (computadora): alto fijo y scroll propio. */
   embedded?: boolean;
   save?: (input: SaveQuestionnaireInput) => Promise<SaveQuestionnaireResult>;
+  /**
+   * Un solo paso, guardado aparte (por ejemplo «Dónde y con qué» desde
+   * Perfil): sin recorrer el resto del cuestionario.
+   */
+  only?: {
+    stepId: string;
+    save: (
+      a: ProfileAnswers,
+      inventories: Inventory[],
+    ) => Promise<{ error: string } | { success: true }>;
+  };
 }) {
   const [answers, setAnswers] = useState<ProfileAnswers>(initial);
   const [inventories, setInventories] =
@@ -103,9 +115,11 @@ export function QuestionFlow({
 
   const ctx = { inventoryLocations: inventories.map((i) => i.location) };
   const [walk] = useState<QuestionStep[]>(() =>
-    stepsToWalk(kind, initial, {
-      inventoryLocations: initialInventories.map((i) => i.location),
-    }),
+    only
+      ? STEPS[kind].filter((s) => s.id === only.stepId)
+      : stepsToWalk(kind, initial, {
+          inventoryLocations: initialInventories.map((i) => i.location),
+        }),
   );
   const nothingMissing = walk.length === 0;
   const [stage, setStage] = useState<Stage>(
@@ -204,6 +218,17 @@ export function QuestionFlow({
         ?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
+    if (only) {
+      start(async () => {
+        const r = await only.save(answers, inventories);
+        if ("error" in r) {
+          toast.error(r.error);
+          return;
+        }
+        await onSaved(answers, inventories);
+      });
+      return;
+    }
     if (stage.t === "edit") return go({ t: "summary" });
     if (stage.t === "walk" && stage.i < walk.length - 1)
       return go({ t: "walk", i: stage.i + 1 });
@@ -219,8 +244,13 @@ export function QuestionFlow({
   };
 
   const total = walk.length + 1;
-  const position =
-    stage.t === "walk" ? stage.i + 1 : stage.t === "edit" ? null : total;
+  const position = only
+    ? null
+    : stage.t === "walk"
+      ? stage.i + 1
+      : stage.t === "edit"
+        ? null
+        : total;
   const working = pending || busy;
 
   const rows = useMemo(
@@ -277,9 +307,16 @@ export function QuestionFlow({
           type="button"
           className="qf-btn"
           data-variant="primary"
+          disabled={working}
           onClick={next}
         >
-          {stage.t === "edit" ? "Listo" : "Siguiente"}
+          {only
+            ? working
+              ? "Guardando…"
+              : submitLabel
+            : stage.t === "edit"
+              ? "Listo"
+              : "Siguiente"}
         </button>
       </>
     );

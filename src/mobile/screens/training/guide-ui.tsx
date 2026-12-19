@@ -60,55 +60,135 @@ function rangeText(target: number | null, max: number | null) {
   return max !== null && max !== target ? `${target}–${max}` : `${target}`;
 }
 
+/** Una fila de «Series por músculo»: la de la guía o la de un cambio. */
+export type FillRow = {
+  group: string;
+  label: string;
+  sets: number;
+  /** En el antes y después: lo que había. */
+  before?: number;
+  target: number | null;
+  max: number | null;
+  status: GroupStatus;
+  priority?: boolean;
+  days?: number;
+};
+
+const TOPE = V.series_semanales_max_prudente;
+
+/** Lo que dice cada fila, en palabras (falta, en rango, se pasa). */
+function fillState(r: FillRow): string {
+  if (r.status === "sin")
+    return r.target !== null ? `Sin series · meta ${r.target}` : "Sin series";
+  if (r.status === "bajo" && r.target !== null)
+    return `Faltan ${n1(Math.max(0, r.target - r.sets))}`;
+  if (r.status === "ok")
+    return r.target === null ? "Sin meta propia" : "En rango";
+  if (r.status === "alto" && r.max !== null)
+    return `${n1(r.sets - r.max)} sobre el rango`;
+  if (r.status === "tope") return `Pasa el tope prudente (${TOPE})`;
+  return STATUS_LABEL[r.status];
+}
+
 /**
- * Series por músculo de la semana contra la meta de la §5.2: la barra llega
- * a las series, la franja marca el rango (meta → alto) y el color dice cómo
- * va. Nunca bloquea: guía.
+ * «Series por músculo» como algo que se llena: cada músculo con su barra
+ * hacia la meta, la franja de su rango y la marca del tope prudente. Al
+ * agregar, quitar o cambiar un ejercicio la barra corre a su nuevo valor
+ * (transición CSS, que retoma desde donde va si se cambia otra vez); en el
+ * antes y después arranca en «antes» y llega a «después». Nunca bloquea:
+ * pasar la meta o el tope solo se avisa. Con «reducir movimiento», sin
+ * desplazamiento.
+ *
+ * El mismo componente en el armador, el editor y el antes y después.
  */
-export function VolumeBars({ guide }: { guide: RoutineGuide }) {
-  const rows = guide.groups.filter(
-    (g) => g.target !== null || g.sets > 0 || g.status === "sin",
-  );
+export function MuscleFill({
+  rows,
+  label,
+  delta = false,
+}: {
+  rows: FillRow[];
+  label: string;
+  /** Antes y después: muestra lo que había y anima desde ahí. */
+  delta?: boolean;
+}) {
   const scale = Math.max(
-    V.series_semanales_max_prudente,
-    ...rows.map((g) => g.sets),
+    TOPE * 1.15,
+    ...rows.map((r) => Math.max(r.sets, r.before ?? 0) * 1.05),
   );
-  const pct = (x: number) => `${Math.min(100, (x / scale) * 100)}%`;
+  const frac = (x: number) => Math.min(1, Math.max(0, x / scale));
   return (
-    <ul className="m-guide-bars" aria-label="Series por músculo esta semana">
-      {rows.map((g) => (
-        <li key={g.group} data-status={g.status}>
-          <span className="m-guide-bar-label">
-            {cap(g.label)}
-            {g.priority && (
-              <Star
-                size={11}
-                strokeWidth={2.4}
-                aria-label="Prioridad"
-                className="m-guide-prio"
-              />
-            )}
+    <ul
+      className="m-fill"
+      aria-label={label}
+      data-delta={delta ? "" : undefined}
+    >
+      {rows.map((r) => (
+        <li
+          key={r.group}
+          data-status={r.status}
+          data-free={r.target === null && r.status === "ok" ? "" : undefined}
+        >
+          <span className="m-fill-head">
+            <span className="m-fill-label">
+              {cap(r.label)}
+              {r.priority && (
+                <Star
+                  size={11}
+                  strokeWidth={2.4}
+                  aria-hidden="true"
+                  className="m-guide-prio"
+                />
+              )}
+            </span>
+            <span className="m-fill-state" aria-hidden="true">
+              {r.status === "ok" && r.target !== null && (
+                <Check size={12} strokeWidth={3} aria-hidden="true" />
+              )}
+              {fillState(r)}
+            </span>
+            <span className="m-fill-value" aria-hidden="true">
+              {delta && r.before !== undefined && (
+                <span className="m-fill-before m-num">{n1(r.before)} → </span>
+              )}
+              <span className="m-num">{n1(r.sets)}</span>
+              {r.target !== null && (
+                <small className="m-num">/{rangeText(r.target, r.max)}</small>
+              )}
+            </span>
           </span>
-          <span className="m-guide-bar" aria-hidden="true">
-            {g.target !== null && (
+          <span
+            className="m-fill-track"
+            aria-hidden="true"
+            style={
+              {
+                "--fill": frac(r.sets),
+                "--from": frac(delta ? (r.before ?? 0) : 0),
+              } as React.CSSProperties
+            }
+          >
+            {r.target !== null && (
               <span
-                className="m-guide-band"
+                className="m-fill-band"
                 style={{
-                  left: pct(g.target),
-                  width: `calc(${pct(g.max ?? g.target)} - ${pct(g.target)})`,
+                  left: `${frac(r.target) * 100}%`,
+                  width: `${(frac(r.max ?? r.target) - frac(r.target)) * 100}%`,
                 }}
               />
             )}
-            <span className="m-guide-fill" style={{ width: pct(g.sets) }} />
-          </span>
-          <span className="m-guide-bar-value">
-            <span className="m-num">{n1(g.sets)}</span>
-            <small>
-              {g.target !== null ? `/${rangeText(g.target, g.max)}` : ""}
-            </small>
+            {delta && r.before !== undefined && (
+              <span
+                className="m-fill-ghost"
+                style={{ width: `${frac(r.before) * 100}%` }}
+              />
+            )}
+            <span className="m-fill-bar" />
+            <span
+              className="m-fill-cap"
+              style={{ left: `${frac(TOPE) * 100}%` }}
+            />
           </span>
           <span className="sr-only">
-            {`${cap(g.label)}: ${n1(g.sets)} series, ${rangeText(g.target, g.max)}. ${STATUS_LABEL[g.status]}. ${g.days} ${g.days === 1 ? "día" : "días"} por semana.`}
+            {`${cap(r.label)}: ${delta && r.before !== undefined ? `de ${n1(r.before)} a ` : ""}${n1(r.sets)} series, meta ${rangeText(r.target, r.max)}. ${fillState(r)}.${r.days !== undefined ? ` ${r.days} ${r.days === 1 ? "día" : "días"} por semana.` : ""}`}
           </span>
         </li>
       ))}
@@ -116,15 +196,23 @@ export function VolumeBars({ guide }: { guide: RoutineGuide }) {
   );
 }
 
-/** Leyenda corta de los colores de las barras. */
+/** Series por músculo de la semana contra la meta de la §5.2. */
+export function VolumeBars({ guide }: { guide: RoutineGuide }) {
+  const rows = guide.groups.filter(
+    (g) => g.target !== null || g.sets > 0 || g.status === "sin",
+  );
+  return <MuscleFill rows={rows} label="Series por músculo esta semana" />;
+}
+
+/** Leyenda corta de la barra. */
 function Legend() {
   return (
     <p className="m-guide-legend" aria-hidden="true">
+      <span data-status="bajo">Falta</span>
       <span data-status="ok">En rango</span>
-      <span data-status="bajo">Bajo</span>
-      <span data-status="alto">Alto</span>
-      <span data-status="tope">Tope</span>
-      <span className="m-guide-legend-band">Franja: tu rango</span>
+      <span data-status="alto">Sobre el rango</span>
+      <span className="m-guide-legend-band">Tu rango</span>
+      <span className="m-guide-legend-cap">Tope prudente</span>
     </p>
   );
 }
@@ -156,7 +244,8 @@ export function GuidePanel({
         <Legend />
         <p className="m-guide-note">
           Cuenta 1 por serie directa y 0,5 por la indirecta (RUT-VOLSEM-01). La
-          meta sale de tu experiencia y tus prioridades.
+          meta sale de tu experiencia y tus prioridades. Si quieres trabajar más
+          un músculo, puedes: pasar la meta o el tope solo se avisa.
         </p>
       </section>
 
@@ -295,31 +384,19 @@ export function VolumeDelta({
       {changes.length === 0 ? (
         <p className="m-sub">Las series por músculo no cambian.</p>
       ) : (
-        <table className="m-vdelta-table">
-          <thead>
-            <tr>
-              <th scope="col">Músculo</th>
-              <th scope="col">Antes</th>
-              <th scope="col">Después</th>
-              <th scope="col">Meta</th>
-            </tr>
-          </thead>
-          <tbody>
-            {changes.map((c) => (
-              <tr key={c.group} data-status={c.status}>
-                <th scope="row">{cap(c.label)}</th>
-                <td className="m-num">{n1(c.before)}</td>
-                <td className="m-num">
-                  <strong>{n1(c.after)}</strong>
-                  <span className="m-vdelta-arrow" aria-hidden="true">
-                    {c.after > c.before ? "▲" : "▼"}
-                  </span>
-                </td>
-                <td className="m-num">{rangeText(c.target, c.max)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <MuscleFill
+          delta
+          label={`Series por músculo ${scope}: antes y después`}
+          rows={changes.map((c) => ({
+            group: c.group,
+            label: c.label,
+            sets: c.after,
+            before: c.before,
+            target: c.target,
+            max: c.max,
+            status: c.status,
+          }))}
+        />
       )}
       {warnings.length > 0 ? (
         <ul className="m-vdelta-warn">
