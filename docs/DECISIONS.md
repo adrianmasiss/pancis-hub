@@ -1699,15 +1699,17 @@ Decisiones:
   en la biblioteca; ya ninguna dice «keto puede restar».
 - **Corte de cafeína según la dosis** (decisión del dueño, Gardiner 2023,
   PMID 36870101).
-  - Valores: un café de ~100 mg, al menos 9 h antes de dormir; un
-    pre-entreno o 200 mg o más, al menos 13 h antes.
+  - Valores (revisados el mismo día por el dueño): hasta un café
+    (~110 mg), al menos 9 h antes de dormir; más de 110 mg (un pre-entreno o
+    más de un café), al menos 13,5 h antes.
   - Lo que da el resumen en PubMed: 107 mg → 8,8 h; 217,5 mg → 13,2 h. Las
-    13 h quedan 12 min por debajo de las 13,2 h.
-  - El umbral de 200 mg no sale del estudio. Para más de 217,5 mg el estudio
+    13,5 h no quedan por debajo de las 13,2 h; la primera propuesta de 13 h
+    sí quedaba.
+  - El umbral de 110 mg es «más de un café». Para más de 217,5 mg el estudio
     no da cifra; Gardiner 2025 (ya en la biblioteca) dice que 400 mg
     afectan el sueño dentro de las 12 h previas.
   - `reglas.json`: `cafeina_corte_h_antes_dormir` pasa de `[8, 10]` a
-    `{cafe_h, dosis_alta_mg, dosis_alta_h}`.
+    `{cafe_h: 9, cafe_max_mg: 110, dosis_alta_h: 13.5}`.
   - `hard-limits.ts`: `cafeinaCorteH(mg)` y `cafeinaCorte()`. La pantalla de
     Evidencia lee las tres claves (`format-value.ts`).
 - **Proteína en déficit (2,0–2,4 g/kg) es regla del coach, no evidencia.**

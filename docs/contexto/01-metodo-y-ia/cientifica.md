@@ -299,7 +299,7 @@ Dormir 7 horas o más cada noche es parte del método, no un extra. Dormir poco 
 
 - Un ensayo posterior de los mismos autores encontró que 100 mg se pueden tomar hasta 4 horas antes de dormir, pero 400 mg afectan el sueño si se toman dentro de las 12 horas previas. **Nivel B.**
 
-- Regla práctica: nada de pre-entreno con cafeína si se entrena de noche. El corte depende de la dosis: un café de ~100 mg, al menos 9 horas antes de dormir; un pre-entreno o 200 mg o más, al menos 13 horas antes (redondeo de las cifras de Gardiner y cols., 2023).
+- Regla práctica: nada de pre-entreno con cafeína si se entrena de noche. El corte depende de la dosis: hasta un café (~110 mg), al menos 9 horas antes de dormir; más de 110 mg (un pre-entreno o más de un café), al menos 13,5 horas antes, para no quedar por debajo de las cifras de Gardiner y cols., 2023.
 
 ### Hábitos de sueño con respaldo razonable
 
@@ -419,7 +419,7 @@ Esta tabla es la versión corta del documento para que la IA responda rápido. S
 | Cardio | 150–300 min moderados por semana; no frena el músculo | A |
 | Pasos | 8 000–10 000 (<60 años); 6 000–8 000 (≥60) | B |
 | Sueño | 7 horas o más, horario regular | A |
-| Cafeína y sueño | Café ~100 mg: 9 h antes de dormir; pre-entreno o ≥200 mg: 13 h | B |
+| Cafeína y sueño | Hasta ~110 mg: 9 h antes de dormir; más de 110 mg: 13,5 h | B |
 | Creatina | 3–5 g/día | A |
 | Cafeína para entrenar | 3–6 mg/kg, ~60 min antes | A |
 | Vitamina D | 600 UI/día en adultos sanos <75 años | A |
@@ -500,7 +500,7 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 | Baño o ducha caliente 1–2 h antes de dormir | Respaldada | 40–42,5 °C mejora la calidad del sueño y acorta el tiempo para dormirse | Haghayegh 2019 |
 | Melatonina 0,5–3 mg, 2–3 h antes | Respaldada | El momento de la toma predice el efecto; consultar si se usa a diario | Cruz-Sanabria 2024 |
 | Meta de 3–5 h de sueño profundo + REM | Sin evidencia | No hay una meta validada; los wearables estiman mal las fases. Usar horas totales y cómo se siente | — |
-| Cafeína 3–6 mg/kg antes de entrenar | Respaldada | 3–6 mg/kg mejoran el rendimiento, igual que la ISSN (Guest 2021); un café (~107 mg) debe tomarse al menos 8,8 h antes de dormir y un pre-entreno (~217 mg) al menos 13,2 h antes (Gardiner 2023); con 200 mg o más se usa el corte del pre-entreno (regla del método) | Guest 2021 (ISSN); Gardiner 2023 |
+| Cafeína 3–6 mg/kg antes de entrenar | Respaldada | 3–6 mg/kg mejoran el rendimiento, igual que la ISSN (Guest 2021); un café (~107 mg) debe tomarse al menos 8,8 h antes de dormir y un pre-entreno (~217 mg) al menos 13,2 h antes (Gardiner 2023); con más de 110 mg se usan 13,5 h, por encima de las 13,2 h (regla del método) | Guest 2021 (ISSN); Gardiner 2023 |
 | Creatina 1 g por cada 10 kg (0,1 g/kg) | Respaldada | 0,1 g/kg equivale a 3–5 g/día solo con 30–50 kg de peso (regla del método); la ISSN usa 3–5 g/día de mantenimiento y la considera segura a largo plazo (Kreider 2017) | Kreider 2017 (ISSN) |
 | Vitamina D 4 000–8 000 UI para todos | Se corrige | Adultos sanos <75 años: 600 UI/día. Dosis mayores solo con indicación médica; el máximo tolerable es 4 000 UI/día | Demay 2024 (Endocrine Society) |
 | Vitamina D sube la testosterona | Con matiz | Solo en un estudio pequeño con hombres con déficit que bajaban de peso (Pilz 2011); en hombres sin déficit no se ha probado (sin fuente verificada) | Pilz 2011 |

@@ -251,14 +251,14 @@ BEGIN
   "key": "ams.cafeina_corte_h_antes_dormir",
   "value": {
    "cafe_h": 9,
-   "dosis_alta_mg": 200,
-   "dosis_alta_h": 13
+   "cafe_max_mg": 110,
+   "dosis_alta_h": 13.5
   },
   "unit": "horas antes de dormir, según la dosis (mg)",
   "claim_ref": null,
   "evidence_grade": "B",
   "is_product_parameter": false,
-  "rationale": "Valor respaldado por la evidencia. Fuente: Gardiner 2023, Sleep Med Rev 69:101764 (PMID 36870101): un café de 107 mg, al menos 8,8 h antes de dormir; un pre-entreno de 217,5 mg, al menos 13,2 h. Redondeo a 9 h y 13 h, y el umbral de 200 mg: decisión del dueño (2026-12-20).",
+  "rationale": "Valor respaldado por la evidencia. Fuente: Gardiner 2023, Sleep Med Rev 69:101764 (PMID 36870101): un café de 107 mg, al menos 8,8 h antes de dormir; un pre-entreno de 217,5 mg, al menos 13,2 h. Hasta ~110 mg (un café): 9 h; más de 110 mg: 13,5 h, para no quedar por debajo de las 13,2 h. Umbral y redondeo: decisión del dueño (2026-12-20).",
   "limitations": null,
   "kb_version": "2026.12.20",
   "replaces": []

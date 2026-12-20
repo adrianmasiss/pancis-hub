@@ -4,9 +4,9 @@ import { formatValue } from "./format-value";
 describe("formatValue", () => {
   it("el corte de la cafeína se lee por dosis", () => {
     expect(
-      formatValue({ cafe_h: 9, dosis_alta_mg: 200, dosis_alta_h: 13 }),
+      formatValue({ cafe_h: 9, cafe_max_mg: 110, dosis_alta_h: 13.5 }),
     ).toBe(
-      "café de ~100 mg, horas antes de dormir: 9, dosis alta desde (mg): 200, pre-entreno o dosis alta, horas antes: 13",
+      "hasta un café, horas antes de dormir: 9, un café, hasta (mg): 110, más de un café, horas antes: 13.5",
     );
   });
 
