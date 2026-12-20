@@ -24,6 +24,8 @@ export const CLAIM_TOPICS: Record<string, ClaimTopic> = {
     /series|volumen|veces|frecuencia|dias por semana|progres|cargas|drop|intensificador/,
   ),
   "Jäger R": t(/proteina/),
+  "Thomas DT": t(/carbohidrat|grasa/, /deportista/),
+  "Dahl WJ": t(/fibra/),
   "Kreider RB": t(/creatina/),
   "Guest NS": t(/cafeina/),
   "Maughan RJ": t(/suplement|creatina|cafeina|testosterona|peptido|hormona/),
@@ -54,9 +56,13 @@ export const CLAIM_TOPICS: Record<string, ClaimTopic> = {
   "Trexler ET": t(/metabol|gasto/),
   "Westerterp KR": t(/termico|digerir/),
   "Ensayo de restricción": t(/restriccion|intermitente/),
+  "Ribeiro AS": t(/bioimpedancia/, /mujeres mayores/),
+  "Zhang Z": t(/bioimpedancia/),
 
   // Proteína
   "Morton RW": t(/proteina/),
+  "Helms ER, Zinn C": t(/proteina|g por kilo/, /atletas delgados/),
+  "Longland TM": t(/proteina|g\/kg/, /hombres jovenes/),
   "Nunes EA": t(/proteina/, /entrenan|fuerza/),
   "Refalo MC, Trexler": t(y("proteina", "deficit")),
   "Schoenfeld BJ, Aragon": t(y("proteina", "comida")),
@@ -70,6 +76,8 @@ export const CLAIM_TOPICS: Record<string, ClaimTopic> = {
   // Carbohidratos, fibra y horario
   "Gardner CD": t(/baja en grasa|baja en carbohidratos|low carb/, /sobrepeso/),
   "Vargas-Molina": t(/cetogenica|keto/, /entrenad/),
+  "Schoenfeld BJ y cols. (2014)": t(/ayunas/, /mujeres/),
+  "Moro T": t(/ventana|ayun/, /entrenados/),
   "Reynolds A": t(/fibra/),
   "Howarth NC": t(/fibra/),
   "Spencer CN": t(/fibra/),
@@ -120,6 +128,8 @@ export const CLAIM_TOPICS: Record<string, ClaimTopic> = {
   "Pilz S": t(y("vitamina d", "testosterona"), /deficit/),
   "Forrest KY": t(/vitamina d/),
   "Costello R": t(/magnesio/),
+  "Whittaker J": t(y("grasa", "testosterona"), /hombres/),
+  "Lerchbaum E": t(y("vitamina d", "testosterona"), /hombres sanos/),
   EFSA: t(/omega/),
   "Parr EB": t(/alcohol/),
 };

@@ -25,13 +25,19 @@ const SECO = process.argv.includes("--seco");
  * su texto. La nueva lleva solo las referencias cuyo texto cambió frente a
  * las migraciones de texto anteriores (APLICADAS).
  */
+const CREACION =
+  "supabase/migrations/20261206000000_evidencia_base_cientifica.sql";
 const APLICADAS = [
   "supabase/migrations/20261219000100_evidencia_citas_por_parte.sql",
+  "supabase/migrations/20261220000100_evidencia_cafeina_proteina.sql",
 ];
 const MIGRACION =
-  "supabase/migrations/20261220000100_evidencia_cafeina_proteina.sql";
-const MOTIVO = `-- Cafeína según la dosis (Gardiner 2023) y la proteína en déficit
--- (2,0–2,4 g/kg) marcada como regla del coach, no como evidencia.`;
+  "supabase/migrations/20261220000200_evidencia_fuentes_nuevas.sql";
+const MOTIVO = `-- Fuentes nuevas aprobadas por el dueño (2026-12-20), cada una con su
+-- población y solo lo que encontró: Thomas 2016 (ACSM/AND/DC), Dahl 2015,
+-- Whittaker y Wu 2021, Schoenfeld 2014, Moro 2016, Helms 2014 (revisión
+-- sistemática), Longland 2016, Ribeiro 2026, Zhang 2026 y Lerchbaum 2017.
+-- Cambios de texto aprobados: ayunas, pasos, vitamina D, InBody y keto.`;
 const meta = JSON.parse(
   readFileSync("scripts/datos/evidencia-ams.json", "utf8"),
 );
@@ -238,8 +244,15 @@ for (const file of APLICADAS)
     const w = b.match(/\nwhere in_library and \(.*\);/);
     if (w) aplicado.set(w[0], b.slice(b.indexOf("update ")).trim());
   }
+// Las referencias que ya creó la primera migración (por su «where»).
+const creadas = new Set(
+  [
+    ...readFileSync(CREACION, "utf8").matchAll(/\nwhere (.*);\ninsert into/g),
+  ].map((m) => m[1]),
+);
 let bloques = "";
 let cambian = 0;
+let nuevas = 0;
 for (const f of filas) {
   const m = f.m;
   const donde = m.pmid
@@ -254,6 +267,53 @@ for (const f of filas) {
   library_place = ${q(f.lugar)}
 where in_library and (${donde});
 `;
+  if (!creadas.has(donde)) {
+    // Referencia nueva: se crea (o se marca en la biblioteca si ya existía
+    // como fuente de una fórmula), con sus metadatos de PubMed.
+    nuevas++;
+    const id = `20000000-0000-4000-8001-${String(f.n).padStart(12, "0")}`;
+    const revista =
+      [
+        m.revista,
+        m.volumen && `${m.volumen}${m.paginas ? ":" + m.paginas : ""}`,
+      ]
+        .filter(Boolean)
+        .join(" ") || null;
+    const campos = {
+      title: m.titulo,
+      authors: m.autores,
+      year: m.anio,
+      journal: revista,
+      doi: m.doi,
+      pmid: m.pmid,
+      url: m.url ?? null,
+      source_type: f.tipo,
+      evidence_grade: f.nivel,
+      topic: f.tema,
+      summary: f.resumen,
+      is_open_access: Boolean(m.acceso_abierto),
+    };
+    const v = (x) =>
+      typeof x === "boolean" || typeof x === "number" ? x : q(x);
+    bloques += `
+-- ${f.n}. ${f.ref.cita.slice(0, 110)} (nueva)
+update public.research_sources set
+  ${Object.entries(campos)
+    .map(([k, x]) => `${k} = ${v(x)}`)
+    .join(",\n  ")},
+  key_points = ${arr(f.puntos)},
+  body = ${q(f.cuerpo)},
+  library_place = ${q(f.lugar)},
+  in_library = true,
+  verified_at = '${hoy}'
+where ${donde};
+insert into public.research_sources
+  (id, ${Object.keys(campos).join(", ")}, key_points, body, library_place, in_library, verified_at)
+select ${q(id)}, ${Object.values(campos).map(v).join(", ")}, ${arr(f.puntos)}, ${q(f.cuerpo)}, ${q(f.lugar)}, true, '${hoy}'
+where not exists (select 1 from public.research_sources where ${donde});
+`;
+    continue;
+  }
   if (aplicado.get(`\nwhere in_library and (${donde});`) === upd.trim())
     continue;
   cambian++;
@@ -266,9 +326,11 @@ const sql = `-- Evidencia: texto de la biblioteca (${hoy}).
 --
 ${MOTIVO}
 --
--- Solo actualiza resumen, puntos, texto y lugar de las ${cambian} referencias
--- cuyo texto cambió (las filas las creó 20261206000000; el nivel y el tema no
--- cambian). No crea filas ni cambia columnas.
+-- Crea ${nuevas} referencias nuevas en la biblioteca y actualiza resumen,
+-- puntos, texto y lugar de las ${cambian} cuyo texto cambió (el nivel y el
+-- tema de esas no cambian). No borra filas ni cambia columnas.
 ${bloques}`;
 writeFileSync(MIGRACION, sql);
-console.log(`${MIGRACION}: ${cambian} de ${filas.length} referencias cambian`);
+console.log(
+  `${MIGRACION}: ${nuevas} nuevas y ${cambian} de ${filas.length} con texto cambiado`,
+);

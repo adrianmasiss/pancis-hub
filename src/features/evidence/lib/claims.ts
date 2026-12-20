@@ -200,7 +200,31 @@ const DESEMPATE: [RegExp, RegExp][] = [
   [/^Schoenfeld BJ y cols\. \(2016\)\. Rest/, /descanso|minutos|\bmin\b/i],
   [/^Schoenfeld BJ y cols\. \(2018\)\. Mind/, /mente|conexión|enfoc/i],
   [/^Schoenfeld BJ y cols\. \(2015\)/, /comida|comer/i],
+  // Dos Helms 2014: la guía para culturistas y la revisión en atletas delgados.
+  [/^Helms ER y cols\. \(2014\)/, /culturista|por semana/i],
+  [/^Helms ER, Zinn C/, /atletas delgados/i],
 ];
+
+/**
+ * ¿El año que acompaña al apellido en la posición `i` es `anio`? Cuenta el
+ * año (o la lista de años) DESPUÉS del apellido, hasta el siguiente «;» (en
+ * «Schoenfeld 2014; Moro 2016», el de Schoenfeld es 2014, no 2016); si no hay
+ * ninguno después, el más cercano antes.
+ */
+export function yearOf(
+  p: string,
+  i: number,
+  largo: number,
+  anio: number,
+  span = 40,
+): boolean {
+  // Después: los años hasta el siguiente «;» («Refalo 2023, 2024»).
+  const despues = p.slice(i + largo, i + largo + span).split(";")[0] ?? "";
+  const tras = despues.match(/\b(?:19|20)\d{2}\b/g);
+  if (tras) return tras.includes(String(anio));
+  const antes = p.slice(Math.max(0, i - span), i).match(/\b(?:19|20)\d{2}\b/g);
+  return antes?.at(-1) === String(anio);
+}
 
 function apellidoDe(ref: ClaimRef): string | null {
   if (!ref.autores) return null;
@@ -210,7 +234,7 @@ function apellidoDe(ref: ClaimRef): string | null {
 
 /**
  * ¿Este texto cita esta referencia? Apellido como palabra entera (Bell no es
- * Campbell) y el año a menos de 40 caracteres, en cualquier orden.
+ * Campbell) y su año a menos de 40 caracteres (ver `yearOf`).
  */
 export function cites(
   ref: ClaimRef,
@@ -226,9 +250,7 @@ export function cites(
   const re = new RegExp(`(?<![a-z])${escape(ap)}(?![a-z])`, "g");
   let hit = false;
   for (const m of p.matchAll(re)) {
-    const i = m.index!;
-    const cerca = p.slice(Math.max(0, i - 40), i + ap.length + 40);
-    if (cerca.includes(String(ref.anio))) {
+    if (yearOf(p, m.index!, ap.length, ref.anio)) {
       hit = true;
       break;
     }

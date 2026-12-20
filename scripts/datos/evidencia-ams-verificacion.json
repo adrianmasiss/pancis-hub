@@ -10,7 +10,9 @@
         "p": 6,
         "anio": 2026,
         "titulo": "Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults",
-        "autores": ["triplett"],
+        "autores": [
+          "triplett"
+        ],
         "pmid": null
       },
       {
@@ -22,7 +24,11 @@
         "p": 6,
         "anio": 2026,
         "titulo": "American College of Sports Medicine Position Stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews",
-        "autores": ["currier", "d souza", "singh"]
+        "autores": [
+          "currier",
+          "d souza",
+          "singh"
+        ]
       },
       {
         "doi": "10.1007/s40279-026-02428-1",
@@ -33,7 +39,11 @@
         "p": 4.8,
         "anio": 2026,
         "titulo": "The Effects of Advanced Resistance Training Prescription Methods on Strength, Power, Hypertrophy, and Performance Adaptations in Healthy Adults: A Systematic Review and Bayesian Network Meta-analysis",
-        "autores": ["cowley", "nicholson", "timmins"]
+        "autores": [
+          "cowley",
+          "nicholson",
+          "timmins"
+        ]
       }
     ]
   },
@@ -48,7 +58,11 @@
         "p": 10.2,
         "anio": 2017,
         "titulo": "International Society of Sports Nutrition Position Stand: protein and exercise",
-        "autores": ["jager", "kerksick", "campbell"],
+        "autores": [
+          "jager",
+          "kerksick",
+          "campbell"
+        ],
         "pmid": "28642676"
       },
       {
@@ -60,7 +74,9 @@
         "p": 7,
         "anio": 2017,
         "titulo": "Was tun bei Schlafapnoe und COPD?",
-        "autores": ["jager becker"]
+        "autores": [
+          "jager becker"
+        ]
       },
       {
         "doi": "10.1177/2325957417702487",
@@ -71,7 +87,11 @@
         "p": 3.8,
         "anio": 2017,
         "titulo": "Cholecalciferol 20 000 IU Once Weekly in HIV-Positive Patients with Low Vitamin D Levels: Result from a Cohort Study",
-        "autores": ["noe", "heldwein", "pascucchi"]
+        "autores": [
+          "noe",
+          "heldwein",
+          "pascucchi"
+        ]
       }
     ]
   },
@@ -86,7 +106,11 @@
         "p": 10,
         "anio": 2017,
         "titulo": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine",
-        "autores": ["kreider", "kalman", "antonio"],
+        "autores": [
+          "kreider",
+          "kalman",
+          "antonio"
+        ],
         "pmid": "28615996"
       },
       {
@@ -98,7 +122,11 @@
         "p": 6,
         "anio": 2017,
         "titulo": "International society of sports nutrition position stand: nutrient timing",
-        "autores": ["kerksick", "arent", "schoenfeld"]
+        "autores": [
+          "kerksick",
+          "arent",
+          "schoenfeld"
+        ]
       },
       {
         "doi": "10.1186/s12970-017-0177-8",
@@ -109,7 +137,11 @@
         "p": 6,
         "anio": 2017,
         "titulo": "International Society of Sports Nutrition Position Stand: protein and exercise",
-        "autores": ["jager", "kerksick", "campbell"]
+        "autores": [
+          "jager",
+          "kerksick",
+          "campbell"
+        ]
       }
     ]
   },
@@ -124,7 +156,11 @@
         "p": 10.3,
         "anio": 2021,
         "titulo": "International society of sports nutrition position stand: caffeine and exercise performance",
-        "autores": ["guest", "vandusseldorp", "nelson"],
+        "autores": [
+          "guest",
+          "vandusseldorp",
+          "nelson"
+        ],
         "pmid": "33388079"
       },
       {
@@ -136,7 +172,11 @@
         "p": 5.3,
         "anio": 2020,
         "titulo": "Nutrigenomics for Sport and Exercise Performance",
-        "autores": ["guest", "sicova", "el sohemy"]
+        "autores": [
+          "guest",
+          "sicova",
+          "el sohemy"
+        ]
       },
       {
         "doi": "10.1519/jsc.0000000000003665",
@@ -147,7 +187,11 @@
         "p": 5.3,
         "anio": 2020,
         "titulo": "Effect of Caffeine on Endurance Performance in Athletes May Depend on HTR2A and CYP1A2 Genotypes",
-        "autores": ["guest", "corey", "tyrrell"]
+        "autores": [
+          "guest",
+          "corey",
+          "tyrrell"
+        ]
       }
     ]
   },
@@ -162,7 +206,11 @@
         "p": 11,
         "anio": 2018,
         "titulo": "IOC consensus statement: dietary supplements and the high-performance athlete",
-        "autores": ["maughan", "burke", "dvorak"],
+        "autores": [
+          "maughan",
+          "burke",
+          "dvorak"
+        ],
         "pmid": "29540367"
       },
       {
@@ -174,7 +222,11 @@
         "p": 9,
         "anio": 2018,
         "titulo": "IOC Consensus Statement: Dietary Supplements and the High-Performance Athlete",
-        "autores": ["maughan", "burke", "dvorak"]
+        "autores": [
+          "maughan",
+          "burke",
+          "dvorak"
+        ]
       },
       {
         "doi": "10.1136/bjsports-2018-099199",
@@ -185,7 +237,9 @@
         "p": 8,
         "anio": 2018,
         "titulo": "IOC Medical and Scientific Commission reviews its position on the use of dietary supplements by elite athletes",
-        "autores": ["maughan"]
+        "autores": [
+          "maughan"
+        ]
       }
     ]
   },
@@ -200,7 +254,11 @@
         "p": 11,
         "anio": 2024,
         "titulo": "Vitamin D for the Prevention of Disease: An Endocrine Society Clinical Practice Guideline",
-        "autores": ["demay", "pittas", "bikle"],
+        "autores": [
+          "demay",
+          "pittas",
+          "bikle"
+        ],
         "pmid": "38828931"
       },
       {
@@ -212,7 +270,11 @@
         "p": 6.7,
         "anio": 2024,
         "titulo": "A Systematic Review Supporting the Endocrine Society Clinical Practice Guidelines on Vitamin D",
-        "autores": ["shah", "nayfeh", "alsawaf"]
+        "autores": [
+          "shah",
+          "nayfeh",
+          "alsawaf"
+        ]
       },
       {
         "doi": "10.1210/clinem/dgae314",
@@ -223,7 +285,11 @@
         "p": 4.7,
         "anio": 2024,
         "titulo": "Navigating Complexities: Vitamin D, Skin Pigmentation, and Race",
-        "autores": ["singh ospina", "diaz thomas", "mcdonnell"]
+        "autores": [
+          "singh ospina",
+          "diaz thomas",
+          "mcdonnell"
+        ]
       }
     ]
   },
@@ -238,7 +304,11 @@
         "p": 10.3,
         "anio": 2015,
         "titulo": "Recommended Amount of Sleep for a Healthy Adult: A Joint Consensus Statement of the American Academy of Sleep Medicine and Sleep Research Society",
-        "autores": ["watson", "badr", "belenky"],
+        "autores": [
+          "watson",
+          "badr",
+          "belenky"
+        ],
         "pmid": "25979105"
       },
       {
@@ -250,7 +320,11 @@
         "p": 9.3,
         "anio": 2015,
         "titulo": "Joint Consensus Statement of the American Academy of Sleep Medicine and Sleep Research Society on the Recommended Amount of Sleep for a Healthy Adult: Methodology and Discussion",
-        "autores": ["watson", "badr", "belenky"]
+        "autores": [
+          "watson",
+          "badr",
+          "belenky"
+        ]
       },
       {
         "doi": "10.5665/sleep.4716",
@@ -261,7 +335,11 @@
         "p": 8.3,
         "anio": 2015,
         "titulo": "Recommended Amount of Sleep for a Healthy Adult: A Joint Consensus Statement of the American Academy of Sleep Medicine and Sleep Research Society",
-        "autores": ["watson", "badr", "belenky"]
+        "autores": [
+          "watson",
+          "badr",
+          "belenky"
+        ]
       }
     ]
   },
@@ -276,7 +354,11 @@
         "p": 11,
         "anio": 2020,
         "titulo": "World Health Organization 2020 guidelines on physical activity and sedentary behaviour",
-        "autores": ["bull", "al ansari", "biddle"],
+        "autores": [
+          "bull",
+          "al ansari",
+          "biddle"
+        ],
         "pmid": "33239350"
       },
       {
@@ -288,7 +370,10 @@
         "p": 7,
         "anio": 2020,
         "titulo": "Invest in physical activity to protect and promote health: the 2020 WHO guidelines on physical activity and sedentary behaviour",
-        "autores": ["van der ploeg", "bull"]
+        "autores": [
+          "van der ploeg",
+          "bull"
+        ]
       },
       {
         "doi": "10.1123/jpah.2019-0457",
@@ -299,7 +384,10 @@
         "p": 7,
         "anio": 2020,
         "titulo": "Development of WHO Guidelines on Physical Activity, Sedentary Behavior, and Sleep for Children Less Than 5 Years of Age",
-        "autores": ["willumsen", "bull"]
+        "autores": [
+          "willumsen",
+          "bull"
+        ]
       }
     ]
   },
@@ -314,7 +402,11 @@
         "p": 8,
         "anio": 2012,
         "titulo": "Prevention, diagnosis and treatment of the overtraining syndrome: Joint consensus statement of the European College of Sport Science (ECSS) and the American College of Sports Medicine (ACSM)",
-        "autores": ["meeusen", "duclos", "foster"],
+        "autores": [
+          "meeusen",
+          "duclos",
+          "foster"
+        ],
         "pmid": null
       },
       {
@@ -326,7 +418,10 @@
         "p": 5.6,
         "anio": 2012,
         "titulo": "Overtraining Syndrome",
-        "autores": ["meeusen", "de pauw"]
+        "autores": [
+          "meeusen",
+          "de pauw"
+        ]
       },
       {
         "doi": "10.1007/s40279-014-0150-5",
@@ -337,7 +432,9 @@
         "p": 4,
         "anio": 2014,
         "titulo": "Exercise, Nutrition and the Brain",
-        "autores": ["meeusen"]
+        "autores": [
+          "meeusen"
+        ]
       }
     ]
   },
@@ -352,7 +449,10 @@
         "p": 6.7,
         "anio": 2007,
         "titulo": "Does Dehydration Impair Exercise Performance?",
-        "autores": ["michael n  sawka", "timothy d  noakes"],
+        "autores": [
+          "michael n  sawka",
+          "timothy d  noakes"
+        ],
         "pmid": "17762351"
       },
       {
@@ -364,7 +464,9 @@
         "p": 6,
         "anio": 2007,
         "titulo": "442",
-        "autores": ["sawka"]
+        "autores": [
+          "sawka"
+        ]
       },
       {
         "doi": "10.1249/00005768-200605001-00693",
@@ -375,7 +477,9 @@
         "p": 4.7,
         "anio": 2006,
         "titulo": "Thermoregulation and Exercise in the Heat",
-        "autores": ["sawka"]
+        "autores": [
+          "sawka"
+        ]
       }
     ]
   },
@@ -390,7 +494,9 @@
         "p": 4.5,
         "anio": 2026,
         "titulo": "The 2025-2030 Dietary Guidelines for Americans",
-        "autores": ["mozaffarian"],
+        "autores": [
+          "mozaffarian"
+        ],
         "pmid": "41533498"
       },
       {
@@ -402,7 +508,10 @@
         "p": 4.5,
         "anio": 2026,
         "titulo": "Reflections on the 2025–2030 Dietary Guidelines for Americans",
-        "autores": ["wang", "gao"]
+        "autores": [
+          "wang",
+          "gao"
+        ]
       },
       {
         "doi": "10.7290/utiapub/w1409",
@@ -413,7 +522,11 @@
         "p": 4.5,
         "anio": 2026,
         "titulo": "2025-2030 Dietary Guidelines for Americans: A Comprehensive Guidance Document for Tennessee Extension Professionals",
-        "autores": ["riggsbee", "johnson", "jackson"]
+        "autores": [
+          "riggsbee",
+          "johnson",
+          "jackson"
+        ]
       }
     ]
   },
@@ -431,7 +544,11 @@
         "p": 11,
         "anio": 2023,
         "titulo": "Integrating Deloading into Strength and Physique Sports Training Programmes: An International Delphi Consensus Approach",
-        "autores": ["bell", "strafford", "coleman"],
+        "autores": [
+          "bell",
+          "strafford",
+          "coleman"
+        ],
         "pmid": "37730925"
       },
       {
@@ -443,7 +560,11 @@
         "p": 6.3,
         "anio": 2022,
         "titulo": "“You can't shoot another bullet until you've reloaded the gun”: Coaches' perceptions, practices and experiences of deloading in strength and physique sports",
-        "autores": ["bell", "nolan", "immonen"]
+        "autores": [
+          "bell",
+          "nolan",
+          "immonen"
+        ]
       },
       {
         "doi": "10.21203/rs.3.rs-3468381/v1",
@@ -454,7 +575,11 @@
         "p": 5.3,
         "anio": 2023,
         "titulo": "Deloading Practices in Strength and Physique Sports: A Cross-Sectional Survey",
-        "autores": ["rogerson", "nolan", "androulas korakakis"]
+        "autores": [
+          "rogerson",
+          "nolan",
+          "androulas korakakis"
+        ]
       }
     ]
   },
@@ -469,7 +594,10 @@
         "p": 8,
         "anio": 2021,
         "titulo": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
-        "autores": ["murphy", "koehler"],
+        "autores": [
+          "murphy",
+          "koehler"
+        ],
         "pmid": "34623696"
       },
       {
@@ -481,7 +609,9 @@
         "p": 5,
         "anio": 2022,
         "titulo": "Exercise rehabilitation for mid-portion Achilles tendinopathy: a critique of evidence and assumptions (PhD Academy Award)",
-        "autores": ["murphy"]
+        "autores": [
+          "murphy"
+        ]
       },
       {
         "doi": "10.1136/bjsports-2022-106029",
@@ -492,7 +622,10 @@
         "p": 5,
         "anio": 2022,
         "titulo": "Physical activity: short-term pain with so much to gain!",
-        "autores": ["murphy", "mosler"]
+        "autores": [
+          "murphy",
+          "mosler"
+        ]
       }
     ]
   },
@@ -507,7 +640,11 @@
         "p": 11,
         "anio": 2011,
         "titulo": "Effect of Two Different Weight-Loss Rates on Body Composition and Strength and Power-Related Performance in Elite Athletes",
-        "autores": ["garthe", "raastad", "refsnes"],
+        "autores": [
+          "garthe",
+          "raastad",
+          "refsnes"
+        ],
         "pmid": "21558571"
       },
       {
@@ -519,7 +656,11 @@
         "p": 8.5,
         "anio": 2011,
         "titulo": "Long-Term Effect of Weight Loss on Body Composition and Performance in Elite Athletes",
-        "autores": ["garthe", "raastad", "sundgot borgen"]
+        "autores": [
+          "garthe",
+          "raastad",
+          "sundgot borgen"
+        ]
       },
       {
         "doi": "10.1249/01.mss.0000384496.11401.ee",
@@ -530,7 +671,11 @@
         "p": 7,
         "anio": 2010,
         "titulo": "Long-term Effect Of Two Different Weight Loss Interventions On Changes In Body Composition And Performance.",
-        "autores": ["garthe", "raastad", "refsnes"]
+        "autores": [
+          "garthe",
+          "raastad",
+          "refsnes"
+        ]
       }
     ]
   },
@@ -545,7 +690,11 @@
         "p": 11,
         "anio": 2022,
         "titulo": "Lean mass sparing in resistance-trained athletes during caloric restriction: the role of resistance training volume",
-        "autores": ["roth", "schoenfeld", "behringer"],
+        "autores": [
+          "roth",
+          "schoenfeld",
+          "behringer"
+        ],
         "pmid": "35146569"
       },
       {
@@ -557,7 +706,11 @@
         "p": 7.7,
         "anio": 2022,
         "titulo": "Resistance training volume does not influence lean mass preservation during energy restriction in trained males",
-        "autores": ["roth", "schwiete", "happ"]
+        "autores": [
+          "roth",
+          "schwiete",
+          "happ"
+        ]
       },
       {
         "doi": "10.12688/f1000research.75539.3",
@@ -568,7 +721,11 @@
         "p": 6.3,
         "anio": 2022,
         "titulo": "Effects of exercise training and dietary supplement on fat free mass and bone mass density during weight loss – a systematic review and meta-analysis.",
-        "autores": ["roth", "sattelmayer", "schorderet"]
+        "autores": [
+          "roth",
+          "sattelmayer",
+          "schorderet"
+        ]
       }
     ]
   },
@@ -583,7 +740,11 @@
         "p": 9,
         "anio": 2014,
         "titulo": "Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation",
-        "autores": ["helms", "aragon", "fitschen"],
+        "autores": [
+          "helms",
+          "aragon",
+          "fitschen"
+        ],
         "pmid": "24864135"
       },
       {
@@ -595,7 +756,9 @@
         "p": 6.1,
         "anio": 2014,
         "titulo": "An examination of the evidence in culturally adapted evidence-based or empirically supported interventions",
-        "autores": ["helms"]
+        "autores": [
+          "helms"
+        ]
       },
       {
         "doi": "10.1007/s00040-014-0360-8",
@@ -606,7 +769,11 @@
         "p": 5.6,
         "anio": 2014,
         "titulo": "Funnels, gas exchange and cliff jumping: natural history of the cliff dwelling ant Malagidris sofina",
-        "autores": ["helms", "peeters", "fisher"]
+        "autores": [
+          "helms",
+          "peeters",
+          "fisher"
+        ]
       }
     ]
   },
@@ -621,7 +788,11 @@
         "p": 11,
         "anio": 2023,
         "titulo": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
-        "autores": ["helms", "spence", "sousa"],
+        "autores": [
+          "helms",
+          "spence",
+          "sousa"
+        ],
         "pmid": "37914977"
       },
       {
@@ -633,7 +804,11 @@
         "p": 9,
         "anio": 2023,
         "titulo": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness",
-        "autores": ["helms", "spence", "sousa"]
+        "autores": [
+          "helms",
+          "spence",
+          "sousa"
+        ]
       },
       {
         "doi": "10.1186/s40798-023-00626-z",
@@ -644,7 +819,11 @@
         "p": 4,
         "anio": 2023,
         "titulo": "One Velocity Loss Threshold Does Not Fit All: Consideration of Sex, Training Status, History, and Personality Traits When Monitoring and Controlling Fatigue During Resistance Training",
-        "autores": ["jukic", "prnjak", "mcguigan"]
+        "autores": [
+          "jukic",
+          "prnjak",
+          "mcguigan"
+        ]
       }
     ]
   },
@@ -659,7 +838,11 @@
         "p": 11,
         "anio": 2021,
         "titulo": "Continuous versus Intermittent Dieting for Fat Loss and Fat-Free Mass Retention in Resistance-trained Adults: The ICECAP Trial",
-        "autores": ["peos", "helms", "fournier"],
+        "autores": [
+          "peos",
+          "helms",
+          "fournier"
+        ],
         "pmid": "33587549"
       },
       {
@@ -671,7 +854,11 @@
         "p": 7.7,
         "anio": 2021,
         "titulo": "A 1-week diet break improves muscle endurance during an intermittent dieting regime in adult athletes: A pre-specified secondary analysis of the ICECAP trial",
-        "autores": ["peos", "helms", "fournier"]
+        "autores": [
+          "peos",
+          "helms",
+          "fournier"
+        ]
       },
       {
         "doi": "10.3390/jfmk5040085",
@@ -682,7 +869,11 @@
         "p": 5.3,
         "anio": 2020,
         "titulo": "Contrary to the Conclusions Stated in the Paper, Only Dry Fat-Free Mass Was Different between Groups upon Reanalysis. Comment on: “Intermittent Energy Restriction Attenuates the Loss of Fat-Free Mass in Resistance Trained Individuals. A Randomized Controlled Trial”",
-        "autores": ["peos", "brown", "vorland"]
+        "autores": [
+          "peos",
+          "brown",
+          "vorland"
+        ]
       }
     ]
   },
@@ -697,7 +888,11 @@
         "p": 7,
         "anio": 2023,
         "titulo": "The Effects of Intermittent Diet Breaks during 25% Energy Restriction on Body Composition and Resting Metabolic Rate in Resistance-Trained Females: A Randomized Controlled Trial",
-        "autores": ["siedler", "lewis", "trexler"],
+        "autores": [
+          "siedler",
+          "lewis",
+          "trexler"
+        ],
         "pmid": "37181269"
       },
       {
@@ -709,7 +904,11 @@
         "p": 4,
         "anio": 2022,
         "titulo": "Resting Metabolic Rate In Resistance-trained Males And Females Aged 18-49: A Piloted Prediction Equation",
-        "autores": ["ibrahim", "brooks", "smith"]
+        "autores": [
+          "ibrahim",
+          "brooks",
+          "smith"
+        ]
       },
       {
         "doi": "10.1002/ajhb.24156",
@@ -720,7 +919,9 @@
         "p": 4,
         "anio": 2024,
         "titulo": "Recent Research on the Human Biology of Pastoralists",
-        "autores": ["campbell"]
+        "autores": [
+          "campbell"
+        ]
       }
     ]
   },
@@ -735,7 +936,11 @@
         "p": 8,
         "anio": 2017,
         "titulo": "Intermittent energy restriction improves weight loss efficiency in obese men: the MATADOR study",
-        "autores": ["byrne", "sainsbury", "king"],
+        "autores": [
+          "byrne",
+          "sainsbury",
+          "king"
+        ],
         "pmid": "28925405"
       },
       {
@@ -747,7 +952,11 @@
         "p": 5.4,
         "anio": 2018,
         "titulo": "Rationale for novel intermittent dieting strategies to attenuate adaptive responses to energy restriction",
-        "autores": ["sainsbury", "wood", "seimon"]
+        "autores": [
+          "sainsbury",
+          "wood",
+          "seimon"
+        ]
       },
       {
         "doi": "10.4324/9780203790434-1",
@@ -758,7 +967,9 @@
         "p": 4.8,
         "anio": 2017,
         "titulo": "The Promise of a Green Energy Economy",
-        "autores": ["byrne"]
+        "autores": [
+          "byrne"
+        ]
       }
     ]
   },
@@ -773,7 +984,11 @@
         "p": 9,
         "anio": 2020,
         "titulo": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
-        "autores": ["barakat", "pearson", "escalante"],
+        "autores": [
+          "barakat",
+          "pearson",
+          "escalante"
+        ],
         "pmid": null
       },
       {
@@ -785,7 +1000,11 @@
         "p": 5.7,
         "anio": 2019,
         "titulo": "The Effects of Varying Glenohumeral Joint Angle on Acute Volume Load, Muscle Activation, Swelling, and Echo-Intensity on the Biceps Brachii in Resistance-Trained Individuals",
-        "autores": ["barakat", "barroso", "alvarez"]
+        "autores": [
+          "barakat",
+          "barroso",
+          "alvarez"
+        ]
       },
       {
         "doi": "10.30845/ijbss.v11n10p15",
@@ -796,7 +1015,9 @@
         "p": 5.6,
         "anio": 2020,
         "titulo": "How the Firm can Build Customers' Loyalty to Its Website",
-        "autores": ["ali barakat ali"]
+        "autores": [
+          "ali barakat ali"
+        ]
       }
     ]
   },
@@ -811,7 +1032,11 @@
         "p": 11,
         "anio": 2014,
         "titulo": "Metabolic adaptation to weight loss: implications for the athlete",
-        "autores": ["trexler", "smith ryan", "norton"],
+        "autores": [
+          "trexler",
+          "smith ryan",
+          "norton"
+        ],
         "pmid": "24571926"
       },
       {
@@ -823,7 +1048,11 @@
         "p": 7,
         "anio": 2014,
         "titulo": "Effects of dietary macronutrient distribution on resting and post-exercise metabolism",
-        "autores": ["trexler", "smith ryan", "wingfield"]
+        "autores": [
+          "trexler",
+          "smith ryan",
+          "wingfield"
+        ]
       },
       {
         "doi": "10.1055/s-0035-1555781",
@@ -834,7 +1063,11 @@
         "p": 4,
         "anio": 2015,
         "titulo": "Body Composition, Muscle Quality and Scoliosis in Female Collegiate Gymnasts: A Pilot Study",
-        "autores": ["trexler", "smith ryan", "roelofs"]
+        "autores": [
+          "trexler",
+          "smith ryan",
+          "roelofs"
+        ]
       }
     ]
   },
@@ -849,7 +1082,9 @@
         "p": 11,
         "anio": 2004,
         "titulo": "Diet induced thermogenesis",
-        "autores": ["westerterp"],
+        "autores": [
+          "westerterp"
+        ],
         "pmid": "15507147"
       },
       {
@@ -861,7 +1096,11 @@
         "p": 5.3,
         "anio": 2003,
         "titulo": "Habitual meal frequency in relation to resting and activity-induced energy expenditure in human subjects: the role of fat-free mass",
-        "autores": ["westerterp plantenga", "goris", "meijer"]
+        "autores": [
+          "westerterp plantenga",
+          "goris",
+          "meijer"
+        ]
       },
       {
         "doi": "10.1079/bjn20041214",
@@ -872,7 +1111,9 @@
         "p": 5,
         "anio": 2004,
         "titulo": "Nutrition Discussion Forum",
-        "autores": ["westerterp"]
+        "autores": [
+          "westerterp"
+        ]
       }
     ]
   },
@@ -890,7 +1131,11 @@
         "p": 10,
         "anio": 2017,
         "titulo": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults",
-        "autores": ["morton", "murphy", "mckellar"],
+        "autores": [
+          "morton",
+          "murphy",
+          "mckellar"
+        ],
         "pmid": "28698222"
       },
       {
@@ -902,7 +1147,10 @@
         "p": 7.7,
         "anio": 2018,
         "titulo": "Does protein supplementation really augment hypertrophy in older persons with resistance exercise training?",
-        "autores": ["morton", "phillips"]
+        "autores": [
+          "morton",
+          "phillips"
+        ]
       },
       {
         "doi": "10.1136/bjsports-2019-100990",
@@ -913,7 +1161,11 @@
         "p": 6.7,
         "anio": 2019,
         "titulo": "Infographic. The effect of protein supplementation on resistance training-induced gains in muscle mass and strength",
-        "autores": ["morton", "murphy", "mckellar"]
+        "autores": [
+          "morton",
+          "murphy",
+          "mckellar"
+        ]
       }
     ]
   },
@@ -928,7 +1180,11 @@
         "p": 8.3,
         "anio": 2022,
         "titulo": "Increasing Protein Ingestion Minimally Increases Lean Mass and Muscle Strength in Subjects Enrolled in Resistance Exercise Training a Systematic Review and Meta-Analysis",
-        "autores": ["nunes", "colenso semple", "mckellar"],
+        "autores": [
+          "nunes",
+          "colenso semple",
+          "mckellar"
+        ],
         "pmid": null
       },
       {
@@ -940,7 +1196,11 @@
         "p": 7.7,
         "anio": 2022,
         "titulo": "Systematic review and meta‐analysis of protein intake to support muscle mass and function in healthy adults",
-        "autores": ["nunes", "colenso semple", "mckellar"]
+        "autores": [
+          "nunes",
+          "colenso semple",
+          "mckellar"
+        ]
       },
       {
         "doi": "10.37766/inplasy2022.4.0167",
@@ -951,7 +1211,11 @@
         "p": 5,
         "anio": 2022,
         "titulo": "Effects of Whey Protein Supplementation on Sarcopenia Measures in Healthy Older Adults: A Systematic Review and Meta-analysis",
-        "autores": ["", "nasimi", "sohrabi"]
+        "autores": [
+          "",
+          "nasimi",
+          "sohrabi"
+        ]
       }
     ]
   },
@@ -966,7 +1230,11 @@
         "p": 9,
         "anio": 2025,
         "titulo": "Effect of Dietary Protein on Fat-Free Mass in Energy Restricted, Resistance-Trained Individuals: An Updated Systematic Review With Meta-Regression",
-        "autores": ["refalo", "trexler", "helms"],
+        "autores": [
+          "refalo",
+          "trexler",
+          "helms"
+        ],
         "pmid": null
       },
       {
@@ -978,7 +1246,11 @@
         "p": 5.3,
         "anio": 2024,
         "titulo": "Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve in resistance-trained individuals",
-        "autores": ["refalo", "helms", "robinson"]
+        "autores": [
+          "refalo",
+          "helms",
+          "robinson"
+        ]
       },
       {
         "doi": "10.1055/a-2563-9449",
@@ -989,7 +1261,11 @@
         "p": 4.3,
         "anio": 2025,
         "titulo": "Biological sex differences in fatigue in resistance-trained individuals: A scoping review",
-        "autores": ["amdi", "fyfe", "yoon"]
+        "autores": [
+          "amdi",
+          "fyfe",
+          "yoon"
+        ]
       }
     ]
   },
@@ -1004,7 +1280,10 @@
         "p": 9,
         "anio": 2018,
         "titulo": "How much protein can the body use in a single meal for muscle-building? Implications for daily protein distribution",
-        "autores": ["schoenfeld", "aragon"],
+        "autores": [
+          "schoenfeld",
+          "aragon"
+        ],
         "pmid": "29497353"
       },
       {
@@ -1016,7 +1295,9 @@
         "p": 5,
         "anio": 2018,
         "titulo": "Why don’t endoscopists follow guideline recommendations and how can we improve adherence?",
-        "autores": ["schoenfeld"]
+        "autores": [
+          "schoenfeld"
+        ]
       },
       {
         "doi": "10.1080/02640414.2018.1555906",
@@ -1027,7 +1308,11 @@
         "p": 5,
         "anio": 2018,
         "titulo": "How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency",
-        "autores": ["schoenfeld", "grgic", "krieger"]
+        "autores": [
+          "schoenfeld",
+          "grgic",
+          "krieger"
+        ]
       }
     ]
   },
@@ -1042,7 +1327,11 @@
         "p": 11,
         "anio": 2023,
         "titulo": "The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans",
-        "autores": ["trommelen", "van lieshout", "nyakayiru"],
+        "autores": [
+          "trommelen",
+          "van lieshout",
+          "nyakayiru"
+        ],
         "pmid": "38118410"
       },
       {
@@ -1054,7 +1343,11 @@
         "p": 6.3,
         "anio": 2023,
         "titulo": "Pre-sleep Protein Ingestion Increases Mitochondrial Protein Synthesis Rates During Overnight Recovery from Endurance Exercise: A Randomized Controlled Trial",
-        "autores": ["trommelen", "van lieshout", "pabla"]
+        "autores": [
+          "trommelen",
+          "van lieshout",
+          "pabla"
+        ]
       },
       {
         "doi": "10.1123/ijsnem.2024-0107",
@@ -1065,7 +1358,11 @@
         "p": 6,
         "anio": 2024,
         "titulo": "Protein Intake Distribution: Beneficial, Detrimental, or Inconsequential for Muscle Anabolism? Response to Witard &amp; Mettler",
-        "autores": ["trommelen", "holwerda", "van loon"]
+        "autores": [
+          "trommelen",
+          "holwerda",
+          "van loon"
+        ]
       }
     ]
   },
@@ -1080,7 +1377,11 @@
         "p": 11,
         "anio": 2021,
         "titulo": "High-Protein Plant-Based Diet Versus a Protein-Matched Omnivorous Diet to Support Resistance Training Adaptations: A Comparison Between Habitual Vegans and Omnivores",
-        "autores": ["hevia larrain", "gualano", "longobardi"],
+        "autores": [
+          "hevia larrain",
+          "gualano",
+          "longobardi"
+        ],
         "pmid": "33599941"
       },
       {
@@ -1092,7 +1393,11 @@
         "p": 3.3,
         "anio": 2020,
         "titulo": "Number of high-protein containing meals correlates with muscle mass in pre-frail and frail elderly",
-        "autores": ["hayashi", "de capitani", "dias"]
+        "autores": [
+          "hayashi",
+          "de capitani",
+          "dias"
+        ]
       }
     ]
   },
@@ -1107,7 +1412,11 @@
         "p": 11,
         "anio": 2023,
         "titulo": "Vegan and Omnivorous High Protein Diets Support Comparable Daily Myofibrillar Protein Synthesis Rates and Skeletal Muscle Hypertrophy in Young Adults",
-        "autores": ["monteyne", "coelho", "murton"],
+        "autores": [
+          "monteyne",
+          "coelho",
+          "murton"
+        ],
         "pmid": "36822394"
       },
       {
@@ -1119,7 +1428,11 @@
         "p": 4.5,
         "anio": 2023,
         "titulo": "Ingestion of mycoprotein, pea protein, and their blend support comparable postexercise myofibrillar protein synthesis rates in resistance-trained individuals",
-        "autores": ["west", "monteyne", "whelehan"]
+        "autores": [
+          "west",
+          "monteyne",
+          "whelehan"
+        ]
       },
       {
         "doi": "10.1016/j.tjnut.2023.08.035",
@@ -1130,7 +1443,11 @@
         "p": 4.5,
         "anio": 2023,
         "titulo": "Algae Ingestion Increases Resting and Exercised Myofibrillar Protein Synthesis Rates to a Similar Extent as Mycoprotein in Young Adults",
-        "autores": ["van der heijden", "west", "monteyne"]
+        "autores": [
+          "van der heijden",
+          "west",
+          "monteyne"
+        ]
       }
     ]
   },
@@ -1145,7 +1462,11 @@
         "p": 11,
         "anio": 2018,
         "titulo": "'Changes in Kidney Function Do Not Differ between Healthy Adults Consuming Higher- Compared with Lower- or Normal-Protein Diets: A Systematic Review and Meta-Analysis",
-        "autores": ["devries", "sithamparapillai", "brimble"],
+        "autores": [
+          "devries",
+          "sithamparapillai",
+          "brimble"
+        ],
         "pmid": "30383278"
       },
       {
@@ -1157,7 +1478,11 @@
         "p": 6.6,
         "anio": 2018,
         "titulo": "Leucine, Not Total Protein, Content of a Supplement Is the Primary Determinant of Muscle Protein Anabolic Responses in Healthy Older Women",
-        "autores": ["devries", "mcglory", "bolster"]
+        "autores": [
+          "devries",
+          "mcglory",
+          "bolster"
+        ]
       },
       {
         "doi": "10.1136/bmjopen-2017-019995",
@@ -1168,7 +1493,11 @@
         "p": 4.1,
         "anio": 2018,
         "titulo": "Recent intimate partner violence against women and health: a systematic review and meta-analysis of cohort studies",
-        "autores": ["bacchus", "ranganathan", "watts"]
+        "autores": [
+          "bacchus",
+          "ranganathan",
+          "watts"
+        ]
       }
     ]
   },
@@ -1183,7 +1512,11 @@
         "p": 9,
         "anio": 2015,
         "titulo": "Effects of meal frequency on weight loss and body composition: a meta-analysis",
-        "autores": ["jon schoenfeld", "albert aragon", "krieger"],
+        "autores": [
+          "jon schoenfeld",
+          "albert aragon",
+          "krieger"
+        ],
         "pmid": "26024494"
       },
       {
@@ -1195,7 +1528,11 @@
         "p": 6,
         "anio": 2014,
         "titulo": "Body composition changes associated with fasted versus non-fasted aerobic exercise",
-        "autores": ["schoenfeld", "aragon", "wilborn"]
+        "autores": [
+          "schoenfeld",
+          "aragon",
+          "wilborn"
+        ]
       },
       {
         "doi": "10.1186/s12970-014-0054-7",
@@ -1206,7 +1543,11 @@
         "p": 6,
         "anio": 2014,
         "titulo": "Body composition changes associated with fasted versus non-fasted aerobic exercise",
-        "autores": ["schoenfeld", "aragon", "wilborn"]
+        "autores": [
+          "schoenfeld",
+          "aragon",
+          "wilborn"
+        ]
       }
     ]
   },
@@ -1221,7 +1562,10 @@
         "p": 7,
         "anio": 2011,
         "titulo": "The Effect of Eating Frequency on Appetite Control and Food Intake: Brief Synopsis of Controlled Feeding Studies,",
-        "autores": ["leidy", "campbell"],
+        "autores": [
+          "leidy",
+          "campbell"
+        ],
         "pmid": "21123467"
       },
       {
@@ -1233,7 +1577,11 @@
         "p": 7,
         "anio": 2011,
         "titulo": "A protein-rich beverage consumed as a breakfast meal leads to weaker appetitive and dietary responses<i>v.</i>a protein-rich solid breakfast meal in adolescents",
-        "autores": ["j  leidy", "i  bales voelker", "t  harris"]
+        "autores": [
+          "j  leidy",
+          "i  bales voelker",
+          "t  harris"
+        ]
       },
       {
         "doi": "10.1038/oby.2010.45",
@@ -1244,7 +1592,11 @@
         "p": 6,
         "anio": 2010,
         "titulo": "The Influence of Higher Protein Intake and Greater Eating Frequency on Appetite Control in Overweight and Obese Men",
-        "autores": ["leidy", "armstrong", "tang"]
+        "autores": [
+          "leidy",
+          "armstrong",
+          "tang"
+        ]
       }
     ]
   },
@@ -1259,7 +1611,11 @@
         "p": 8.6,
         "anio": 2018,
         "titulo": "Effect of Low-Fat vs Low-Carbohydrate Diet on 12-Month Weight Loss in Overweight Adults and the Association With Genotype Pattern or Insulin Secretion",
-        "autores": ["gardner", "trepanowski", "del gobbo"],
+        "autores": [
+          "gardner",
+          "trepanowski",
+          "del gobbo"
+        ],
         "pmid": "29466592"
       },
       {
@@ -1271,7 +1627,9 @@
         "p": 6.6,
         "anio": 2018,
         "titulo": "Low-Fat vs Low-Carbohydrate Diets and Weight Loss—Reply",
-        "autores": ["gardner"]
+        "autores": [
+          "gardner"
+        ]
       },
       {
         "doi": "10.1161/circ.135.suppl_1.mp052",
@@ -1282,7 +1640,11 @@
         "p": 5.6,
         "anio": 2017,
         "titulo": "Abstract MP052: Neither Insulin Secretion nor Genotype Pattern Modify 12-Month Weight Loss Effects of Healthy Low-Fat vs. Healthy Low-Carbohydrate Diets Among Adults with Obesity",
-        "autores": ["gardner", "hauser", "del gobbo"]
+        "autores": [
+          "gardner",
+          "hauser",
+          "del gobbo"
+        ]
       }
     ]
   },
@@ -1297,7 +1659,9 @@
         "p": 8,
         "anio": 2022,
         "titulo": "Effects of the ketogenic diet on muscle hypertrophy in re-sistance-trained men and women: a systematic review &amp;amp; me-ta-analysis v1",
-        "autores": ["vargas molina"],
+        "autores": [
+          "vargas molina"
+        ],
         "pmid": null
       },
       {
@@ -1309,7 +1673,11 @@
         "p": 8,
         "anio": 2022,
         "titulo": "Effects of the Ketogenic Diet on Muscle Hypertrophy in Resistance-Trained Men and Women: A Systematic Review and Meta-Analysis",
-        "autores": ["vargas molina", "gomez urquiza", "garcia romero"]
+        "autores": [
+          "vargas molina",
+          "gomez urquiza",
+          "garcia romero"
+        ]
       },
       {
         "doi": "10.1249/01.mss.0000881196.36836.68",
@@ -1320,7 +1688,11 @@
         "p": 8,
         "anio": 2022,
         "titulo": "Effects Of The Ketogenic Diet On Blood Biochemical Parameters In Resistance-trained Women: A Pilot Study",
-        "autores": ["vargas molina", "bonilla", "petro"]
+        "autores": [
+          "vargas molina",
+          "bonilla",
+          "petro"
+        ]
       }
     ]
   },
@@ -1335,7 +1707,11 @@
         "p": 11,
         "anio": 2019,
         "titulo": "Carbohydrate quality and human health: a series of systematic reviews and meta-analyses",
-        "autores": ["reynolds", "mann", "cummings"],
+        "autores": [
+          "reynolds",
+          "mann",
+          "cummings"
+        ],
         "pmid": "30638909"
       },
       {
@@ -1347,7 +1723,11 @@
         "p": 8,
         "anio": 2020,
         "titulo": "Carbohydrate quality and human health: a series of systematic reviews and meta-analyses",
-        "autores": ["reynolds", "mann", "cummings"]
+        "autores": [
+          "reynolds",
+          "mann",
+          "cummings"
+        ]
       },
       {
         "doi": "10.26686/wgtn.12830831",
@@ -1358,7 +1738,11 @@
         "p": 8,
         "anio": 2020,
         "titulo": "Carbohydrate quality and human health: a series of systematic reviews and meta-analyses",
-        "autores": ["reynolds", "mann", "cummings"]
+        "autores": [
+          "reynolds",
+          "mann",
+          "cummings"
+        ]
       }
     ]
   },
@@ -1373,7 +1757,9 @@
         "p": 5,
         "anio": 2001,
         "titulo": "Methods of assessing LTRA efficacy in humans",
-        "autores": ["howarth"],
+        "autores": [
+          "howarth"
+        ],
         "pmid": null
       },
       {
@@ -1385,7 +1771,9 @@
         "p": 4,
         "anio": 2002,
         "titulo": "Clinical nasal decongestant activity with oral antihistamines",
-        "autores": ["howarth"]
+        "autores": [
+          "howarth"
+        ]
       },
       {
         "doi": "10.1046/j.1472-9725.2002.00030.x",
@@ -1396,7 +1784,9 @@
         "p": 4,
         "anio": 2002,
         "titulo": "The choice of an H<sub>1</sub>‐antihistamine for the 21st century",
-        "autores": ["howarth"]
+        "autores": [
+          "howarth"
+        ]
       }
     ]
   },
@@ -1411,7 +1801,10 @@
         "p": 6,
         "anio": 2021,
         "titulo": "Direct and Indirect Neurotoxic Potential of Metal/Metalloids in Plants and Fungi Used for Food, Dietary Supplements, and Herbal Medicine",
-        "autores": ["spencer", "palmer"],
+        "autores": [
+          "spencer",
+          "palmer"
+        ],
         "pmid": "33809439"
       },
       {
@@ -1423,7 +1816,9 @@
         "p": 5,
         "anio": 2020,
         "titulo": "Response to Editor comment",
-        "autores": ["spencer"]
+        "autores": [
+          "spencer"
+        ]
       },
       {
         "doi": "10.5194/hess-2020-105-ac2",
@@ -1434,7 +1829,9 @@
         "p": 5,
         "anio": 2020,
         "titulo": "Response to comments by Referee #2",
-        "autores": ["spencer"]
+        "autores": [
+          "spencer"
+        ]
       }
     ]
   },
@@ -1449,7 +1846,11 @@
         "p": 11,
         "anio": 2019,
         "titulo": "Ultra-Processed Diets Cause Excess Calorie Intake and Weight Gain: An Inpatient Randomized Controlled Trial of Ad Libitum Food Intake",
-        "autores": ["hall", "ayuketah", "brychta"],
+        "autores": [
+          "hall",
+          "ayuketah",
+          "brychta"
+        ],
         "pmid": "31105044"
       },
       {
@@ -1461,7 +1862,11 @@
         "p": 10,
         "anio": 2019,
         "titulo": "Ultra-Processed Diets Cause Excess Calorie Intake and Weight Gain: An Inpatient Randomized Controlled Trial of Ad Libitum Food Intake",
-        "autores": ["hall", "ayuketah", "brychta"]
+        "autores": [
+          "hall",
+          "ayuketah",
+          "brychta"
+        ]
       },
       {
         "doi": "10.31232/osf.io/w3zh2",
@@ -1472,7 +1877,9 @@
         "p": 9,
         "anio": 2019,
         "titulo": "Ultra-processed diets cause excess calorie intake and weight gain: A one-month inpatient randomized controlled trial of ad libitum food intake",
-        "autores": ["hall"]
+        "autores": [
+          "hall"
+        ]
       }
     ]
   },
@@ -1487,7 +1894,11 @@
         "p": 11,
         "anio": 2022,
         "titulo": "Calorie Restriction with or without Time-Restricted Eating in Weight Loss",
-        "autores": ["liu", "huang", "huang"],
+        "autores": [
+          "liu",
+          "huang",
+          "huang"
+        ],
         "pmid": "35443107"
       },
       {
@@ -1499,7 +1910,11 @@
         "p": 6.3,
         "anio": 2023,
         "titulo": "The Effect of Early Time-Restricted Eating vs Later Time-Restricted Eating on Weight Loss and Metabolic Health",
-        "autores": ["liu", "yi", "liu"]
+        "autores": [
+          "liu",
+          "yi",
+          "liu"
+        ]
       },
       {
         "doi": "10.1056/nejmicm2116872",
@@ -1510,7 +1925,10 @@
         "p": 6,
         "anio": 2022,
         "titulo": "Congenital Diaphragmatic Hernia in an Adult",
-        "autores": ["liu", "liu"]
+        "autores": [
+          "liu",
+          "liu"
+        ]
       }
     ]
   },
@@ -1525,7 +1943,11 @@
         "p": 11,
         "anio": 2023,
         "titulo": "Time-Restricted Eating Without Calorie Counting for Weight Loss in a Racially Diverse Population",
-        "autores": ["lin", "cienfuegos", "ezpeleta"],
+        "autores": [
+          "lin",
+          "cienfuegos",
+          "ezpeleta"
+        ],
         "pmid": "37364268"
       },
       {
@@ -1537,7 +1959,11 @@
         "p": 9,
         "anio": 2023,
         "titulo": "OR14-02-23 Time Restricted Eating Without Calorie Counting for Weight Loss in a Racially Diverse Population: A 12-Month Randomized Controlled Trial",
-        "autores": ["lin", "chakos", "cienfuegos"]
+        "autores": [
+          "lin",
+          "chakos",
+          "cienfuegos"
+        ]
       },
       {
         "doi": "10.7326/l23-0447",
@@ -1548,7 +1974,11 @@
         "p": 8,
         "anio": 2024,
         "titulo": "Time-Restricted Eating Without Calorie Counting for Weight Loss in a Racially Diverse Population",
-        "autores": ["lin", "runchey", "corapi"]
+        "autores": [
+          "lin",
+          "runchey",
+          "corapi"
+        ]
       }
     ]
   },
@@ -1563,7 +1993,11 @@
         "p": 7.4,
         "anio": 2022,
         "titulo": "The Ergogenic Effects of Acute Carbohydrate Feeding on Resistance Exercise Performance: A Systematic Review and Meta-analysis",
-        "autores": ["king", "helms", "zinn"],
+        "autores": [
+          "king",
+          "helms",
+          "zinn"
+        ],
         "pmid": "35809162"
       },
       {
@@ -1575,7 +2009,11 @@
         "p": 4.8,
         "anio": 2023,
         "titulo": "Effects Of Video-call Versus Unsupervised Resistance Training On The Psychosocial Functioning Of Older Adults",
-        "autores": ["king", "dowling", "o hagan"]
+        "autores": [
+          "king",
+          "dowling",
+          "o hagan"
+        ]
       },
       {
         "doi": "10.1123/ijsnem.2022-0170",
@@ -1586,7 +2024,10 @@
         "p": 4.4,
         "anio": 2023,
         "titulo": "For Flux Sake: Isotopic Tracer Methods of Monitoring Human Carbohydrate Metabolism During Exercise",
-        "autores": ["gonzalez", "king"]
+        "autores": [
+          "gonzalez",
+          "king"
+        ]
       }
     ]
   },
@@ -1601,7 +2042,11 @@
         "p": 8.2,
         "anio": 2024,
         "titulo": "The Effect of Time-Restricted Eating Combined with Exercise on Body Composition and Metabolic Health: A Systematic Review and Meta-Analysis",
-        "autores": ["dai", "wan", "miyashita"],
+        "autores": [
+          "dai",
+          "wan",
+          "miyashita"
+        ],
         "pmid": "38897385"
       },
       {
@@ -1613,7 +2058,11 @@
         "p": 7.2,
         "anio": 2023,
         "titulo": "The Effect Of Time-restricted Eating Combined With Exercise On Body Composition And Cardiometabolic Health: A Systematic Review And Meta-analysis",
-        "autores": ["dai", "zheng", "wan"]
+        "autores": [
+          "dai",
+          "zheng",
+          "wan"
+        ]
       },
       {
         "doi": "10.1016/j.cdnut.2025.107210",
@@ -1624,7 +2073,10 @@
         "p": 7.2,
         "anio": 2025,
         "titulo": "Effects of Time-Restricted Eating and Aerobic Exercise on Adipokine Levels and Body Composition in Middle-Aged Women With Overweight/Obesity: A Randomized Controlled Trial",
-        "autores": ["dai", "wong"]
+        "autores": [
+          "dai",
+          "wong"
+        ]
       }
     ]
   },
@@ -1655,7 +2107,10 @@
         "p": 5,
         "anio": 2014,
         "titulo": "Carbohydrate-Dependent, Exercise-Induced  Gastrointestinal Distress",
-        "autores": ["de oliveira", "burini"]
+        "autores": [
+          "de oliveira",
+          "burini"
+        ]
       },
       {
         "doi": "10.3390/nu5030771",
@@ -1666,7 +2121,10 @@
         "p": 5,
         "anio": 2013,
         "titulo": "The Dietary Intake of Wheat and other Cereal Grains and Their Role in Inflammation",
-        "autores": ["de punder", "pruimboom"]
+        "autores": [
+          "de punder",
+          "pruimboom"
+        ]
       }
     ]
   },
@@ -1681,7 +2139,11 @@
         "p": 7.7,
         "anio": 2015,
         "titulo": "Relationship between muscle water and glycogen recovery after prolonged exercise in the heat in humans",
-        "autores": ["fernandez elias", "ortega", "nelson"],
+        "autores": [
+          "fernandez elias",
+          "ortega",
+          "nelson"
+        ],
         "pmid": "25911631"
       },
       {
@@ -1693,7 +2155,11 @@
         "p": 7.7,
         "anio": 2015,
         "titulo": "Hyperthermia, but not muscle water deficit, increases glycogen use during intense exercise",
-        "autores": ["fernandez elias", "hamouti", "ortega"]
+        "autores": [
+          "fernandez elias",
+          "hamouti",
+          "ortega"
+        ]
       },
       {
         "doi": "10.1590/s0100-736x2015000800006",
@@ -1704,7 +2170,9 @@
         "p": 6.3,
         "anio": 2015,
         "titulo": "Histochemical study of the oviducal gland and analysis of the sperm storage tubules of Mustelus schmitti Springer, 1939 (Chondrichthyes, Triakidae)",
-        "autores": ["elias"]
+        "autores": [
+          "elias"
+        ]
       }
     ]
   },
@@ -1719,7 +2187,11 @@
         "p": 8,
         "anio": 2025,
         "titulo": "The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains",
-        "autores": ["pelland", "remmert", "robinson"],
+        "autores": [
+          "pelland",
+          "remmert",
+          "robinson"
+        ],
         "pmid": "41343037"
       },
       {
@@ -1731,7 +2203,11 @@
         "p": 5.4,
         "anio": 2025,
         "titulo": "The Resistance Training Dose-response: effEcts Of Weekly Frequency On Muscle Hypertrophy And Strength Gain",
-        "autores": ["mikula", "pelland", "remmert"]
+        "autores": [
+          "mikula",
+          "pelland",
+          "remmert"
+        ]
       },
       {
         "doi": "10.1249/01.mss.0001158640.97001.91",
@@ -1742,7 +2218,11 @@
         "p": 5.4,
         "anio": 2025,
         "titulo": "The Resistance Training Dose-response: Effects Of Weekly Volume On Strength Gain",
-        "autores": ["joachim", "pelland", "remmert"]
+        "autores": [
+          "joachim",
+          "pelland",
+          "remmert"
+        ]
       }
     ]
   },
@@ -1757,7 +2237,11 @@
         "p": 6,
         "anio": 2025,
         "titulo": "The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains",
-        "autores": ["pelland", "remmert", "robinson"],
+        "autores": [
+          "pelland",
+          "remmert",
+          "robinson"
+        ],
         "pmid": "41343037"
       },
       {
@@ -1769,7 +2253,11 @@
         "p": 5,
         "anio": 2025,
         "titulo": "Is There Too Much of a Good Thing?",
-        "autores": ["remmert", "pelland", "robinson"]
+        "autores": [
+          "remmert",
+          "pelland",
+          "robinson"
+        ]
       },
       {
         "doi": "10.1249/01.mss.0001259712.79343.1b",
@@ -1780,7 +2268,11 @@
         "p": 5,
         "anio": 2026,
         "titulo": "Is There Too Much Of A Good Thing? Effects Of Per-session Volume On Muscle Hypertrophy",
-        "autores": ["joachim", "remmert", "pelland"]
+        "autores": [
+          "joachim",
+          "remmert",
+          "pelland"
+        ]
       }
     ]
   },
@@ -1795,7 +2287,11 @@
         "p": 9,
         "anio": 2024,
         "titulo": "Exploring the Dose–Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy: A Series of Meta-Regressions",
-        "autores": ["robinson", "pelland", "remmert"],
+        "autores": [
+          "robinson",
+          "pelland",
+          "remmert"
+        ],
         "pmid": "38970765"
       },
       {
@@ -1807,7 +2303,11 @@
         "p": 7.7,
         "anio": 2024,
         "titulo": "Exploring The Dose-response Relationship Between Estimated Resistance Training Proximity To Failure, Strength, And Muscle Hypertrophy",
-        "autores": ["robinson", "pelland", "remmert"]
+        "autores": [
+          "robinson",
+          "pelland",
+          "remmert"
+        ]
       },
       {
         "doi": "10.51224/srxiv.295",
@@ -1818,7 +2318,11 @@
         "p": 6.7,
         "anio": 2023,
         "titulo": "Exploring the Dose-Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy",
-        "autores": ["robinson", "pelland", "remmert"]
+        "autores": [
+          "robinson",
+          "pelland",
+          "remmert"
+        ]
       }
     ]
   },
@@ -1833,7 +2337,11 @@
         "p": 10,
         "anio": 2022,
         "titulo": "Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis",
-        "autores": ["refalo", "helms", "trexler"],
+        "autores": [
+          "refalo",
+          "helms",
+          "trexler"
+        ],
         "pmid": "36334240"
       },
       {
@@ -1845,7 +2353,11 @@
         "p": 9,
         "anio": 2023,
         "titulo": "Response to Comment on “Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis”",
-        "autores": ["refalo", "helms", "trexler"]
+        "autores": [
+          "refalo",
+          "helms",
+          "trexler"
+        ]
       },
       {
         "doi": "10.1186/s40798-023-00554-y",
@@ -1856,7 +2368,11 @@
         "p": 6.6,
         "anio": 2023,
         "titulo": "Influence of Resistance Training Proximity-to-Failure, Determined by Repetitions-in-Reserve, on Neuromuscular Fatigue in Resistance-Trained Males and Females",
-        "autores": ["refalo", "helms", "hamilton"]
+        "autores": [
+          "refalo",
+          "helms",
+          "hamilton"
+        ]
       }
     ]
   },
@@ -1871,7 +2387,11 @@
         "p": 11,
         "anio": 2024,
         "titulo": "Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve in resistance-trained individuals",
-        "autores": ["refalo", "helms", "robinson"],
+        "autores": [
+          "refalo",
+          "helms",
+          "robinson"
+        ],
         "pmid": "38393985"
       },
       {
@@ -1883,7 +2403,11 @@
         "p": 7.3,
         "anio": 2023,
         "titulo": "Influence of Resistance Training Proximity-to-Failure, Determined by Repetitions-in-Reserve, on Neuromuscular Fatigue in Resistance-Trained Males and Females",
-        "autores": ["refalo", "helms", "hamilton"]
+        "autores": [
+          "refalo",
+          "helms",
+          "hamilton"
+        ]
       },
       {
         "doi": "10.1519/jsc.0000000000004653",
@@ -1894,7 +2418,11 @@
         "p": 6.7,
         "anio": 2023,
         "titulo": "Accuracy of Intraset Repetitions-in-Reserve Predictions During the Bench Press Exercise in Resistance-Trained Male and Female Subjects",
-        "autores": ["refalo", "remmert", "pelland"]
+        "autores": [
+          "refalo",
+          "remmert",
+          "pelland"
+        ]
       }
     ]
   },
@@ -1909,7 +2437,11 @@
         "p": 11,
         "anio": 2017,
         "titulo": "Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis",
-        "autores": ["schoenfeld", "grgic", "ogborn"],
+        "autores": [
+          "schoenfeld",
+          "grgic",
+          "ogborn"
+        ],
         "pmid": "28834797"
       },
       {
@@ -1921,7 +2453,11 @@
         "p": 7.6,
         "anio": 2017,
         "titulo": "Hypertrophic Effects of Concentric vs. Eccentric Muscle Actions: A Systematic Review and Meta-analysis",
-        "autores": ["schoenfeld", "ogborn", "vigotsky"]
+        "autores": [
+          "schoenfeld",
+          "ogborn",
+          "vigotsky"
+        ]
       },
       {
         "doi": "10.5812/asjsm.29247",
@@ -1932,7 +2468,11 @@
         "p": 6.4,
         "anio": 2016,
         "titulo": "A Comparison of Increases in Volume Load Over 8 Weeks of Low-Versus High-Load Resistance Training",
-        "autores": ["schoenfeld", "ogborn", "contreras"]
+        "autores": [
+          "schoenfeld",
+          "ogborn",
+          "contreras"
+        ]
       }
     ]
   },
@@ -1947,7 +2487,11 @@
         "p": 10,
         "anio": 2020,
         "titulo": "Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis",
-        "autores": ["lopez", "radaelli", "taaffe"],
+        "autores": [
+          "lopez",
+          "radaelli",
+          "taaffe"
+        ],
         "pmid": "33433148"
       },
       {
@@ -1959,7 +2503,11 @@
         "p": 6.9,
         "anio": 2022,
         "titulo": "Moderators of Resistance Training Effects in Overweight and Obese Adults: A Systematic Review and Meta-analysis",
-        "autores": ["lopez", "radaelli", "taaffe"]
+        "autores": [
+          "lopez",
+          "radaelli",
+          "taaffe"
+        ]
       },
       {
         "doi": "10.1111/sms.14073",
@@ -1970,7 +2518,11 @@
         "p": 6.7,
         "anio": 2021,
         "titulo": "Neuromuscular adaptations after 12 weeks of light‐ vs. heavy‐load power‐oriented resistance training in older adults",
-        "autores": ["rodriguez lopez", "alcazar", "sanchez martin"]
+        "autores": [
+          "rodriguez lopez",
+          "alcazar",
+          "sanchez martin"
+        ]
       }
     ]
   },
@@ -1985,7 +2537,11 @@
         "p": 6.7,
         "anio": 2016,
         "titulo": "The dose–response relationship between resistance training volume and muscle hypertrophy: are there really still any doubts?",
-        "autores": ["schoenfeld", "ogborn", "krieger"],
+        "autores": [
+          "schoenfeld",
+          "ogborn",
+          "krieger"
+        ],
         "pmid": "27805470"
       },
       {
@@ -1997,7 +2553,11 @@
         "p": 6.7,
         "anio": 2016,
         "titulo": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis",
-        "autores": ["schoenfeld", "ogborn", "krieger"]
+        "autores": [
+          "schoenfeld",
+          "ogborn",
+          "krieger"
+        ]
       },
       {
         "doi": "10.1519/ssc.0000000000000363",
@@ -2008,7 +2568,10 @@
         "p": 6.7,
         "anio": 2018,
         "titulo": "Evidence-Based Guidelines for Resistance Training Volume to Maximize Muscle Hypertrophy",
-        "autores": ["schoenfeld", "grgic"]
+        "autores": [
+          "schoenfeld",
+          "grgic"
+        ]
       }
     ]
   },
@@ -2023,7 +2586,11 @@
         "p": 9,
         "anio": 2016,
         "titulo": "Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis",
-        "autores": ["schoenfeld", "ogborn", "krieger"],
+        "autores": [
+          "schoenfeld",
+          "ogborn",
+          "krieger"
+        ],
         "pmid": "27102172"
       },
       {
@@ -2035,7 +2602,11 @@
         "p": 7.7,
         "anio": 2016,
         "titulo": "The dose–response relationship between resistance training volume and muscle hypertrophy: are there really still any doubts?",
-        "autores": ["schoenfeld", "ogborn", "krieger"]
+        "autores": [
+          "schoenfeld",
+          "ogborn",
+          "krieger"
+        ]
       },
       {
         "doi": "10.1007/s40279-015-0304-0",
@@ -2046,7 +2617,11 @@
         "p": 6.7,
         "anio": 2015,
         "titulo": "Effect of Repetition Duration During Resistance Training on Muscle Hypertrophy: A Systematic Review and Meta-Analysis",
-        "autores": ["schoenfeld", "ogborn", "krieger"]
+        "autores": [
+          "schoenfeld",
+          "ogborn",
+          "krieger"
+        ]
       }
     ]
   },
@@ -2061,7 +2636,11 @@
         "p": 5.7,
         "anio": 2016,
         "titulo": "Acute and Long-term Responses to Different Rest Intervals in Low-load Resistance Training",
-        "autores": ["fink", "schoenfeld", "kikuchi"],
+        "autores": [
+          "fink",
+          "schoenfeld",
+          "kikuchi"
+        ],
         "pmid": "27984843"
       },
       {
@@ -2073,7 +2652,10 @@
         "p": 5,
         "anio": 2016,
         "titulo": "Attentional Focus for Maximizing Muscle Development",
-        "autores": ["schoenfeld", "contreras"]
+        "autores": [
+          "schoenfeld",
+          "contreras"
+        ]
       },
       {
         "doi": "10.1519/ssc.0000000000000263",
@@ -2084,7 +2666,10 @@
         "p": 5,
         "anio": 2016,
         "titulo": "Abdominal Crunches Are/Are Not a Safe and Effective Exercise",
-        "autores": ["schoenfeld", "kolber"]
+        "autores": [
+          "schoenfeld",
+          "kolber"
+        ]
       }
     ]
   },
@@ -2099,7 +2684,11 @@
         "p": 11,
         "anio": 2024,
         "titulo": "Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy",
-        "autores": ["singer", "wolf", "generoso"],
+        "autores": [
+          "singer",
+          "wolf",
+          "generoso"
+        ],
         "pmid": "39205815"
       },
       {
@@ -2111,7 +2700,10 @@
         "p": 5.7,
         "anio": 2023,
         "titulo": "Analysis of Key Attributes of Wooden Toys via an Interval-Valued Spherical Fuzzy Analytic Hierarchy Process",
-        "autores": ["singer", "ozsahin"]
+        "autores": [
+          "singer",
+          "ozsahin"
+        ]
       },
       {
         "doi": "10.51224/srxiv.395",
@@ -2122,7 +2714,11 @@
         "p": 5.6,
         "anio": 2024,
         "titulo": "Give it a Rest",
-        "autores": ["singer", "wolf", "generoso"]
+        "autores": [
+          "singer",
+          "wolf",
+          "generoso"
+        ]
       }
     ]
   },
@@ -2137,7 +2733,11 @@
         "p": 9,
         "anio": 2023,
         "titulo": "Partial Vs Full Range of Motion Resistance Training: A Systematic Review and Meta-Analysis",
-        "autores": ["wolf", "androulakis korakakis", "fisher"],
+        "autores": [
+          "wolf",
+          "androulakis korakakis",
+          "fisher"
+        ],
         "pmid": null
       },
       {
@@ -2149,7 +2749,11 @@
         "p": 6.7,
         "anio": 2022,
         "titulo": "Partial vs full range of motion resistance training",
-        "autores": ["wolf", "androulakis korakakis", "fisher"]
+        "autores": [
+          "wolf",
+          "androulakis korakakis",
+          "fisher"
+        ]
       },
       {
         "doi": "10.51224/srxiv.455",
@@ -2160,7 +2764,11 @@
         "p": 6.7,
         "anio": 2024,
         "titulo": "Lengthened Partial Repetitions Elicit Similar Muscular Adaptations as a Full Range of Motion During Resistance Training in Trained Individuals",
-        "autores": ["wolf", "androulakis korakakis", "pinero"]
+        "autores": [
+          "wolf",
+          "androulakis korakakis",
+          "pinero"
+        ]
       }
     ]
   },
@@ -2175,7 +2783,11 @@
         "p": 11,
         "anio": 2025,
         "titulo": "Lengthened partial repetitions elicit similar muscular adaptations as full range of motion repetitions during resistance training in trained individuals",
-        "autores": ["wolf", "androulakis korakakis", "pinero"],
+        "autores": [
+          "wolf",
+          "androulakis korakakis",
+          "pinero"
+        ],
         "pmid": "39959841"
       },
       {
@@ -2187,7 +2799,11 @@
         "p": 8,
         "anio": 2024,
         "titulo": "Lengthened Partial Repetitions Elicit Similar Muscular Adaptations as a Full Range of Motion During Resistance Training in Trained Individuals",
-        "autores": ["wolf", "androulakis korakakis", "pinero"]
+        "autores": [
+          "wolf",
+          "androulakis korakakis",
+          "pinero"
+        ]
       },
       {
         "doi": "10.1139/apnm-2025-0238",
@@ -2198,7 +2814,11 @@
         "p": 6.2,
         "anio": 2025,
         "titulo": "The effects of long muscle length isometric versus full range of motion isotonic training on regional quadriceps femoris hypertrophy in resistance-trained individuals",
-        "autores": ["varovic", "zganjer", "wolf"]
+        "autores": [
+          "varovic",
+          "zganjer",
+          "wolf"
+        ]
       }
     ]
   },
@@ -2213,7 +2833,11 @@
         "p": 11,
         "anio": 2023,
         "titulo": "Which ROMs Lead to Rome? A Systematic Review of the Effects of Range of Motion on Muscle Hypertrophy",
-        "autores": ["kassiano", "costa", "nunes"],
+        "autores": [
+          "kassiano",
+          "costa",
+          "nunes"
+        ],
         "pmid": "36662126"
       },
       {
@@ -2225,7 +2849,11 @@
         "p": 8.4,
         "anio": 2023,
         "titulo": "Greater Gastrocnemius Muscle Hypertrophy After Partial Range of Motion Training Performed at Long Muscle Lengths",
-        "autores": ["kassiano", "costa", "kunevaliki"]
+        "autores": [
+          "kassiano",
+          "costa",
+          "kunevaliki"
+        ]
       },
       {
         "doi": "10.1519/jsc.0000000000004258",
@@ -2236,7 +2864,11 @@
         "p": 6.4,
         "anio": 2022,
         "titulo": "Does Varying Resistance Exercises Promote Superior Muscle Hypertrophy and Strength Gains? A Systematic Review",
-        "autores": ["kassiano", "nunes", "costa"]
+        "autores": [
+          "kassiano",
+          "nunes",
+          "costa"
+        ]
       }
     ]
   },
@@ -2251,7 +2883,10 @@
         "p": 7,
         "anio": 2018,
         "titulo": "Exercise-Induced Muscle Damage and Hypertrophy: A Closer Look Reveals the Jury is Still Out",
-        "autores": ["schoenfeld", "contreras"],
+        "autores": [
+          "schoenfeld",
+          "contreras"
+        ],
         "pmid": null
       },
       {
@@ -2263,7 +2898,10 @@
         "p": 7,
         "anio": 2018,
         "titulo": "Evidence-Based Guidelines for Resistance Training Volume to Maximize Muscle Hypertrophy",
-        "autores": ["schoenfeld", "grgic"]
+        "autores": [
+          "schoenfeld",
+          "grgic"
+        ]
       },
       {
         "doi": "10.1519/ssc.0000000000000351",
@@ -2274,7 +2912,10 @@
         "p": 7,
         "anio": 2018,
         "titulo": "Eccentric Overload Training: A Viable Strategy to Enhance Muscle Hypertrophy?",
-        "autores": ["schoenfeld", "grgic"]
+        "autores": [
+          "schoenfeld",
+          "grgic"
+        ]
       }
     ]
   },
@@ -2289,7 +2930,11 @@
         "p": 11,
         "anio": 2019,
         "titulo": "The effects of time of day-specific resistance training on adaptations in skeletal muscle hypertrophy and muscle strength: A systematic review and meta-analysis",
-        "autores": ["grgic", "lazinica", "garofolini"],
+        "autores": [
+          "grgic",
+          "lazinica",
+          "garofolini"
+        ],
         "pmid": "30704301"
       },
       {
@@ -2301,7 +2946,10 @@
         "p": 7,
         "anio": 2018,
         "titulo": "Are the Hypertrophic Adaptations to High and Low-Load Resistance Training Muscle Fiber Type Specific?",
-        "autores": ["grgic", "schoenfeld"]
+        "autores": [
+          "grgic",
+          "schoenfeld"
+        ]
       },
       {
         "doi": "10.1519/jsc.0000000000002909",
@@ -2312,7 +2960,11 @@
         "p": 7,
         "anio": 2019,
         "titulo": "Resistance Training Frequencies of 3 and 6 Times Per Week Produce Similar Muscular Adaptations in Resistance-Trained Men",
-        "autores": ["saric", "lisica", "orlic"]
+        "autores": [
+          "saric",
+          "lisica",
+          "orlic"
+        ]
       }
     ]
   },
@@ -2327,7 +2979,11 @@
         "p": 11,
         "anio": 2023,
         "titulo": "Best Time of Day for Strength and Endurance Training to Improve Health and Performance? A Systematic Review with Meta-analysis",
-        "autores": ["bruggisser", "knaier", "roth"],
+        "autores": [
+          "bruggisser",
+          "knaier",
+          "roth"
+        ],
         "pmid": "37208462"
       }
     ]
@@ -2343,7 +2999,11 @@
         "p": 9,
         "anio": 2016,
         "titulo": "Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review",
-        "autores": ["behm", "blazevich", "kay"],
+        "autores": [
+          "behm",
+          "blazevich",
+          "kay"
+        ],
         "pmid": "26642915"
       },
       {
@@ -2355,7 +3015,11 @@
         "p": 5.6,
         "anio": 2015,
         "titulo": "Acute bouts of upper and lower body static and dynamic stretching increase non-local joint range of motion",
-        "autores": ["behm", "cavanaugh", "quigley"]
+        "autores": [
+          "behm",
+          "cavanaugh",
+          "quigley"
+        ]
       },
       {
         "doi": "10.1139/apnm-2016-0241",
@@ -2366,7 +3030,11 @@
         "p": 4.6,
         "anio": 2016,
         "titulo": "Effect of participants’ static stretching knowledge or deception on the responses to prolonged stretching",
-        "autores": ["janes", "snow", "watkins"]
+        "autores": [
+          "janes",
+          "snow",
+          "watkins"
+        ]
       }
     ]
   },
@@ -2381,7 +3049,11 @@
         "p": 8.3,
         "anio": 2015,
         "titulo": "Post‐exercise cold water immersion attenuates acute anabolic signalling and long‐term adaptations in muscle to strength training",
-        "autores": ["roberts", "raastad", "markworth"],
+        "autores": [
+          "roberts",
+          "raastad",
+          "markworth"
+        ],
         "pmid": "26174323"
       },
       {
@@ -2393,7 +3065,11 @@
         "p": 7.7,
         "anio": 2015,
         "titulo": "Effects of cold water immersion and active recovery on hemodynamics and recovery of muscle strength following resistance exercise",
-        "autores": ["roberts", "muthalib", "stanley"]
+        "autores": [
+          "roberts",
+          "muthalib",
+          "stanley"
+        ]
       },
       {
         "doi": "10.1152/ajpregu.00180.2014",
@@ -2404,7 +3080,11 @@
         "p": 6.7,
         "anio": 2014,
         "titulo": "Cold water immersion enhances recovery of submaximal muscle function after resistance exercise",
-        "autores": ["roberts", "nosaka", "coombes"]
+        "autores": [
+          "roberts",
+          "nosaka",
+          "coombes"
+        ]
       }
     ]
   },
@@ -2419,7 +3099,11 @@
         "p": 10,
         "anio": 2021,
         "titulo": "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis",
-        "autores": ["schumann", "feuerbacher", "sunkeler"],
+        "autores": [
+          "schumann",
+          "feuerbacher",
+          "sunkeler"
+        ],
         "pmid": "34757594"
       },
       {
@@ -2431,7 +3115,11 @@
         "p": 8,
         "anio": 2022,
         "titulo": "The Effects of Concurrent Aerobic and Strength Training on Muscle Fiber Hypertrophy: A Systematic Review and Meta-Analysis",
-        "autores": ["lundberg", "feuerbacher", "sunkeler"]
+        "autores": [
+          "lundberg",
+          "feuerbacher",
+          "sunkeler"
+        ]
       },
       {
         "doi": "10.31236/osf.io/e7tvr",
@@ -2442,7 +3130,11 @@
         "p": 8,
         "anio": 2021,
         "titulo": "Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis",
-        "autores": ["schumann", "feuerbacher", "sunkeler"]
+        "autores": [
+          "schumann",
+          "feuerbacher",
+          "sunkeler"
+        ]
       }
     ]
   },
@@ -2457,7 +3149,11 @@
         "p": 11,
         "anio": 2022,
         "titulo": "The Effects of Concurrent Aerobic and Strength Training on Muscle Fiber Hypertrophy: A Systematic Review and Meta-Analysis",
-        "autores": ["lundberg", "feuerbacher", "sunkeler"],
+        "autores": [
+          "lundberg",
+          "feuerbacher",
+          "sunkeler"
+        ],
         "pmid": "35476184"
       },
       {
@@ -2469,7 +3165,11 @@
         "p": 5.4,
         "anio": 2021,
         "titulo": "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis",
-        "autores": ["schumann", "feuerbacher", "sunkeler"]
+        "autores": [
+          "schumann",
+          "feuerbacher",
+          "sunkeler"
+        ]
       },
       {
         "doi": "10.31236/osf.io/e7tvr",
@@ -2480,7 +3180,11 @@
         "p": 4.4,
         "anio": 2021,
         "titulo": "Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis",
-        "autores": ["schumann", "feuerbacher", "sunkeler"]
+        "autores": [
+          "schumann",
+          "feuerbacher",
+          "sunkeler"
+        ]
       }
     ]
   },
@@ -2495,7 +3199,11 @@
         "p": 11,
         "anio": 2022,
         "titulo": "Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts",
-        "autores": ["paluch", "bajpai", "bassett"],
+        "autores": [
+          "paluch",
+          "bajpai",
+          "bassett"
+        ],
         "pmid": "35247352"
       },
       {
@@ -2507,7 +3215,11 @@
         "p": 6.4,
         "anio": 2021,
         "titulo": "Steps per Day and All-Cause Mortality in Middle-aged Adults in the Coronary Artery Risk Development in Young Adults Study",
-        "autores": ["paluch", "gabriel", "fulton"]
+        "autores": [
+          "paluch",
+          "gabriel",
+          "fulton"
+        ]
       },
       {
         "doi": "10.1161/circulationaha.122.061288",
@@ -2518,7 +3230,11 @@
         "p": 5.6,
         "anio": 2023,
         "titulo": "Prospective Association of Daily Steps With Cardiovascular Disease: A Harmonized Meta-Analysis",
-        "autores": ["paluch", "bajpai", "ballin"]
+        "autores": [
+          "paluch",
+          "bajpai",
+          "ballin"
+        ]
       }
     ]
   },
@@ -2533,7 +3249,11 @@
         "p": 9,
         "anio": 2010,
         "titulo": "Insufficient Sleep Undermines Dietary Efforts to Reduce Adiposity",
-        "autores": ["nedeltcheva", "kilkus", "imperial"],
+        "autores": [
+          "nedeltcheva",
+          "kilkus",
+          "imperial"
+        ],
         "pmid": "20921542"
       }
     ]
@@ -2549,7 +3269,11 @@
         "p": 8,
         "anio": 2018,
         "titulo": "Influence of sleep restriction on weight loss outcomes associated with caloric restriction",
-        "autores": ["wang", "sparks", "bowyer"],
+        "autores": [
+          "wang",
+          "sparks",
+          "bowyer"
+        ],
         "pmid": "29438540"
       },
       {
@@ -2561,7 +3285,11 @@
         "p": 6,
         "anio": 2019,
         "titulo": "Sleep Restriction during 8-Week Calorie Restriction on Physical Activity and Lipoprotein Particle Concentrations and Sizes",
-        "autores": ["sparks", "durstine", "youngstedt"]
+        "autores": [
+          "sparks",
+          "durstine",
+          "youngstedt"
+        ]
       },
       {
         "doi": "10.14814/phy2.13197",
@@ -2572,7 +3300,11 @@
         "p": 5,
         "anio": 2017,
         "titulo": "Cardiac autonomic control and complexity during sleep are preserved after chronic sleep restriction in healthy subjects",
-        "autores": ["tobaldini", "covassin", "calvin"]
+        "autores": [
+          "tobaldini",
+          "covassin",
+          "calvin"
+        ]
       }
     ]
   },
@@ -2587,7 +3319,11 @@
         "p": 10,
         "anio": 2021,
         "titulo": "The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment",
-        "autores": ["lamon", "morabito", "arentson lantz"],
+        "autores": [
+          "lamon",
+          "morabito",
+          "arentson lantz"
+        ],
         "pmid": "33400856"
       },
       {
@@ -2599,7 +3335,11 @@
         "p": 8,
         "anio": 2020,
         "titulo": "The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment",
-        "autores": ["lamon", "morabito", "arentson lantz"]
+        "autores": [
+          "lamon",
+          "morabito",
+          "arentson lantz"
+        ]
       },
       {
         "doi": "10.1152/japplphysiol.00810.2020",
@@ -2610,7 +3350,11 @@
         "p": 3.7,
         "anio": 2021,
         "titulo": "Leucine augments specific skeletal muscle mitochondrial respiratory pathways during recovery following 7 days of physical inactivity in older adults",
-        "autores": ["arentson lantz", "mikovic", "bhattarai"]
+        "autores": [
+          "arentson lantz",
+          "mikovic",
+          "bhattarai"
+        ]
       }
     ]
   },
@@ -2625,7 +3369,9 @@
         "p": 9,
         "anio": 2011,
         "titulo": "Effect of 1 Week of Sleep Restriction on Testosterone Levels in Young Healthy Men",
-        "autores": ["leproult"],
+        "autores": [
+          "leproult"
+        ],
         "pmid": "21632481"
       },
       {
@@ -2637,7 +3383,11 @@
         "p": 5.7,
         "anio": 2011,
         "titulo": "Effects of Dehydroepiandrosterone (DHEA) Treatment on Sleep Architecture and on Testosterone and Estradiol Levels in Postmenopausal Women",
-        "autores": ["caufriez", "leproult", "l hermite baleriaux"]
+        "autores": [
+          "caufriez",
+          "leproult",
+          "l hermite baleriaux"
+        ]
       },
       {
         "doi": "10.1016/s1389-9457(11)70402-6",
@@ -2648,7 +3398,11 @@
         "p": 4.3,
         "anio": 2011,
         "titulo": "W-I-053 IMPACT OF OBSTRUCTIVE SLEEP APNEA ON GLUCOSE METABOLISM AND FREE FATTY ACIDS: SEX DIFFERENCES",
-        "autores": ["temple", "leproult", "morselli"]
+        "autores": [
+          "temple",
+          "leproult",
+          "morselli"
+        ]
       }
     ]
   },
@@ -2663,7 +3417,11 @@
         "p": 11,
         "anio": 2023,
         "titulo": "The effect of caffeine on subsequent sleep: A systematic review and meta-analysis",
-        "autores": ["gardiner", "weakley", "burke"],
+        "autores": [
+          "gardiner",
+          "weakley",
+          "burke"
+        ],
         "pmid": "36870101"
       },
       {
@@ -2675,7 +3433,11 @@
         "p": 8,
         "anio": 2023,
         "titulo": "O050 The Dose and Timing Relationship between Caffeine and Subsequent Sleep",
-        "autores": ["gardiner", "weakley", "johnston"]
+        "autores": [
+          "gardiner",
+          "weakley",
+          "johnston"
+        ]
       },
       {
         "doi": "10.1093/sleep/zsae230",
@@ -2686,7 +3448,11 @@
         "p": 8,
         "anio": 2024,
         "titulo": "Dose and timing effects of caffeine on subsequent sleep: a randomized clinical crossover trial",
-        "autores": ["gardiner", "weakley", "burke"]
+        "autores": [
+          "gardiner",
+          "weakley",
+          "burke"
+        ]
       }
     ]
   },
@@ -2701,7 +3467,11 @@
         "p": 6.4,
         "anio": 2024,
         "titulo": "Dose and timing effects of caffeine on subsequent sleep: a randomized clinical crossover trial",
-        "autores": ["gardiner", "weakley", "burke"],
+        "autores": [
+          "gardiner",
+          "weakley",
+          "burke"
+        ],
         "pmid": "39377163"
       },
       {
@@ -2713,7 +3483,10 @@
         "p": 5.8,
         "anio": 2025,
         "titulo": "Stress‐Timing Versus Syllable‐Timing in World Englishes",
-        "autores": ["gardiner", "deterding"]
+        "autores": [
+          "gardiner",
+          "deterding"
+        ]
       },
       {
         "doi": "10.1111/jsr.70095",
@@ -2724,7 +3497,11 @@
         "p": 5,
         "anio": 2025,
         "titulo": "Physical Activity as a Tool to Improve Sleep Quality for Secure Psychiatric Inpatients: A Feasibility Study",
-        "autores": ["gardiner", "kinnafick", "breen"]
+        "autores": [
+          "gardiner",
+          "kinnafick",
+          "breen"
+        ]
       }
     ]
   },
@@ -2739,7 +3516,9 @@
         "p": 8.2,
         "anio": 2019,
         "titulo": "Want better sleep? Try a warm bath or shower 1-2 hours before bedtime, study suggests",
-        "autores": ["haghayegh"],
+        "autores": [
+          "haghayegh"
+        ],
         "pmid": null
       },
       {
@@ -2751,7 +3530,11 @@
         "p": 8.2,
         "anio": 2019,
         "titulo": "Before-bedtime passive body heating by warm shower or bath to improve sleep: A systematic review and meta-analysis",
-        "autores": ["haghayegh", "khoshnevis", "smolensky"]
+        "autores": [
+          "haghayegh",
+          "khoshnevis",
+          "smolensky"
+        ]
       },
       {
         "doi": "10.1080/07420528.2019.1696812",
@@ -2762,7 +3545,11 @@
         "p": 7,
         "anio": 2019,
         "titulo": "Does before-bedtime body warming by bathing or other means attenuate sleep-time arterial blood pressure?",
-        "autores": ["smolensky", "haghayegh", "khoshnevis"]
+        "autores": [
+          "smolensky",
+          "haghayegh",
+          "khoshnevis"
+        ]
       }
     ]
   },
@@ -2777,7 +3564,11 @@
         "p": 7.7,
         "anio": 2022,
         "titulo": "Carbohydrate and sleep: An evaluation of putative mechanisms",
-        "autores": ["benton", "bloxham", "gaylor"],
+        "autores": [
+          "benton",
+          "bloxham",
+          "gaylor"
+        ],
         "pmid": "36211524"
       },
       {
@@ -2789,7 +3580,11 @@
         "p": 6.7,
         "anio": 2021,
         "titulo": "Influence of Carbohydrate on the Stages of Sleep – A Meta-Analysis",
-        "autores": ["benton", "bloxham", "gaylor"]
+        "autores": [
+          "benton",
+          "bloxham",
+          "gaylor"
+        ]
       },
       {
         "doi": "10.3389/feart.2022.899541",
@@ -2800,7 +3595,10 @@
         "p": 5,
         "anio": 2022,
         "titulo": "Triassic Revolution",
-        "autores": ["benton", "wu"]
+        "autores": [
+          "benton",
+          "wu"
+        ]
       }
     ]
   },
@@ -2815,7 +3613,11 @@
         "p": 6.3,
         "anio": 2024,
         "titulo": "Optimizing the Time and Dose of Melatonin as a Sleep‐Promoting Drug: A Systematic Review of Randomized Controlled Trials and Dose−Response Meta‐Analysis",
-        "autores": ["cruz sanabria", "bruno", "crippa"],
+        "autores": [
+          "cruz sanabria",
+          "bruno",
+          "crippa"
+        ],
         "pmid": "38888087"
       },
       {
@@ -2827,7 +3629,11 @@
         "p": 5.7,
         "anio": 2024,
         "titulo": "Optimizing timing and dose of exogenous melatonin administration in neuropsychiatric pediatric populations: a metanalysis on sleep outcomes",
-        "autores": ["bruno", "cruz sanabria", "cenerini"]
+        "autores": [
+          "bruno",
+          "cruz sanabria",
+          "cenerini"
+        ]
       },
       {
         "doi": "10.2174/1570159x20666220217152617",
@@ -2838,7 +3644,11 @@
         "p": 5.3,
         "anio": 2023,
         "titulo": "Melatonin as a Chronobiotic with Sleep-promoting Properties",
-        "autores": ["cruz sanabria", "carmassi", "bruno"]
+        "autores": [
+          "cruz sanabria",
+          "carmassi",
+          "bruno"
+        ]
       }
     ]
   },
@@ -2853,7 +3663,11 @@
         "p": 8,
         "anio": 2010,
         "titulo": "Effect of Vitamin D Supplementation on Testosterone Levels in Men",
-        "autores": ["pilz", "frisch", "koertke"],
+        "autores": [
+          "pilz",
+          "frisch",
+          "koertke"
+        ],
         "pmid": "21154195"
       },
       {
@@ -2865,7 +3679,11 @@
         "p": 6,
         "anio": 2010,
         "titulo": "Seasonal variation of testosterone and vitamin D levels in men",
-        "autores": ["obermayer pietsch", "wehr", "pilz"]
+        "autores": [
+          "obermayer pietsch",
+          "wehr",
+          "pilz"
+        ]
       },
       {
         "doi": "10.1016/s0378-5122(12)70075-0",
@@ -2876,7 +3694,11 @@
         "p": 6,
         "anio": 2012,
         "titulo": "1 COMBINATION OF LOW FREE TESTOSTERONE AND LOW VITAMIN D PREDICTS MORTALITY IN OLDER MEN REFERRED FOR CORONARY ANGIOGRAPHY",
-        "autores": ["lerchbaum", "pilz", "boehm"]
+        "autores": [
+          "lerchbaum",
+          "pilz",
+          "boehm"
+        ]
       }
     ]
   },
@@ -2891,7 +3713,10 @@
         "p": 9,
         "anio": 2011,
         "titulo": "Prevalence and correlates of vitamin D deficiency in US adults",
-        "autores": ["forrest", "stuhldreher"],
+        "autores": [
+          "forrest",
+          "stuhldreher"
+        ],
         "pmid": "21310306"
       },
       {
@@ -2903,7 +3728,10 @@
         "p": 5,
         "anio": 2010,
         "titulo": "48 Thrombocytopenia, fibrinogen and F. XIII deficiency in the perioperative setting",
-        "autores": ["forrest", "korte"]
+        "autores": [
+          "forrest",
+          "korte"
+        ]
       },
       {
         "doi": "10.1093/med:psych/9780195385670.003.0006",
@@ -2914,7 +3742,10 @@
         "p": 3,
         "anio": 2011,
         "titulo": "Applying the Pikes Peak Model of Treatment Competency to the Use of Cognitive-Behavioral Therapies with Older Adults",
-        "autores": ["scogin", "presnell"]
+        "autores": [
+          "scogin",
+          "presnell"
+        ]
       }
     ]
   },
@@ -2929,7 +3760,11 @@
         "p": 10,
         "anio": 2023,
         "titulo": "Perspective: Call for Re-evaluation of the Tolerable Upper Intake Level for Magnesium Supplementation in Adults",
-        "autores": ["costello", "rosanoff", "nielsen"],
+        "autores": [
+          "costello",
+          "rosanoff",
+          "nielsen"
+        ],
         "pmid": "37487817"
       },
       {
@@ -2941,7 +3776,11 @@
         "p": 8,
         "anio": 2023,
         "titulo": "P11-017-23 Re-Evaluation of the Tolerable Upper Intake Level for Magnesium Supplements",
-        "autores": ["costello", "rosanoff", "nielsen"]
+        "autores": [
+          "costello",
+          "rosanoff",
+          "nielsen"
+        ]
       },
       {
         "doi": "10.62707/aishej.v14i2.599",
@@ -2952,7 +3791,11 @@
         "p": 6,
         "anio": 2022,
         "titulo": "An Evaluation of the Effects of Pre-Laboratory Activities on Student Engagement in a Higher Education Computer Engineering Module.",
-        "autores": ["costello", "logue", "dunne"]
+        "autores": [
+          "costello",
+          "logue",
+          "dunne"
+        ]
       }
     ]
   },
@@ -2967,7 +3810,11 @@
         "p": 5.2,
         "anio": 2012,
         "titulo": "Maternal intake of Omega-3 essential fatty acids improves long term potentiation in the dentate gyrus and Morris water maze performance in rats",
-        "autores": ["kavraal", "oncu", "bitiktas"],
+        "autores": [
+          "kavraal",
+          "oncu",
+          "bitiktas"
+        ],
         "pmid": "22981414"
       },
       {
@@ -2979,7 +3826,11 @@
         "p": 5.2,
         "anio": 2012,
         "titulo": "P.1.d.003 Maternal intake of omega-3 improves long-term potentiation in the dentate gyrus and performance in the Morris water maze in rats",
-        "autores": ["kavraal", "oncu", "bitiktas"]
+        "autores": [
+          "kavraal",
+          "oncu",
+          "bitiktas"
+        ]
       },
       {
         "doi": "10.1016/j.jevs.2011.06.008",
@@ -2990,7 +3841,11 @@
         "p": 5.2,
         "anio": 2012,
         "titulo": "Factors Affecting the Glucose Response to Insulin Injection in Mares: Epinephrine, Short- and Long-Term Prior Feed Intake, Cinnamon Extract, and Omega-3 Fatty Acid Supplementation",
-        "autores": ["earl", "thompson", "mitcham"]
+        "autores": [
+          "earl",
+          "thompson",
+          "mitcham"
+        ]
       }
     ]
   },
@@ -3005,7 +3860,11 @@
         "p": 11,
         "anio": 2014,
         "titulo": "Alcohol Ingestion Impairs Maximal Post-Exercise Rates of Myofibrillar Protein Synthesis following a Single Bout of Concurrent Training",
-        "autores": ["parr", "camera", "areta"],
+        "autores": [
+          "parr",
+          "camera",
+          "areta"
+        ],
         "pmid": "24533082"
       },
       {
@@ -3017,7 +3876,11 @@
         "p": 4.6,
         "anio": 2014,
         "titulo": "Suprathreshold Heat Pain Response Predicts Activity-Related Pain, but Not Rest-Related Pain, in an Exercise-Induced Injury Model",
-        "autores": ["coronado", "simon", "valencia"]
+        "autores": [
+          "coronado",
+          "simon",
+          "valencia"
+        ]
       },
       {
         "doi": "10.1371/journal.pone.0089550",
@@ -3028,7 +3891,454 @@
         "p": 4,
         "anio": 2014,
         "titulo": "Knowledge Extraction and Semantic Annotation of Text from the Encyclopedia of Life",
-        "autores": ["thessen", "parr"]
+        "autores": [
+          "thessen",
+          "parr"
+        ]
+      }
+    ]
+  },
+  "Thomas DT, Erdman KA, Burke LM (2016). Nutrition and Athletic Performance: posición conjunta de ACSM, Academy of Nutrition and Dietetics y Dietitians of Canada. Med Sci Sports Exerc 48:543.": {
+    "candidatos": [
+      {
+        "doi": "10.1016/j.jand.2015.12.006",
+        "revista": "Journal of the Academy of Nutrition and Dietetics",
+        "volumen": "116",
+        "paginas": "501-528",
+        "tipo": "journal-article",
+        "p": 7.8,
+        "anio": 2016,
+        "titulo": "Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine: Nutrition and Athletic Performance",
+        "autores": [
+          "thomas",
+          "erdman",
+          "burke"
+        ],
+        "pmid": "26920240"
+      },
+      {
+        "doi": "10.1016/j.jand.2016.06.084",
+        "revista": "Journal of the Academy of Nutrition and Dietetics",
+        "volumen": "116",
+        "paginas": "A26",
+        "tipo": "journal-article",
+        "p": 5,
+        "anio": 2016,
+        "titulo": "Obesity and Related Risk Factor Prevalence among Mexican-Americans in the United States",
+        "autores": [
+          "thomas",
+          "gee"
+        ]
+      },
+      {
+        "doi": "10.1016/j.jand.2015.06.137",
+        "revista": "Journal of the Academy of Nutrition and Dietetics",
+        "volumen": "115",
+        "paginas": "A41",
+        "tipo": "journal-article",
+        "p": 4.4,
+        "anio": 2015,
+        "titulo": "Market Share and Nutrient Comparisons of Private-Label and National Brand Ready-to-Eat Breakfast Cereals",
+        "autores": [
+          "thomas",
+          "ahuja"
+        ]
+      }
+    ]
+  },
+  "Dahl WJ, Stewart ML (2015). Position of the Academy of Nutrition and Dietetics: health implications of dietary fiber. J Acad Nutr Diet 115:1861.": {
+    "candidatos": [
+      {
+        "doi": "10.1016/j.jand.2015.09.003",
+        "revista": "Journal of the Academy of Nutrition and Dietetics",
+        "volumen": "115",
+        "paginas": "1861-1870",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2015,
+        "titulo": "Position of the Academy of Nutrition and Dietetics: Health Implications of Dietary Fiber",
+        "autores": [
+          "dahl",
+          "stewart"
+        ],
+        "pmid": "26514720"
+      },
+      {
+        "doi": "10.1007/s11747-016-0474-9",
+        "revista": "J. of the Acad. Mark. Sci.",
+        "volumen": "44",
+        "paginas": "286-287",
+        "tipo": "journal-article",
+        "p": 4,
+        "anio": 2016,
+        "titulo": "The argument for consumer-based strategy papers",
+        "autores": [
+          "dahl"
+        ]
+      },
+      {
+        "doi": "10.1053/j.jrn.2014.09.002",
+        "revista": "Journal of Renal Nutrition",
+        "volumen": "25",
+        "paginas": "316-320",
+        "tipo": "journal-article",
+        "p": 3.5,
+        "anio": 2015,
+        "titulo": "Fiber Supplementation Lowers Plasma p-Cresol in Chronic Kidney Disease Patients",
+        "autores": [
+          "salmean",
+          "segal",
+          "palii"
+        ]
+      }
+    ]
+  },
+  "Ribeiro AS y cols. (2026). Bioelectrical impedance prediction equations vs DXA for tracking resistance training-induced changes in fat-free mass in older women. Sports (Basel).": {
+    "candidatos": [
+      {
+        "doi": "10.3390/sports14100421",
+        "revista": "Sports",
+        "volumen": "14",
+        "paginas": "421",
+        "tipo": "journal-article",
+        "p": 9,
+        "anio": 2026,
+        "titulo": "Agreement of Bioelectrical Impedance Analysis Prediction Equations with Dual-Energy X-Ray Absorptiometry for Tracking Resistance Training-Induced Changes in Fat-Free Mass in Older Women",
+        "autores": [
+          "ribeiro",
+          "cahebo",
+          "canguali"
+        ],
+        "pmid": "42931558"
+      },
+      {
+        "doi": "10.1016/j.exger.2026.113261",
+        "revista": "Experimental Gerontology",
+        "volumen": "223",
+        "paginas": "113261",
+        "tipo": "journal-article",
+        "p": 6.5,
+        "anio": 2026,
+        "titulo": "Responsiveness of muscle mass gain to different load intensities of resistance training in older women: A randomized crossover study",
+        "autores": [
+          "ribeiro",
+          "sansone",
+          "cunha"
+        ]
+      },
+      {
+        "doi": "10.51219/urforum.2025.isadora-cristina-ribeiro",
+        "revista": "2nd Global Conference on Gynecology and Women's Health",
+        "volumen": null,
+        "paginas": null,
+        "tipo": "proceedings-article",
+        "p": 4.9,
+        "anio": 2025,
+        "titulo": "Effect of Resistance Training on Cognition, Physical Performance, and Brain Anatomy in Older Adults with Mild Cognitive Impairment",
+        "autores": [
+          "ribeiro"
+        ]
+      }
+    ]
+  },
+  "Zhang Z y cols. (2026). Accuracy of bioelectrical impedance analysis for body composition in adults, based on DXA. J Clin Densitom.": {
+    "candidatos": [
+      {
+        "doi": "10.1016/j.jocd.2026.101736",
+        "revista": "Journal of Clinical Densitometry",
+        "volumen": "29",
+        "paginas": "101736",
+        "tipo": "journal-article",
+        "p": 9,
+        "anio": 2026,
+        "titulo": "Assessment of the accuracy of bioelectrical impedance analysis for measuring body composition in adults based on dual-energy X-ray absorptiometry",
+        "autores": [
+          "zhang",
+          "lyu",
+          "zhu"
+        ],
+        "pmid": "42501457"
+      },
+      {
+        "doi": "10.3389/fmed.2026.1776074",
+        "revista": "Front. Med.",
+        "volumen": "13",
+        "paginas": "1776074",
+        "tipo": "journal-article",
+        "p": 8,
+        "anio": 2026,
+        "titulo": "Analysis of body composition characteristics in patients with type 1 diabetes mellitus: a case–control study based on a bioelectrical impedance analyzer",
+        "autores": [
+          "zhang",
+          "zhu",
+          "gu"
+        ]
+      },
+      {
+        "doi": "10.3389/fnut.2026.1988765",
+        "revista": "Front. Nutr.",
+        "volumen": "13",
+        "paginas": "1988765",
+        "tipo": "journal-article",
+        "p": 7.5,
+        "anio": 2026,
+        "titulo": "Bioelectrical impedance analysis–derived body composition phenotypes for identifying occult sarcopenia in NRS2002-negative cancer patients: a cross-sectional study of 2,999 hospitalized patients with cancer",
+        "autores": [
+          "zhang",
+          "han",
+          "zhou"
+        ]
+      }
+    ]
+  },
+  "Helms ER, Zinn C, Rowlands DS, Brown SR (2014). A systematic review of dietary protein during caloric restriction in resistance trained lean athletes. Int J Sport Nutr Exerc Metab 24:127.": {
+    "candidatos": [
+      {
+        "doi": "10.1123/ijsnem.2013-0054",
+        "revista": "International Journal of Sport Nutrition and Exercise Metabolism",
+        "volumen": "24",
+        "paginas": "127-138",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2014,
+        "titulo": "A Systematic Review of Dietary Protein During Caloric Restriction in Resistance Trained Lean Athletes: A Case for Higher Intakes",
+        "autores": [
+          "helms",
+          "zinn",
+          "rowlands"
+        ],
+        "pmid": "24092765"
+      },
+      {
+        "doi": "10.1123/ijsnem.2014-0056",
+        "revista": "International Journal of Sport Nutrition and Exercise Metabolism",
+        "volumen": "25",
+        "paginas": "163-170",
+        "tipo": "journal-article",
+        "p": 4.7,
+        "anio": 2015,
+        "titulo": "High-Protein, Low-Fat, Short-Term Diet Results in Less Stress and Fatigue Than Moderate-Protein, Moderate-Fat Diet During Weight Loss in Male Weightlifters: A Pilot Study",
+        "autores": [
+          "helms",
+          "zinn",
+          "rowlands"
+        ]
+      }
+    ]
+  },
+  "Longland TM y cols. (2016). Higher vs lower dietary protein during an energy deficit combined with intense exercise. Am J Clin Nutr 103:738.": {
+    "candidatos": [
+      {
+        "doi": "10.3945/ajcn.115.119339",
+        "revista": "The American Journal of Clinical Nutrition",
+        "volumen": "103",
+        "paginas": "738-746",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2016,
+        "titulo": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial",
+        "autores": [
+          "longland",
+          "oikawa",
+          "mitchell"
+        ],
+        "pmid": "26817506"
+      }
+    ]
+  },
+  "Schoenfeld BJ y cols. (2014). Body composition changes with fasted versus non-fasted aerobic exercise. J Int Soc Sports Nutr 11:54.": {
+    "candidatos": [
+      {
+        "doi": "10.1186/preaccept-1860458401143511",
+        "revista": "J Int Soc Sports Nutr",
+        "volumen": "11",
+        "paginas": "54",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2014,
+        "titulo": "Body composition changes associated with fasted versus non-fasted aerobic exercise",
+        "autores": [
+          "schoenfeld",
+          "aragon",
+          "wilborn"
+        ],
+        "pmid": null
+      },
+      {
+        "doi": "10.1186/s12970-014-0054-7",
+        "revista": "Journal of the International Society of Sports Nutrition",
+        "volumen": "11",
+        "paginas": "54",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2014,
+        "titulo": "Body composition changes associated with fasted versus non-fasted aerobic exercise",
+        "autores": [
+          "schoenfeld",
+          "aragon",
+          "wilborn"
+        ]
+      },
+      {
+        "doi": "10.1080/14763141.2014.942355",
+        "revista": "Sports Biomechanics",
+        "volumen": "13",
+        "paginas": "296-306",
+        "tipo": "journal-article",
+        "p": 6.5,
+        "anio": 2014,
+        "titulo": "An electromyographic comparison of a modified version of the plank with a long lever and posterior tilt versus the traditional plank exercise",
+        "autores": [
+          "schoenfeld",
+          "contreras",
+          "tiryaki sonmez"
+        ]
+      }
+    ]
+  },
+  "Moro T y cols. (2016). Time-restricted feeding (16/8) in resistance-trained males. J Transl Med 14:290.": {
+    "candidatos": [
+      {
+        "doi": "10.1186/s12967-016-1044-0",
+        "revista": "J Transl Med",
+        "volumen": "14",
+        "paginas": "290",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2016,
+        "titulo": "Effects of eight weeks of time-restricted feeding (16/8) on basal metabolism, maximal strength, body composition, inflammation, and cardiovascular risk factors in resistance-trained males",
+        "autores": [
+          "moro",
+          "tinsley",
+          "bianco"
+        ],
+        "pmid": "27737674"
+      },
+      {
+        "doi": "10.5664/jcsm.5596",
+        "revista": "J Clin Sleep Med",
+        "volumen": "12",
+        "paginas": "409-418",
+        "tipo": "journal-article",
+        "p": 5.7,
+        "anio": 2016,
+        "titulo": "Decision Modeling in Sleep Apnea: The Critical Roles of Pretest Probability, Cost of Untreated Obstructive Sleep Apnea, and Time Horizon",
+        "autores": [
+          "moro",
+          "westover",
+          "kelly"
+        ]
+      },
+      {
+        "doi": "10.1016/j.icarus.2015.03.017",
+        "revista": "Icarus",
+        "volumen": "254",
+        "paginas": "338-349",
+        "tipo": "journal-article",
+        "p": 4,
+        "anio": 2015,
+        "titulo": "Joint analysis of Rayleigh-wave dispersion and HVSR of lunar seismic data from the Apollo 14 and 16 sites",
+        "autores": [
+          "dal moro"
+        ]
+      }
+    ]
+  },
+  "Whittaker J, Wu K (2021). Low-fat diets and testosterone in men: systematic review and meta-analysis. J Steroid Biochem Mol Biol 210:105878.": {
+    "candidatos": [
+      {
+        "doi": "10.1016/j.jsbmb.2021.105878",
+        "revista": "The Journal of Steroid Biochemistry and Molecular Biology",
+        "volumen": "210",
+        "paginas": "105878",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2021,
+        "titulo": "Low-fat diets and testosterone in men: Systematic review and meta-analysis of intervention studies",
+        "autores": [
+          "whittaker",
+          "wu"
+        ],
+        "pmid": "33741447"
+      },
+      {
+        "doi": "10.1177/02601060221083079",
+        "revista": "Nutr Health",
+        "volumen": "28",
+        "paginas": "543-554",
+        "tipo": "journal-article",
+        "p": 8,
+        "anio": 2022,
+        "titulo": "Low-carbohydrate diets and men's cortisol and testosterone: Systematic review and meta-analysis",
+        "autores": [
+          "whittaker",
+          "harris"
+        ]
+      },
+      {
+        "doi": "10.1101/2021.08.17.21262190",
+        "revista": null,
+        "volumen": null,
+        "paginas": null,
+        "tipo": "posted-content",
+        "p": 7.7,
+        "anio": 2021,
+        "titulo": "Prevalence of cognitive impairment following chemotherapy treatment for breast cancer: A systematic review and meta-analysis",
+        "autores": [
+          "whittaker",
+          "george",
+          "o malley"
+        ]
+      }
+    ]
+  },
+  "Lerchbaum E y cols. (2017). Vitamin D and testosterone in healthy men: a randomized controlled trial. J Clin Endocrinol Metab 102:4292.": {
+    "candidatos": [
+      {
+        "doi": "10.1210/jc.2017-01428",
+        "revista": "The Journal of Clinical Endocrinology &amp; Metabolism",
+        "volumen": "102",
+        "paginas": "4292-4302",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2017,
+        "titulo": "Vitamin D and Testosterone in Healthy Men: A Randomized Controlled Trial",
+        "autores": [
+          "lerchbaum",
+          "pilz",
+          "trummer"
+        ],
+        "pmid": "28938446"
+      },
+      {
+        "doi": "10.1007/s00394-018-1858-z",
+        "revista": "Eur J Nutr",
+        "volumen": "58",
+        "paginas": "3135-3146",
+        "tipo": "journal-article",
+        "p": 7.3,
+        "anio": 2018,
+        "titulo": "Effects of vitamin D supplementation on androgens in men with low testosterone levels: a randomized controlled trial",
+        "autores": [
+          "lerchbaum",
+          "trummer",
+          "theiler schwetz"
+        ]
+      },
+      {
+        "doi": "10.1007/s00394-018-1760-8",
+        "revista": "Eur J Nutr",
+        "volumen": "58",
+        "paginas": "2019-2028",
+        "tipo": "journal-article",
+        "p": 4.7,
+        "anio": 2018,
+        "titulo": "Effects of vitamin D supplementation on metabolic and endocrine parameters in PCOS: a randomized-controlled trial",
+        "autores": [
+          "trummer",
+          "schwetz",
+          "kollmann"
+        ]
       }
     ]
   }

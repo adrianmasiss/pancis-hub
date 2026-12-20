@@ -105,5 +105,39 @@
   },
   "Barakat C y cols. (2020)": {
     "tipo": "opinion_experta"
+  },
+  "Thomas DT, Erdman KA, Burke LM (2016)": {
+    "pmid": "26891166",
+    "tipo": "guia_oficial"
+  },
+  "Dahl WJ, Stewart ML (2015)": {
+    "pmid": "26514720",
+    "tipo": "guia_oficial"
+  },
+  "Ribeiro AS y cols. (2026)": {
+    "pmid": "42931558",
+    "tipo": "ensayo_controlado"
+  },
+  "Zhang Z y cols. (2026)": {
+    "pmid": "42501457",
+    "tipo": "estudio_agudo"
+  },
+  "Helms ER, Zinn C": {
+    "pmid": "24092765"
+  },
+  "Longland TM y cols. (2016)": {
+    "pmid": "26817506"
+  },
+  "Schoenfeld BJ y cols. (2014)": {
+    "pmid": "25429252"
+  },
+  "Moro T y cols. (2016)": {
+    "pmid": "27737674"
+  },
+  "Whittaker J, Wu K (2021)": {
+    "pmid": "33741447"
+  },
+  "Lerchbaum E y cols. (2017)": {
+    "pmid": "28938446"
   }
 }

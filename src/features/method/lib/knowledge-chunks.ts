@@ -15,7 +15,7 @@
  *
  * Puro: sin red ni base de datos.
  */
-import { clauses, sentences } from "@/features/evidence/lib/claims";
+import { clauses, sentences, yearOf } from "@/features/evidence/lib/claims";
 import { parseSections, normalize, type MethodSection } from "./knowledge";
 import reglas from "../reglas.json";
 
@@ -405,10 +405,8 @@ function mentions(plain: string, entry: CatalogEntry): boolean {
     `(?<![a-z])${surname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z])`,
     "g",
   );
-  for (const m of plain.matchAll(re)) {
-    const window = plain.slice(m.index, m.index + surname.length + 60);
-    if (window.includes(String(entry.year))) return true;
-  }
+  for (const m of plain.matchAll(re))
+    if (yearOf(plain, m.index, surname.length, entry.year, 60)) return true;
   return false;
 }
 
@@ -564,6 +562,8 @@ const TITLE_TOPICS: [RegExp, RegExp][] = [
   [/\brest\b|interset|inter-set/i, /descanso/],
   [/load/i, /carga|repeticiones|reps/],
   [/attentional|mind/i, /mente|enfoc/],
+  [/bodybuilding|contest/i, /culturista|por semana/],
+  [/lean athletes/i, /atletas delgados/],
 ];
 
 function disambiguate<T extends CatalogEntry>(

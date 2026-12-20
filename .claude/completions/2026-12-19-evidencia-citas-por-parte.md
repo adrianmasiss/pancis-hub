@@ -58,12 +58,18 @@ de dietas cetogénicas. Había dos causas, y se corrigieron las dos:
 - Pruebas: unitarias 1727, tipos y lint limpios; e2e 58 de 59, con Dietly
   saltada.
 
+## 2026-12-20 (tercera ronda)
+
+- Cafeína: hasta ~110 mg, 9 h; con más, 13,5 h.
+- En producción, con el respaldo `prod-antes-reglas-2026-12-20-20261220-015014`:
+  - `20261220000100_evidencia_cafeina_proteina`
+  - `20261220011541_registro_reglas_2026_12_20`
+- ACSM/AND/DC 2016, verificada en el PDF de Dietitians of Canada: el 3–5 g/kg
+  es para actividad ligera, no para entrenamiento moderado.
+- 10 fuentes nuevas y los cambios de texto aprobados.
+- `20261220000200_evidencia_fuentes_nuevas.sql` solo está en local.
+
 ## Pendiente del dueño
 
-- El «sí» a las dos migraciones del 2026-12-20, con respaldo antes.
-- Aprobar o no Helms 2014 (PMID 24092765) y las fuentes candidatas.
-- La regla de cafeína de 8–10 h, frente a Gardiner 2023, que da ≥13,2 h para
-  un pre-entreno.
-- La proteína en déficit (2,0–2,4 g/kg): ningún estudio de la biblioteca da
-  ese rango.
-- Si se revisa el estudio de Nutrients 2024 (keto) citado en el método.
+- El «sí» a 20261220000200 (fuentes nuevas), con respaldo antes.
+- El resto del punto 5, que llegó cortado, y el reverse diet.

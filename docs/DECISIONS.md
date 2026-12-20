@@ -1727,3 +1727,62 @@ Decisiones:
 - **Migraciones nuevas, en local; en producción esperan el «sí»:**
   - `20261220000100_evidencia_cafeina_proteina.sql`
   - `20261220011541_registro_reglas_2026_12_20.sql`
+
+## 2026-12-20 - Registro 2026.12.20 en producción y 10 fuentes nuevas en la biblioteca
+
+- **En producción** (respaldo `respaldos/prod-antes-reglas-2026-12-20-20261220-015014.dump`,
+  una transacción con `ON_ERROR_STOP`):
+  - `20261220000100_evidencia_cafeina_proteina`
+  - `20261220011541_registro_reglas_2026_12_20`
+
+  Las 142 reglas `ams.*` están activas en la versión 2026.12.20.
+- **ACSM/AND/DC 2016 verificada en el texto completo.** Dietitians of
+  Canada lo publica con permiso de reproducirlo entero, sin uso comercial
+  (`noap-position-paper.pdf`). Lo que dice:
+  - Carbohidratos (tabla, p. 15): «Light — Low intensity or skill-based
+    activities — 3-5 g/kg» y «Moderate — Moderate exercise program (e.g.,
+    ~1 h/d) — 5-7 g/kg/d». El documento decía «3–5 con entrenamiento
+    moderado», y estaba mal.
+  - Grasa (p. 18–19): «Athletes should be discouraged from chronic
+    implementation of fat intakes below 20% of energy intake», porque se
+    pierden vitaminas liposolubles y ácidos grasos esenciales. El resumen
+    (p. 36) da 20–35 %. **No habla de hormonas.**
+- **10 fuentes nuevas, aprobadas por el dueño.** Cada una dice su población
+  y solo lo que encontró:
+
+  | Fuente | Respalda |
+  | --- | --- |
+  | Thomas 2016 | carbohidratos 3–5 y 5–7 g/kg; grasa ≥20 % en deportistas |
+  | Dahl 2015 | fibra: 14 g por 1000 kcal |
+  | Whittaker y Wu 2021 | en hombres, dietas bajas en grasa bajaron la testosterona |
+  | Schoenfeld 2014 | cardio en ayunas, mujeres jóvenes, 4 semanas |
+  | Moro 2016 | comer en 8 h, hombres entrenados, 8 semanas |
+  | Helms 2014, revisión (PMID 24092765) | 2,3–3,1 g/kg de masa libre de grasa |
+  | Longland 2016 | 2,4 g/kg; hombres jóvenes, no atletas delgados |
+  | Ribeiro 2026 | bioimpedancia: mujeres mayores, cambio del grupo sí, individual no |
+  | Zhang 2026 | bioimpedancia: adultos, una medición |
+  | Lerchbaum 2017 | vitamina D y testosterona (ver abajo) |
+
+  Lerchbaum 2017: hombres sanos con testosterona ≥10,4 nmol/L y vitamina D
+  <75 nmol/L; 20 000 UI a la semana durante 12 semanas no subieron la
+  testosterona.
+- **Cambios de texto:**
+  - Ayunas: «no hay estudios largos que muestren menos músculo» queda
+    como parte propia, sin fuente verificada, para no atribuírsela a
+    estudios de 4 y 8 semanas.
+  - Pasos: «aumenta el gasto», regla del método. La tabla MET no está en
+    la biblioteca.
+  - InBody: suavizado.
+  - Keto (`base.md`): se quitó «ligera reducción de masa magra, en parte
+    por agua».
+- **Quedan 2 partes sin fuente verificada:** ayunas a largo plazo y reverse
+  diet.
+- **El año de una cita es el que sigue al apellido** (`yearOf` en
+  `claims.ts`, también en el copiloto). En «Schoenfeld 2014; Moro 2016»,
+  Schoenfeld 2016 dejó de coincidir.
+- **Dos Helms 2014** (la guía para culturistas y la revisión en atletas
+  delgados) se distinguen por el tema, en la auditoría y en el copiloto.
+- **El generador crea las referencias nuevas**: actualiza la fila si ya
+  existe y, si no, la inserta. Las demás solo reciben los cambios de texto.
+- **Migración `20261220000200_evidencia_fuentes_nuevas.sql`:** en local. En
+  producción espera el «sí».

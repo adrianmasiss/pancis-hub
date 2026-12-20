@@ -9,7 +9,10 @@
     "doi": "10.1249/MSS.0000000000003897",
     "pmid": "41843416",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Jäger R y cols. (2017). ISSN Position Stand: protein and exercise. J Int Soc Sports Nutr 14:20.": {
@@ -22,7 +25,10 @@
     "doi": "10.1186/s12970-017-0177-8",
     "pmid": "28642676",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Kreider RB y cols. (2017). ISSN position stand: creatine. J Int Soc Sports Nutr 14:18.": {
@@ -35,7 +41,10 @@
     "doi": "10.1186/s12970-017-0173-z",
     "pmid": "28615996",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Guest NS y cols. (2021). ISSN position stand: caffeine and exercise performance. J Int Soc Sports Nutr 18:1.": {
@@ -48,7 +57,10 @@
     "doi": "10.1186/s12970-020-00383-4",
     "pmid": "33388079",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Maughan RJ y cols. (2018). IOC consensus statement: dietary supplements. Br J Sports Med 52:439.": {
@@ -61,7 +73,10 @@
     "doi": "10.1136/bjsports-2018-099027",
     "pmid": "29540367",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Consensus Statement"],
+    "publicacion": [
+      "Journal Article",
+      "Consensus Statement"
+    ],
     "nota": null
   },
   "Demay MB y cols. (2024). Vitamin D for the Prevention of Disease: Endocrine Society Guideline. J Clin Endocrinol Metab 109:1907.": {
@@ -109,7 +124,10 @@
     "doi": "10.1136/bjsports-2020-102955",
     "pmid": "33239350",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Practice Guideline"],
+    "publicacion": [
+      "Journal Article",
+      "Practice Guideline"
+    ],
     "nota": null
   },
   "Meeusen R y cols. (2013). Overtraining syndrome: ECSS/ACSM consensus. Med Sci Sports Exerc 45:186.": {
@@ -139,7 +157,11 @@
     "doi": "10.1249/mss.0b013e31802ca597",
     "pmid": "17277604",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Practice Guideline", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Practice Guideline",
+      "Review"
+    ],
     "nota": null
   },
   "USDA/HHS (2026). Dietary Guidelines for Americans 2025–2030 (resumen) y análisis de Harvard.": {
@@ -182,7 +204,9 @@
     "doi": "10.1186/s40798-023-00633-0",
     "pmid": "37730925",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": null
   },
   "Murphy C, Koehler K (2022). Energy deficiency impairs resistance training gains in lean mass. Scand J Med Sci Sports.": {
@@ -195,7 +219,11 @@
     "doi": "10.1111/sms.14075",
     "pmid": "34623696",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Garthe I y cols. (2011). Effect of two different weight-loss rates on body composition and strength. Int J Sport Nutr Exerc Metab 21:97.": {
@@ -225,7 +253,10 @@
     "doi": "10.1007/s00421-022-04896-5",
     "pmid": "35146569",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Helms ER y cols. (2014). Evidence-based recommendations for natural bodybuilding contest preparation. J Int Soc Sports Nutr.": {
@@ -238,7 +269,10 @@
     "doi": "10.1186/1550-2783-11-20",
     "pmid": "24864135",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Helms ER y cols. (2023). Effect of small and large energy surpluses. Sports Med Open 9:102.": {
@@ -251,7 +285,9 @@
     "doi": "10.1186/s40798-023-00651-y",
     "pmid": "37914977",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": null
   },
   "Peos JJ y cols. (2021). Continuous versus intermittent dieting: the ICECAP trial. Med Sci Sports Exerc 53:1685.": {
@@ -282,7 +318,9 @@
     "doi": "10.5114/jhk/159960",
     "pmid": "37181269",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": "En el artículo, Campbell BI es el autor sénior; la primera autora es Siedler MR."
   },
   "Byrne NM y cols. (2018). Intermittent energy restriction: MATADOR study. Int J Obes.": {
@@ -312,7 +350,9 @@
     "doi": "10.1519/ssc.0000000000000584",
     "pmid": null,
     "acceso_abierto": false,
-    "publicacion": ["journal-article"],
+    "publicacion": [
+      "journal-article"
+    ],
     "nota": null
   },
   "Trexler ET y cols. (2014). Metabolic adaptation to weight loss. J Int Soc Sports Nutr 11:7.": {
@@ -325,7 +365,9 @@
     "doi": "10.1186/1550-2783-11-7",
     "pmid": "24571926",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": null
   },
   "Westerterp KR (2004). Diet induced thermogenesis. Nutr Metab 1:5.": {
@@ -338,7 +380,9 @@
     "doi": "10.1186/1743-7075-1-5",
     "pmid": "15507147",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": null
   },
   "Ensayo de restricción continua vs intermitente, Coastal Carolina University (NCT06079658).": {
@@ -366,7 +410,11 @@
     "doi": "10.1136/bjsports-2017-097608",
     "pmid": "28698222",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Nunes EA y cols. (2022). Protein and lean mass: meta-analysis of 74 trials. J Cachexia Sarcopenia Muscle.": {
@@ -397,7 +445,9 @@
     "doi": "10.1519/ssc.0000000000000888",
     "pmid": null,
     "acceso_abierto": false,
-    "publicacion": ["journal-article"],
+    "publicacion": [
+      "journal-article"
+    ],
     "nota": null
   },
   "Schoenfeld BJ, Aragon AA (2018). How much protein can the body use in a single meal? J Int Soc Sports Nutr.": {
@@ -410,7 +460,10 @@
     "doi": "10.1186/s12970-018-0215-1",
     "pmid": "29497353",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Trommelen J y cols. (2023). The anabolic response to protein ingestion has no upper limit. Cell Rep Med 4:101324.": {
@@ -423,7 +476,9 @@
     "doi": "10.1016/j.xcrm.2023.101324",
     "pmid": "38118410",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": null
   },
   "Hevia-Larraín V y cols. (2021). High-protein plant-based vs omnivorous diet. Sports Med 51:1317.": {
@@ -436,7 +491,10 @@
     "doi": "10.1007/s40279-021-01434-9",
     "pmid": "33599941",
     "acceso_abierto": false,
-    "publicacion": ["Clinical Trial", "Journal Article"],
+    "publicacion": [
+      "Clinical Trial",
+      "Journal Article"
+    ],
     "nota": null
   },
   "Monteyne AJ y cols. (2023). Vegan and omnivorous high protein diets support comparable hypertrophy. J Nutr 153:1680.": {
@@ -466,7 +524,11 @@
     "doi": "10.1093/jn/nxy197",
     "pmid": "30383278",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Schoenfeld BJ y cols. (2015). Meal frequency and body composition. Nutr Rev.": {
@@ -479,7 +541,11 @@
     "doi": "10.1093/nutrit/nuu017",
     "pmid": "26024494",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Review"
+    ],
     "nota": null
   },
   "Leidy HJ y cols. (2011). Meal frequency, appetite and glucose. J Nutr.": {
@@ -492,7 +558,10 @@
     "doi": "10.3945/jn.109.114389",
     "pmid": "21123467",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Gardner CD y cols. (2018). Low-fat vs low-carbohydrate diet: DIETFITS randomized trial. JAMA 319:667.": {
@@ -523,7 +592,11 @@
     "doi": "10.3390/ijerph191912629",
     "pmid": "36231929",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Reynolds A y cols. (2019). Carbohydrate quality and human health. Lancet 393:434.": {
@@ -642,7 +715,11 @@
     "doi": "10.1007/s40279-022-01716-w",
     "pmid": "35809162",
     "acceso_abierto": true,
-    "publicacion": ["Meta-Analysis", "Systematic Review", "Journal Article"],
+    "publicacion": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article"
+    ],
     "nota": null
   },
   "Dai Z y cols. (2024). Time-restricted eating plus exercise. Adv Nutr.": {
@@ -655,7 +732,11 @@
     "doi": "10.1016/j.advnut.2024.100262",
     "pmid": "38897385",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "de Ataide e Silva T y cols. (2013). Carbohydrate mouth rinse and performance. Nutrients.": {
@@ -668,7 +749,10 @@
     "doi": "10.3390/nu6010001",
     "pmid": "24451304",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Fernández-Elías VE y cols. (2015). Glycogen and water storage. Eur J Appl Physiol.": {
@@ -698,7 +782,11 @@
     "doi": "10.1007/s40279-025-02344-w",
     "pmid": "41343037",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Remmert JF y cols. (2025). Per-session volume and hypertrophy/strength. SportRxiv.": {
@@ -711,7 +799,9 @@
     "doi": "10.51224/srxiv.537",
     "pmid": null,
     "acceso_abierto": false,
-    "publicacion": ["posted-content"],
+    "publicacion": [
+      "posted-content"
+    ],
     "nota": null
   },
   "Robinson ZP y cols. (2024). Proximity to failure, strength and hypertrophy: meta-regressions. Sports Med.": {
@@ -724,7 +814,10 @@
     "doi": "10.1007/s40279-024-02069-2",
     "pmid": "38970765",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis"
+    ],
     "nota": null
   },
   "Refalo MC y cols. (2023). Proximity-to-failure and hypertrophy: meta-analysis. Sports Med 53:649.": {
@@ -737,7 +830,11 @@
     "doi": "10.1007/s40279-022-01784-y",
     "pmid": "36334240",
     "acceso_abierto": true,
-    "publicacion": ["Meta-Analysis", "Systematic Review", "Journal Article"],
+    "publicacion": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article"
+    ],
     "nota": null
   },
   "Refalo MC y cols. (2024). Training to failure vs repetitions-in-reserve in trained individuals. J Sports Sci 42:85.": {
@@ -750,7 +847,9 @@
     "doi": "10.1080/02640414.2024.2321021",
     "pmid": "38393985",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": null
   },
   "Schoenfeld BJ y cols. (2017). Low- vs high-load training: meta-analysis. J Strength Cond Res 31:3508.": {
@@ -763,7 +862,11 @@
     "doi": "10.1519/JSC.0000000000002200",
     "pmid": "28834797",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Lopez P y cols. (2021). Resistance training load effects: network meta-analysis. Med Sci Sports Exerc 53:1206.": {
@@ -794,7 +897,11 @@
     "doi": "10.1080/02640414.2016.1210197",
     "pmid": "27433992",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Schoenfeld BJ y cols. (2016). Training frequency and hypertrophy. Sports Med.": {
@@ -807,7 +914,11 @@
     "doi": "10.1007/s40279-016-0543-8",
     "pmid": "27102172",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Schoenfeld BJ y cols. (2016). Rest interval 1 vs 3 minutes. J Strength Cond Res.": {
@@ -820,7 +931,10 @@
     "doi": "10.1519/JSC.0000000000001272",
     "pmid": "26605807",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Randomized Controlled Trial"],
+    "publicacion": [
+      "Journal Article",
+      "Randomized Controlled Trial"
+    ],
     "nota": null
   },
   "Singer A y cols. (2024). Inter-set rest interval and hypertrophy: Bayesian meta-analysis. Front Sports Act Living 6:1429789.": {
@@ -833,7 +947,10 @@
     "doi": "10.3389/fspor.2024.1429789",
     "pmid": "39205815",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Wolf M y cols. (2023). Partial vs full range of motion: meta-analysis. Int J Strength Cond.": {
@@ -846,7 +963,9 @@
     "doi": "10.47206/ijsc.v3i1.182",
     "pmid": null,
     "acceso_abierto": false,
-    "publicacion": ["journal-article"],
+    "publicacion": [
+      "journal-article"
+    ],
     "nota": null
   },
   "Wolf M y cols. (2025). Lengthened partials vs full ROM in trained individuals. PeerJ 13:e18904.": {
@@ -859,7 +978,10 @@
     "doi": "10.7717/peerj.18904",
     "pmid": "39959841",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Randomized Controlled Trial"],
+    "publicacion": [
+      "Journal Article",
+      "Randomized Controlled Trial"
+    ],
     "nota": null
   },
   "Kassiano W y cols. (2023). Range of motion and hypertrophy: systematic review. J Strength Cond Res 37:1135.": {
@@ -872,7 +994,10 @@
     "doi": "10.1519/JSC.0000000000004415",
     "pmid": "36662126",
     "acceso_abierto": false,
-    "publicacion": ["Systematic Review", "Journal Article"],
+    "publicacion": [
+      "Systematic Review",
+      "Journal Article"
+    ],
     "nota": null
   },
   "Schoenfeld BJ y cols. (2018). Mind-muscle connection and hypertrophy. Eur J Sport Sci.": {
@@ -885,7 +1010,10 @@
     "doi": "10.1080/17461391.2018.1447020",
     "pmid": "29533715",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Randomized Controlled Trial"],
+    "publicacion": [
+      "Journal Article",
+      "Randomized Controlled Trial"
+    ],
     "nota": null
   },
   "Grgic J y cols. (2019). Time of day and resistance training adaptations. Chronobiol Int 36:449.": {
@@ -898,7 +1026,11 @@
     "doi": "10.1080/07420528.2019.1567524",
     "pmid": "30704301",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Bruggisser F y cols. (2023). Best time of day for strength and endurance training. Sports Med Open 9:34.": {
@@ -911,7 +1043,10 @@
     "doi": "10.1186/s40798-023-00577-5",
     "pmid": "37208462",
     "acceso_abierto": true,
-    "publicacion": ["Systematic Review", "Journal Article"],
+    "publicacion": [
+      "Systematic Review",
+      "Journal Article"
+    ],
     "nota": null
   },
   "Behm DG y cols. (2016). Acute effects of muscle stretching on performance. Appl Physiol Nutr Metab.": {
@@ -924,7 +1059,10 @@
     "doi": "10.1139/apnm-2015-0235",
     "pmid": "26642915",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Roberts LA y cols. (2015). Cold water immersion attenuates muscle gains. J Physiol.": {
@@ -954,7 +1092,11 @@
     "doi": "10.1007/s40279-021-01587-7",
     "pmid": "34757594",
     "acceso_abierto": true,
-    "publicacion": ["Meta-Analysis", "Systematic Review", "Journal Article"],
+    "publicacion": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article"
+    ],
     "nota": null
   },
   "Lundberg TR y cols. (2022). Concurrent training and muscle fiber hypertrophy. Sports Med 52:2391.": {
@@ -967,7 +1109,11 @@
     "doi": "10.1007/s40279-022-01688-x",
     "pmid": "35476184",
     "acceso_abierto": true,
-    "publicacion": ["Meta-Analysis", "Systematic Review", "Journal Article"],
+    "publicacion": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article"
+    ],
     "nota": null
   },
   "Paluch AE y cols. (2022). Daily steps and all-cause mortality: 15 cohorts. Lancet Public Health 7:e219.": {
@@ -1031,7 +1177,9 @@
     "doi": "10.14814/phy2.14660",
     "pmid": "33400856",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": null
   },
   "Leproult R, Van Cauter E (2011). Sleep restriction and testosterone. JAMA.": {
@@ -1044,7 +1192,10 @@
     "doi": "10.1001/jama.2011.710",
     "pmid": "21632481",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Research Support, N.I.H., Extramural"],
+    "publicacion": [
+      "Journal Article",
+      "Research Support, N.I.H., Extramural"
+    ],
     "nota": null
   },
   "Gardiner C y cols. (2023). The effect of caffeine on subsequent sleep. Sleep Med Rev 69:101764.": {
@@ -1057,7 +1208,11 @@
     "doi": "10.1016/j.smrv.2023.101764",
     "pmid": "36870101",
     "acceso_abierto": false,
-    "publicacion": ["Meta-Analysis", "Systematic Review", "Journal Article"],
+    "publicacion": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article"
+    ],
     "nota": null
   },
   "Gardiner CL y cols. (2025). Caffeine dose and timing before bedtime. Sleep.": {
@@ -1070,7 +1225,10 @@
     "doi": "10.1093/sleep/zsae230",
     "pmid": "39377163",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Randomized Controlled Trial"],
+    "publicacion": [
+      "Journal Article",
+      "Randomized Controlled Trial"
+    ],
     "nota": null
   },
   "Haghayegh S y cols. (2019). Warm bathing before bedtime and sleep. Sleep Med Rev.": {
@@ -1083,7 +1241,11 @@
     "doi": "10.1016/j.smrv.2019.04.008",
     "pmid": "31102877",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Meta-Analysis", "Systematic Review"],
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
     "nota": null
   },
   "Benton D y cols. (2022). Carbohydrate intake and sleep. Front Nutr.": {
@@ -1096,7 +1258,10 @@
     "doi": "10.3389/fnut.2022.933898",
     "pmid": "36211524",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article", "Review"],
+    "publicacion": [
+      "Journal Article",
+      "Review"
+    ],
     "nota": null
   },
   "Cruz-Sanabria F y cols. (2024). Melatonin timing and efficacy. J Pineal Res.": {
@@ -1109,7 +1274,11 @@
     "doi": "10.1111/jpi.12985",
     "pmid": "38888087",
     "acceso_abierto": false,
-    "publicacion": ["Systematic Review", "Journal Article", "Meta-Analysis"],
+    "publicacion": [
+      "Systematic Review",
+      "Journal Article",
+      "Meta-Analysis"
+    ],
     "nota": null
   },
   "Pilz S y cols. (2011). Vitamin D and testosterone in men. Horm Metab Res.": {
@@ -1122,7 +1291,10 @@
     "doi": "10.1055/s-0030-1269854",
     "pmid": "21154195",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Randomized Controlled Trial"],
+    "publicacion": [
+      "Journal Article",
+      "Randomized Controlled Trial"
+    ],
     "nota": null
   },
   "Forrest KY, Stuhldreher WL (2011). Prevalence of vitamin D deficiency in US adults. Nutr Res.": {
@@ -1135,7 +1307,10 @@
     "doi": "10.1016/j.nutres.2010.12.001",
     "pmid": "21310306",
     "acceso_abierto": false,
-    "publicacion": ["Journal Article", "Research Support, Non-U.S. Gov't"],
+    "publicacion": [
+      "Journal Article",
+      "Research Support, Non-U.S. Gov't"
+    ],
     "nota": null
   },
   "Costello R y cols. (2023). Re-evaluation of the magnesium upper limit. Adv Nutr 14:973.": {
@@ -1165,7 +1340,9 @@
     "doi": "10.2903/j.efsa.2012.2815",
     "pmid": "42016086",
     "acceso_abierto": true,
-    "publicacion": ["Journal Article"],
+    "publicacion": [
+      "Journal Article"
+    ],
     "nota": null
   },
   "Parr EB y cols. (2014). Alcohol impairs post-exercise myofibrillar protein synthesis. PLoS One 9:e88384.": {
@@ -1178,6 +1355,167 @@
     "doi": "10.1371/journal.pone.0088384",
     "pmid": "24533082",
     "acceso_abierto": true,
+    "publicacion": [
+      "Journal Article",
+      "Randomized Controlled Trial",
+      "Research Support, Non-U.S. Gov't"
+    ],
+    "nota": null
+  },
+  "Thomas DT, Erdman KA, Burke LM (2016). Nutrition and Athletic Performance: posición conjunta de ACSM, Academy of Nutrition and Dietetics y Dietitians of Canada. Med Sci Sports Exerc 48:543.": {
+    "titulo": "American College of Sports Medicine Joint Position Statement. Nutrition and Athletic Performance",
+    "autores": "Thomas DT, Erdman KA, Burke LM",
+    "anio": 2016,
+    "revista": "Med Sci Sports Exerc",
+    "volumen": "48",
+    "paginas": "543-68",
+    "doi": "10.1249/MSS.0000000000000852",
+    "pmid": "26891166",
+    "acceso_abierto": false,
+    "publicacion": [
+      "Journal Article",
+      "Consensus Statement"
+    ],
+    "nota": null
+  },
+  "Dahl WJ, Stewart ML (2015). Position of the Academy of Nutrition and Dietetics: health implications of dietary fiber. J Acad Nutr Diet 115:1861.": {
+    "titulo": "Position of the Academy of Nutrition and Dietetics: Health Implications of Dietary Fiber",
+    "autores": "Dahl WJ, Stewart ML",
+    "anio": 2015,
+    "revista": "J Acad Nutr Diet",
+    "volumen": "115",
+    "paginas": "1861-70",
+    "doi": "10.1016/j.jand.2015.09.003",
+    "pmid": "26514720",
+    "acceso_abierto": false,
+    "publicacion": [
+      "Journal Article"
+    ],
+    "nota": null
+  },
+  "Ribeiro AS y cols. (2026). Bioelectrical impedance prediction equations vs DXA for tracking resistance training-induced changes in fat-free mass in older women. Sports (Basel).": {
+    "titulo": "Agreement of Bioelectrical Impedance Analysis Prediction Equations with Dual-Energy X-Ray Absorptiometry for Tracking Resistance Training-Induced Changes in Fat-Free Mass in Older Women",
+    "autores": "Ribeiro AS, Cahebo ANS, Canguali AT, Lisboa F, Kassiano W, Cunha PM y cols.",
+    "anio": 2026,
+    "revista": "Sports (Basel)",
+    "volumen": "14",
+    "paginas": null,
+    "doi": "10.3390/sports14100421",
+    "pmid": "42931558",
+    "acceso_abierto": true,
+    "publicacion": [
+      "Journal Article"
+    ],
+    "nota": null
+  },
+  "Zhang Z y cols. (2026). Accuracy of bioelectrical impedance analysis for body composition in adults, based on DXA. J Clin Densitom.": {
+    "titulo": "Assessment of the accuracy of bioelectrical impedance analysis for measuring body composition in adults based on dual-energy X-ray absorptiometry",
+    "autores": "Zhang Z, Lyu C, Zhu L, Chen Z",
+    "anio": 2026,
+    "revista": "J Clin Densitom",
+    "volumen": "29",
+    "paginas": "101736",
+    "doi": "10.1016/j.jocd.2026.101736",
+    "pmid": "42501457",
+    "acceso_abierto": false,
+    "publicacion": [
+      "Journal Article",
+      "Comparative Study"
+    ],
+    "nota": null
+  },
+  "Helms ER, Zinn C, Rowlands DS, Brown SR (2014). A systematic review of dietary protein during caloric restriction in resistance trained lean athletes. Int J Sport Nutr Exerc Metab 24:127.": {
+    "titulo": "A systematic review of dietary protein during caloric restriction in resistance trained lean athletes: a case for higher intakes",
+    "autores": "Helms ER, Zinn C, Rowlands DS, Brown SR",
+    "anio": 2014,
+    "revista": "Int J Sport Nutr Exerc Metab",
+    "volumen": "24",
+    "paginas": "127-38",
+    "doi": "10.1123/ijsnem.2013-0054",
+    "pmid": "24092765",
+    "acceso_abierto": false,
+    "publicacion": [
+      "Journal Article",
+      "Systematic Review"
+    ],
+    "nota": null
+  },
+  "Longland TM y cols. (2016). Higher vs lower dietary protein during an energy deficit combined with intense exercise. Am J Clin Nutr 103:738.": {
+    "titulo": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial",
+    "autores": "Longland TM, Oikawa SY, Mitchell CJ, Devries MC, Phillips SM",
+    "anio": 2016,
+    "revista": "Am J Clin Nutr",
+    "volumen": "103",
+    "paginas": "738-46",
+    "doi": "10.3945/ajcn.115.119339",
+    "pmid": "26817506",
+    "acceso_abierto": false,
+    "publicacion": [
+      "Comparative Study",
+      "Journal Article",
+      "Randomized Controlled Trial",
+      "Research Support, Non-U.S. Gov't"
+    ],
+    "nota": null
+  },
+  "Schoenfeld BJ y cols. (2014). Body composition changes with fasted versus non-fasted aerobic exercise. J Int Soc Sports Nutr 11:54.": {
+    "titulo": "Body composition changes associated with fasted versus non-fasted aerobic exercise",
+    "autores": "Schoenfeld BJ, Aragon AA, Wilborn CD, Krieger JW, Sonmez GT",
+    "anio": 2014,
+    "revista": "J Int Soc Sports Nutr",
+    "volumen": "11",
+    "paginas": "54",
+    "doi": "10.1186/s12970-014-0054-7",
+    "pmid": "25429252",
+    "acceso_abierto": true,
+    "publicacion": [
+      "Journal Article"
+    ],
+    "nota": null
+  },
+  "Moro T y cols. (2016). Time-restricted feeding (16/8) in resistance-trained males. J Transl Med 14:290.": {
+    "titulo": "Effects of eight weeks of time-restricted feeding (16/8) on basal metabolism, maximal strength, body composition, inflammation, and cardiovascular risk factors in resistance-trained males",
+    "autores": "Moro T, Tinsley G, Bianco A, Marcolin G, Pacelli QF, Battaglia G y cols.",
+    "anio": 2016,
+    "revista": "J Transl Med",
+    "volumen": "14",
+    "paginas": "290",
+    "doi": "10.1186/s12967-016-1044-0",
+    "pmid": "27737674",
+    "acceso_abierto": true,
+    "publicacion": [
+      "Clinical Trial",
+      "Journal Article"
+    ],
+    "nota": null
+  },
+  "Whittaker J, Wu K (2021). Low-fat diets and testosterone in men: systematic review and meta-analysis. J Steroid Biochem Mol Biol 210:105878.": {
+    "titulo": "Low-fat diets and testosterone in men: Systematic review and meta-analysis of intervention studies",
+    "autores": "Whittaker J, Wu K",
+    "anio": 2021,
+    "revista": "J Steroid Biochem Mol Biol",
+    "volumen": "210",
+    "paginas": "105878",
+    "doi": "10.1016/j.jsbmb.2021.105878",
+    "pmid": "33741447",
+    "acceso_abierto": false,
+    "publicacion": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review"
+    ],
+    "nota": null
+  },
+  "Lerchbaum E y cols. (2017). Vitamin D and testosterone in healthy men: a randomized controlled trial. J Clin Endocrinol Metab 102:4292.": {
+    "titulo": "Vitamin D and Testosterone in Healthy Men: A Randomized Controlled Trial",
+    "autores": "Lerchbaum E, Pilz S, Trummer C, Schwetz V, Pachernegg O, Heijboer AC y cols.",
+    "anio": 2017,
+    "revista": "J Clin Endocrinol Metab",
+    "volumen": "102",
+    "paginas": "4292-4302",
+    "doi": "10.1210/jc.2017-01428",
+    "pmid": "28938446",
+    "acceso_abierto": false,
     "publicacion": [
       "Journal Article",
       "Randomized Controlled Trial",

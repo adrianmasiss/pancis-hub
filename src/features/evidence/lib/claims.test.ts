@@ -6,6 +6,7 @@ import {
   auditClaims,
   claimOf,
   cites,
+  type ClaimRef,
   parseReferences,
   parseUnits,
 } from "./claims";
@@ -92,8 +93,9 @@ describe("Base científica: cada afirmación con su fuente", () => {
   it("lo que no tiene fuente verificada está marcado y contado", () => {
     // Subir este número es una decisión: hay que decírselo al usuario.
     // 13 → 10 (2026-12-20): la proteína en déficit (1,9–2,4 y 2,2–2,4 g/kg)
-    // pasó a regla del coach por decisión del dueño.
-    expect(audit.pendientes).toHaveLength(10);
+    // pasó a regla del coach por decisión del dueño. 10 → 2 (2026-12-20):
+    // fuentes nuevas aprobadas; quedan ayunas a largo plazo y reverse diet.
+    expect(audit.pendientes).toHaveLength(2);
   });
 
   it("cada estudio de la biblioteca tiene su tema revisado", () => {
@@ -188,6 +190,25 @@ describe("cómo se reconoce cada estudio", () => {
     expect(cites(ref("NIH Office"), texto)).toBe(false);
     expect(cites(ref("Hall KD"), texto)).toBe(true);
     expect(cites(ref("NIH Office"), "NIH ODS (límite del IOM)")).toBe(true);
+  });
+
+  it("el año es el que sigue al apellido: «Schoenfeld 2014; Moro 2016»", () => {
+    const s14 = {
+      cita: "Schoenfeld BJ y cols. (2014). Fasted cardio.",
+      autores: "Schoenfeld BJ y cols.",
+      anio: 2014,
+    } as ClaimRef;
+    const s16 = {
+      ...s14,
+      cita: "Schoenfeld BJ y cols. (2016). Rest.",
+      anio: 2016,
+    };
+    const fuente = "King 2022; Schoenfeld 2014; Moro 2016";
+    expect(cites(s14, fuente)).toBe(true);
+    expect(cites(s16, fuente)).toBe(false);
+    expect(cites(s16, "3 min de descanso (Schoenfeld y cols., 2016)")).toBe(
+      true,
+    );
   });
 
   it("un párrafo con dos estudios da a cada uno su frase", () => {

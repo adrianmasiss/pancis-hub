@@ -121,11 +121,11 @@ Una vez fijadas las calorías y la proteína, el reparto entre carbohidratos y g
 
 - En adultos con sobrepeso, una dieta baja en grasa y una baja en carbohidratos (ambas saludables) dieron la misma pérdida de peso a 12 meses (ensayo DIETFITS, Gardner y cols., JAMA 2018). Ninguna fue superior. **Nivel A.**
 
-- Carbohidratos según actividad (ACSM, Academy of Nutrition and Dietetics y Dietitians of Canada, 2016; sin fuente verificada: no está en la biblioteca): 3–5 g/kg con entrenamiento moderado, 5–7 g/kg con más volumen.
+- Carbohidratos según la carga de entrenamiento, en deportistas (Thomas, Erdman y Burke, 2016): 3–5 g/kg al día con actividad ligera o de técnica, y 5–7 g/kg al día con un programa moderado de ~1 h al día.
 
 - En levantadores de fuerza bastan 3–5 g/kg. **Nivel B.**
 
-- Grasas: no bajar de ~20 % de las calorías, por la salud hormonal y la absorción de vitaminas (sin fuente verificada en la biblioteca).
+- Grasas: en deportistas, no bajar de forma crónica del 20 % de las calorías, porque reduce la variedad de alimentos y con ella las vitaminas liposolubles y los ácidos grasos esenciales (Thomas, Erdman y Burke, 2016). En hombres, las dietas bajas en grasa bajaron la testosterona frente a las altas en grasa (Whittaker y Wu, 2021).
 
 - Mantener la grasa saturada por debajo de ~10 % de las calorías: la guía de EE. UU. 2025–2030 conservó ese límite. **Nivel A.**
 
@@ -438,20 +438,20 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 | Regla del creador | Veredicto | Qué aplicar | Fuente |
 | --- | --- | --- | --- |
 | Déficit de −500 kcal, ~0,5 kg por semana | Respaldada | Bajar 0,5–1 % del peso por semana para conservar el músculo (Helms 2014); en atletas, perder 0,7 % por semana conservó más masa magra que perder 1,4 % (Garthe 2011); un déficit de ~500 kcal/día ya anuló la ganancia de masa magra del entrenamiento, así que no pasarlo si se quiere ganar o conservar músculo (Murphy y Koehler 2022) | Murphy y Koehler 2022; Garthe 2011; Helms 2014 |
-| Déficit agresivo de 8 semanas solo con ≤15–16 % de grasa | Con matiz | Válido como fase corta, pero en atletas perder rápido conservó menos masa magra (Garthe 2011); en déficit, más proteína se asoció a mejor retención de masa libre de grasa (Refalo 2025); subir la proteína a 2,2–2,4 g/kg, rango que no da ningún estudio de la biblioteca (regla del método); hacer 10 o más series semanales por músculo se asoció a poca o ninguna pérdida de masa magra (Roth 2022) | Refalo 2025; Roth 2022; Garthe 2011 |
+| Déficit agresivo de 8 semanas solo con ≤15–16 % de grasa | Con matiz | Válido como fase corta, pero en atletas perder rápido conservó menos masa magra (Garthe 2011); en déficit, más proteína se asoció a mejor retención de masa libre de grasa (Refalo 2025); subir la proteína a 2,2–2,4 g/kg, rango que no da ningún estudio de la biblioteca (regla del método); en atletas delgados entrenados en fuerza con restricción calórica, una revisión sistemática estimó 2,3–3,1 g por kilo de masa libre de grasa, no de peso total (Helms 2014); en hombres jóvenes que no eran atletas delgados, con un déficit del 40 % y entrenamiento intenso, 2,4 g/kg ganó más masa magra que 1,2 g/kg en 4 semanas (Longland 2016); hacer 10 o más series semanales por músculo se asoció a poca o ninguna pérdida de masa magra (Roth 2022) | Refalo 2025; Helms 2014 (revisión sistemática); Longland 2016; Roth 2022; Garthe 2011 |
 | "La dieta grande se hace una sola vez" | Sin evidencia | Es una estrategia razonable, no un dato probado | — |
 | Proteína 1,6 g/kg | Respaldada | Usar 1,6–2,2 g/kg: por encima de ~1,6 g/kg/día la proteína extra no sumó más masa libre de grasa (Morton 2018); en menores de 65 años que entrenan fuerza, 1,6 g/kg/día o más dio algo más de masa magra (Nunes 2022); en déficit, 1,9–2,4 g/kg, rango que no da ningún estudio de la biblioteca (regla del método) | Morton 2018; Nunes 2022 |
 | "1,6 g por kilo de masa muscular" (un video) | Se corrige | La cifra de proteína de los estudios es por kilo de peso corporal | Morton 2018 |
 | Subir "un poco" la proteína en déficit agresivo | Respaldada | Usar ~2,2–2,4 g/kg, rango que no da ningún estudio de la biblioteca (regla del método); la ISSN da 2,3–3,1 g/kg/día en déficit para quienes entrenan fuerza (Jäger 2017); 2,3–3,1 g por kilo de masa magra es la cifra de la revisión para culturistas naturales (Helms 2014); en déficit, más proteína se asoció a mejor retención de masa libre de grasa (Refalo 2025) | Jäger 2017 (ISSN); Helms 2014; Refalo 2025 |
 | Al menos 4 comidas con >25 g de proteína | Con matiz | Buena forma de repartir la proteína: 0,4 g/kg por comida en al menos 4 comidas (Schoenfeld y Aragon 2018); comer más veces no mejoró la composición corporal por sí solo (Schoenfeld 2015); más de 3 comidas al día casi no cambia el apetito ni lo que se come (Leidy 2011); no existe un tope de 30–40 g por comida: 100 g dieron una síntesis mayor y más larga que 25 g (Trommelen 2023) | Schoenfeld y Aragon 2018; Schoenfeld 2015; Leidy 2011; Trommelen 2023 |
-| Grasas ~20 % y el resto en carbohidratos | Respaldada | No bajar de 20 % (regla del método); queda dentro del 15–30 % de las calorías en grasa que sugiere la revisión para culturistas naturales (Helms 2014) | Helms 2014; ACSM/AND/DC 2016 (sin fuente verificada: no está en la biblioteca) |
+| Grasas ~20 % y el resto en carbohidratos | Respaldada | En deportistas, no bajar de forma crónica del 20 % de las calorías (Thomas 2016); queda dentro del 15–30 % de las calorías en grasa que sugiere la revisión para culturistas naturales (Helms 2014) | Helms 2014; Thomas 2016 (ACSM/AND/DC) |
 | Carbohidratos altos todos los días; nada de low carb | Con matiz | En adultos con sobrepeso, una dieta baja en grasa y una baja en carbohidratos dieron la misma pérdida de peso a 12 meses (Gardner 2018); en personas entrenadas, la dieta cetogénica no cambió la masa libre de grasa frente a la dieta de control (Vargas-Molina 2022); comer carbohidratos antes de entrenar aumenta el volumen de la sesión, sobre todo si dura más de 45 min o tras 8 h o más de ayuno (King 2022) | Gardner 2018 (DIETFITS); Vargas-Molina 2022; King 2022 |
 | Carb cycling es contraproducente | Sin evidencia | No hay estudios a favor ni en contra; opinión del creador | — |
-| Fibra 15–20 g por 1000 kcal | Respaldada | Por encima del mínimo oficial de 14 g por 1000 kcal (Academy of Nutrition and Dietetics; sin fuente verificada: no está en la biblioteca); el mayor beneficio aparece desde 25–29 g/día (Reynolds 2019) | Reynolds 2019; Academy of Nutrition and Dietetics (sin fuente verificada: no está en la biblioteca) |
+| Fibra 15–20 g por 1000 kcal | Respaldada | Por encima de la ingesta adecuada de 14 g por 1000 kcal en adultos (Dahl 2015); el mayor beneficio aparece desde 25–29 g/día (Reynolds 2019) | Reynolds 2019; Dahl 2015 (Academy of Nutrition and Dietetics) |
 | La fibra da saciedad (~400 kcal menos) | Respaldada | +14 g/día de fibra se asoció a ~10 % menos de ingesta | Howarth 2001 |
 | Cada g de carbohidrato guarda 3–4 g de agua | Respaldada | Explica subidas de peso al aumentar carbos | Fernández-Elías 2015 |
 | "Digerir lechuga gasta 50–70 % de sus calorías" | Se corrige | El efecto térmico de los alimentos es ~5–15 % del gasto diario; no existen "calorías negativas" | Westerterp 2004 |
-| Entrenar en ayunas "destruye el progreso" | Se corrige | Comer carbohidratos antes ayuda a rendir en sesiones de más de 45 min o tras un ayuno de 8 h o más (King 2022); no hay prueba de menos músculo a largo plazo (sin fuente verificada); comer en una ventana horaria junto con ejercicio bajó algo más el peso y la grasa que el control con ejercicio (Dai 2024); en adultos con obesidad, comer en una ventana de 8 h más restricción calórica no fue mejor que solo la restricción (Liu 2022) | King 2022; Dai 2024; Liu 2022 |
+| Entrenar en ayunas "destruye el progreso" | Se corrige | Comer carbohidratos antes ayuda a rendir en sesiones de más de 45 min o tras un ayuno de 8 h o más (King 2022); no hay estudios largos que muestren menos músculo (sin fuente verificada: ningún estudio de la biblioteca dura lo suficiente); en mujeres jóvenes con déficit, el cardio en ayunas durante 4 semanas no cambió la masa libre de grasa frente a hacerlo tras comer (Schoenfeld 2014); en hombres entrenados en fuerza, comer en una ventana de 8 h durante 8 semanas mantuvo la masa libre de grasa y la fuerza (Moro 2016); comer en una ventana horaria junto con ejercicio bajó algo más el peso y la grasa que el control con ejercicio (Dai 2024); en adultos con obesidad, comer en una ventana de 8 h más restricción calórica no fue mejor que solo la restricción (Liu 2022) | King 2022; Schoenfeld 2014; Moro 2016; Dai 2024; Liu 2022 |
 | Ultraprocesados y "eat real food" | Respaldada | Basar la dieta en alimentos poco procesados facilita el déficit: con la dieta ultraprocesada se comieron ~500 kcal más al día (Hall 2019); la guía de EE. UU. 2025–2030 pide priorizar alimentos poco procesados (DGA 2025–2030) | Hall 2019; DGA 2025–2030 |
 | Superávit máx. ~200 kcal | Respaldada | Superávit pequeño (5–10 %): en levantadores entrenados, un superávit de 15 % no ganó más músculo que uno de 5 % y solo sumó grasa más rápido | Helms 2023 |
 | Calorías extra para músculo: 60/45/20 kcal/día | Sin evidencia | Estimación del creador; usar la tasa de ganancia de peso | — |
@@ -483,10 +483,10 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 | No estirar antes de pesas | Con matiz | El estiramiento estático baja ~3,7 % el rendimiento inmediato; con calentamiento dinámico después el efecto es mínimo | Behm 2016 |
 | El cardio no mata las ganancias | Respaldada | No reduce hipertrofia ni fuerza máxima; separarlo de las pesas | Schumann 2022 |
 | Mínimo ~10 000 pasos | Con matiz | El beneficio en mortalidad llega a 8 000–10 000 (<60 años) y 6 000–8 000 (≥60); los 10 000 vienen de una campaña publicitaria | Paluch 2022 |
-| Ante estancamiento, subir pasos antes que bajar comida | Respaldada | Subir pasos mantiene el gasto sin un déficit más grande (sin fuente verificada); un déficit de más de ~500 kcal/día anula la ganancia de masa magra (Murphy y Koehler 2022) | Murphy y Koehler 2022 |
+| Ante estancamiento, subir pasos antes que bajar comida | Respaldada | Subir pasos aumenta el gasto, según el gasto por paso de la tabla MET (regla del método); un déficit de más de ~500 kcal/día anula la ganancia de masa magra (Murphy y Koehler 2022) | Murphy y Koehler 2022 |
 | Días de descanso: "crecemos al recuperarnos" | Con matiz | La recuperación es parte del proceso: sobrecarga sin recuperación suficiente lleva al sobreentrenamiento (Meeusen 2013); si el rendimiento baja varias sesiones, reducir volumen o hacer una descarga (Bell 2023) | Bell 2023; Meeusen 2013 |
 | Baños de hielo frenan la hipertrofia | Respaldada | Evitar agua fría justo después de pesas si la meta es músculo | Roberts 2015 |
-| InBody y bioimpedancia no son confiables | Con matiz | Tienen márgenes de error amplios; usar tendencias, fotos, medidas y cargas. El "8 % de error fijo" no está probado | Sin fuente verificada: no hay estudio en la biblioteca |
+| InBody y bioimpedancia no son confiables | Con matiz | Útil para ver tendencias, no exacta para seguir los cambios de una persona: en mujeres mayores que entrenaban fuerza, las ecuaciones de bioimpedancia reprodujeron el cambio medio del grupo pero no el de cada persona frente a DXA (Ribeiro 2026); en adultos, la bioimpedancia de 8 electrodos concordó bien con DXA en una medición (Zhang 2026); usar tendencias, fotos, medidas y cargas (regla del método) | Ribeiro 2026; Zhang 2026 |
 
 ### 11.3 Sueño, recuperación, suplementos y hormonas
 
@@ -503,7 +503,7 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 | Cafeína 3–6 mg/kg antes de entrenar | Respaldada | 3–6 mg/kg mejoran el rendimiento, igual que la ISSN (Guest 2021); un café (~107 mg) debe tomarse al menos 8,8 h antes de dormir y un pre-entreno (~217 mg) al menos 13,2 h antes (Gardiner 2023); con más de 110 mg se usan 13,5 h, por encima de las 13,2 h (regla del método) | Guest 2021 (ISSN); Gardiner 2023 |
 | Creatina 1 g por cada 10 kg (0,1 g/kg) | Respaldada | 0,1 g/kg equivale a 3–5 g/día solo con 30–50 kg de peso (regla del método); la ISSN usa 3–5 g/día de mantenimiento y la considera segura a largo plazo (Kreider 2017) | Kreider 2017 (ISSN) |
 | Vitamina D 4 000–8 000 UI para todos | Se corrige | Adultos sanos <75 años: 600 UI/día. Dosis mayores solo con indicación médica; el máximo tolerable es 4 000 UI/día | Demay 2024 (Endocrine Society) |
-| Vitamina D sube la testosterona | Con matiz | Solo en un estudio pequeño con hombres con déficit que bajaban de peso (Pilz 2011); en hombres sin déficit no se ha probado (sin fuente verificada) | Pilz 2011 |
+| Vitamina D sube la testosterona | Con matiz | Solo en un estudio pequeño con hombres con déficit que bajaban de peso (Pilz 2011); en hombres sanos con testosterona normal y vitamina D por debajo de 75 nmol/L, 20 000 UI a la semana durante 12 semanas no subieron la testosterona (Lerchbaum 2017) | Pilz 2011; Lerchbaum 2017 |
 | 40 % de los hombres tiene déficit de vitamina D | Con matiz | Dato de EE. UU. (41,6 %); varía por país y no justifica suplementar sin medir | Forrest y Stuhldreher 2011 |
 | Magnesio 400–600 mg en suplemento | Se corrige | Máximo 350 mg/día en suplementos (sin contar comida) | NIH ODS (límite del IOM) |
 | Omega 3: 3–4 g de EPA+DHA | Con matiz | Seguro hasta 5 g/día; sin beneficio demostrado para el físico | EFSA 2012 |
@@ -526,6 +526,10 @@ Todas las fuentes usadas en este documento, ordenadas por tema. Las que vienen d
 - ACSM (2026). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults. Med Sci Sports Exerc.
 
 - Jäger R y cols. (2017). ISSN Position Stand: protein and exercise. J Int Soc Sports Nutr 14:20.
+
+- Thomas DT, Erdman KA, Burke LM (2016). Nutrition and Athletic Performance: posición conjunta de ACSM, Academy of Nutrition and Dietetics y Dietitians of Canada. Med Sci Sports Exerc 48:543.
+
+- Dahl WJ, Stewart ML (2015). Position of the Academy of Nutrition and Dietetics: health implications of dietary fiber. J Acad Nutr Diet 115:1861.
 
 - Kreider RB y cols. (2017). ISSN position stand: creatine. J Int Soc Sports Nutr 14:18.
 
@@ -555,6 +559,10 @@ Todas las fuentes usadas en este documento, ordenadas por tema. Las que vienen d
 
 - Roth C y cols. (2022). Lean mass sparing during caloric restriction: role of training volume. Eur J Appl Physiol 122:1129.
 
+- Ribeiro AS y cols. (2026). Bioelectrical impedance prediction equations vs DXA for tracking resistance training-induced changes in fat-free mass in older women. Sports (Basel).
+
+- Zhang Z y cols. (2026). Accuracy of bioelectrical impedance analysis for body composition in adults, based on DXA. J Clin Densitom.
+
 - Helms ER y cols. (2014). Evidence-based recommendations for natural bodybuilding contest preparation. J Int Soc Sports Nutr.
 
 - Helms ER y cols. (2023). Effect of small and large energy surpluses. Sports Med Open 9:102.
@@ -575,6 +583,10 @@ Todas las fuentes usadas en este documento, ordenadas por tema. Las que vienen d
 
 - Morton RW y cols. (2018). Protein supplementation and resistance training: meta-analysis. Br J Sports Med 52:376.
 
+- Helms ER, Zinn C, Rowlands DS, Brown SR (2014). A systematic review of dietary protein during caloric restriction in resistance trained lean athletes. Int J Sport Nutr Exerc Metab 24:127.
+
+- Longland TM y cols. (2016). Higher vs lower dietary protein during an energy deficit combined with intense exercise. Am J Clin Nutr 103:738.
+
 - Nunes EA y cols. (2022). Protein and lean mass: meta-analysis of 74 trials. J Cachexia Sarcopenia Muscle. (C) Refalo MC, Trexler ET, Helms ER (2025). Dietary protein and fat-free mass in energy-restricted, resistance-trained individuals. Strength Cond J.
 
 - Schoenfeld BJ, Aragon AA (2018). How much protein can the body use in a single meal? J Int Soc Sports Nutr.
@@ -594,6 +606,10 @@ Todas las fuentes usadas en este documento, ordenadas por tema. Las que vienen d
 ### Carbohidratos, fibra y horario de comidas
 
 - Gardner CD y cols. (2018). Low-fat vs low-carbohydrate diet: DIETFITS randomized trial. JAMA 319:667.
+
+- Schoenfeld BJ y cols. (2014). Body composition changes with fasted versus non-fasted aerobic exercise. J Int Soc Sports Nutr 11:54.
+
+- Moro T y cols. (2016). Time-restricted feeding (16/8) in resistance-trained males. J Transl Med 14:290.
 
 - Vargas-Molina S y cols. (2022). Ketogenic diet in trained individuals.
 
@@ -672,6 +688,10 @@ Todas las fuentes usadas en este documento, ordenadas por tema. Las que vienen d
 - Pilz S y cols. (2011). Vitamin D and testosterone in men. Horm Metab Res. (C) Forrest KY, Stuhldreher WL (2011). Prevalence of vitamin D deficiency in US adults. Nutr Res.
 
 - Costello R y cols. (2023). Re-evaluation of the magnesium upper limit. Adv Nutr 14:973.
+
+- Whittaker J, Wu K (2021). Low-fat diets and testosterone in men: systematic review and meta-analysis. J Steroid Biochem Mol Biol 210:105878.
+
+- Lerchbaum E y cols. (2017). Vitamin D and testosterone in healthy men: a randomized controlled trial. J Clin Endocrinol Metab 102:4292.
 
 - EFSA (2012). Safety of long-term omega-3 intake.
 
