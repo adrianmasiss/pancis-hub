@@ -26,6 +26,20 @@ import { calorieFloor, phaseThresholds, type RuleId } from "./targets";
 
 const V = reglas.valores;
 
+/**
+ * Horas mínimas entre la cafeína y la hora de dormir según la dosis
+ * (Gardiner 2023: 107 mg → 8,8 h; 217,5 mg → 13,2 h; redondeo del dueño).
+ */
+export function cafeinaCorteH(mg: number): number {
+  const c = V.cafeina_corte_h_antes_dormir;
+  return mg >= c.dosis_alta_mg ? c.dosis_alta_h : c.cafe_h;
+}
+
+export function cafeinaCorte(): string {
+  const c = V.cafeina_corte_h_antes_dormir;
+  return `Un café (~100 mg), al menos ${c.cafe_h} h antes de dormir; un pre-entreno o ${c.dosis_alta_mg} mg o más, al menos ${c.dosis_alta_h} h antes.`;
+}
+
 export type HardLimitId =
   | "calorias_minimas"
   | "disponibilidad_energetica"
@@ -468,7 +482,7 @@ function checkSupplements(
         value: s.caffeineMgPerDay,
         limit: V.cafeina_max_mg_dia,
         text: `${fmt(s.caffeineMgPerDay)} mg de cafeína al día pasa el máximo de ${V.cafeina_max_mg_dia} mg.`,
-        alternative: `Quédate bajo ${V.cafeina_max_mg_dia} mg al día (café incluido) y corta ${V.cafeina_corte_h_antes_dormir[0]}–${V.cafeina_corte_h_antes_dormir[1]} h antes de dormir.`,
+        alternative: `Quédate bajo ${V.cafeina_max_mg_dia} mg al día (café incluido). ${cafeinaCorte()}`,
       });
     if (s.caffeineMgPreWorkout != null && kg) {
       const max = Math.floor(kg * V.cafeina_max_mg_kg);
@@ -480,7 +494,7 @@ function checkSupplements(
           value: s.caffeineMgPreWorkout,
           limit: max,
           text: `${fmt(s.caffeineMgPreWorkout)} mg antes de entrenar pasa tu máximo de ${fmt(max)} mg (${V.cafeina_max_mg_kg} mg/kg).`,
-          alternative: `Usa ${fmt(max)} mg como mucho, ${V.cafeina_corte_h_antes_dormir[0]}–${V.cafeina_corte_h_antes_dormir[1]} h antes de dormir o más.`,
+          alternative: `Usa ${fmt(max)} mg como mucho, al menos ${cafeinaCorteH(max)} h antes de dormir.`,
         });
     }
   }

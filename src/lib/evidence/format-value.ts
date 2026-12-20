@@ -35,6 +35,10 @@ const KEY_LABELS: Record<string, string> = {
   fatG: "grasas",
   fiber: "fibra",
   fiberG: "fibra",
+  // Corte de cafeína según la dosis (Gardiner 2023).
+  cafe_h: "café de ~100 mg, horas antes de dormir:",
+  dosis_alta_mg: "dosis alta desde (mg):",
+  dosis_alta_h: "pre-entreno o dosis alta, horas antes:",
 };
 
 const keyLabel = (key: string) => KEY_LABELS[key] ?? key.replace(/_/g, " ");

@@ -575,7 +575,7 @@ Estos límites se validan en código después de cada generación y cada cambio.
 | Grasa en la dieta | Mínimo 20 % de las calorías | Método + evidencia |
 | Proteína | Tope de 2,4 g/kg (o 3,1 g/kg de masa magra) en planes generados | Evidencia |
 | Creatina | 3–5 g/día (o 0,1 g/kg) | Evidencia (ISSN) |
-| Cafeína | Máximo 6 mg/kg antes de entrenar y 400 mg/día en total; corte 8–10 h antes de dormir | Evidencia |
+| Cafeína | Máximo 6 mg/kg antes de entrenar y 400 mg/día en total; corte según la dosis: un café de ~100 mg, al menos 9 h antes de dormir; un pre-entreno o 200 mg o más, al menos 13 h antes (Gardiner 2023) | Evidencia |
 | Vitamina D | 600 UI/día; más solo con indicación médica; nunca más de 4 000 UI/día | Evidencia (Endocrine Society 2024) |
 | Magnesio en suplemento | Máximo 350 mg/día | Evidencia (NIH) |
 | Hormonas y fármacos | Nunca recomendar testosterona, péptidos, SARMs, quemadores, diuréticos ni laxantes. Si el usuario pregunta, explicar los riesgos y derivar a un médico | Regla del producto |

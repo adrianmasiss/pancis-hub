@@ -6,6 +6,7 @@ import {
   proteinCapG,
   validateHardLimits,
   type LimitPerson,
+  cafeinaCorteH,
 } from "./hard-limits";
 import { calculateMethodTargets, type MethodTargetsInput } from "./targets";
 
@@ -163,6 +164,20 @@ describe("validador de límites duros (§9.1, SEG-VALIDA-01)", () => {
     });
     expect(esp.ok).toBe(true);
     expect(esp.violations).toHaveLength(1);
+  });
+
+  it("el corte de la cafeína depende de la dosis (Gardiner 2023)", () => {
+    expect(cafeinaCorteH(100)).toBe(9);
+    expect(cafeinaCorteH(199)).toBe(9);
+    expect(cafeinaCorteH(200)).toBe(13);
+    expect(cafeinaCorteH(400)).toBe(13);
+    const r = validateHardLimits({
+      person: HOMBRE,
+      supplements: { caffeineMgPerDay: 600 },
+    });
+    expect(r.violations[0]?.alternative).toContain(
+      "Un café (~100 mg), al menos 9 h antes de dormir; un pre-entreno o 200 mg o más, al menos 13 h antes.",
+    );
   });
 
   it("suplementos: creatina, cafeína, vitamina D, magnesio", () => {

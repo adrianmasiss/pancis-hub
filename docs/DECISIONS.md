@@ -1689,3 +1689,39 @@ Decisiones:
     rangos.
   - El estudio de Nutrients 2024 citado en la §12 del método (keto) no se
     ha revisado.
+
+## 2026-12-20 - Cafeína según la dosis; proteína en déficit como regla del coach
+
+- **Migración `20261219000100_evidencia_citas_por_parte` en producción**
+  (2026-12-20). Antes se sacó el respaldo
+  `respaldos/prod-antes-evidencia-por-parte-20261220-010819.dump`. Se aplicó
+  en una transacción con `ON_ERROR_STOP` y quedó registrada. 83 referencias
+  en la biblioteca; ya ninguna dice «keto puede restar».
+- **Corte de cafeína según la dosis** (decisión del dueño, Gardiner 2023,
+  PMID 36870101).
+  - Valores: un café de ~100 mg, al menos 9 h antes de dormir; un
+    pre-entreno o 200 mg o más, al menos 13 h antes.
+  - Lo que da el resumen en PubMed: 107 mg → 8,8 h; 217,5 mg → 13,2 h. Las
+    13 h quedan 12 min por debajo de las 13,2 h.
+  - El umbral de 200 mg no sale del estudio. Para más de 217,5 mg el estudio
+    no da cifra; Gardiner 2025 (ya en la biblioteca) dice que 400 mg
+    afectan el sueño dentro de las 12 h previas.
+  - `reglas.json`: `cafeina_corte_h_antes_dormir` pasa de `[8, 10]` a
+    `{cafe_h, dosis_alta_mg, dosis_alta_h}`.
+  - `hard-limits.ts`: `cafeinaCorteH(mg)` y `cafeinaCorte()`. La pantalla de
+    Evidencia lee las tres claves (`format-value.ts`).
+- **Proteína en déficit (2,0–2,4 g/kg) es regla del coach, no evidencia.**
+  - Afecta a `proteina_deficit_g_kg`, `proteina_deficit_max_g_kg` y
+    `proteina_agresivo_g_kg`: pasan a `tipo: metodo`, nivel D.
+  - En la Base científica, esas tres partes dicen «(regla del método)».
+  - La prueba de la biblioteca cuenta 10 partes sin fuente verificada, antes
+    13.
+  - Helms 2014, la revisión sistemática (PMID 24092765, 2,3–3,1 g/kg de masa
+    libre de grasa), **no se agregó**: espera la aprobación del dueño.
+- **El generador de la biblioteca** escribe en cada edición una migración
+  nueva. Solo lleva las referencias cuyo texto cambió frente a las ya
+  aplicadas (`APLICADAS` en `scripts/evidencia-ams.mjs`). Esta vez cambió
+  una: Gardiner 2023.
+- **Migraciones nuevas, en local; en producción esperan el «sí»:**
+  - `20261220000100_evidencia_cafeina_proteina.sql`
+  - `20261220011541_registro_reglas_2026_12_20.sql`

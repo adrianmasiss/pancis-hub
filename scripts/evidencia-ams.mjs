@@ -21,10 +21,17 @@ import {
 const SECO = process.argv.includes("--seco");
 /*
  * Cada cambio del texto va en una migración nueva (nunca se reescribe una
- * aplicada). 20261206000000 creó las filas; esta solo actualiza su texto.
+ * aplicada). 20261206000000 creó las filas; las siguientes solo actualizan
+ * su texto. La nueva lleva solo las referencias cuyo texto cambió frente a
+ * las migraciones de texto anteriores (APLICADAS).
  */
+const APLICADAS = [
+  "supabase/migrations/20261219000100_evidencia_citas_por_parte.sql",
+];
 const MIGRACION =
-  "supabase/migrations/20261219000100_evidencia_citas_por_parte.sql";
+  "supabase/migrations/20261220000100_evidencia_cafeina_proteina.sql";
+const MOTIVO = `-- Cafeína según la dosis (Gardiner 2023) y la proteína en déficit
+-- (2,0–2,4 g/kg) marcada como regla del coach, no como evidencia.`;
 const meta = JSON.parse(
   readFileSync("scripts/datos/evidencia-ams.json", "utf8"),
 );
@@ -223,20 +230,16 @@ const q = (v) =>
   v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`;
 const arr = (a) =>
   a.length ? `array[${a.map(q).join(", ")}]::text[]` : "null";
-const hoy = "2026-12-19";
-let sql = `-- Evidencia: cada estudio respalda solo la parte que estudió (${hoy}).
--- Generada por scripts/evidencia-ams.mjs: no editar a mano.
---
--- Antes, una fila de la Base científica con varias fuentes se le atribuía
--- entera a cada una: King 2022 (carbohidratos antes de entrenar) «respaldaba»
--- el texto de DIETFITS y de un metaanálisis de dietas cetogénicas. Ahora cada
--- parte cita su estudio en línea y cada referencia guarda solo la suya
--- (src/features/evidence/lib/claims.ts; prueba en claims.test.ts).
---
--- Solo actualiza resumen, puntos, texto y lugar de las ${filas.length} referencias que
--- ya creó 20261206000000 (el nivel y el tema no cambian). No crea filas ni
--- cambia columnas.
-`;
+const hoy = "2026-12-20";
+// El último texto aplicado de cada referencia, por su «where».
+const aplicado = new Map();
+for (const file of APLICADAS)
+  for (const b of readFileSync(file, "utf8").split(/\n(?=\n-- \d+\. )/)) {
+    const w = b.match(/\nwhere in_library and \(.*\);/);
+    if (w) aplicado.set(w[0], b.slice(b.indexOf("update ")).trim());
+  }
+let bloques = "";
+let cambian = 0;
 for (const f of filas) {
   const m = f.m;
   const donde = m.pmid
@@ -244,15 +247,28 @@ for (const f of filas) {
     : m.doi
       ? `lower(doi) = lower(${q(m.doi)})`
       : `url = ${q(m.url)}`;
-  sql += `
--- ${f.n}. ${f.ref.cita.slice(0, 110)}
-update public.research_sources set
+  const upd = `update public.research_sources set
   summary = ${q(f.resumen)},
   key_points = ${arr(f.puntos)},
   body = ${q(f.cuerpo)},
   library_place = ${q(f.lugar)}
 where in_library and (${donde});
 `;
+  if (aplicado.get(`\nwhere in_library and (${donde});`) === upd.trim())
+    continue;
+  cambian++;
+  bloques += `
+-- ${f.n}. ${f.ref.cita.slice(0, 110)}
+${upd}`;
 }
+const sql = `-- Evidencia: texto de la biblioteca (${hoy}).
+-- Generada por scripts/evidencia-ams.mjs: no editar a mano.
+--
+${MOTIVO}
+--
+-- Solo actualiza resumen, puntos, texto y lugar de las ${cambian} referencias
+-- cuyo texto cambió (las filas las creó 20261206000000; el nivel y el tema no
+-- cambian). No crea filas ni cambia columnas.
+${bloques}`;
 writeFileSync(MIGRACION, sql);
-console.log(`${MIGRACION}: ${filas.length} referencias`);
+console.log(`${MIGRACION}: ${cambian} de ${filas.length} referencias cambian`);

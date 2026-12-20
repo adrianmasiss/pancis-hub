@@ -45,9 +45,23 @@ de dietas cetogénicas. Había dos causas, y se corrigieron las dos:
 - Captura: «¿Qué encontró el estudio de King 2022…?» → la hoja muestra solo
   lo que encontró King.
 
+## 2026-12-20 (segunda ronda)
+
+- 20261219000100 aplicada en producción. Antes, el respaldo
+  `respaldos/prod-antes-evidencia-por-parte-20261220-010819.dump`, con 109
+  tablas.
+- Cafeína según la dosis (9 h / 13 h, Gardiner 2023) y proteína en déficit
+  como regla del coach. `reglas.json` pasa a 2026.12.20.
+- Migraciones nuevas, aplicadas en local:
+  - `20261220000100_evidencia_cafeina_proteina.sql`
+  - `20261220011541_registro_reglas_2026_12_20.sql`
+- Pruebas: unitarias 1727, tipos y lint limpios; e2e 58 de 59, con Dietly
+  saltada.
+
 ## Pendiente del dueño
 
-- El «sí» a la migración en producción, con respaldo antes.
+- El «sí» a las dos migraciones del 2026-12-20, con respaldo antes.
+- Aprobar o no Helms 2014 (PMID 24092765) y las fuentes candidatas.
 - La regla de cafeína de 8–10 h, frente a Gardiner 2023, que da ≥13,2 h para
   un pre-entreno.
 - La proteína en déficit (2,0–2,4 g/kg): ningún estudio de la biblioteca da
