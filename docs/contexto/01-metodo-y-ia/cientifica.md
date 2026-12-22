@@ -455,11 +455,11 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 | Ultraprocesados y "eat real food" | Respaldada | Basar la dieta en alimentos poco procesados facilita el déficit: con la dieta ultraprocesada se comieron ~500 kcal más al día (Hall 2019); la guía de EE. UU. 2025–2030 pide priorizar alimentos poco procesados (DGA 2025–2030) | Hall 2019; DGA 2025–2030 |
 | Superávit máx. ~200 kcal | Respaldada | Superávit pequeño (5–10 %): en levantadores entrenados, un superávit de 15 % no ganó más músculo que uno de 5 % y solo sumó grasa más rápido | Helms 2023 |
 | Calorías extra para músculo: 60/45/20 kcal/día | Sin evidencia | Estimación del creador; usar la tasa de ganancia de peso | — |
-| "Empujar el techo metabólico" | Sin evidencia | Ganar músculo y moverse más sí sube el gasto; el concepto de "techo" no está probado | Trexler 2014 |
-| Reverse diet obligatorio tras el déficit | Sin evidencia | Práctica razonable para encontrar el nuevo mantenimiento, no demostrada | NCT03434431 (registrado, sin resultados; sin fuente verificada: no está en la biblioteca) |
+| "Empujar el techo metabólico" | Sin evidencia | El concepto de "techo" no está probado (sin fuente verificada); lo que sí existe es la adaptación metabólica al hacer dieta (Trexler 2014); ganar músculo y moverse más sube el gasto (regla del método) | Trexler 2014 |
+| Reverse diet obligatorio tras el déficit | Sin evidencia | Sin ensayos publicados que lo prueben (sin fuente verificada: el único ensayo registrado, NCT03434431, no tiene resultados); puede servir para encontrar el nuevo mantenimiento (regla del método) | Sin fuente verificada: no hay ensayo publicado |
 | Diet breaks casi obligatorios en procesos largos | Con matiz | En personas entrenadas no mejoraron la pérdida de grasa ni la masa libre de grasa (Peos 2021; Campbell 2023); en adultos entrenados bajaron el hambre (Peos 2021); en mujeres entrenadas frenaron la desinhibición al comer (Campbell 2023); el beneficio de MATADOR fue en hombres con obesidad (Byrne 2018) | Peos 2021 (ICECAP); Campbell 2023; Byrne 2018 |
 | Recomposición con mantenimiento (>14 % de grasa) | Respaldada | Posible también en entrenados, con proteína alta | Barakat 2020 |
-| El metabolismo se adapta en déficit | Respaldada | Es real pero moderada; se compensa con pasos y ajustes | Trexler 2014 |
+| El metabolismo se adapta en déficit | Respaldada | La adaptación metabólica existe al hacer dieta (Trexler 2014); compensarla con pasos y ajustes (regla del método) | Trexler 2014 |
 
 ### 11.2 Entrenamiento
 

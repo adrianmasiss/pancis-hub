@@ -69,7 +69,16 @@ de dietas cetogénicas. Había dos causas, y se corrigieron las dos:
 - 10 fuentes nuevas y los cambios de texto aprobados.
 - `20261220000200_evidencia_fuentes_nuevas.sql` solo está en local.
 
+## 2026-12-22 (cuarta ronda)
+
+- `20261220000200` en producción, con el respaldo
+  `prod-antes-fuentes-nuevas-20261222-093026`. La biblioteca tiene 93
+  estudios.
+- Reverse diet: «sin ensayos publicados». Trexler 2014 respalda solo que la
+  adaptación metabólica existe.
+- `20261222000100_evidencia_trexler_reverse_diet.sql` está en local.
+
 ## Pendiente del dueño
 
-- El «sí» a 20261220000200 (fuentes nuevas), con respaldo antes.
-- El resto del punto 5, que llegó cortado, y el reverse diet.
+- El «sí» a 20261222000100 (Trexler y reverse diet), con respaldo antes.
+- Aprobar el Compendio 2024 (PMID 38242596) para los pasos.

@@ -95,7 +95,10 @@ describe("Base científica: cada afirmación con su fuente", () => {
     // 13 → 10 (2026-12-20): la proteína en déficit (1,9–2,4 y 2,2–2,4 g/kg)
     // pasó a regla del coach por decisión del dueño. 10 → 2 (2026-12-20):
     // fuentes nuevas aprobadas; quedan ayunas a largo plazo y reverse diet.
-    expect(audit.pendientes).toHaveLength(2);
+    // 2 → 4 (2026-12-22): «el techo no está probado» dejó de colgar de
+    // Trexler 2014, que solo respalda que la adaptación metabólica existe, y
+    // el reverse diet dice «sin ensayos publicados» en el texto y la fuente.
+    expect(audit.pendientes).toHaveLength(4);
   });
 
   it("cada estudio de la biblioteca tiene su tema revisado", () => {

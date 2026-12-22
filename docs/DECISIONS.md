@@ -1786,3 +1786,24 @@ Decisiones:
   existe y, si no, la inserta. Las demás solo reciben los cambios de texto.
 - **Migración `20261220000200_evidencia_fuentes_nuevas.sql`:** en local. En
   producción espera el «sí».
+
+## 2026-12-22 - Reverse diet sin ensayos; Trexler 2014 solo respalda que la adaptación existe
+
+- **`20261220000200_evidencia_fuentes_nuevas` en producción** (respaldo
+  `respaldos/prod-antes-fuentes-nuevas-20261222-093026.dump`, una
+  transacción con `ON_ERROR_STOP`). La biblioteca tiene 93 estudios.
+- **Reverse diet:** «sin ensayos publicados que lo prueben», sin fuente
+  verificada. El único ensayo registrado, NCT03434431, no tiene resultados.
+- **Trexler 2014** respalda solo que «la adaptación metabólica existe al
+  hacer dieta». Ya no respalda «es moderada» ni «el techo no está probado»:
+  lo primero se quitó y lo segundo queda sin fuente verificada.
+- **Quedan 4 partes sin fuente verificada:** ayunas a largo plazo, el techo
+  metabólico y el reverse diet (en el texto y en la fuente).
+- **El generador reconoce las referencias que creó una migración
+  posterior** y compara su texto como el de las demás. Esta vez cambió una
+  referencia: Trexler 2014.
+- **Migración `20261222000100_evidencia_trexler_reverse_diet.sql`:** en
+  local. En producción espera el «sí».
+- **Compendio de actividades 2024** (Herrmann y cols., PMID 38242596):
+  propuesto como fuente de «subir pasos aumenta el gasto». Espera la
+  aprobación; no está en la biblioteca.

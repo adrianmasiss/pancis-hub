@@ -30,14 +30,13 @@ const CREACION =
 const APLICADAS = [
   "supabase/migrations/20261219000100_evidencia_citas_por_parte.sql",
   "supabase/migrations/20261220000100_evidencia_cafeina_proteina.sql",
+  "supabase/migrations/20261220000200_evidencia_fuentes_nuevas.sql",
 ];
 const MIGRACION =
-  "supabase/migrations/20261220000200_evidencia_fuentes_nuevas.sql";
-const MOTIVO = `-- Fuentes nuevas aprobadas por el dueño (2026-12-20), cada una con su
--- población y solo lo que encontró: Thomas 2016 (ACSM/AND/DC), Dahl 2015,
--- Whittaker y Wu 2021, Schoenfeld 2014, Moro 2016, Helms 2014 (revisión
--- sistemática), Longland 2016, Ribeiro 2026, Zhang 2026 y Lerchbaum 2017.
--- Cambios de texto aprobados: ayunas, pasos, vitamina D, InBody y keto.`;
+  "supabase/migrations/20261222000100_evidencia_trexler_reverse_diet.sql";
+const MOTIVO = `-- Trexler 2014 respalda solo que la adaptación metabólica existe al hacer
+-- dieta; el reverse diet queda «sin ensayos publicados que lo prueben»,
+-- sin fuente verificada (decisión del dueño, 2026-12-22).`;
 const meta = JSON.parse(
   readFileSync("scripts/datos/evidencia-ams.json", "utf8"),
 );
@@ -236,20 +235,39 @@ const q = (v) =>
   v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`;
 const arr = (a) =>
   a.length ? `array[${a.map(q).join(", ")}]::text[]` : "null";
-const hoy = "2026-12-20";
+const hoy = "2026-12-22";
 // El último texto aplicado de cada referencia, por su «where».
 const aplicado = new Map();
-for (const file of APLICADAS)
-  for (const b of readFileSync(file, "utf8").split(/\n(?=\n-- \d+\. )/)) {
-    const w = b.match(/\nwhere in_library and \(.*\);/);
-    if (w) aplicado.set(w[0], b.slice(b.indexOf("update ")).trim());
-  }
-// Las referencias que ya creó la primera migración (por su «where»).
+// Las referencias ya creadas (por su «where»): las de la primera migración y
+// las que una migración posterior insertó como nuevas.
 const creadas = new Set(
   [
     ...readFileSync(CREACION, "utf8").matchAll(/\nwhere (.*);\ninsert into/g),
   ].map((m) => m[1]),
 );
+for (const file of APLICADAS)
+  for (const b of readFileSync(file, "utf8").split(/\n(?=\n-- \d+\. )/)) {
+    const nueva = b.match(
+      /\n {2}summary = (.*),\n {2}is_open_access[\s\S]*?\n {2}key_points = (.*),\n {2}body = ([\s\S]*?),\n {2}library_place = (.*),\n {2}in_library = true[\s\S]*?\nwhere (.*);\ninsert into/,
+    );
+    if (nueva) {
+      // Se insertó como nueva: su texto, en la forma de una actualización.
+      const [, summary, puntos, body, lugar, donde] = nueva;
+      creadas.add(donde);
+      aplicado.set(
+        `\nwhere in_library and (${donde});`,
+        `update public.research_sources set
+  summary = ${summary},
+  key_points = ${puntos},
+  body = ${body},
+  library_place = ${lugar}
+where in_library and (${donde});`,
+      );
+      continue;
+    }
+    const w = b.match(/\nwhere in_library and \(.*\);/);
+    if (w) aplicado.set(w[0], b.slice(b.indexOf("update ")).trim());
+  }
 let bloques = "";
 let cambian = 0;
 let nuevas = 0;
