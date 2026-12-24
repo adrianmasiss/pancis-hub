@@ -36,7 +36,10 @@ const ACTIVIDADES: { value: keyof typeof reglas.valores.met; label: string }[] =
     { value: "bici_estatica", label: "Bici" },
     { value: "eliptica_moderada", label: "Elíptica" },
     { value: "caminata_5_6_kmh", label: "Caminata rápida" },
-    { value: "caminata_inclinada_6_10", label: "Caminata en subida" },
+    {
+      value: "caminata_inclinada_6_10",
+      label: "Caminata en subida (6 a 10 % de pendiente)",
+    },
     { value: "intervalos_moderado", label: "Intervalos" },
     { value: "circuito_moderado", label: "Circuito" },
   ];

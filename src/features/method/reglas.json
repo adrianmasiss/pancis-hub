@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.20",
+  "version": "2026.12.24",
   "valores": {
     "proteina_g_kg": 1.6,
     "proteina_max_g_kg": 2.2,
@@ -216,8 +216,8 @@
       "intervalos_moderado": "02210",
       "bici_estatica": "01200",
       "eliptica_moderada": "02048",
-      "caminata_4_8_kmh": "17355",
-      "caminata_5_6_kmh": "17358",
+      "caminata_4_8_kmh": "17190",
+      "caminata_5_6_kmh": "17200",
       "caminata_inclinada_6_10": "17035",
       "correr_8_kmh": "12030",
       "correr_9_7_kmh": "12050",
@@ -1068,7 +1068,7 @@
       "unidad": "código del Compendio",
       "nivel": "B",
       "tipo": "evidencia",
-      "fuente": "Compendio de Actividades Físicas 2024 (Herrmann y cols., J Sport Health Sci 2024;13(1):6-12)",
+      "fuente": "Compendio de Actividades Físicas 2024 (Herrmann y cols., J Sport Health Sci 2024;13(1):6-12; PMID 38242596). Caminar en la calle: 17190 (3,8 MET; 2,8–3,4 mph, paso moderado, superficie firme) y 17200 (4,8 MET; 3,5–3,9 mph, paso rápido, superficie firme). Subida: 17035 (7,0 MET; sin carga, 6 a 10 % de pendiente, paso moderado a rápido). Antes, los de caminadora (17355 y 17358). Verificados por el dueño en pacompendium.com/walking (2026-12-24)",
       "claim": "NUT-008"
     },
     "met_aproximados": {

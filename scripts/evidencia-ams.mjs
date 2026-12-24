@@ -10,6 +10,7 @@
  *   node scripts/evidencia-ams-metadatos.mjs   # 2. metadatos oficiales (red)
  *   node scripts/evidencia-ams.mjs [--seco]    # 3. migración
  */
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { DOC } from "./evidencia-ams-parse.mjs";
 import {
@@ -31,12 +32,12 @@ const APLICADAS = [
   "supabase/migrations/20261219000100_evidencia_citas_por_parte.sql",
   "supabase/migrations/20261220000100_evidencia_cafeina_proteina.sql",
   "supabase/migrations/20261220000200_evidencia_fuentes_nuevas.sql",
+  "supabase/migrations/20261222000100_evidencia_trexler_reverse_diet.sql",
 ];
 const MIGRACION =
-  "supabase/migrations/20261222000100_evidencia_trexler_reverse_diet.sql";
-const MOTIVO = `-- Trexler 2014 respalda solo que la adaptación metabólica existe al hacer
--- dieta; el reverse diet queda «sin ensayos publicados que lo prueben»,
--- sin fuente verificada (decisión del dueño, 2026-12-22).`;
+  "supabase/migrations/20261224000100_evidencia_compendio_2024.sql";
+const MOTIVO = `-- Compendio de actividades 2024 (Herrmann y cols., PMID 38242596), aprobado
+-- por el dueño: «subir pasos aumenta el gasto», en adultos de 19 a 59 años.`;
 const meta = JSON.parse(
   readFileSync("scripts/datos/evidencia-ams.json", "utf8"),
 );
@@ -235,7 +236,7 @@ const q = (v) =>
   v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`;
 const arr = (a) =>
   a.length ? `array[${a.map(q).join(", ")}]::text[]` : "null";
-const hoy = "2026-12-22";
+const hoy = "2026-12-24";
 // El último texto aplicado de cada referencia, por su «where».
 const aplicado = new Map();
 // Las referencias ya creadas (por su «where»): las de la primera migración y
@@ -289,7 +290,8 @@ where in_library and (${donde});
     // Referencia nueva: se crea (o se marca en la biblioteca si ya existía
     // como fuente de una fórmula), con sus metadatos de PubMed.
     nuevas++;
-    const id = `20000000-0000-4000-8001-${String(f.n).padStart(12, "0")}`;
+    // Id estable, de su «where» (PMID/DOI): no depende del orden de la §12.
+    const id = `20000000-0000-4000-8001-${createHash("sha1").update(donde).digest("hex").slice(0, 12)}`;
     const revista =
       [
         m.revista,

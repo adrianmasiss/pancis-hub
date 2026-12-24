@@ -112,6 +112,7 @@ export const CLAIM_TOPICS: Record<string, ClaimTopic> = {
   "Schumann M": t(/cardio|concurrente/),
   "Lundberg TR": t(/cardio|concurrente/),
   "Paluch AE": t(/pasos/),
+  "Herrmann SD": t(/pasos|caminar|met/, /19 a 59/),
 
   // Sueño
   "Nedeltcheva AV": t(/dormir|sueno/),

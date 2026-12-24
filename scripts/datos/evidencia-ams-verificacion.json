@@ -4341,5 +4341,55 @@
         ]
       }
     ]
+  },
+  "Herrmann SD y cols. (2024). 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. J Sport Health Sci 13:6.": {
+    "candidatos": [
+      {
+        "doi": "10.1016/j.jshs.2023.10.010",
+        "revista": "Journal of Sport and Health Science",
+        "volumen": "13",
+        "paginas": "6-12",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2024,
+        "titulo": "2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities",
+        "autores": [
+          "herrmann",
+          "willis",
+          "ainsworth"
+        ],
+        "pmid": "38242596"
+      },
+      {
+        "doi": "10.1016/j.jshs.2024.05.013",
+        "revista": "Journal of Sport and Health Science",
+        "volumen": "13",
+        "paginas": "739-742",
+        "tipo": "journal-article",
+        "p": 8,
+        "anio": 2024,
+        "titulo": "Promoting public health through the 2024 Compendium of Physical Activities: Strategies for adults, older adults, and wheelchair users",
+        "autores": [
+          "herrmann",
+          "conger",
+          "willis"
+        ]
+      },
+      {
+        "doi": "10.1016/j.jshs.2023.09.008",
+        "revista": "Journal of Sport and Health Science",
+        "volumen": "13",
+        "paginas": "1-2",
+        "tipo": "journal-article",
+        "p": 7.6,
+        "anio": 2024,
+        "titulo": "The 2024 Compendium of Physical Activities and its expansion",
+        "autores": [
+          "herrmann",
+          "willis",
+          "ainsworth"
+        ]
+      }
+    ]
   }
 }

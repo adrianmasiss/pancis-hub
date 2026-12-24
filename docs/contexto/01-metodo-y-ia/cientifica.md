@@ -483,7 +483,7 @@ Esta sección toma cada regla que enseña el creador original (reels, publicacio
 | No estirar antes de pesas | Con matiz | El estiramiento estático baja ~3,7 % el rendimiento inmediato; con calentamiento dinámico después el efecto es mínimo | Behm 2016 |
 | El cardio no mata las ganancias | Respaldada | No reduce hipertrofia ni fuerza máxima; separarlo de las pesas | Schumann 2022 |
 | Mínimo ~10 000 pasos | Con matiz | El beneficio en mortalidad llega a 8 000–10 000 (<60 años) y 6 000–8 000 (≥60); los 10 000 vienen de una campaña publicitaria | Paluch 2022 |
-| Ante estancamiento, subir pasos antes que bajar comida | Respaldada | Subir pasos aumenta el gasto, según el gasto por paso de la tabla MET (regla del método); un déficit de más de ~500 kcal/día anula la ganancia de masa magra (Murphy y Koehler 2022) | Murphy y Koehler 2022 |
+| Ante estancamiento, subir pasos antes que bajar comida | Respaldada | Subir pasos aumenta el gasto: en adultos de 19 a 59 años, caminar en la calle gasta 3,8 MET a paso moderado y 4,8 MET a paso rápido (Herrmann 2024); un déficit de más de ~500 kcal/día anula la ganancia de masa magra (Murphy y Koehler 2022) | Herrmann 2024; Murphy y Koehler 2022 |
 | Días de descanso: "crecemos al recuperarnos" | Con matiz | La recuperación es parte del proceso: sobrecarga sin recuperación suficiente lleva al sobreentrenamiento (Meeusen 2013); si el rendimiento baja varias sesiones, reducir volumen o hacer una descarga (Bell 2023) | Bell 2023; Meeusen 2013 |
 | Baños de hielo frenan la hipertrofia | Respaldada | Evitar agua fría justo después de pesas si la meta es músculo | Roberts 2015 |
 | InBody y bioimpedancia no son confiables | Con matiz | Útil para ver tendencias, no exacta para seguir los cambios de una persona: en mujeres mayores que entrenaban fuerza, las ecuaciones de bioimpedancia reprodujeron el cambio medio del grupo pero no el de cada persona frente a DXA (Ribeiro 2026); en adultos, la bioimpedancia de 8 electrodos concordó bien con DXA en una medición (Zhang 2026); usar tendencias, fotos, medidas y cargas (regla del método) | Ribeiro 2026; Zhang 2026 |
@@ -670,6 +670,8 @@ Todas las fuentes usadas en este documento, ordenadas por tema. Las que vienen d
 - Lundberg TR y cols. (2022). Concurrent training and muscle fiber hypertrophy. Sports Med 52:2391.
 
 - Paluch AE y cols. (2022). Daily steps and all-cause mortality: 15 cohorts. Lancet Public Health 7:e219.
+
+- Herrmann SD y cols. (2024). 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. J Sport Health Sci 13:6.
 
 ### Sueño
 

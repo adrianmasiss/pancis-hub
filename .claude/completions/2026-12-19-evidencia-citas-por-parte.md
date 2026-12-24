@@ -78,7 +78,16 @@ de dietas cetogénicas. Había dos causas, y se corrigieron las dos:
   adaptación metabólica existe.
 - `20261222000100_evidencia_trexler_reverse_diet.sql` está en local.
 
+## 2026-12-24 (quinta ronda)
+
+- `20261222000100` en producción, con el respaldo
+  `prod-antes-trexler-20261224-124118`.
+- Pasos con 17190 y 17200 (caminar en la calle); la subida dice 6 a 10 %.
+  Herrmann 2024 entra en la biblioteca, que queda con 94 estudios.
+- En local: `20261224000100_evidencia_compendio_2024.sql` y
+  `20261224124332_registro_reglas_2026_12_24.sql`.
+
 ## Pendiente del dueño
 
-- El «sí» a 20261222000100 (Trexler y reverse diet), con respaldo antes.
-- Aprobar el Compendio 2024 (PMID 38242596) para los pasos.
+- El «sí» a 20261224000100 y 20261224124332, con respaldo antes.
+- Qué hacer con `cardio/lib/met.ts`: MET del 2011 escritos en el código.

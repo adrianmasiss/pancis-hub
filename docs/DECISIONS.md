@@ -1807,3 +1807,29 @@ Decisiones:
 - **Compendio de actividades 2024** (Herrmann y cols., PMID 38242596):
   propuesto como fuente de «subir pasos aumenta el gasto». Espera la
   aprobación; no está en la biblioteca.
+
+## 2026-12-24 - Caminar en la calle con el Compendio 2024; Herrmann 2024 en la biblioteca
+
+- **`20261222000100_evidencia_trexler_reverse_diet` en producción**
+  (respaldo `respaldos/prod-antes-trexler-20261224-124118.dump`, una
+  transacción con `ON_ERROR_STOP`).
+- **Pasos del día con los códigos de caminar en la calle** (valores
+  verificados por el dueño en pacompendium.com/walking):
+  - 17190: 3,8 MET; 2,8–3,4 mph, paso moderado, superficie firme.
+  - 17200: 4,8 MET; 3,5–3,9 mph, paso rápido, superficie firme.
+
+  Reemplazan a los de caminadora (17355 y 17358). En `reglas.json` no hay
+  ninguna opción de caminadora que los use. Las claves (`caminata_4_8_kmh`,
+  `caminata_5_6_kmh`) y los MET no cambian: lo ya guardado sigue valiendo.
+- **La subida dice «6 a 10 % de pendiente»** (17035: 7,0 MET, sin carga,
+  paso moderado a rápido).
+- **«Subir pasos aumenta el gasto»** cita Herrmann 2024 (PMID 38242596), en
+  adultos de 19 a 59 años. La biblioteca tiene 94 estudios.
+- **Ids de las referencias nuevas:** se sacan de su PMID o DOI, no de su
+  posición en la §12.
+- **Pendiente: `src/features/cardio/lib/met.ts`** (registro de cardio). Tiene
+  sus MET escritos en el código y son del Compendio 2011: 17190 = 4,3 y
+  17200 = 5,0, frente a 3,8 y 4,8 del 2024. Espera la decisión del dueño.
+- **Migraciones en local; en producción esperan el «sí»:**
+  - `20261224000100_evidencia_compendio_2024.sql`
+  - `20261224124332_registro_reglas_2026_12_24.sql`

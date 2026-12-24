@@ -1522,5 +1522,21 @@
       "Research Support, Non-U.S. Gov't"
     ],
     "nota": null
+  },
+  "Herrmann SD y cols. (2024). 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. J Sport Health Sci 13:6.": {
+    "titulo": "2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities",
+    "autores": "Herrmann SD, Willis EA, Ainsworth BE, Barreira TV, Hastert M, Kracht CL y cols.",
+    "anio": 2024,
+    "revista": "J Sport Health Sci",
+    "volumen": "13",
+    "paginas": "6-12",
+    "doi": "10.1016/j.jshs.2023.10.010",
+    "pmid": "38242596",
+    "acceso_abierto": true,
+    "publicacion": [
+      "Systematic Review",
+      "Journal Article"
+    ],
+    "nota": null
   }
 }
