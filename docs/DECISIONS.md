@@ -1830,6 +1830,11 @@ Decisiones:
 - **Pendiente: `src/features/cardio/lib/met.ts`** (registro de cardio). Tiene
   sus MET escritos en el código y son del Compendio 2011: 17190 = 4,3 y
   17200 = 5,0, frente a 3,8 y 4,8 del 2024. Espera la decisión del dueño.
-- **Migraciones en local; en producción esperan el «sí»:**
-  - `20261224000100_evidencia_compendio_2024.sql`
-  - `20261224124332_registro_reglas_2026_12_24.sql`
+- **`20261224000100_evidencia_compendio_2024` y
+  `20261224124332_registro_reglas_2026_12_24` en producción** (respaldo
+  `respaldos/prod-antes-compendio-20261224-132426.dump`, las dos en una
+  transacción con `ON_ERROR_STOP`). La biblioteca tiene 94 estudios y el
+  registro activo es el 2026.12.24.
+- **Registro de cardio:** pasará a `reglas.json` con los valores del 2024 en
+  una rama aparte, después de unir esta. El dueño verifica los códigos
+  propuestos en pacompendium.com.

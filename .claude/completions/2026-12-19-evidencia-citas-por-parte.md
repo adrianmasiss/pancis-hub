@@ -87,7 +87,10 @@ de dietas cetogénicas. Había dos causas, y se corrigieron las dos:
 - En local: `20261224000100_evidencia_compendio_2024.sql` y
   `20261224124332_registro_reglas_2026_12_24.sql`.
 
+- `20261224000100` y `20261224124332` en producción, con el respaldo
+  `prod-antes-compendio-20261224-132426`.
+
 ## Pendiente del dueño
 
-- El «sí» a 20261224000100 y 20261224124332, con respaldo antes.
-- Qué hacer con `cardio/lib/met.ts`: MET del 2011 escritos en el código.
+- Unir `entreno-mejoras` a main cuando el dueño lo diga.
+- Rama aparte: `cardio/lib/met.ts` a `reglas.json` con los MET del 2024, cuando el dueño verifique los códigos.
