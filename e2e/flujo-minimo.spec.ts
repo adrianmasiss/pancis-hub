@@ -1013,9 +1013,18 @@ test("tema, cierre de sesión y persistencia", async ({ page }) => {
   // Volver a entrar: los datos persisten. Y se entra con el USUARIO, no con
   // el correo, que es la segunda forma de acceder: si se rompiera la busqueda
   // de usuario a correo, esta prueba lo dice.
+  // Tras cerrar sesión el formulario aparece antes de hidratarse, y la
+  // hidratación vaciaba lo escrito («Ingresa tu correo o tu usuario»): se
+  // espera a React y se comprueba lo escrito antes de enviar.
   await esperarAcceso(page);
+  await esperarHidratado(page, 'input[name="identifier"]');
+  await esperarHidratado(page, 'input[name="password"]');
   await page.getByLabel("Correo o usuario").fill(usuario);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  await expect(page.getByLabel("Correo o usuario")).toHaveValue(usuario);
+  await expect(page.getByLabel("Contraseña", { exact: true })).toHaveValue(
+    password,
+  );
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL("/", { timeout: 20_000 });
   // El último peso es el de la última InBody (80 kg), registrada hoy después
