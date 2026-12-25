@@ -1838,3 +1838,29 @@ Decisiones:
 - **Registro de cardio:** pasará a `reglas.json` con los valores del 2024 en
   una rama aparte, después de unir esta. El dueño verifica los códigos
   propuestos en pacompendium.com.
+
+## 2026-12-24 - Registro de cardio con el Compendio 2024, desde reglas.json
+
+- **`valores.cardio_registro` en `reglas.json`** (versión 2026.12.24.1): por
+  actividad e intensidad, código, MET, descripción en inglés tal cual
+  aparece en pacompendium.com, el detalle que ve la persona y
+  `verificado: 2026-12-24` (lo verificó el dueño). Fuente: Herrmann y cols.
+  2024 (PMID 38242596), claim NUT-008. `src/features/cardio/lib/met.ts` ya
+  no tiene MET escritos: solo los nombres en la app y el orden.
+- **Cambios frente al 2011:** caminar 17190/17200/17220 (3,8/4,8/5,5);
+  «Caminadora inclinada» pasa a «Caminata en subida» con 17034 (5,3; 1–5 %)
+  y 17035 (7,0; 6–10 %); correr 7,5/8,5/9,3; bici estática 01216/01220/01228
+  (60 W, 90–100 W, 126–150 W); elíptica suma «fuerte» 02049 (9,0); remo
+  02071/02072/02073 (5,0/7,5/11,0); escaladora 9,3; natación por crol
+  18292/18290/18280; cuerda 15552/15551/15550 (los dos primeros estaban al
+  revés); fútbol competitivo 9,5; baloncesto 15050 sin partido (6,0) y 15040
+  partido (8,0). Bici en la calle sin cambios.
+- **El historial no se recalcula.** Cada fila de `cardio_sessions` guarda
+  `met`, `weight_kg` y `kcal` al registrarse, y la vista lee `kcal`. El id de
+  la actividad (`caminadora_inclinada`) no cambia, solo su nombre, para que
+  las sesiones viejas sigan encontrando el suyo. La prueba
+  `e2e/cardio-compendio-2024.spec.ts` guarda una sesión con el MET del 2011 y
+  comprueba que sus kcal no cambian.
+- **Migración `20261224183540_registro_reglas_2026_12_24_1`:** solo siembra
+  el registro de reglas; no toca `cardio_sessions`. En local; en producción
+  espera el «sí», con respaldo primero.

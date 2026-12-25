@@ -223,8 +223,9 @@ function CardioSheet({
           </div>
         </div>
         <p className="m-sub" style={{ fontSize: 12 }}>
-          {nivel.met} MET × {week.weightKg} kg × {minutes} min (Compendium of
-          Physical Activities, código {nivel.codigo}).
+          {String(nivel.met).replace(".", ",")} MET × {week.weightKg} kg ×{" "}
+          {minutes} min (Compendio de Actividades Físicas 2024, código{" "}
+          {nivel.codigo}).
           {!week.weightKnown &&
             " Sin peso registrado: se estima con 70 kg. Regístralo en Progreso para afinarlo."}
         </p>

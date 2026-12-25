@@ -293,6 +293,10 @@ export const RULE_LABELS: Record<string, RuleLabel> = {
     label: "Actividades que el Compendio no tiene",
     plan: null,
   },
+  cardio_registro: {
+    label: "Gasto de cada actividad del registro de cardio",
+    plan: null,
+  },
   reloj_cuenta_pct: {
     label: "Parte del gasto del reloj que se cuenta",
     plan: null,
