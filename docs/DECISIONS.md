@@ -1864,3 +1864,16 @@ Decisiones:
 - **Migración `20261224183540_registro_reglas_2026_12_24_1`:** solo siembra
   el registro de reglas; no toca `cardio_sessions`. En local; en producción
   espera el «sí», con respaldo primero.
+- **En producción** (2026-12-24): `20261224183540_registro_reglas_2026_12_24_1`
+  con respaldo `respaldos/prod-antes-cardio-20261224-191335.dump` (completo,
+  109 tablas con datos), en una transacción con `ON_ERROR_STOP` y anotada en
+  `supabase_migrations.schema_migrations`. 143 reglas activas en
+  2026.12.24.1. La única sesión de cardio de producción quedó idéntica (misma
+  huella antes y después).
+- **Peso del cardio:** 70 kg (`PESO_POR_DEFECTO`) solo cuando no hay ningún
+  peso registrado, y la app lo avisa. Con peso, se usa el más reciente. Había
+  un hueco: con dos mediciones el mismo día podía tomar cualquiera, porque
+  `measured_at` no tiene hora. Ahora desempata por `created_at` e `id`, como
+  Progreso (D-E2E-04). Lo cubre el e2e.
+- **`META_SEMANAL` sigue en `met.ts`:** anotado como D-CARDIO-01, para
+  moverlo a reglas.json la próxima vez que se toque el método.

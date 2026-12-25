@@ -16,6 +16,8 @@ const password = "password-e2e-cardio";
 let email = "";
 let userId = "";
 
+test.describe.configure({ mode: "serial" });
+
 test.use({
   viewport: { width: 390, height: 844 },
   isMobile: true,
@@ -94,6 +96,10 @@ test("sesión vieja intacta y la hoja con el Compendio 2024", async ({
   await expect(tarjeta.getByText("280 kcal", { exact: true })).toBeVisible();
 
   await tarjeta.getByRole("button", { name: "Registrar cardio" }).click();
+  // Sin peso registrado: se estima con 70 kg y se avisa.
+  await expect(
+    page.getByText(/Sin peso registrado: se estima con 70/),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Caminata en subida" }).click();
   await expect(page.getByText(/1–5 % de pendiente/)).toBeVisible();
   await expect(page.getByText(/código 17034/)).toBeVisible();
@@ -123,4 +129,53 @@ test("sesión vieja intacta y la hoja con el Compendio 2024", async ({
     weight_kg: 70,
     kcal: 280,
   });
+});
+
+test("con peso registrado se usa el más reciente, nunca el de 70 kg", async ({
+  page,
+}) => {
+  const admin = adminClient();
+  const { data: perfil } = await admin
+    .from("profiles")
+    .select("timezone")
+    .eq("id", userId)
+    .single();
+  const hoy = todayInTimezone(perfil?.timezone ?? "UTC");
+  const ayer = new Date(`${hoy}T12:00:00Z`);
+  ayer.setUTCDate(ayer.getUTCDate() - 1);
+  const t = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+
+  // Dos del mismo día (gana la última registrada), una de ayer registrada
+  // después (gana la fecha) y una de hoy sin peso (no cuenta).
+  const { error } = await admin.from("body_measurements").insert([
+    { user_id: userId, measured_at: hoy, weight_kg: 80, created_at: t(60) },
+    { user_id: userId, measured_at: hoy, weight_kg: 90, created_at: t(30) },
+    {
+      user_id: userId,
+      measured_at: ayer.toISOString().slice(0, 10),
+      weight_kg: 60,
+      created_at: t(10),
+    },
+    { user_id: userId, measured_at: hoy, waist_cm: 80, created_at: t(5) },
+  ]);
+  if (error) throw new Error(`medidas: ${error.message}`);
+
+  await login(page);
+  await page.goto("/entrenamiento");
+  await page.getByRole("button", { name: "Registrar cardio" }).click();
+  await expect(page.getByText(/MET × 90 kg ×/)).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByText(/Sin peso registrado/)).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Guardar ·/ }).click();
+  await expect(page.getByText(/Cardio guardado/)).toBeVisible();
+  const { data: ultima } = await admin
+    .from("cardio_sessions")
+    .select("weight_kg")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .single();
+  expect(ultima?.weight_kg).toBe(90);
 });

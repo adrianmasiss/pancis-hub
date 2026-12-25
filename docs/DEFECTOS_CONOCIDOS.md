@@ -685,6 +685,21 @@ vez (`RUT-FREC-01`), y con 3 días de 45 min a veces falta la cobertura de
 deltoide medio o extensión de rodilla. Son la mayoría de las 732 rutinas con
 avisos de la medición. No bloquean: van a las notas.
 
+## D-CARDIO-01 · La meta semanal de cardio está escrita en el código
+
+**PENDIENTE (menor).** Detectado el 2026-12-24 en la rama
+`cardio-compendio-2024`. `META_SEMANAL = { min: 2, max: 3 }` (sesiones de
+cardio o deporte por semana) sigue en `src/features/cardio/lib/met.ts`, y no
+en `reglas.json`. Sale de Base («se pueden sumar 2–3 días de deporte o
+cardio a la semana», `base.md` línea 677), pero no tiene clave ni registro,
+así que no aparece en Evidencia y no tiene versión. Los MET del registro de cardio ya están en
+`valores.cardio_registro`.
+**Por qué no se movió:** el dueño decidió dejarlo para la próxima vez que se
+toque el método, para no abrir otra versión de reglas.json solo por esto.
+**Qué hacer:** pasarlo a reglas.json (con registro, fuente Base y su tipo),
+leerlo desde `met.ts` y generar la migración del registro con
+`npm run metodo`.
+
 ## Pruebas inestables (e2e)
 
 ### `flujo-minimo` › «corregir un alimento del catálogo»

@@ -15,3 +15,13 @@ Rama `cardio-compendio-2024` (sin unir a main).
 - Migración `20261224183540_registro_reglas_2026_12_24_1.sql`: solo el
   registro de reglas. Probada en local; en producción espera el «sí», con
   respaldo primero.
+
+## Ronda 2 (mismo día)
+
+- Migración del registro en producción: respaldo
+  `respaldos/prod-antes-cardio-20261224-191335.dump`, transacción con
+  `ON_ERROR_STOP`, fila en `schema_migrations`; 143 reglas activas
+  2026.12.24.1; cardio de producción sin cambios.
+- `latestWeightKg` desempata las mediciones del mismo día por `created_at` e
+  `id`. El e2e cubre: sin peso → 70 kg con aviso; con peso → el más reciente.
+- `META_SEMANAL` → D-CARDIO-01 en `docs/DEFECTOS_CONOCIDOS.md`.

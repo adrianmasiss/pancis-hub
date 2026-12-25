@@ -20,7 +20,11 @@ export type CardioWeek = {
   weightKnown: boolean;
 };
 
-/** El peso más reciente registrado en Progreso. */
+/**
+ * El peso más reciente registrado en Progreso; null si nunca registró uno
+ * (sólo entonces se usa PESO_POR_DEFECTO). Las mediciones sin peso no
+ * cuentan.
+ */
 export async function latestWeightKg(userId: string): Promise<number | null> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -28,7 +32,11 @@ export async function latestWeightKg(userId: string): Promise<number | null> {
     .select("weight_kg")
     .eq("user_id", userId)
     .not("weight_kg", "is", null)
+    // `measured_at` es una fecha sin hora: con varias mediciones el mismo
+    // día gana la última registrada, como en Progreso (D-E2E-04).
     .order("measured_at", { ascending: false })
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(1)
     .maybeSingle();
   return data?.weight_kg ? Number(data.weight_kg) : null;
