@@ -256,7 +256,7 @@ Rutina para cuando no hay máquinas; no es del coach. Mismas reglas: 2 series a 
 
 ### R16 — Viaje o semana complicada (2 sesiones)
 
-El coach dice que una pausa de 2 semanas no es el fin del mundo, pero que si se puede hay que hacer algunas sesiones para no perder músculo por falta de estímulo. Con 2 sesiones por semana de esta rutina se mantiene, y las calorías se bajan según el gasto perdido.
+El coach dice que una pausa de 2 semanas no es el fin del mundo, pero que si se puede hay que hacer algunas sesiones para no perder músculo por falta de estímulo. Con 2 sesiones por semana de esta rutina se mantiene e incluso se crece un poco: \~60 minutos, 1–2 series por ejercicio al fallo o muy cerca (en vacaciones conviene ir al fallo) y no más de 4–5 días entre sesiones. Los ejercicios se cambian por lo que haya en el gimnasio del hotel (mancuernas, cables, barras). Calorías en mantenimiento o diet break, no en déficit, ajustadas al gasto; proteína normal (\~1,6 g/kg) y pasos diarios.
 
 | # | Sesión de mantenimiento (repetir 2 veces por semana) |
 | --- | --- |
@@ -621,6 +621,17 @@ Sábado o domingo con desayuno tardío: siguen siendo 4 comidas, con la cena tem
 | 3300 (mantenimiento típico tras el déficit) | 73 | 532 | Sumar \~7 porciones de carbohidrato y \~2 de grasa repartidas en 5 comidas |
 
 Para otro peso corporal: proteína = 1,6 × kg y grasa = 20 % de las calorías; los carbohidratos se recalculan con lo que sobra. Según el coach, las calorías extra deben venir casi todas de carbohidratos. Después de 2 semanas, ajustar con la tendencia real de peso.
+
+**Opciones que da el coach para comer variado en déficit** ([reel del 5 dic 2026](https://www.instagram.com/reel/DgkbHiWpxuP/)). Sirven para rotar 3–4 opciones por comida; las cantidades se ajustan a las calorías y macros de cada plan.
+
+| Comida | Opción 1 | Opción 2 | Opción 3 |
+| --- | --- | --- | --- |
+| Desayuno | Tostadas francesas de chocolate oscuro con proteína | Tostadas con salmón y huevo | Overnight oats de proteína |
+| Almuerzo | Carne molida 90/10 con camote y un poco de aguacate | Bowl de pechuga de pollo con arroz, frijoles y vegetales | Pescado a la parrilla con papas en air fryer |
+| Preentreno | Tostadas con banano y un poco de sirope de chocolate bajo en azúcar | Rice cakes con fruta y miel | Cereal con fruta, leche y un poco de proteína |
+| Cena | Ensalada César | Mariscos con arroz y vegetales | Lomito con papa y vegetales |
+
+Plato posentreno de \~500 kcal ([reel del 2 dic 2026](https://www.instagram.com/reel/DgdP6yLoMG7/)): papas en air fryer sin aceite, lomito de res, pico de gallo y un poco de salsa.
 
 ## Guía para que la IA cree nuevas rutinas y planes
 
