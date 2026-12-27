@@ -4,7 +4,8 @@
 -- la persona entrena con una rutina aparte de cuerpo completo 2 veces por
 -- semana con el equipo del hotel y come en mantenimiento. Su rutina normal y
 -- sus objetivos no se borran ni se editan: la rutina de viaje es otro
--- workout_plan (origin «viaje») que queda activo mientras dura el viaje, y
+-- workout_plan (origin 'ia', con ai_inputs.engine.travel = true; no toca
+-- workout_plans_origin_check) que queda activo mientras dura el viaje, y
 -- al volver se reactiva la de antes (VIAJE-FIN-01), siempre con el antes y
 -- el después y la confirmación de la persona.
 --
