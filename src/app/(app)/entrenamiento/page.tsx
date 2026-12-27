@@ -275,12 +275,18 @@ export default async function TrainingPage({
                 },
                 // Las armadas a mano con la guía (teléfono): solo si hay.
                 { origin: "manual", title: "Creadas por ti", empty: "" },
+                // Modo viaje (VIAJE-01): aparte de las de IA, solo si hay.
+                { origin: "viaje", title: "Modo viaje", empty: "" },
               ] as const
             ).map((group) => {
               const plans = overview.plans
                 .filter((plan) => plan.origin === group.origin)
                 .sort((a, b) => Number(b.active) - Number(a.active));
-              if (group.origin === "manual" && plans.length === 0) return null;
+              if (
+                (group.origin === "manual" || group.origin === "viaje") &&
+                plans.length === 0
+              )
+                return null;
               return (
                 <section
                   key={group.origin}

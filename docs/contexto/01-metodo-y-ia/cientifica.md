@@ -197,6 +197,8 @@ El músculo crece con series duras: hechas cerca del fallo, con buena técnica y
 
 - Con el mismo volumen semanal, la frecuencia apenas cambia la hipertrofia. Su utilidad es repartir el volumen para que cada sesión sea de calidad (Pelland y cols., 2026). **Nivel B.**
 
+- **Mantener lo ganado con menos entrenamiento.** En 70 adultos que entrenaron 3 días por semana durante 16 semanas, bajar a un tercio o a un noveno de la dosis durante 32 semanas mantuvo la hipertrofia en los jóvenes (20–35 años); con un tercio, la fibra incluso creció un poco. En los mayores (60–75) no alcanzó. La fuerza se conservó casi toda, incluso sin entrenar. Respalda el modo viaje (VIAJE-01) por pocas semanas; el resumen no dice cuántas sesiones por semana eran (Bickel y cols., 2011; un ensayo aleatorizado). **Nivel B.**
+
 ## 5. Fuerza, progresión, descargas y sobreentrenamiento
 
 La fuerza responde sobre todo a levantar pesado en el ejercicio que se quiere mejorar. Necesita menos volumen que la hipertrofia y no requiere llegar al fallo. Progresar poco a poco y recuperarse bien vale más que cualquier truco.
@@ -628,6 +630,8 @@ Todas las fuentes usadas en este documento, ordenadas por tema. Las que vienen d
 ### Entrenamiento
 
 - Pelland JC y cols. (2026). The resistance training dose-response: weekly volume and frequency. Sports Med (preprint).
+
+- Bickel CS y cols. (2011). Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc 43:1177.
 
 - Remmert JF y cols. (2025). Per-session volume and hypertrophy/strength. SportRxiv.
 

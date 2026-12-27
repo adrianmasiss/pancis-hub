@@ -92,6 +92,8 @@ export function ActiveRoutine({
 export function OriginTag({ origin }: { origin: PlanOrigin }) {
   return origin === "ia" ? (
     <Tag tone="ia">CREADA POR IA</Tag>
+  ) : origin === "viaje" ? (
+    <Tag tone="accent">MODO VIAJE</Tag>
   ) : origin === "manual" ? (
     <Tag tone="accent">CREADA POR TI</Tag>
   ) : (

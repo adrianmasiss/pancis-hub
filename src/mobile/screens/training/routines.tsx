@@ -30,6 +30,8 @@ const GRUPOS: { origin: PlanOrigin; label: string; filtro: string }[] = [
   { origin: "coach", label: "Del coach", filtro: "Del coach" },
   { origin: "ia", label: "Creadas con IA", filtro: "Con IA" },
   { origin: "manual", label: "Creadas por ti", filtro: "Tuyas" },
+  // Modo viaje (VIAJE-01): aparte, solo si hay.
+  { origin: "viaje", label: "Modo viaje", filtro: "Viaje" },
 ];
 
 /**

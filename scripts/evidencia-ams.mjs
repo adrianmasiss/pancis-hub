@@ -33,11 +33,12 @@ const APLICADAS = [
   "supabase/migrations/20261220000100_evidencia_cafeina_proteina.sql",
   "supabase/migrations/20261220000200_evidencia_fuentes_nuevas.sql",
   "supabase/migrations/20261222000100_evidencia_trexler_reverse_diet.sql",
+  "supabase/migrations/20261224000100_evidencia_compendio_2024.sql",
 ];
 const MIGRACION =
-  "supabase/migrations/20261224000100_evidencia_compendio_2024.sql";
-const MOTIVO = `-- Compendio de actividades 2024 (Herrmann y cols., PMID 38242596), aprobado
--- por el dueño: «subir pasos aumenta el gasto», en adultos de 19 a 59 años.`;
+  "supabase/migrations/20261227000200_evidencia_bickel_2011.sql";
+const MOTIVO = `-- Bickel y cols. 2011 (PMID 21131862), aprobado por el dueño: mantener lo
+-- ganado con un tercio o un noveno de la dosis; respalda el modo viaje (VIAJE-01).`;
 const meta = JSON.parse(
   readFileSync("scripts/datos/evidencia-ams.json", "utf8"),
 );
@@ -236,7 +237,7 @@ const q = (v) =>
   v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`;
 const arr = (a) =>
   a.length ? `array[${a.map(q).join(", ")}]::text[]` : "null";
-const hoy = "2026-12-24";
+const hoy = "2026-12-27";
 // El último texto aplicado de cada referencia, por su «where».
 const aplicado = new Map();
 // Las referencias ya creadas (por su «where»): las de la primera migración y

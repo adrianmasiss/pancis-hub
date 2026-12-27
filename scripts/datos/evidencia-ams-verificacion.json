@@ -4391,5 +4391,53 @@
         ]
       }
     ]
+  },
+  "Bickel CS y cols. (2011). Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc 43:1177.": {
+    "candidatos": [
+      {
+        "doi": "10.1249/mss.0b013e318207c15d",
+        "revista": "Medicine &amp; Science in Sports &amp; Exercise",
+        "volumen": "43",
+        "paginas": "1177-1187",
+        "tipo": "journal-article",
+        "p": 11,
+        "anio": 2011,
+        "titulo": "Exercise Dosing to Retain Resistance Training Adaptations in Young and Older Adults",
+        "autores": [
+          "bickel",
+          "cross",
+          "bamman"
+        ],
+        "pmid": "21131862"
+      },
+      {
+        "doi": "10.1249/01.mss.0000402773.67816.a3",
+        "revista": "Medicine &amp; Science in Sports &amp; Exercise",
+        "volumen": "43",
+        "paginas": "34",
+        "tipo": "journal-article",
+        "p": 6,
+        "anio": 2011,
+        "titulo": "Age Differences In Muscle Fatigue Are Apparent During Electrically Induced-But Not Maximum Voluntary-Contractions",
+        "autores": [
+          "bickel",
+          "hunter"
+        ]
+      },
+      {
+        "doi": "10.1249/01.mss.0000386551.89694.ab",
+        "revista": "Medicine &amp; Science in Sports &amp; Exercise",
+        "volumen": "42",
+        "paginas": "826",
+        "tipo": "journal-article",
+        "p": 4.4,
+        "anio": 2010,
+        "titulo": "Skeletal Muscle Fatigue in Response to Maximum Voluntary Contractions and Electrical Stimulation in Older Women",
+        "autores": [
+          "bickel",
+          "hunter"
+        ]
+      }
+    ]
   }
 }

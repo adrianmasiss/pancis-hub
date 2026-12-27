@@ -113,6 +113,15 @@ test("modo viaje: antes y después, activar y volver", async ({ page }) => {
     .single();
   expect(plan).toMatchObject({ active: true });
 
+  // En Rutinas va en su propio grupo, no mezclada con las creadas por IA.
+  await page.goto("/entrenamiento?vista=rutinas");
+  const viajeGroup = page.getByRole("region", { name: /Modo viaje/ });
+  await expect(viajeGroup).toContainText(plan!.name);
+  const iaGroup = page.getByRole("region", { name: /Creadas por IA/ });
+  await expect(iaGroup).toBeVisible();
+  await expect(iaGroup).not.toContainText(plan!.name);
+  await page.goto("/entrenamiento");
+
   // Volver pide confirmar con el antes y el después.
   await card.getByRole("button", { name: "Volver a mi plan" }).click();
   await expect(card.getByLabel("Lo que cambia al volver")).toBeVisible();

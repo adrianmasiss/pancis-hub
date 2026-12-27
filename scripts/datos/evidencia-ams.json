@@ -1538,5 +1538,23 @@
       "Journal Article"
     ],
     "nota": null
+  },
+  "Bickel CS y cols. (2011). Exercise dosing to retain resistance training adaptations in young and older adults. Med Sci Sports Exerc 43:1177.": {
+    "titulo": "Exercise dosing to retain resistance training adaptations in young and older adults",
+    "autores": "Bickel CS, Cross JM, Bamman MM",
+    "anio": 2011,
+    "revista": "Med Sci Sports Exerc",
+    "volumen": "43",
+    "paginas": "1177-87",
+    "doi": "10.1249/MSS.0b013e318207c15d",
+    "pmid": "21131862",
+    "acceso_abierto": false,
+    "publicacion": [
+      "Journal Article",
+      "Randomized Controlled Trial",
+      "Research Support, N.I.H., Extramural",
+      "Research Support, U.S. Gov't, Non-P.H.S."
+    ],
+    "nota": null
   }
 }

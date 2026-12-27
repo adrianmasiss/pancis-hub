@@ -91,6 +91,7 @@ export const CLAIM_TOPICS: Record<string, ClaimTopic> = {
 
   // Entrenamiento
   "Pelland JC": t(/series|volumen|frecuencia/),
+  "Bickel CS": t(/tercio|noveno|dosis|mantener/, /jovenes|mayores/),
   "Remmert JF": t(/series|sesion|volumen/),
   "Robinson ZP": t(/fallo|rir|repeticiones/),
   "Refalo MC y cols. (2023)": t(/fallo/),

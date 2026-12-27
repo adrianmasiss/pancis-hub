@@ -34,12 +34,28 @@ import type {
 } from "@/features/method/lib/progression";
 import { parseMethodProfile } from "@/features/method/lib/profile";
 
-/** Quién escribió la rutina: el coach (importada o a mano) o la IA. */
-export type PlanOrigin = "coach" | "ia" | "manual";
+/**
+ * Quién escribió la rutina: el coach (importada o a mano), la IA, la
+ * persona, o el modo viaje (VIAJE-01). La de viaje se guarda con
+ * `origin = 'ia'` y `ai_inputs.engine.travel = true`; aquí se separa para
+ * que no se mezcle con las creadas por IA.
+ */
+export type PlanOrigin = "coach" | "ia" | "manual" | "viaje";
 
 /** El origen guardado; lo desconocido se lee como del coach (lo escribió una persona). */
-export function planOrigin(origin: string | null | undefined): PlanOrigin {
+export function planOrigin(
+  origin: string | null | undefined,
+  aiInputs?: unknown,
+): PlanOrigin {
+  if (origin === "ia" && isTravelPlan(aiInputs)) return "viaje";
   return origin === "ia" || origin === "manual" ? origin : "coach";
+}
+
+/** ¿Es la rutina del modo viaje? (`ai_inputs.engine.travel`). */
+export function isTravelPlan(aiInputs: unknown): boolean {
+  const engine = (aiInputs as { engine?: { travel?: unknown } } | null)
+    ?.engine;
+  return engine?.travel === true;
 }
 
 export type PlanSummary = {
@@ -324,7 +340,7 @@ async function getSessionSwaps(
 }
 
 const PLAN_SELECT =
-  "id, name, objective, active, origin, workout_plan_days(id, day_index, name, workout_plan_exercises(id, exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rir_min, target_rir_max, target_rpe, tempo, rest_seconds, rest_seconds_min, rest_seconds_max, notes, exercise_catalog(name, primary_muscle, secondary_muscles, equipment)))";
+  "id, name, objective, active, origin, ai_inputs, workout_plan_days(id, day_index, name, workout_plan_exercises(id, exercise_id, position, sets, target_reps_min, target_reps_max, target_rir, target_rir_min, target_rir_max, target_rpe, tempo, rest_seconds, rest_seconds_min, rest_seconds_max, notes, exercise_catalog(name, primary_muscle, secondary_muscles, equipment)))";
 
 type PlanRow = {
   id: string;
@@ -332,6 +348,7 @@ type PlanRow = {
   objective: string | null;
   active: boolean;
   origin: string;
+  ai_inputs?: unknown;
   workout_plan_days: {
     id: string;
     day_index: number;
@@ -346,7 +363,7 @@ function mapPlanDetail(plan: PlanRow): PlanDetail {
     name: plan.name,
     objective: plan.objective,
     active: plan.active,
-    origin: planOrigin(plan.origin),
+    origin: planOrigin(plan.origin, plan.ai_inputs),
     days: [...plan.workout_plan_days]
       .sort((a, b) => a.day_index - b.day_index)
       .map((day) => ({
@@ -528,7 +545,9 @@ const getTrainingOverviewCached = cache(
     ] = await Promise.all([
       supabase
         .from("workout_plans")
-        .select("id, name, objective, active, origin, workout_plan_days(id)")
+        .select(
+          "id, name, objective, active, origin, ai_inputs, workout_plan_days(id)",
+        )
         .eq("user_id", userId)
         .is("deleted_at", null)
         .order("created_at", { ascending: false }),
@@ -631,7 +650,7 @@ const getTrainingOverviewCached = cache(
         name: plan.name,
         objective: plan.objective,
         active: plan.active,
-        origin: planOrigin(plan.origin),
+        origin: planOrigin(plan.origin, plan.ai_inputs),
         dayCount: (plan.workout_plan_days ?? []).length,
       })),
       activePlan: activePlanResult.data
