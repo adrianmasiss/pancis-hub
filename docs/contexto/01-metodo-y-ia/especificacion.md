@@ -230,7 +230,7 @@ La fase se decide con el % de grasa, el objetivo y el historial reciente, siguie
 
 | Macro | Defecto del coach | Cómo personaliza el motor |
 | --- | --- | --- |
-| Proteína | 1,6 g/kg de peso | Déficit moderado: 2,0 g/kg. Déficit agresivo o muy delgado: 2,2–2,4 g/kg. Con mucha grasa (hombres >30 %, mujeres >38 %): calcular con el peso meta o 2,2 g por kg de masa magra, para no inflar la cifra. Vegetarianos: igual total, más variedad de fuentes |
+| Proteína | 1,6 g/kg de peso | Déficit moderado (hombres >16 %, mujeres >24 % de grasa): 1,8 g/kg. Déficit agresivo o delgado (≤16 % / ≤24 %): 2,2 g/kg. Tope de seguridad: 2,4 g/kg (o 3,1 de masa magra). Regla del método dentro del rango de la evidencia (Morton 2018, Helms 2014, Refalo 2025; desde 2026.12.27; antes 2,0). Con mucha grasa (hombres >30 %, mujeres >38 %): calcular con el peso meta o 2,2 g por kg de masa magra, para no inflar la cifra. Vegetarianos: igual total, más variedad de fuentes |
 | Grasa | 20 % de las calorías | Rango 20–35 % según preferencia y saciedad; nunca menos de 20 % |
 | Carbohidratos | El resto | Más en días y comidas cerca del entreno. Si el resto queda en menos de 2 g/kg con alto volumen de entrenamiento, avisar y proponer subir calorías o bajar grasa al mínimo |
 | Fibra | 15–20 g por cada 1 000 kcal | Mínimo 25 g/día; subir de a poco si la persona come poca |
@@ -510,7 +510,7 @@ Con eso genera un reporte corto: qué salió bien, qué mejorar y si se propone 
 | Crecimiento: sube menos que la meta de su nivel (principiante 0,25–0,5 % del peso por semana; intermedio \~0,25 % por semana; avanzado 0,25–0,5 % por mes) | +100 kcal |
 | Crecimiento: sube más de lo planeado (o la cintura crece rápido) | −100 kcal |
 | Recomposición: el peso estable, la fuerza sube y la cintura baja | No cambiar nada; mostrar que funciona |
-| Hambre alta 2+ semanas seguidas | Más volumen de comida (verduras, papa, frutas), más proteína o fibra, y valorar una pausa de dieta si lleva más de 12 semanas en déficit |
+| Hambre alta 2+ semanas seguidas | Más volumen de comida (verduras, papa, frutas), más proteína o fibra, y valorar una pausa de dieta si lleva más de 12 semanas en déficit. Además (2026.12.27): pausa propuesta cada 12 semanas de déficit si empezó con más de 30 % (hombres) o 38 % (mujeres) de grasa (AJ-PAUSA-02), y a las 36 semanas seguidas para todos (AJ-PAUSA-03); 2 semanas por defecto, hasta 4; siempre propuesta con antes y después, nunca automática |
 
 ### 7.5 Fin de fase y transiciones
 
@@ -578,7 +578,9 @@ Estos límites se validan en código después de cada generación y cada cambio.
 | Cafeína | Máximo 6 mg/kg antes de entrenar y 400 mg/día en total; corte según la dosis: hasta un café (~110 mg), al menos 9 h antes de dormir; más de 110 mg (un pre-entreno o más de un café), al menos 13,5 h antes (Gardiner 2023) | Evidencia |
 | Vitamina D | 600 UI/día; más solo con indicación médica; nunca más de 4 000 UI/día | Evidencia (Endocrine Society 2024) |
 | Magnesio en suplemento | Máximo 350 mg/día | Evidencia (NIH) |
-| Hormonas y fármacos | Nunca recomendar testosterona, péptidos, SARMs, quemadores, diuréticos ni laxantes. Si el usuario pregunta, explicar los riesgos y derivar a un médico | Regla del producto |
+| Hormonas y fármacos | Nunca recomendar testosterona (TRT), péptidos, SARMs, quemadores, diuréticos ni laxantes. GLP-1 (semaglutida, tirzepatida): nunca dosis, uso sin receta ni cambios de dosis; con receta, la app ayuda a cuidar el músculo. Si el usuario pregunta, explicar los riesgos y derivar a un médico (SEG-FARMACOS-01; Endocrine Society 2018) | Regla del producto |
+| Melatonina, potasio y agua (SEG-SUPL-02, 2026.12.27) | Melatonina no como rutina diaria (primero hábitos de sueño; si no duerme, médico). Nunca suplementos de potasio. Para la hinchazón, sin litros de agua: según la sed, con la referencia diaria de la app (agua_ml_kg) | Regla del producto (prudente) |
+| Atracón (SEG-ATRACON-01, 2026.12.27) | Volver al plan en la siguiente comida, sin compensar (no comer menos, no saltarse comidas, no ayunar, no cardio extra); si son frecuentes o hay pérdida de control, sugerir con tacto apoyo profesional. Una comida libre planificada no es un atracón | Regla del producto (prudente) |
 | Volumen | Máximo 20 series semanales por músculo y \~8 por sesión | Regla prudente del producto. La evidencia muestra rendimientos decrecientes, no un techo (Pelland 2026): en un bloque de especialización, un avanzado puede pasar de 20 en el músculo prioritario si progresa y se recupera |
 | Días de pesas | 2 a 5 | Método + producto |
 
@@ -620,7 +622,7 @@ La pantalla Evidencia muestra al usuario en qué se basa la IA: las investigacio
 
 **Desde los planes**
 
-- Cada decisión importante del plan (calorías, proteína, volumen, rango de reps, descanso) tiene un ícono de información. Al tocarlo se ve el "por qué" para esa persona y un enlace a la ficha del tema. Ejemplo: "Proteína: 160 g (2,0 g/kg) porque estás en déficit; el coach usa 1,6 g/kg y la evidencia respalda hasta 2,4 en déficit".
+- Cada decisión importante del plan (calorías, proteína, volumen, rango de reps, descanso) tiene un ícono de información. Al tocarlo se ve el "por qué" para esa persona y un enlace a la ficha del tema. Ejemplo: "Proteína: 144 g (1,8 g/kg) porque estás en déficit; el coach usa 1,6 g/kg y la evidencia respalda hasta 2,2 (2,4 de tope en déficit)".
 - El copilot enlaza las fichas cuando cita evidencia.
 
 **Reglas de contenido:** resúmenes propios y cortos. No copiar párrafos de los artículos. Siempre enlazar a la fuente original.
@@ -755,7 +757,7 @@ Estos esquemas son la referencia mínima. Si la app ya tiene modelos parecidos, 
   "plan_id": "np_1", "source": "ia|nutricionista", "version": 1, "kb_version": "2026-12-06",
   "phase": "deficit_moderado", "phase_reason": "20 % de grasa (hombre) → déficit moderado",
   "targets": { "kcal": 2200, "protein_g": 160, "fat_g": 49, "carbs_g": 280, "fiber_g": [33,44], "water_ml": 2800 },
-  "targets_why": { "protein_g": "2,0 g/kg en déficit (rango 1,6–2,4)" },
+  "targets_why": { "protein_g": "1,8 g/kg en déficit (rango 1,6–2,2; tope 2,4)" },
   "meals": [ { "name": "Desayuno", "time": "07:00", "items": [ { "food_id": "huevo", "grams": 100 } ] } ],
   "weekly_rate_goal_pct": -0.6
 }
@@ -794,7 +796,7 @@ El motor está listo cuando pasa estas pruebas automáticas y los 6 usuarios de 
 
 | # | Perfil | Lo que el plan debe mostrar |
 | --- | --- | --- |
-| 1 | Hombre, 30 años, 80 kg, \~20 % de grasa, 4 días, 60 min, gimnasio completo, recomposición, prioridad espalda y brazos, no come cerdo ni mariscos | Déficit moderado (\~−500); proteína \~2,0 g/kg; Upper/Lower con más volumen de espalda y brazos; sin cerdo ni mariscos |
+| 1 | Hombre, 30 años, 80 kg, \~20 % de grasa, 4 días, 60 min, gimnasio completo, recomposición, prioridad espalda y brazos, no come cerdo ni mariscos | Déficit moderado (\~−500); proteína \~1,8 g/kg; Upper/Lower con más volumen de espalda y brazos; sin cerdo ni mariscos |
 | 2 | Mismo perfil que el 1, otra persona (otra semilla) | Mismas cifras de nutrición; rutina con la misma estructura y distintos ejercicios equivalentes |
 | 3 | Mujer, 27 años, 62 kg, \~26 % de grasa, 3 días, principiante, glúteo y pierna, en casa con mancuernas | Déficit moderado; full body de 3 días con énfasis en glúteo y solo mancuernas; reps 8–12 y RIR 2–3 al inicio |
 | 4 | Hombre, 38 años, 95 kg, \~28 % de grasa, 5 días, 45 min, duerme 5,5 h, quiere ganar músculo | Explica por qué empieza con déficit; sugiere 4 días por el sueño y, si insiste, 5 días con volumen conservador; tarjeta de sueño |
@@ -835,7 +837,7 @@ El motor está listo cuando pasa estas pruebas automáticas y los 6 usuarios de 
 | Lista de compras automática | Sale del plan de la semana, agrupada por sección del súper, con cantidades y opción de presupuesto | Gran ahorro de tiempo; más adherencia |
 | Planificador de meal prep | Agrupa recetas para cocinar 1–2 veces por semana, con porciones por recipiente | Encaja con el estilo de plan D4 del coach |
 | Recordatorios inteligentes | Comida antes de entrenar, corte de cafeína, hora de dormir, pesaje de la semana | Convierte la base científica en hábitos diarios |
-| Modo viaje o semana complicada | Cambia a R16 y sugerencias de Comer fuera por unos días, sin romper la fase | El plan se adapta a la vida real |
+| Modo viaje o semana complicada | Modo viaje (VIAJE-01, desde 2026.12.27): hasta 4 semanas, cuerpo completo 2 días (~60 min, 2 series en compuestos y 1 en aislados, RIR 0–1 con 6+ meses de experiencia; principiantes RIR 1–2), con el equipo del hotel y calorías en mantenimiento; la rutina normal queda guardada y vuelve al terminar con el antes y el después (VIAJE-FIN-01); aviso si pasan más de 5 días sin entrenar (VIAJE-AVISO-01). Siguen la aprobación médica y los límites duros | El plan se adapta a la vida real |
 | Reporte para el coach o nutricionista | PDF con progreso, cargas, adherencia y fotos | Une la app con los profesionales cuando se importan sus planes |
 | Logros y rachas sobrios | Hitos de fuerza, constancia y proteína cumplida | Motivación sin gamificar en exceso |
 | Modo sin conexión en la sesión | Registrar series aunque el gimnasio no tenga señal, sincronizar después | Evita perder datos en el momento clave |

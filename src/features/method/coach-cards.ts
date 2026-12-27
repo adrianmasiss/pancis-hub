@@ -1,3 +1,4 @@
+import { breakWeeks } from "@/features/method/lib/adjust";
 import { createClient } from "@/lib/supabase/server";
 import { localDateOf, todayInTimezone } from "@/lib/dates";
 import { getTrainingOverview } from "@/features/training/queries";
@@ -124,6 +125,7 @@ export async function getCoachCards(
         ? {
             resumeLabel:
               PHASE_LABELS[checkin.adjustment.transitionTo].toLowerCase(),
+            weeks: breakWeeks(checkin.input.dietBreak?.weeks),
           }
         : null,
   });

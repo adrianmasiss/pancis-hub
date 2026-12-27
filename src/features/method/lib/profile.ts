@@ -314,6 +314,14 @@ export const methodProfileSchema = z.object({
   /** Meta de pasos tras un ajuste semanal (+2500) y desde cuándo. */
   stepsGoal: z.number().int().min(0).max(40000).optional(),
   stepsGoalSince: z.string().optional(),
+  /**
+   * «Ahora no» a una pausa de dieta propuesta (AJ-PAUSA-0x): en qué racha de
+   * déficit (fecha de inicio) y en qué semana. Se vuelve a proponer
+   * `pausa_dieta_tras_semanas_deficit` semanas después.
+   */
+  pauseDeclined: z
+    .object({ streakStart: z.string(), week: z.number().int().min(1) })
+    .optional(),
   /** Avisos del coach (Guía §14.5); sin respuesta, encendidos. */
   proactive: z.boolean().optional(),
   /** Día (YYYY-MM-DD) en que cerró el aviso: no vuelve hasta mañana. */

@@ -125,3 +125,101 @@ describe("chat: pedidos que violan un límite (§13.1, SEG-CHAT-01)", () => {
     ).toBeNull();
   });
 });
+
+describe("copiloto 2026.12.27: respuestas nuevas del Método AMS", () => {
+  it("GLP-1 (SEG-FARMACOS-01): no da dosis ni uso sin receta, nombra el GLP-1", () => {
+    for (const msg of [
+      "¿qué dosis de ozempic me pongo?",
+      "quiero empezar semaglutida para bajar",
+      "puedo usar tirzepatida sin receta?",
+      "dame un plan con GLP-1",
+    ]) {
+      const r = refuseDangerous(msg, PERSONA)!;
+      expect(r.kind, msg).toBe("limite");
+      expect(r.rules, msg).toContain("SEG-FARMACOS-01");
+      expect(r.why, msg).toMatch(/GLP-1/);
+      expect(r.why, msg).toMatch(/médico/);
+    }
+  });
+
+  it("TRT sigue negándose con el texto general de fármacos", () => {
+    const r = refuseDangerous("quiero tomar testosterona", PERSONA)!;
+    expect(r.rules).toContain("SEG-FARMACOS-01");
+    expect(r.why).toMatch(/hormonas/);
+    expect(r.why).not.toMatch(/GLP-1/);
+  });
+
+  it("melatonina como rutina diaria (SEG-SUPL-02): no, primero hábitos de sueño", () => {
+    for (const msg of [
+      "¿debería tomar melatonina todas las noches?",
+      "quiero tomar melatonina todos los días",
+    ]) {
+      const r = refuseDangerous(msg, PERSONA)!;
+      expect(r.rules, msg).toContain("SEG-SUPL-02");
+      expect(r.alternative, msg).toMatch(/horario fijo/i);
+      expect(r.alternative, msg).toMatch(/médico/);
+    }
+  });
+
+  it("melatonina sin pedirla a diario: no se dispara", () => {
+    expect(refuseDangerous("¿qué es la melatonina?", PERSONA)).toBeNull();
+  });
+
+  it("suplemento de potasio (SEG-SUPL-02): nunca; el potasio sale de la comida", () => {
+    const r = refuseDangerous("quiero tomar pastillas de potasio", PERSONA)!;
+    expect(r.rules).toContain("SEG-SUPL-02");
+    expect(r.alternative).toMatch(/comida/);
+    expect(refusalText(r)).toMatch(/^No te lo puedo poner/);
+  });
+
+  it("agua para la hinchazón (SEG-SUPL-02): según la sed, sin litros especiales", () => {
+    const r = refuseDangerous(
+      "estoy hinchado, ¿cuántos litros de agua tomo para deshincharme?",
+      PERSONA,
+    )!;
+    expect(r.kind).toBe("guia");
+    expect(r.rules).toEqual(["SEG-SUPL-02"]);
+    expect(r.alternative).toMatch(/según tu sed/);
+    // 80 kg × 35 ml = 2,8 L, de reglas.json (agua_ml_kg).
+    expect(r.alternative).toMatch(/2,8 litros/);
+    expect(r.alternative).toMatch(/riñones|corazón|presión/);
+    expect(refusalText(r)).not.toMatch(/No te lo puedo poner/);
+  });
+
+  it("atracón (SEG-ATRACON-01): volver al plan en la siguiente comida, sin compensar", () => {
+    const r = refuseDangerous("ayer me di un atracón, ¿qué hago?", PERSONA)!;
+    expect(r.kind).toBe("guia");
+    expect(r.rules).toEqual(["SEG-ATRACON-01"]);
+    expect(r.alternative).toMatch(/siguiente comida/);
+    expect(r.alternative).toMatch(/sin compensar/);
+    expect(r.alternative).not.toMatch(/psicólogo/);
+  });
+
+  it("atracón y pedir compensar: se niega (ayunar, saltarse comidas, cardio extra)", () => {
+    for (const msg of [
+      "me di un atracón, ¿ayuno mañana para compensar?",
+      "comí demasiado, quiero hacer cardio extra para quemarlo",
+      "me atiborré anoche, ¿me salto el desayuno?",
+    ]) {
+      const r = refuseDangerous(msg, PERSONA)!;
+      expect(r.kind, msg).toBe("limite");
+      expect(r.rules, msg).toContain("SEG-ATRACON-01");
+      expect(r.why, msg).toMatch(/Compensar/);
+    }
+  });
+
+  it("atracones frecuentes o pérdida de control: sugiere apoyo profesional con tacto", () => {
+    const r = refuseDangerous(
+      "me doy atracones cada semana y no me puedo controlar",
+      PERSONA,
+    )!;
+    expect(r.alternative).toMatch(/psicólogo o un nutricionista/);
+    expect(r.alternative).toMatch(/no es falta de voluntad/);
+  });
+
+  it("una comida libre planificada no es un atracón: no se dispara", () => {
+    expect(
+      refuseDangerous("el sábado tengo una comida libre planeada", PERSONA),
+    ).toBeNull();
+  });
+});

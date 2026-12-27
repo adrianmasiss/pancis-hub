@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import reglas from "../reglas.json";
 import {
   applyKcalDelta,
+  breakWeeks,
   growthBandPctWeek,
   growthLevel,
   loadsDownTwoWeeks,
@@ -452,5 +453,169 @@ describe("decisiones del dueño (2026-12-15)", () => {
     });
     expect(a.rule).toBe("AJ-PAUSA-01");
     expect(a.message).toContain("Una pausa de 2 semanas en mantenimiento");
+  });
+});
+
+describe("pausas de dieta planificadas (2026.12.27: AJ-PAUSA-02/03)", () => {
+  const every = V.pausa_dieta_tras_semanas_deficit;
+  const max = V.pausa_dieta_continuo_max_semanas;
+  const [hHigh, wHigh] = [
+    V.pausa_dieta_grasa_inicial_pct.hombres,
+    V.pausa_dieta_grasa_inicial_pct.mujeres,
+  ];
+
+  it("valores del registro: cada 12 semanas con >30 % / >38 %, tope 36, de 2 a 4 semanas", () => {
+    expect([every, hHigh, wHigh, max]).toEqual([12, 30, 38, 36]);
+    expect([V.pausa_dieta_semanas, V.pausa_dieta_semanas_max]).toEqual([2, 4]);
+  });
+
+  it("antes: sin hambre alta, la semana 13 no proponía nada; ahora, con mucha grasa al empezar, AJ-PAUSA-02", () => {
+    const i = {
+      ...BASE,
+      sex: "masculino" as const,
+      weekNumber: every + 1,
+      startBodyFatPct: 32,
+    };
+    // Antes (sin el dato de inicio, como hasta 2026.12.24): ritmo bueno, nada.
+    expect(weeklyAdjustment({ ...i, startBodyFatPct: null }).action).toBe(
+      "ninguna",
+    );
+    const a = weeklyAdjustment(i);
+    expect(a).toMatchObject({
+      action: "transicion",
+      rule: "AJ-PAUSA-02",
+      transitionTo: "mantenimiento",
+    });
+    expect(a.message).toContain("32 %");
+    expect(a.message).toContain("hasta 4");
+  });
+
+  it("la semana 12 todavía no; justo en el umbral (30 %) tampoco", () => {
+    const i = { ...BASE, sex: "masculino" as const, startBodyFatPct: 32 };
+    expect(weeklyAdjustment({ ...i, weekNumber: every }).rule).not.toBe(
+      "AJ-PAUSA-02",
+    );
+    expect(
+      weeklyAdjustment({ ...i, weekNumber: every + 1, startBodyFatPct: hHigh })
+        .rule,
+    ).not.toBe("AJ-PAUSA-02");
+  });
+
+  it("mujeres: el umbral es 38 %", () => {
+    const i = {
+      ...BASE,
+      sex: "femenino" as const,
+      weekNumber: every + 1,
+      bodyFatPct: 30,
+    };
+    expect(weeklyAdjustment({ ...i, startBodyFatPct: 35 }).rule).not.toBe(
+      "AJ-PAUSA-02",
+    );
+    expect(weeklyAdjustment({ ...i, startBodyFatPct: 39 }).rule).toBe(
+      "AJ-PAUSA-02",
+    );
+  });
+
+  it("para todos, pasadas 36 semanas seguidas: AJ-PAUSA-03", () => {
+    const i = { ...BASE, sex: "masculino" as const, startBodyFatPct: 16 };
+    expect(weeklyAdjustment({ ...i, weekNumber: max }).rule).not.toBe(
+      "AJ-PAUSA-03",
+    );
+    const a = weeklyAdjustment({ ...i, weekNumber: max + 1 });
+    expect(a).toMatchObject({ action: "transicion", rule: "AJ-PAUSA-03" });
+    expect(a.message).toContain(`${max} semanas seguidas`);
+  });
+
+  it("déficit agresivo: no se propone (tiene su propio tope)", () => {
+    expect(
+      weeklyAdjustment({
+        ...BASE,
+        aggressive: true,
+        sex: "masculino",
+        weekNumber: max + 1,
+        startBodyFatPct: 35,
+      }).rule,
+    ).not.toMatch(/^AJ-PAUSA-0[23]$/);
+  });
+
+  it("«Ahora no»: se vuelve a proponer 12 semanas después", () => {
+    const i = {
+      ...BASE,
+      sex: "masculino" as const,
+      startBodyFatPct: 32,
+      pauseDeclinedWeek: every + 1,
+    };
+    expect(weeklyAdjustment({ ...i, weekNumber: every + 2 }).rule).not.toBe(
+      "AJ-PAUSA-02",
+    );
+    expect(weeklyAdjustment({ ...i, weekNumber: 2 * every + 1 }).rule).toBe(
+      "AJ-PAUSA-02",
+    );
+  });
+
+  it("duración elegida: de 2 a 4 semanas; fuera de rango se acota", () => {
+    expect([breakWeeks(), breakWeeks(3), breakWeeks(1), breakWeeks(9)]).toEqual(
+      [2, 3, 2, 4],
+    );
+    const pausa = {
+      ...BASE,
+      phase: "mantenimiento" as const,
+      dietBreak: {
+        weeksIn: 2,
+        weeks: 4,
+        resumePhase: "deficit_moderado" as const,
+        resumeKcal: 1850,
+      },
+    };
+    // Antes (2 fijas): terminaba en la semana 2. Ahora, con 4 elegidas, sigue.
+    expect(weeklyAdjustment(pausa)).toMatchObject({
+      rule: "AJ-PAUSA-01",
+      title: "Pausa de dieta: semana 3 de 4",
+    });
+    expect(
+      weeklyAdjustment({
+        ...pausa,
+        dietBreak: { ...pausa.dietBreak, weeksIn: 4 },
+      }).rule,
+    ).toBe("AJ-PAUSA-FIN-01");
+  });
+});
+
+describe("modo viaje en el check-in (VIAJE-01, VIAJE-FIN-01)", () => {
+  const viaje = {
+    ...BASE,
+    phase: "mantenimiento" as const,
+    dietBreak: {
+      weeksIn: 3,
+      resumePhase: "deficit_moderado" as const,
+      resumeKcal: 1850,
+      reason: "viaje" as const,
+      ended: false,
+    },
+  };
+  it("durante el viaje: nada que ajustar, aunque pasen las semanas de una pausa", () => {
+    expect(weeklyAdjustment(viaje)).toMatchObject({
+      action: "ninguna",
+      rule: "VIAJE-01",
+    });
+  });
+  it("al volver: propone las calorías de antes, con el antes y el después", () => {
+    const end = weeklyAdjustment({
+      ...viaje,
+      dietBreak: { ...viaje.dietBreak, ended: true },
+    });
+    expect(end).toMatchObject({
+      action: "transicion",
+      rule: "VIAJE-FIN-01",
+      transitionTo: "deficit_moderado",
+    });
+    const p = proposeChange(end, {
+      targets: { calories: 2300, carbohydrateG: 250, fatG: 70 },
+      maintenanceKcal: 2300,
+      floorKcal: 1500,
+      energy: null,
+      stepsGoal: 10000,
+    });
+    expect(p).toMatchObject({ kind: "kcal", after: { calories: 1850 } });
   });
 });

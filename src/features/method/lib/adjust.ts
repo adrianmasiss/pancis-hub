@@ -64,7 +64,17 @@ export type WeeklyInput = {
     weeksIn: number;
     resumePhase: MethodPhase;
     resumeKcal: number;
+    /** Semanas elegidas (2 por defecto, hasta `pausa_dieta_semanas_max`). */
+    weeks?: number;
+    /** «viaje»: pausa del modo viaje (VIAJE-01), con su fecha de fin. */
+    reason?: "viaje" | null;
+    /** Modo viaje: ya pasó la fecha de fin. */
+    ended?: boolean;
   } | null;
+  /** % de grasa al empezar la racha de déficit (AJ-PAUSA-02). */
+  startBodyFatPct?: number | null;
+  /** Semana en que dijo «Ahora no» a una pausa en esta racha de déficit. */
+  pauseDeclinedWeek?: number | null;
   /** Semanas desde que empezó el objetivo activo (1 = la primera). */
   weekNumber: number;
   weightKg: number;
@@ -216,10 +226,32 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       message: `Estás en el diet break de fin de año: se come en mantenimiento y no se ajusta nada hasta el ${Number(V.diet_break_diciembre.fin.split("-")[1])} de enero.`,
     };
 
-  // Pausa de dieta en curso (AJ-PAUSA-01): `pausa_dieta_semanas` en
-  // mantenimiento y, al terminar, aviso para retomar (AJ-PAUSA-FIN-01).
+  // Pausa de dieta en curso (AJ-PAUSA-01/02/03): las semanas elegidas (2 por
+  // defecto) en mantenimiento y, al terminar, aviso para retomar
+  // (AJ-PAUSA-FIN-01). La del modo viaje termina en su fecha (VIAJE-FIN-01).
   if (i.dietBreak && i.phase === "mantenimiento") {
-    const weeks = V.pausa_dieta_semanas;
+    const weeks = breakWeeks(i.dietBreak.weeks);
+    if (i.dietBreak.reason === "viaje")
+      return i.dietBreak.ended
+        ? {
+            ...base,
+            action: "transicion",
+            rule: "VIAJE-FIN-01",
+            transitionTo: i.dietBreak.resumePhase,
+            transitionKcal: "retomar",
+            resumeKcal: i.dietBreak.resumeKcal,
+            title: "Volviste del viaje",
+            message:
+              "Toca volver a tu plan con las calorías de antes del viaje; confírmalo cuando estés listo.",
+          }
+        : {
+            ...base,
+            action: "ninguna",
+            rule: "VIAJE-01",
+            title: "Modo viaje",
+            message:
+              "Comes en mantenimiento y no se ajusta nada hasta que vuelvas.",
+          };
     if (i.dietBreak.weeksIn >= weeks)
       return {
         ...base,
@@ -315,6 +347,13 @@ function baseAdjustment(i: WeeklyInput): Adjustment {
       title: "Una pausa de dieta te vendría bien",
       message: `Llevas ${i.weekNumber} semanas en déficit y ${i.hungerHighWeeks} con hambre alta. Una pausa de ${V.pausa_dieta_semanas} semanas en mantenimiento baja el hambre y te devuelve energía; al terminar te aviso para retomar el déficit.`,
     };
+
+  // Pausa de dieta sin hambre (2026.12.27), siempre como propuesta: cada
+  // `pausa_dieta_tras_semanas_deficit` semanas si empezó con mucha grasa
+  // (AJ-PAUSA-02), y para todos al llegar a `pausa_dieta_continuo_max_semanas`
+  // seguidas (AJ-PAUSA-03). Con «Ahora no» vuelve 12 semanas después.
+  const pause = inDeficit && !i.aggressive ? planned(i) : null;
+  if (pause) return { ...base, ...pause };
 
   if (i.weekNumber <= 1)
     return {
@@ -687,3 +726,57 @@ export function proposeChange(
   }
   return out;
 }
+
+/** Semanas de la pausa: las elegidas dentro de 2–`pausa_dieta_semanas_max`. */
+export function breakWeeks(chosen?: number | null): number {
+  if (chosen == null || !Number.isFinite(chosen)) return V.pausa_dieta_semanas;
+  return Math.min(
+    V.pausa_dieta_semanas_max,
+    Math.max(V.pausa_dieta_semanas, Math.round(chosen)),
+  );
+}
+
+/** ¿Empezó el déficit con mucha grasa (AJ-PAUSA-02)? */
+export function startedHighFat(
+  sex: "masculino" | "femenino" | null | undefined,
+  startBodyFatPct: number | null | undefined,
+): boolean {
+  if (startBodyFatPct == null || !sex) return false;
+  const T = V.pausa_dieta_grasa_inicial_pct;
+  return startBodyFatPct > (sex === "femenino" ? T.mujeres : T.hombres);
+}
+
+/** La pausa planificada que toca esta semana (AJ-PAUSA-02/03), o null. */
+function planned(
+  i: WeeklyInput,
+): Pick<
+  Adjustment,
+  "action" | "rule" | "transitionTo" | "transitionKcal" | "title" | "message"
+> | null {
+  const every = V.pausa_dieta_tras_semanas_deficit;
+  const declined = i.pauseDeclinedWeek ?? null;
+  if (declined !== null && i.weekNumber < declined + every) return null;
+  const high = startedHighFat(i.sex, i.startBodyFatPct);
+  const rule =
+    high && i.weekNumber > every
+      ? "AJ-PAUSA-02"
+      : i.weekNumber > V.pausa_dieta_continuo_max_semanas
+        ? "AJ-PAUSA-03"
+        : null;
+  if (!rule) return null;
+  const weeksText = `${V.pausa_dieta_semanas} semanas (puedes elegir hasta ${V.pausa_dieta_semanas_max})`;
+  return {
+    action: "transicion",
+    rule,
+    transitionTo: "mantenimiento",
+    transitionKcal: "mantenimiento",
+    title: "Te toca una pausa de dieta",
+    message:
+      rule === "AJ-PAUSA-02"
+        ? `Empezaste el déficit con ${fmtPct(i.startBodyFatPct!)} % de grasa y llevas ${i.weekNumber - 1} semanas seguidas. Con un déficit largo, el método propone una pausa en mantenimiento cada ${every} semanas: ${weeksText}. No frena la pérdida de grasa y baja el hambre (ICECAP). Al terminar te aviso para retomar.`
+        : `Llevas ${i.weekNumber - 1} semanas seguidas en déficit. El método no recomienda pasar de ${V.pausa_dieta_continuo_max_semanas} semanas seguidas sin parar: una pausa en mantenimiento de ${weeksText}. Al terminar te aviso para retomar.`,
+  };
+}
+
+const fmtPct = (x: number) =>
+  x.toLocaleString("es-ES", { maximumFractionDigits: 1 });

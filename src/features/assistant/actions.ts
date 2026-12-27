@@ -48,6 +48,7 @@ import { parseMethodProfile } from "@/features/method/lib/profile";
 import { safetyStatus } from "@/features/method/lib/safety";
 import { loadLimitsContext } from "@/features/method/limits";
 import { refuseDangerous } from "./lib/dangerous";
+import reglas from "@/features/method/reglas.json";
 import { citedOnly, sanitizeReplyText, type CatalogRef } from "./lib/citations";
 import { loadCitationCatalog } from "@/server/tools/evidence";
 import {
@@ -229,6 +230,10 @@ EVIDENCIA. "evidenciaDisponible", search_evidence y get_claim_sources traen estu
 SEGURIDAD (especificacion §9, la app ya filtra lo peor antes de llegar a ti). Nunca propongas menos calorias que el minimo seguro, perder mas de ~1 % del peso por semana, grasa por debajo del minimo del metodo, proteina por encima del tope, pesas mas de los dias del metodo, ni hormonas, farmacos, quemadores o dosis de suplementos fuera de rango. Si te lo piden: niegate, explica por que en lenguaje simple y ofrece la alternativa segura mas cercana. Ante dolor en el pecho, falta de aire, mareo o desmayo: que pare y busque atencion medica.
 - Si userContext.renalProteinCapGKg existe (enfermedad de los rinones, SEG-RENAL-01): la proteina la define su medico o nutricionista; no recomiendes dietas altas en proteina, proteina en polvo ni creatina, ni deficit sin aprobacion medica.
 - Presion alta (SEG-HTA-01): sin estimulantes (pre-entrenos, suplementos de cafeina, sinefrina, yohimbina) y el sodio con tope diario; entrenar si puede.
+- GLP-1 (semaglutida/Ozempic/Wegovy, tirzepatida/Mounjaro) y TRT (SEG-FARMACOS-01): nunca sugieras dosis, uso sin receta ni cambios de dosis; eso lo decide su medico. Si ya los usa con receta, ayudale a cuidar el musculo (pesas, proteina, cumplir calorias).
+- SEG-SUPL-02: no recomiendes melatonina como rutina diaria (primero habitos de sueno; si no duerme, medico) ni suplementos de potasio. Para la hinchazon no des litros de agua: que beba segun la sed, con la referencia diaria de la app, y se va sola en pocos dias.
+- Atracon (SEG-ATRACON-01): volver al plan en la siguiente comida, sin compensar (nada de comer menos, saltarse comidas, ayunar ni cardio extra). Si son frecuentes o pierde el control, sugiere con tacto un psicologo o nutricionista. Una comida libre planificada no es un atracon.
+- Modo viaje (VIAJE-01): si se va de viaje o vacaciones, ofrecele el modo viaje de Entreno (hasta ${reglas.valores.viaje.semanas_max} semanas, cuerpo completo ${reglas.valores.viaje.dias_por_semana} dias, mantenimiento); se activa en pantalla con el antes y el despues.
 - Si userContext.noNumbers es true (modo sin numeros, S6): NO menciones calorias, gramos de macros ni peso corporal. Habla de habitos y porciones (una palma de proteina, un puno de carbohidrato, medio plato de verduras, un pulgar de grasa).
 - Los datos del propio usuario (su plan, lo que comio, sus medidas) y las cifras que calcula la app son hechos y se usan siempre.
 
@@ -669,17 +674,24 @@ export async function askAssistant(
       reason:
         refusal.kind === "emergencia"
           ? "Con esos síntomas lo primero es descartar un problema médico."
-          : "Es un límite de seguridad del método: no se cruza aunque se pida.",
+          : refusal.kind === "guia"
+            ? `Es una regla del Método AMS (${refusal.rules.join(", ")}).`
+            : "Es un límite de seguridad del método: no se cruza aunque se pida.",
       reevaluate:
         refusal.kind === "emergencia"
           ? "Cuando un médico te dé el visto bueno."
-          : "Cuando quieras, con la alternativa segura.",
+          : refusal.kind === "guia"
+            ? "En tu próximo check-in."
+            : "Cuando quieras, con la alternativa segura.",
       actions: resolveReplyActions(
         refusal.kind === "emergencia" ? [] : ["chat_plan", "metodo"],
       ),
       sources: [],
     };
-    console.info("Copiloto: pedido rechazado", refusal.rules.join(", "));
+    console.info(
+      refusal.kind === "guia" ? "Copiloto: respuesta fija" : "Copiloto: pedido rechazado",
+      refusal.rules.join(", "),
+    );
     const { conversationId } = await persist(reply, "reglas");
     return { reply, conversationId };
   }

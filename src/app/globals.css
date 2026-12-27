@@ -8437,8 +8437,42 @@ html[data-carga-envio="pantalla"]
   border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
 }
 .wk-apply:disabled,
-.wk-save:disabled {
+.wk-save:disabled,
+.wk-decline:disabled {
   opacity: 0.6;
+}
+/* Pausa de dieta (AJ-PAUSA-0x): cuántas semanas, y «Ahora no». */
+.wk .wk-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wk-weeks-row {
+  display: flex;
+  gap: 8px;
+}
+.wk-chip.wk-chip {
+  min-width: 40px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 17px;
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wk-chip[data-on] {
+  background: var(--m-accent, var(--primary, #ff5a1f));
+  border-color: transparent;
+  color: var(--m-on-accent, var(--primary-foreground, #fff));
+}
+.wk-decline.wk-decline {
+  align-self: flex-start;
+  height: 36px;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.75;
 }
 .wk .wk-today {
   margin-top: 10px;

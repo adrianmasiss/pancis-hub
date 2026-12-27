@@ -67,6 +67,18 @@ por la persona con la guía del método; queda bajo su responsabilidad). No
 cambia la columna ni los datos; las filas existentes siguen siendo `coach` o
 `ia`. La política RLS de `workout_plans` no cambia.
 
+`20261227000100_travel_modes.sql` (Método AMS 2026.12.27, VIAJE-01) — tabla
+nueva `travel_modes`: un viaje por fila con `starts_on`, `ends_on`
+(`ends_on >= starts_on`; el tope de semanas lo valida el código con
+`reglas.valores.viaje.semanas_max`), `equipment_preset`, `inventory`,
+`travel_plan_id` (la rutina de viaje) y `previous_plan_id` (la que vuelve al
+terminar; ambas `on delete set null`), `status` `activo`/`terminado`,
+`ended_at` y `kb_version`. Índice único parcial: un solo viaje activo por
+persona. RLS: cada quien ve, crea, cambia y borra solo lo suyo; al crear o
+cambiar, las dos rutinas referidas tienen que ser suyas. La rutina de viaje
+se guarda en `workout_plans` con `origin = 'ia'` y
+`ai_inputs.engine.travel = true` (no toca `workout_plans_origin_check`).
+
 Aplicar todo desde cero:
 
 ```bash

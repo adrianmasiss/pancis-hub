@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import type { EvidenceConstant } from "@/features/evidence/queries";
 import { formatValue, formulaLabel } from "@/lib/evidence/format-value";
 import { ruleLabel } from "@/lib/evidence/rule-labels";
+import { coachLinkLabel, ruleOrigin } from "@/features/method/lib/rule-news";
 import { messages } from "@/i18n/es-419";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +30,14 @@ export function ConstantRow({ constant }: { constant: EvidenceConstant }) {
   const [open, setOpen] = useState(false);
   const label =
     ruleLabel(constant.key)?.label ?? formulaLabel(constant.key) ?? null;
+  // De dónde viene (reel o video del coach) y su respaldo, desde reglas.json.
+  const origin = ruleOrigin(constant.key);
   const hasDetail = Boolean(
-    constant.rationale || constant.limitations || constant.sources.length > 0,
+    constant.rationale ||
+      constant.limitations ||
+      constant.sources.length > 0 ||
+      origin.coach.length > 0 ||
+      origin.science.length > 0,
   );
 
   return (
@@ -107,6 +114,29 @@ export function ConstantRow({ constant }: { constant: EvidenceConstant }) {
               <p className="text-[14px] leading-[1.6] text-pretty">
                 {constant.rationale}
               </p>
+            ) : null}
+
+            {origin.coach.length || origin.science.length ? (
+              <ul className="flex flex-col gap-1" data-testid="rule-origin">
+                {[
+                  ...origin.coach.map((c) => ({
+                    href: c.url,
+                    label: coachLinkLabel(c),
+                  })),
+                  ...origin.science.map((x) => ({ href: x.url, label: x.cita })),
+                ].map((l) => (
+                  <li key={l.href}>
+                    <a
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-foreground text-[14px] underline-offset-2 hover:underline"
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             ) : null}
 
             {constant.limitations ? (

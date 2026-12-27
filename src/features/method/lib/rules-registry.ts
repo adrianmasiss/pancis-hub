@@ -23,10 +23,33 @@ export type ReglasJson = {
       tipo: "metodo" | "evidencia" | "producto" | "adaptacion";
       fuente: string;
       claim?: string;
+      /** Día en que la regla entró o cambió (AAAA-MM-DD). */
+      desde?: string;
+      /** Valor anterior, si cambió en esta versión. */
+      antes?: unknown;
+      /** Si entró nueva o cambió el día `desde`. */
+      cambio?: string;
+      /** Reels o videos del coach de donde viene. */
+      coach?: CoachLink[];
+      /** Fuentes científicas que la respaldan. */
+      ciencia?: ScienceLink[];
     }
   >;
-  reglas: { id: string; texto: string; fuente: string }[];
+  reglas: {
+    id: string;
+    texto: string;
+    fuente: string;
+    nombre?: string;
+    desde?: string;
+    cambio?: string;
+    nivel?: string;
+    coach?: CoachLink[];
+    ciencia?: ScienceLink[];
+  }[];
 };
+
+export type CoachLink = { url: string; fecha: string };
+export type ScienceLink = { cita: string; url: string };
 
 export type RegistryRow = {
   key: string;

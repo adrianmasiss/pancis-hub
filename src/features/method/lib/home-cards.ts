@@ -69,7 +69,7 @@ export type CardsInput = {
   /** «espalda» a partir del valor guardado. */
   muscleLabel: (m: string) => string;
   /** La pausa de dieta terminó (AJ-PAUSA-FIN-01): a qué fase se vuelve. */
-  pauseEnded?: { resumeLabel: string } | null;
+  pauseEnded?: { resumeLabel: string; weeks?: number } | null;
 };
 
 export type CardId =
@@ -381,7 +381,7 @@ function pauseCard(i: CardsInput): CoachCard | null {
     rule: "AJ-PAUSA-FIN-01",
     tone: "atencion",
     title: "Terminó tu pausa de dieta",
-    text: `Cumpliste las ${V.pausa_dieta_semanas} semanas en mantenimiento. En tu check-in está la propuesta para volver a ${i.pauseEnded.resumeLabel}, con las calorías de antes y de después: decides tú.`,
+    text: `Cumpliste las ${i.pauseEnded.weeks ?? V.pausa_dieta_semanas} semanas en mantenimiento. En tu check-in está la propuesta para volver a ${i.pauseEnded.resumeLabel}, con las calorías de antes y de después: decides tú.`,
     action: { label: "Ver mi check-in", href: "/progreso" },
   };
 }

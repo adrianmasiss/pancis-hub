@@ -90,8 +90,8 @@ type Explanation = {
 export const METHOD_EXPLANATIONS: Partial<Record<FormulaKey, Explanation>> = {
   protein_ranges: {
     label: "Proteína",
-    value: `${n(V.proteina_g_kg)} g por kg de peso corporal; en déficit moderado, ${V.proteina_deficit_g_kg.toLocaleString("es-ES", { minimumFractionDigits: 1 })}, y en el agresivo, ${n(V.proteina_agresivo_g_kg)}`,
-    rationale: `Es la regla del Método AMS: por encima de ~${n(V.proteina_g_kg)} g/kg la proteína extra no suma músculo, y esas calorías rinden más como carbohidratos. Lo respalda el metaanálisis de Morton et al. 2018 (49 estudios, 1863 personas). En déficit sube a ${V.proteina_deficit_g_kg.toLocaleString("es-ES", { minimumFractionDigits: 1 })} (especificación §4.3; Base científica §2: en déficit, 1,9–${n(V.proteina_deficit_max_g_kg)} g/kg conserva mejor la masa magra).`,
+    value: `${n(V.proteina_g_kg)} g por kg de peso corporal; en déficit moderado, ${V.proteina_deficit_g_kg.toLocaleString("es-ES", { minimumFractionDigits: 1 })}, y en el agresivo o con poca grasa, ${n(V.proteina_agresivo_g_kg)}`,
+    rationale: `Es la regla del Método AMS: por encima de ~${n(V.proteina_g_kg)} g/kg la proteína extra no suma músculo, y esas calorías rinden más como carbohidratos. Lo respalda el metaanálisis de Morton et al. 2018 (49 estudios, 1863 personas). En déficit sube a ${n(V.proteina_deficit_g_kg)}, y a ${n(V.proteina_agresivo_g_kg)} con poca grasa o en el agresivo: regla del método dentro del rango de la evidencia (Morton 2018 da la meseta en ~1,6 con intervalo hasta ~2,2, en estudios casi todos fuera de déficit; en déficit, más proteína protege más el músculo, sobre todo en los más delgados: Refalo 2025; Helms 2014).`,
     limitations: `En déficit con muy poca grasa algunos autores usan más (2,3–${n(V.proteina_tope_g_kg_masa_magra)} g/kg de masa magra). Calculada sobre el peso total, sobreestima con un IMC alto.`,
     isProductParameter: false,
   },

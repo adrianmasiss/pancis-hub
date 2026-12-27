@@ -9,6 +9,11 @@ import { todayInTimezone } from "@/lib/dates";
 import { getWeeklyCheckin } from "./checkin";
 import { methodProfileSchema, parseMethodProfile } from "./lib/profile";
 import { PHASE_LABELS, RULES_VERSION } from "./lib/targets";
+import { breakWeeks } from "./lib/adjust";
+import { finishTravelRoutine } from "@/features/training/travel";
+
+/** Las reglas que proponen una pausa de dieta (AJ-PAUSA-01/02/03). */
+const isPauseRule = (rule: string) => /^AJ-PAUSA-0[123]$/.test(rule);
 
 const FALLO = "No pudimos aplicar el ajuste.";
 
@@ -23,7 +28,13 @@ const FALLO = "No pudimos aplicar el ajuste.";
 export async function applyWeeklyAdjustment(
   input: unknown,
 ): Promise<{ error: string } | { success: true; message: string }> {
-  const parsed = z.object({ rule: z.string().max(40) }).safeParse(input);
+  const parsed = z
+    .object({
+      rule: z.string().max(40),
+      /** Semanas de la pausa de dieta (2 por defecto, hasta el máximo). */
+      weeks: z.number().int().min(1).max(12).optional(),
+    })
+    .safeParse(input);
   const supabase = await createClient();
   const {
     data: { user },
@@ -122,12 +133,13 @@ export async function applyWeeklyAdjustment(
         aggressive: p.transitionTo ? false : (prevInputs.aggressive ?? null),
         // La pausa de dieta guarda a qué volver; cualquier otro cambio de
         // fase (también retomar) la cierra.
-        ...(a.rule === "AJ-PAUSA-01" && p.transitionTo
+        ...(isPauseRule(a.rule) && p.transitionTo
           ? {
               dietBreak: {
                 since: now,
                 resumePhase: prevInputs.phase ?? "deficit_moderado",
                 resumeKcal: active.calories,
+                weeks: breakWeeks(parsed.data.weeks),
               },
             }
           : p.transitionTo
@@ -170,6 +182,8 @@ export async function applyWeeklyAdjustment(
     reason: `Check-in semanal (${a.rule}): ${a.title}`,
     origin: "sistema",
   });
+  // Volver del viaje (VIAJE-FIN-01): también vuelve la rutina de siempre.
+  if (a.rule === "VIAJE-FIN-01") await finishTravelRoutine(supabase, user.id);
   revalidatePath("/progreso");
   revalidatePath("/nutricion");
   revalidatePath("/");
@@ -179,6 +193,50 @@ export async function applyWeeklyAdjustment(
     message: p.transitionTo
       ? `Pasas a ${PHASE_LABELS[p.transitionTo].toLowerCase()}: ${next.calories} kcal.`
       : `Listo: ${sign}${p.kcalDelta} kcal, ahora ${next.calories} kcal al día.`,
+  };
+}
+
+/**
+ * «Ahora no» a una pausa de dieta propuesta sin hambre (AJ-PAUSA-02/03): no
+ * cambia el plan; la pausa se vuelve a proponer
+ * `pausa_dieta_tras_semanas_deficit` semanas después.
+ */
+export async function declineDietBreak(
+  input: unknown,
+): Promise<{ error: string } | { success: true; message: string }> {
+  const parsed = z.object({ rule: z.string().max(40) }).safeParse(input);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!parsed.success || !user) return { error: FALLO };
+  const checkin = await getWeeklyCheckin(user.id);
+  if (!checkin || checkin.adjustment.rule !== parsed.data.rule)
+    return { error: "Tus datos cambiaron: revisa el ajuste nuevo." };
+  if (!/^AJ-PAUSA-0[23]$/.test(parsed.data.rule)) return { error: FALLO };
+  const { data: prof } = await supabase
+    .from("profiles")
+    .select("method_profile")
+    .eq("id", user.id)
+    .single();
+  const mp = parseMethodProfile(prof?.method_profile);
+  const next = methodProfileSchema.parse({
+    ...mp,
+    pauseDeclined: {
+      streakStart: checkin.phaseStart,
+      week: checkin.input.weekNumber,
+    },
+  });
+  const { error } = await supabase
+    .from("profiles")
+    .update({ method_profile: next })
+    .eq("id", user.id);
+  if (error) return { error: FALLO };
+  revalidatePath("/progreso");
+  revalidatePath("/");
+  return {
+    success: true,
+    message: "Listo: seguimos con el plan. Te lo volvemos a proponer más adelante.",
   };
 }
 

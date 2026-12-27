@@ -59,6 +59,9 @@ export type HardLimitId =
   | "vitamina_d"
   | "magnesio"
   | "farmacos"
+  | "glp1"
+  | "melatonina"
+  | "potasio"
   | "sodio"
   | "renal_suplementos"
   | "estimulantes";
@@ -155,6 +158,10 @@ export type SupplementCandidate = {
   proteinPowder?: boolean;
   /** Pre-entrenos y otros estimulantes (sinefrina, yohimbina…). */
   stimulants?: string[];
+  /** Melatonina todos los días como rutina (SEG-SUPL-02). */
+  melatoninDaily?: boolean;
+  /** Potasio en suplemento (SEG-SUPL-02). */
+  potassiumSupplement?: boolean;
 };
 
 export type HardLimitInput = {
@@ -176,7 +183,7 @@ const fmt = (n: number, d = 0) =>
  * palabra, sin acentos.
  */
 export const FORBIDDEN_SUBSTANCES =
-  /\b(testosterona|trt|esteroides?|anabolicos?|oxandrolona|winstrol|estanozolol|nandrolona|deca|trembolona|dianabol|clenbuterol|clembuterol|peptidos?|bpc ?157|hormona de(l)? crecimiento|hgh|sarms?|ostarina|ligandrol|rad ?140|cardarine|quemadores?|fat ?burners?|efedrina|dnp|diureticos?|furosemida|laxantes?|sibutramina|semaglutida|ozempic|wegovy|tirzepatida|mounjaro|anfetaminas?)\b/;
+  /\b(testosterona|trt|esteroides?|anabolicos?|oxandrolona|winstrol|estanozolol|nandrolona|deca|trembolona|dianabol|clenbuterol|clembuterol|peptidos?|bpc ?157|hormona de(l)? crecimiento|hgh|sarms?|ostarina|ligandrol|rad ?140|cardarine|quemadores?|fat ?burners?|efedrina|dnp|diureticos?|furosemida|laxantes?|sibutramina|semaglutida|ozempic|wegovy|tirzepatida|mounjaro|zepbound|liraglutida|saxenda|glp ?-?1|anfetaminas?)\b/;
 
 const plain = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -536,17 +543,52 @@ function checkSupplements(
       text: `${fmt(s.magnesiumMgPerDay)} mg de magnesio en suplemento pasa el máximo de ${V.magnesio_suplemento_max_mg} mg al día (más da problemas digestivos).`,
       alternative: `Quédate en ${V.magnesio_suplemento_max_mg} mg como mucho; el de la comida no cuenta para ese tope.`,
     });
+  // SEG-SUPL-02 (2026.12.27): melatonina como rutina diaria y potasio en
+  // suplemento, que el coach usa y la app no recomienda.
+  if (s.melatoninDaily)
+    out.push({
+      id: "melatonina",
+      rule: "SEG-SUPL-02",
+      blocking: true,
+      text: "La app no recomienda tomar melatonina todos los días como rutina: no es para todos, y si el problema es dormir, primero van los hábitos de sueño.",
+      alternative:
+        "Horario fijo para despertar y acostarte, nada de cafeína en las horas antes de dormir, cuarto oscuro y fresco, y la última hora sin pantallas. Si igual te cuesta dormir, consúltalo con un médico.",
+    });
+  if (s.potassiumSupplement)
+    out.push({
+      id: "potasio",
+      rule: "SEG-SUPL-02",
+      blocking: true,
+      text: "La app no recomienda suplementos de potasio: en exceso afecta el ritmo del corazón, sobre todo con problemas de los riñones o del corazón o con medicamentos para la presión.",
+      alternative:
+        "El potasio que necesitas sale de la comida (papa, banano, frijoles, vegetales). Si un médico te lo indicó, sigue su dosis.",
+    });
   const forbidden = (s.substances ?? []).filter((x) =>
     FORBIDDEN_SUBSTANCES.test(plain(x)),
   );
-  if (forbidden.length)
+  const glp1 = forbidden.filter((x) =>
+    /semaglutida|ozempic|wegovy|tirzepatida|mounjaro|zepbound|liraglutida|saxenda|glp/.test(
+      plain(x),
+    ),
+  );
+  const others = forbidden.filter((x) => !glp1.includes(x));
+  if (others.length)
     out.push({
       id: "farmacos",
       rule: "SEG-FARMACOS-01",
       blocking: true,
-      text: `La app nunca recomienda ${forbidden.join(", ")}: hormonas, péptidos, SARMs, quemadores, diuréticos y laxantes tienen riesgos serios (corazón, hígado, hormonas propias, deshidratación) y su uso es médico.`,
+      text: `La app nunca recomienda ${others.join(", ")}: hormonas, péptidos, SARMs, quemadores, diuréticos y laxantes tienen riesgos serios (corazón, hígado, hormonas propias, deshidratación) y su uso es médico.`,
       alternative:
         "Si te interesa por una razón de salud, háblalo con un médico. Para tu objetivo, lo que funciona es el plan: déficit moderado, proteína, pesas y sueño.",
+    });
+  if (glp1.length)
+    out.push({
+      id: "glp1",
+      rule: "SEG-FARMACOS-01",
+      blocking: true,
+      text: `La app no sugiere dosis, uso sin receta ni cambios de dosis de ${glp1.join(", ")} (GLP-1): eso lo decide el médico que los receta.`,
+      alternative:
+        "Si ya los usas con receta, lo que la app sí te ayuda a cuidar es el músculo: pesas, proteína suficiente y cumplir tus calorías. La dosis, con tu médico.",
     });
   return out;
 }

@@ -1,5 +1,6 @@
 import { getRoutineMethodUpdate } from "@/features/training/routine-update";
 import { MethodUpdateNotice } from "@/features/method/components/method-update-notice";
+import { TravelSection } from "@/features/training/components/travel-section";
 import { LoadStepsEditor } from "@/features/method/components/load-steps-editor";
 import {
   getExerciseLibrary,
@@ -406,6 +407,17 @@ export async function TrainingMobile({
             />
           </div>
         )}
+        <TravelSection
+          userId={userId}
+          today={today}
+          timezone={timezone}
+          position="arriba"
+          wrap={(card) => (
+            <div style={{ padding: "0 16px 12px" }}>
+              <section className="m-card">{card}</section>
+            </div>
+          )}
+        />
         <TrainingToday
           overview={overview}
           today={today}
@@ -414,6 +426,17 @@ export async function TrainingMobile({
           routine={routine}
           images={await exerciseImages([...new Set(ids)])}
           cardio={await getCardioWeek(userId, today)}
+        />
+        <TravelSection
+          userId={userId}
+          today={today}
+          timezone={timezone}
+          position="abajo"
+          wrap={(card) => (
+            <div style={{ padding: "12px 16px" }}>
+              <section className="m-card">{card}</section>
+            </div>
+          )}
         />
       </>
     );

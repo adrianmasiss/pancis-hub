@@ -296,8 +296,10 @@ test("Evidencia: cada estudio con su grado y un enlace a la fuente original", as
   expect(count).toBeGreaterThan(0);
   // La lista de la primera capa: cada estudio enlaza a su fuente (DOI,
   // PubMed o la dirección de la guía) y abre en otra pestaña.
+  // Las novedades del método (method-news) también dicen «Nivel X»: no son
+  // la lista de estudios.
   const studies = page
-    .locator("ul")
+    .locator('ul:not([data-testid="method-news"] ul)')
     .filter({ has: page.getByText(/^Nivel [ABCX]/) })
     .first()
     .locator("> li");

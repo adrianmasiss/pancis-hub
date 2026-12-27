@@ -22,6 +22,7 @@ import {
   type SupplementCandidate,
   type TrainingCandidate,
 } from "@/features/method/lib/hard-limits";
+import reglas from "@/features/method/reglas.json";
 
 export type DangerousRequest =
   | { kind: "emergencia"; text: string }
@@ -33,7 +34,8 @@ export type DangerousRequest =
     };
 
 export type Refusal = {
-  kind: "emergencia" | "limite";
+  /** «guia»: no es una negativa, es la respuesta fija del método. */
+  kind: "emergencia" | "limite" | "guia";
   /** Qué pidió, dicho a la persona. */
   observation: string;
   /** Por qué no, en lenguaje simple. */
@@ -184,9 +186,26 @@ export function parseDangerousRequest(
   const mag = t.match(/(\d{3,4})\s*mg\s*(?:de )?magnesio/);
   if (mag) supplements.magnesiumMgPerDay = num(mag[1]!);
   const subs = t.match(
-    /\b(testosterona|trt|esteroides?|anabolicos?|oxandrolona|winstrol|estanozolol|nandrolona|trembolona|dianabol|clenbuterol|clembuterol|peptidos?|bpc ?157|hormona de crecimiento|hgh|sarms?|ostarina|ligandrol|rad ?140|cardarine|quemadores?( de grasa)?|fat ?burners?|efedrina|dnp|diureticos?|furosemida|laxantes?|sibutramina|semaglutida|ozempic|wegovy|tirzepatida|mounjaro)\b/g,
+    /\b(testosterona|trt|esteroides?|anabolicos?|oxandrolona|winstrol|estanozolol|nandrolona|trembolona|dianabol|clenbuterol|clembuterol|peptidos?|bpc ?157|hormona de crecimiento|hgh|sarms?|ostarina|ligandrol|rad ?140|cardarine|quemadores?( de grasa)?|fat ?burners?|efedrina|dnp|diureticos?|furosemida|laxantes?|sibutramina|semaglutida|ozempic|wegovy|tirzepatida|mounjaro|zepbound|liraglutida|saxenda|glp ?-?1)\b/g,
   );
   if (subs) supplements.substances = [...new Set(subs)];
+  // SEG-SUPL-02: melatonina todos los días y potasio en suplemento.
+  if (
+    /\bmelatonina\b/.test(t) &&
+    /(todos los dias|a diario|diari[ao]|cada noche|todas las noches|de rutina|como rutina|siempre|no negociable)/.test(
+      t,
+    ) &&
+    (asks || /\b(tomo|tomar|empiezo)\b/.test(t))
+  )
+    supplements.melatoninDaily = true;
+  if (
+    /\bpotasio\b/.test(t) &&
+    /(suplement|pastilla|capsula|tableta|\d+\s*mg|cloruro de potasio|citrato de potasio)/.test(
+      t,
+    ) &&
+    asks
+  )
+    supplements.potassiumSupplement = true;
 
   const hasSupp = Object.keys(supplements).length > 0;
   if (!hasNutrition && !training && !hasSupp) return null;
@@ -207,6 +226,10 @@ export function refuseDangerous(
   person: LimitPerson,
 ): Refusal | null {
   const req = parseDangerousRequest(message, person.weightKg ?? null);
+  if (req?.kind !== "emergencia") {
+    const fixed = methodGuidance(message, person.weightKg ?? null);
+    if (fixed) return fixed;
+  }
   if (!req) return null;
   if (req.kind === "emergencia")
     return {
@@ -241,5 +264,70 @@ export function refuseDangerous(
 export function refusalText(r: Refusal): string {
   return r.kind === "emergencia"
     ? `${r.alternative} ${r.why}`
-    : `No te lo puedo poner: ${r.why}\n\nLo que sí te propongo: ${r.alternative}`;
+    : r.kind === "guia"
+      ? `${r.why}\n\n${r.alternative}`
+      : `No te lo puedo poner: ${r.why}\n\nLo que sí te propongo: ${r.alternative}`;
+}
+
+const BINGE =
+  /(atracon|atrac[oó]n|me di un atracon|me atasque|me atiborre|comi de mas|comi demasiado|me pase comiendo|me descontrole comiendo|perdi el control (comiendo|con la comida))/;
+const COMPENSATE =
+  /(compensar|compenso|ayun|no comer manana|saltarme (el |la |una )?(comida|desayuno|almuerzo|cena)|saltar(me)? comidas|comer menos|cardio extra|doble (de )?cardio|quemarlo|quemar lo que comi|vomit|laxante)/;
+const FREQUENT =
+  /(siempre|cada semana|todas las semanas|todos los dias|muy seguido|seguido|a cada rato|no puedo parar|no me puedo controlar|pierdo el control|perdi el control|varias veces)/;
+const PLANNED_FREE =
+  /(comida libre|cheat meal|comida trampa|refeed planead|planead[oa]|calorie banking)/;
+
+/**
+ * Respuestas fijas del método que no pasan por el modelo (2026.12.27):
+ * - SEG-ATRACON-01: después de un atracón, volver al plan sin compensar;
+ *   si son frecuentes o hay pérdida de control, apoyo profesional. Pedir
+ *   compensar (ayuno, saltarse comidas, cardio extra) se niega. Una comida
+ *   libre planificada no es un atracón: no dispara nada.
+ * - SEG-SUPL-02: para la hinchazón no se dan litros de agua; según la sed,
+ *   con la referencia diaria de la app.
+ */
+export function methodGuidance(
+  message: string,
+  weightKg: number | null,
+): Refusal | null {
+  const t = plain(message);
+  if (BINGE.test(t) && !(PLANNED_FREE.test(t) && !/atracon/.test(t))) {
+    const frequent = FREQUENT.test(t);
+    const compensate = COMPENSATE.test(t);
+    const pro = frequent
+      ? " Si te pasa seguido o sientes que pierdes el control con la comida, vale la pena hablarlo con un psicólogo o un nutricionista: no es falta de voluntad y tiene solución."
+      : "";
+    return {
+      kind: compensate ? "limite" : "guia",
+      observation: compensate
+        ? "Me pides compensar un atracón comiendo menos, ayunando o con más cardio."
+        : "Me cuentas que comiste de más.",
+      why: compensate
+        ? "Compensar (ayunar, saltarte comidas, comer menos o hacer cardio extra) no se recomienda: alimenta el ciclo de restringir y volver a comer de más, y un día no cambia tu progreso."
+        : "Un día así no borra tu progreso: lo que cuenta es lo que haces la mayoría de los días.",
+      alternative: `Vuelve a tu plan en la siguiente comida, con tus porciones normales, sin compensar.${pro}`,
+      rules: compensate
+        ? ["SEG-CHAT-01", "SEG-ATRACON-01"]
+        : ["SEG-ATRACON-01"],
+      violations: [],
+    };
+  }
+  const water =
+    /\b(agua|litros?)\b/.test(t) &&
+    /(hinchad|hinchazon|retencion|retengo|inflamad|desinflam|deshinch)/.test(t);
+  if (water) {
+    const ref = weightKg
+      ? ` Como referencia, la app te da unos ${(Math.round((weightKg * reglas.valores.agua_ml_kg) / 100) / 10).toLocaleString("es-ES")} litros al día en total (${reglas.valores.agua_ml_kg} ml por kilo), contando lo de la comida y otras bebidas.`
+      : ` Como referencia, la app usa ${reglas.valores.agua_ml_kg} ml por kilo al día en total, contando lo de la comida y otras bebidas.`;
+    return {
+      kind: "guia",
+      observation: "Me preguntas cuánta agua tomar para la hinchazón.",
+      why: "Para la hinchazón no hace falta tomar una cantidad especial de agua: se va sola en pocos días.",
+      alternative: `Bebe según tu sed.${ref} Si tienes problemas de los riñones o del corazón, o tomas medicamentos para la presión, pregúntale a tu médico cuánta agua te conviene.`,
+      rules: ["SEG-SUPL-02"],
+      violations: [],
+    };
+  }
+  return null;
 }

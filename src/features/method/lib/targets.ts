@@ -830,14 +830,20 @@ function factorFromHabits(input: MethodTargetsInput): {
 // ─────────────────────────────────────────────────────────── cálculo
 
 /**
- * Proteína por kg (NUT-PROT-01, especificación §4.3): 1,6 g/kg por defecto;
- * en déficit moderado, 2,0; en el agresivo, 2,2. El tope es 2,2, o 2,4 en
- * déficit. La excepción de mucha grasa (peso meta o 2,2 g/kg de masa magra)
- * la aplica `calculateMethodTargets` (D-006).
+ * Proteína por kg (NUT-PROT-01, especificación §4.3; versión 2026.12.27):
+ * 1,6 g/kg por defecto; en déficit moderado, 1,8; en el agresivo, o en un
+ * déficit de alguien delgado (% de grasa en o bajo `deficit_sobre`: 16 % en
+ * hombres, 24 % en mujeres), 2,2. El tope es 2,2, o 2,4 en déficit. La
+ * excepción de mucha grasa (peso meta o 2,2 g/kg de masa magra) la aplica
+ * `calculateMethodTargets` (D-006).
  */
 export function proteinPerKg(
   phase: MethodPhase,
-  opts: { aggressive?: boolean } = {},
+  opts: {
+    aggressive?: boolean;
+    sex?: BiologicalSex | null;
+    bodyFatPct?: number | null;
+  } = {},
 ): { kg: number; maxKg: number; variant: string | null } {
   if (phase !== "deficit_moderado")
     return { kg: V.proteina_g_kg, maxKg: V.proteina_max_g_kg, variant: null };
@@ -847,11 +853,29 @@ export function proteinPerKg(
       maxKg: V.proteina_deficit_max_g_kg,
       variant: "déficit agresivo: cuesta más masa magra",
     };
+  if (isLeanForProtein(opts.sex ?? null, opts.bodyFatPct ?? null))
+    return {
+      kg: V.proteina_agresivo_g_kg,
+      maxKg: V.proteina_deficit_max_g_kg,
+      variant: "déficit con poca grasa: más proteína protege más el músculo",
+    };
   return {
     kg: V.proteina_deficit_g_kg,
     maxKg: V.proteina_deficit_max_g_kg,
-    variant: "déficit: más proteína conserva mejor la masa magra",
+    variant: "déficit: algo más de proteína conserva mejor la masa magra",
   };
+}
+
+/**
+ * ¿Delgado para la proteína del déficit? % de grasa en o bajo el umbral del
+ * déficit de su sexo (16 % hombres, 24 % mujeres). Sin el dato, no.
+ */
+export function isLeanForProtein(
+  sex: BiologicalSex | null,
+  bodyFatPct: number | null,
+): boolean {
+  if (bodyFatPct === null || !sex) return false;
+  return bodyFatPct <= phaseThresholds(sex).deficit_sobre;
 }
 
 /**
@@ -1053,7 +1077,7 @@ export function calculateMethodTargets(
   }
 
   // ── proteína (NUT-PROT-01; excepción de mucha grasa, D-006)
-  const protein = proteinPerKg(decision.phase);
+  const protein = proteinPerKg(decision.phase, { sex, bodyFatPct: bf });
   const leanKg = bf !== null ? input.weightKg * (1 - bf / 100) : null;
   const highFatPct =
     sex === "femenino"
@@ -1323,7 +1347,7 @@ export function calculateMethodTargets(
         byLean !== null
           ? `${usesGoal ? `${fmt(protein.kg, 1)} g por kg de peso meta` : `${fmt(V.proteina_grasa_alta_g_kg_masa_magra, 1)} g por kg de masa magra`} (el mayor de los dos): con más de ${highFatPct} % de grasa el peso total la inflaría.`
           : decision.phase === "deficit_moderado"
-            ? `${fmt(protein.kg, 1)} g/kg por ${protein.variant} (la Base científica da 1,9–2,4 en déficit).`
+            ? `${fmt(protein.kg, 1)} g/kg por ${protein.variant} (regla del método dentro del rango de la evidencia: Morton 2018, Helms 2014, Refalo 2025).`
             : `${fmt(protein.kg, 1)} g/kg, la regla del método (puede llegar a ${fmt(protein.maxKg, 1)}).`,
     },
     {

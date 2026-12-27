@@ -127,8 +127,12 @@ export function rankingDeGasto(
   }).sort((x, y) => y.kcal - x.kcal || x.label.localeCompare(y.label, "es"));
 }
 
-/** Lo que pide el método por semana. */
-export const META_SEMANAL = { min: 2, max: 3 } as const;
+/**
+ * Lo que pide el método por semana: `cardio_meta_semanal` de reglas.json
+ * (D-CARDIO-01; antes estaba escrito aquí).
+ */
+export const META_SEMANAL: { min: number; max: number } =
+  reglas.valores.cardio_meta_semanal;
 
 /** Sin peso registrado se estima con este, y se avisa. */
 export const PESO_POR_DEFECTO = 70;

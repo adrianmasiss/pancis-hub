@@ -2945,6 +2945,69 @@ export type Database = {
           },
         ]
       }
+      travel_modes: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          ends_on: string
+          equipment_preset: string
+          id: string
+          inventory: Json
+          kb_version: string | null
+          previous_plan_id: string | null
+          starts_on: string
+          status: string
+          travel_plan_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          ends_on: string
+          equipment_preset: string
+          id?: string
+          inventory?: Json
+          kb_version?: string | null
+          previous_plan_id?: string | null
+          starts_on: string
+          status?: string
+          travel_plan_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          ends_on?: string
+          equipment_preset?: string
+          id?: string
+          inventory?: Json
+          kb_version?: string | null
+          previous_plan_id?: string | null
+          starts_on?: string
+          status?: string
+          travel_plan_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_modes_previous_plan_id_fkey"
+            columns: ["previous_plan_id"]
+            isOneToOne: false
+            referencedRelation: "workout_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_modes_travel_plan_id_fkey"
+            columns: ["travel_plan_id"]
+            isOneToOne: false
+            referencedRelation: "workout_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_equipment_inventories: {
         Row: {
           created_at: string

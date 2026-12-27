@@ -5,8 +5,24 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   applyWeeklyAdjustment,
+  declineDietBreak,
   saveDailyMethodLog,
 } from "@/features/method/checkin-actions";
+import reglas from "@/features/method/reglas.json";
+
+const PAUSE_WEEKS = Array.from(
+  {
+    length:
+      reglas.valores.pausa_dieta_semanas_max -
+      reglas.valores.pausa_dieta_semanas +
+      1,
+  },
+  (_, k) => reglas.valores.pausa_dieta_semanas + k,
+);
+/** Las reglas que proponen una pausa de dieta: se elige la duración. */
+const isPause = (rule: string) => /^AJ-PAUSA-0[123]$/.test(rule);
+/** Las que se proponen sin hambre: se pueden posponer con «Ahora no». */
+const canDecline = (rule: string) => /^AJ-PAUSA-0[23]$/.test(rule);
 import type { WeeklyCheckin } from "@/features/method/checkin";
 
 const fmt = (n: number, d = 1) =>
@@ -51,10 +67,22 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
   }>({ hunger: c.todayLog.hunger, stress: c.todayLog.stress });
   const p = c.proposal;
   const blocked = p?.kind === "kcal" ? p.blocked : undefined;
+  const [weeks, setWeeks] = useState(reglas.valores.pausa_dieta_semanas);
 
   const apply = () =>
     start(async () => {
-      const r = await applyWeeklyAdjustment({ rule: a.rule });
+      const r = await applyWeeklyAdjustment({
+        rule: a.rule,
+        ...(isPause(a.rule) ? { weeks } : {}),
+      });
+      if ("error" in r) toast.error(r.error);
+      else toast.success(r.message);
+      router.refresh();
+    });
+
+  const decline = () =>
+    start(async () => {
+      const r = await declineDietBreak({ rule: a.rule });
       if ("error" in r) toast.error(r.error);
       else toast.success(r.message);
       router.refresh();
@@ -173,6 +201,30 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
           ))}
         </ul>
       )}
+      {c.appliedRecently || !p || blocked || !isPause(a.rule) ? null : (
+        <div
+          className="wk-weeks"
+          role="radiogroup"
+          aria-label="Semanas de la pausa"
+        >
+          <span className="wk-eyebrow">Semanas en mantenimiento</span>
+          <div className="wk-weeks-row">
+            {PAUSE_WEEKS.map((w) => (
+              <button
+                key={w}
+                type="button"
+                role="radio"
+                aria-checked={weeks === w}
+                className="wk-chip"
+                data-on={weeks === w ? "" : undefined}
+                onClick={() => setWeeks(w)}
+              >
+                {w}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {c.appliedRecently || !p || blocked ? null : (
         <button
           type="button"
@@ -181,6 +233,16 @@ export function WeeklyCheckinCard({ checkin: c }: { checkin: WeeklyCheckin }) {
           onClick={apply}
         >
           {pending ? "Aplicando…" : "Confirmar el cambio"}
+        </button>
+      )}
+      {c.appliedRecently || !p || blocked || !canDecline(a.rule) ? null : (
+        <button
+          type="button"
+          className="wk-decline"
+          disabled={pending}
+          onClick={decline}
+        >
+          Ahora no
         </button>
       )}
       {!c.appliedRecently && (

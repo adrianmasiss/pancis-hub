@@ -1877,3 +1877,43 @@ Decisiones:
   Progreso (D-E2E-04). Lo cubre el e2e.
 - **`META_SEMANAL` sigue en `met.ts`:** anotado como D-CARDIO-01, para
   moverlo a reglas.json la próxima vez que se toque el método.
+
+## 2026-12-27 - Método AMS 2026.12.27: proteína 1,8, modo viaje, pausas planificadas y copiloto
+
+- **Proteína (NUT-PROT-01):** déficit moderado 1,8 g/kg (antes 2,0); delgado
+  (hombres ≤16 %, mujeres ≤24 %) o déficit agresivo 2,2; mucha grasa sin
+  cambio (peso meta o masa magra); tope 2,4 g/kg (o 3,1 de masa magra).
+  Rotulada como regla del método dentro del rango de la evidencia (Morton
+  2018: meseta ~1,6 con intervalo hasta ~2,2, casi todo fuera de déficit;
+  Helms 2014; Refalo 2025). Cambia el plan de quien ya está en déficit: lo ve
+  como «Hay una actualización del método» con el antes y el después.
+- **Modo viaje (VIAJE-01, VIAJE-AVISO-01, VIAJE-FIN-01):** hasta 4 semanas,
+  cuerpo completo 2 días de ~60 min, 2 series en compuestos y 1 en aislados.
+  RIR 0–1 solo con 6+ meses; principiantes RIR 1–2. **Decisión:** en
+  compuestos con peso libre, RIR 1 (el fallo va solo en máquinas y aislados,
+  §5.5). Es una capa sobre el motor normal (`buildTravelRoutine`); `fb2` no
+  cambia. Se guarda como otra rutina (`origin 'ia'`, `ai_inputs.engine.travel`)
+  y la normal vuelve al terminar. Calorías en mantenimiento con proteína
+  1,6 g/kg; al volver, el check-in propone las de antes (antes/después). Tabla
+  `travel_modes` con RLS. Equipo del hotel con los preajustes existentes.
+  Siguen la aprobación médica y el validador de límites duros.
+- **Pausas planificadas (AJ-PAUSA-02/03):** cada 12 semanas de déficit si
+  empezó con >30 % (hombres) o >38 % (mujeres), y a las 36 semanas seguidas
+  para todos. 2 semanas por defecto, hasta 4 (la persona elige). Siempre
+  propuesta; nunca automática. **Decisión:** «Ahora no» la vuelve a proponer
+  12 semanas después (`method_profile.pauseDeclined`). No se propone en
+  déficit agresivo (tiene su tope de 8 semanas). El check-in lee hasta 60
+  objetivos para ver la racha completa y la grasa con la que empezó.
+- **Copiloto:** GLP-1 nombrado en SEG-FARMACOS-01 (sin dosis ni uso sin
+  receta); SEG-SUPL-02 niega melatonina diaria y potasio en suplemento, y para
+  la hinchazón responde «según la sed» con la referencia `agua_ml_kg`;
+  SEG-ATRACON-01 responde «vuelve al plan, sin compensar», niega compensar y
+  sugiere apoyo profesional si es frecuente; una comida libre planificada no
+  dispara nada. Respuestas fijas en código, antes del modelo.
+- **Enlace del coach en cada regla:** `registro.<clave>.coach` y
+  `reglas[].coach` (`[{url, fecha}]`), más `ciencia`, `nivel`, `desde`,
+  `cambio`. Evidencia y Método muestran lo nuevo con su nivel A–D y su fuente,
+  sin escalas 1–10.
+- **D-CARDIO-01 cerrado:** `META_SEMANAL` sale de
+  `reglas.valores.cardio_meta_semanal`.
+

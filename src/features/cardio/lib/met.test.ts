@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import reglas from "@/features/method/reglas.json";
-import { ACTIVIDADES, actividad, kcalDe, nivelDe, rankingDeGasto } from "./met";
+import {
+  ACTIVIDADES,
+  META_SEMANAL,
+  actividad,
+  kcalDe,
+  nivelDe,
+  rankingDeGasto,
+} from "./met";
+
+describe("META_SEMANAL (D-CARDIO-01)", () => {
+  it("sale de reglas.json, con el mismo valor que tenía en el código (2–3)", () => {
+    expect(META_SEMANAL).toEqual(reglas.valores.cardio_meta_semanal);
+    expect(META_SEMANAL).toEqual({ min: 2, max: 3 });
+  });
+});
 
 describe("kcalDe", () => {
   it("MET × kg × horas", () => {

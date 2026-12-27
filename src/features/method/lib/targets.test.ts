@@ -41,13 +41,16 @@ const EJEMPLO: MethodTargetsInput = {
 };
 
 describe("casos de prueba de la Guía §13", () => {
-  it("Adrian: déficit moderado ~2000 kcal, 132 P (2,0 g/kg), 44 G, agresivo bloqueado y diet break", () => {
+  it("Adrian: déficit moderado ~2000 kcal, 145 P (2,2 g/kg con 16 %), 44 G, agresivo bloqueado y diet break", () => {
     const t = calculateMethodTargets(ADRIAN);
     expect(t.maintenanceKcal).toBe(2500);
     expect(t.calories).toBe(2000);
-    expect(t.proteinG).toBe(132);
+    // 2026.12.27: con 16 % de grasa es «delgado» para la proteína del
+    // déficit (en o bajo `deficit_sobre`) → 2,2 g/kg. Antes: 2,0 × 66 = 132 g
+    // y 268 g de carbohidratos; ahora 2,2 × 66 = 145 g y 255 g.
+    expect(t.proteinG).toBe(145);
     expect(t.fatG).toBe(44);
-    expect(t.carbohydrateG).toBe(268);
+    expect(t.carbohydrateG).toBe(255);
     expect(t.fiberRangeG).toEqual({ min: 30, max: 40 });
     expect(t.decision.phase).toBe("deficit_moderado");
     expect(t.decision.alternative).toBeNull();
@@ -64,12 +67,12 @@ describe("casos de prueba de la Guía §13", () => {
     expect(t.stepsComparison.withSteps).toMatchObject({
       maintenanceKcal: 2500,
       calories: 2000,
-      carbohydrateG: 268,
+      carbohydrateG: 255,
     });
     expect(t.stepsComparison.withoutSteps).toMatchObject({
       maintenanceKcal: 2250,
       calories: 1750,
-      carbohydrateG: 218,
+      carbohydrateG: 205,
     });
   });
 
@@ -242,20 +245,71 @@ describe("calculadora (Guía §4)", () => {
   it("reproduce el ejemplo resuelto de la Base §4", () => {
     const t = calculateMethodTargets(EJEMPLO);
     // Documento: basal ~1768, mantenimiento ~2700, déficit 2200. Proteína:
-    // 2,0 g/kg en déficit (NUT-PROT-01, especificación §4.3), no el 1,6 del
-    // ejemplo del coach.
+    // 1,8 g/kg en déficit moderado con 20 % (NUT-PROT-01, 2026.12.27).
+    // Antes: 2,0 × 80 = 160 g; ahora 1,8 × 80 = 144 g, y los 16 g (64 kcal)
+    // pasan a carbohidratos.
     expect(t.bmr).toBe(1768);
     expect(t.maintenanceKcal).toBe(2750);
     expect(t.calories).toBe(2250);
-    expect(t.proteinG).toBe(160);
+    expect(t.proteinG).toBe(144);
     expect(t.fatG).toBe(50);
   });
 
-  it("proteína (NUT-PROT-01): 1,6 por defecto, 2,0 en déficit moderado, 2,2 en agresivo", () => {
+  it("proteína (NUT-PROT-01, 2026.12.27): 1,6 por defecto, 1,8 en déficit moderado, 2,2 delgado o agresivo; tope 2,4", () => {
     expect(proteinPerKg("mantenimiento").kg).toBe(1.6);
-    expect(proteinPerKg("deficit_moderado").kg).toBe(2);
-    expect(proteinPerKg("deficit_moderado").maxKg).toBe(2.4);
+    // Antes 2,0; ahora 1,8.
+    expect(proteinPerKg("deficit_moderado").kg).toBe(1.8);
+    expect(
+      proteinPerKg("deficit_moderado", { sex: "masculino", bodyFatPct: 22 })
+        .kg,
+    ).toBe(1.8);
+    expect(
+      proteinPerKg("deficit_moderado", { sex: "femenino", bodyFatPct: 30 }).kg,
+    ).toBe(1.8);
+    // Delgado: hombres ≤16 %, mujeres ≤24 % → 2,2 (antes 2,0).
+    expect(
+      proteinPerKg("deficit_moderado", { sex: "masculino", bodyFatPct: 15 })
+        .kg,
+    ).toBe(2.2);
+    expect(
+      proteinPerKg("deficit_moderado", { sex: "masculino", bodyFatPct: 16 })
+        .kg,
+    ).toBe(2.2);
+    expect(
+      proteinPerKg("deficit_moderado", { sex: "masculino", bodyFatPct: 16.1 })
+        .kg,
+    ).toBe(1.8);
+    expect(
+      proteinPerKg("deficit_moderado", { sex: "femenino", bodyFatPct: 24 }).kg,
+    ).toBe(2.2);
+    // Sin % de grasa no se asume delgado.
+    expect(
+      proteinPerKg("deficit_moderado", { sex: "masculino", bodyFatPct: null })
+        .kg,
+    ).toBe(1.8);
+    // Agresivo: 2,2 (igual que antes).
     expect(proteinPerKg("deficit_moderado", { aggressive: true }).kg).toBe(2.2);
+    // El tope de seguridad no cambia: 2,4 en déficit.
+    expect(proteinPerKg("deficit_moderado").maxKg).toBe(2.4);
+    expect(proteinPerKg("mantenimiento").maxKg).toBe(2.2);
+  });
+
+  it("ejemplos de la propuesta (2026.12.27): antes y después en gramos", () => {
+    // Hombre 80 kg, 22 %, déficit moderado: 160 g → 144 g.
+    const a = calculateMethodTargets({ ...EJEMPLO, bodyFatPercentage: 22 });
+    expect(a.decision.phase).toBe("deficit_moderado");
+    expect(a.proteinG).toBe(144);
+    // Hombre 75 kg, 15 %, déficit moderado: 150 g → 165 g.
+    const b = calculateMethodTargets({
+      ...EJEMPLO,
+      weightKg: 75,
+      bodyFatPercentage: 15,
+      primaryGoal: "perdida_grasa",
+    });
+    expect(b.decision.phase).toBe("deficit_moderado");
+    expect(b.proteinG).toBe(165);
+    // Mantenimiento: 1,6 g/kg, sin cambio.
+    expect(proteinPerKg("mantenimiento").kg * 80).toBe(128);
   });
 
   it("pasos: 10 000 del método; 8000 desde los 60 años", () => {
@@ -282,7 +336,8 @@ describe("calculadora (Guía §4)", () => {
     ).toBe(3);
     const t = calculateMethodTargets({ ...EJEMPLO, mealsPerDay: 2 });
     expect(t.mealsPerDay).toBe(3);
-    expect(t.proteinPerMealG).toBe(53);
+    // 144 g ÷ 3 (antes 160 ÷ 3 = 53).
+    expect(t.proteinPerMealG).toBe(48);
   });
 
   it("no baja del basal y lo dice", () => {
@@ -540,13 +595,17 @@ describe("§4.3 · proteína (NUT-PROT-01, D-006)", () => {
   });
   it("con peso meta: el MAYOR entre peso meta × g/kg y 2,2 g/kg de masa magra", () => {
     const H = { ...BASE, weightKg: 110, bodyFatPercentage: 35 };
-    // Peso meta 85 kg × 2,0 = 170 g > 157 g de masa magra: manda el peso meta.
-    const alto = calculateMethodTargets({ ...H, goalWeightKg: 85 });
-    expect(alto.proteinG).toBe(170);
+    // Peso meta 90 kg × 1,8 = 162 g > 157 g de masa magra: manda el peso
+    // meta. (Con 2,0, 85 kg ya bastaba: 170 g; ahora 85 × 1,8 = 153 g < 157.)
+    const alto = calculateMethodTargets({ ...H, goalWeightKg: 90 });
+    expect(alto.proteinG).toBe(162);
+    expect(calculateMethodTargets({ ...H, goalWeightKg: 85 }).proteinG).toBe(
+      157,
+    );
     expect(alto.steps.find((s) => s.paso === "Proteína")?.calculo).toMatch(
       /peso meta/,
     );
-    // Un peso meta muy bajo (60 kg × 2,0 = 120 g) no deja la proteína baja.
+    // Un peso meta muy bajo (60 kg × 1,8 = 108 g) no deja la proteína baja.
     const bajo = calculateMethodTargets({ ...H, goalWeightKg: 60 });
     expect(bajo.proteinG).toBe(157);
     // Sin mucha grasa, el peso meta no cambia nada.
@@ -564,8 +623,9 @@ describe("§4.3 · proteína (NUT-PROT-01, D-006)", () => {
       bodyFatPercentage: 35,
       goalWeightKg: 105,
     });
-    // 105 × 2,0 = 210, pero 3,1 × 71,5 kg de masa magra = 221 y 2,4 × 110 = 264.
-    expect(t.proteinG).toBe(210);
+    // 105 × 1,8 = 189 (antes 105 × 2,0 = 210); topes: 3,1 × 71,5 kg de masa
+    // magra = 221 y 2,4 × 110 = 264.
+    expect(t.proteinG).toBe(189);
     expect(t.proteinG).toBeLessThanOrEqual(Math.floor(71.5 * 3.1));
   });
   it("mujer >38 %: también sobre la masa magra", () => {
@@ -577,8 +637,9 @@ describe("§4.3 · proteína (NUT-PROT-01, D-006)", () => {
   it("con 38 % justo no aplica la excepción, pero sí el tope de 3,1 g/kg de masa magra (§9.1)", () => {
     const M = { ...BASE, biologicalSex: "femenino" as const, weightKg: 90 };
     const t = calculateMethodTargets({ ...M, bodyFatPercentage: 38 });
-    // 2,0 × 90 = 180 g, pero 3,1 × 55,8 kg de masa magra = 172,98.
-    expect(t.proteinG).toBe(172);
+    // 1,8 × 90 = 162 g, bajo el tope de 3,1 × 55,8 kg de masa magra = 172,98
+    // (antes 2,0 × 90 = 180 lo pasaba y quedaba en 172).
+    expect(t.proteinG).toBe(162);
     expect(t.proteinRangeG.max).toBe(172);
   });
   it("el déficit se acota al ritmo máximo de 1 % del peso por semana", () => {

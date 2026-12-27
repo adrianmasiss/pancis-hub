@@ -5,6 +5,7 @@ import { isPhone } from "@/lib/device";
 import { BackButton } from "@/mobile/ui/back-button";
 import { ViewHeader } from "@/components/shared/view-header";
 import { MethodMarkdown } from "@/features/method/components/method-markdown";
+import { MethodNews } from "@/features/method/components/method-news";
 import {
   getMethodDoc,
   METHOD_DOCS,
@@ -174,6 +175,7 @@ export default async function MethodDocsPage({
         </header>
         <div className="m-body m-stack" style={{ gap: 18 }}>
           <p className="m-sub">{intro}</p>
+          {query ? null : <MethodNews phone />}
           {lista}
         </div>
       </div>
@@ -186,6 +188,7 @@ export default async function MethodDocsPage({
           {intro}
         </p>
       </ViewHeader>
+      {query ? null : <MethodNews phone={false} />}
       {lista}
     </div>
   );

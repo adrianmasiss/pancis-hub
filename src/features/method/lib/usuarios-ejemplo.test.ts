@@ -398,11 +398,11 @@ describe("usuarios de ejemplo de la §13.2", () => {
     }
   });
 
-  it("1 · recomposición con 20 %: déficit ~−500, proteína ~2,0 g/kg, Upper/Lower con espalda y brazos, sin mariscos", () => {
+  it("1 · recomposición con 20 %: déficit ~−500, proteína ~1,8 g/kg (antes 2,0), Upper/Lower con espalda y brazos, sin mariscos", () => {
     const x = r(1);
     expect(x.t.decision.phase).toBe("deficit_moderado");
     expect(x.t.decision.kcalOffset).toBe(-500);
-    expect(x.t.proteinG / x.e.weightKg).toBeCloseTo(2.0, 1);
+    expect(x.t.proteinG / x.e.weightKg).toBeCloseTo(1.8, 1);
     expect(x.routine.split.id).toBe("ul4");
     expect(x.routine.split.styleRef).toBe("R3");
     // Más volumen de espalda y brazos que la misma persona sin prioridades.

@@ -6,6 +6,7 @@ import { EvidenceLayer } from "@/features/evidence/components/evidence-layer";
 import { EvidenceRing } from "@/features/evidence/components/evidence-ring";
 import { StudyRow } from "@/features/evidence/components/study-row";
 import { ConstantRow } from "@/features/evidence/components/constant-row";
+import { MethodNews } from "@/features/method/components/method-news";
 import {
   getEvidenceArticles,
   getEvidenceLibrary,
@@ -66,6 +67,9 @@ export default async function EvidencePage({
             {messages.nav.evidence}
           </h1>
         </header>
+        <div className="m-body" style={{ paddingBottom: 0 }}>
+          <MethodNews phone />
+        </div>
         <EvidenceList articles={articles} />
         <div className="m-body">
           <MethodCredits phone />
@@ -207,6 +211,8 @@ export default async function EvidencePage({
         </span>
         <ChevronRight size={18} className="opacity-50" aria-hidden="true" />
       </Link>
+
+      <MethodNews phone={false} />
 
       {/* El anillo es el resumen en perspectiva; las tres capas de abajo son
           la biblioteca completa y la alternativa tabular que el handoff exige

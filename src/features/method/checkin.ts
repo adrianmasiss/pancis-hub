@@ -86,7 +86,7 @@ export async function getWeeklyCheckin(
   const supabase = await createClient();
   const since21 = iso(new Date(today.getTime() - 21 * DAY));
   const since14 = iso(new Date(today.getTime() - 14 * DAY));
-  const [targets, weights, fat, checkins, meals, sessions, profile] =
+  const [targets, weights, fat, checkins, meals, sessions, profile, travel] =
     await Promise.all([
       supabase
         .from("nutrition_targets")
@@ -96,7 +96,9 @@ export async function getWeeklyCheckin(
         .eq("user_id", userId)
         .in("status", ["active", "superseded"])
         .order("created_at", { ascending: false })
-        .limit(20),
+        // Hasta ~1 objetivo por semana: 60 alcanza para contar las 36 semanas
+        // seguidas de AJ-PAUSA-03 con margen.
+        .limit(60),
       supabase
         .from("body_measurements")
         .select("measured_at, weight_kg, waist_cm")
@@ -136,6 +138,13 @@ export async function getWeeklyCheckin(
         .select("method_profile, birth_date, biological_sex")
         .eq("id", userId)
         .single(),
+      // Modo viaje (VIAJE-01): hasta cuándo dura el viaje activo.
+      supabase
+        .from("travel_modes")
+        .select("ends_on")
+        .eq("user_id", userId)
+        .eq("status", "activo")
+        .maybeSingle(),
     ]);
 
   const all = targets.data ?? [];
@@ -147,10 +156,22 @@ export async function getWeeklyCheckin(
   // La semana cuenta desde que empezó la fase (los ajustes semanales no la
   // reinician): el objetivo más viejo seguido con la misma fase.
   let start = active.created_at;
+  let first = active;
   for (const t of all) {
     if (phaseOf(t) !== phase) break;
     start = t.created_at;
+    first = t;
   }
+  // % de grasa con que empezó la racha (AJ-PAUSA-02): el que guardó el
+  // primer objetivo de la fase.
+  const startBodyFatPct = (() => {
+    const v = (first.calculation_inputs ?? {}) as {
+      bodyFatPercentage?: number | null;
+    };
+    return typeof v.bodyFatPercentage === "number"
+      ? v.bodyFatPercentage
+      : null;
+  })();
   const weekNumber =
     Math.floor((today.getTime() - Date.parse(start)) / (7 * DAY)) + 1;
 
@@ -244,6 +265,8 @@ export async function getWeeklyCheckin(
       since: string;
       resumePhase: MethodPhase;
       resumeKcal: number;
+      weeks?: number;
+      reason?: "viaje" | null;
     } | null;
     maintenanceKcal?: number;
     primaryGoal?: string;
@@ -285,8 +308,20 @@ export async function getWeeklyCheckin(
           ),
           resumePhase: inputs.dietBreak.resumePhase,
           resumeKcal: inputs.dietBreak.resumeKcal,
+          weeks: inputs.dietBreak.weeks,
+          reason: inputs.dietBreak.reason ?? null,
+          // El viaje terminó si ya no está activo o pasó su último día.
+          ended:
+            inputs.dietBreak.reason === "viaje"
+              ? !travel.data || todayIso > travel.data.ends_on
+              : false,
         }
       : null,
+    startBodyFatPct,
+    pauseDeclinedWeek:
+      mp.pauseDeclined && mp.pauseDeclined.streakStart === start
+        ? mp.pauseDeclined.week
+        : null,
     weekNumber,
     weightKg: Number(lastWeight ?? avgCurrent ?? 70),
     avgCurrent,

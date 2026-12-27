@@ -47,6 +47,7 @@ import { todayInTimezone } from "@/lib/dates";
 import { hasGeminiApiKey } from "@/lib/ai/google";
 import { isPhone } from "@/lib/device";
 import { TrainingMobile } from "@/mobile/screens/training/training-mobile";
+import { TravelSection } from "@/features/training/components/travel-section";
 
 // Generar una rutina con IA puede tardar 1–3 min (dos intentos de Gemini).
 export const maxDuration = 300;
@@ -188,10 +189,34 @@ export default async function TrainingPage({
       )}
 
       {vista === "hoy" && (
+        <TravelSection
+          userId={user.id}
+          today={today}
+          timezone={timezone}
+          position="arriba"
+          wrap={(card) => (
+            <section className="v11-card progress-checkin-card">{card}</section>
+          )}
+        />
+      )}
+
+      {vista === "hoy" && (
         <TrainingToday
           overview={overview}
           initialDayId={nextDay?.id}
           today={today}
+        />
+      )}
+
+      {vista === "hoy" && (
+        <TravelSection
+          userId={user.id}
+          today={today}
+          timezone={timezone}
+          position="abajo"
+          wrap={(card) => (
+            <section className="v11-card progress-checkin-card">{card}</section>
+          )}
         />
       )}
 

@@ -21,7 +21,7 @@ import type { MethodPhase } from "./targets";
 
 const V = reglas.valores;
 
-/** Proteína por kg del objetivo (1,6 del método; 2,0–2,2 en las variantes de déficit). */
+/** Proteína por kg del objetivo (1,6 del método; 1,8–2,2 en las variantes de déficit). */
 function proteinMinKg(t: { proteinG: number; weightKg: number }): number {
   return t.proteinG / t.weightKg;
 }

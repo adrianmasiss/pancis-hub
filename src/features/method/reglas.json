@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.24.1",
+  "version": "2026.12.27",
   "valores": {
     "proteina_g_kg": 1.6,
     "proteina_max_g_kg": 2.2,
@@ -50,7 +50,7 @@
       "sueno_alarma_h": 7,
       "perdida_alarma_kg": 1
     },
-    "proteina_deficit_g_kg": 2,
+    "proteina_deficit_g_kg": 1.8,
     "proteina_deficit_max_g_kg": 2.4,
     "proteina_agresivo_g_kg": 2.2,
     "pasos_minimos_60": 8000,
@@ -533,6 +533,12 @@
       "bajar_series": 1
     },
     "pausa_dieta_semanas": 2,
+    "pausa_dieta_semanas_max": 4,
+    "pausa_dieta_grasa_inicial_pct": {
+      "hombres": 30,
+      "mujeres": 38
+    },
+    "pausa_dieta_continuo_max_semanas": 36,
     "ritmo_max_semanas_iniciales": 2,
     "proteina_renal_max_sin_indicacion_g_kg": 0.8,
     "proteina_renal_kdoqi_g_kg": {
@@ -684,6 +690,21 @@
         "grasa": [0.2, 5],
         "carbo": [0.3, 3]
       }
+    },
+    "cardio_meta_semanal": {
+      "min": 2,
+      "max": 3
+    },
+    "viaje": {
+      "semanas_max": 4,
+      "dias_por_semana": 2,
+      "sesion_min": 60,
+      "series_compuesto": 2,
+      "series_aislado": 1,
+      "rir": [0, 1],
+      "rir_principiante": [1, 2],
+      "rir_compuesto_libre": [1, 1],
+      "max_dias_entre_sesiones": 5
     }
   },
   "registro": {
@@ -830,10 +851,33 @@
     },
     "proteina_deficit_g_kg": {
       "unidad": "g/kg de peso",
-      "nivel": "D",
+      "nivel": "B",
       "tipo": "metodo",
-      "fuente": "Especificación §4.3 (regla del coach). Ningún estudio de la biblioteca da 2,0–2,4 g/kg de peso; la ISSN da 2,3–3,1 g/kg/día en déficit (Jäger 2017)",
-      "claim": "NUT-003"
+      "fuente": "Regla del método dentro del rango de la evidencia (decisión del dueño, 2026-12-27): déficit moderado con más de 16 % de grasa (hombres) o 24 % (mujeres). Morton 2018 da la meseta en ~1,6 g/kg con intervalo hasta ~2,2, en estudios casi todos fuera de déficit; en déficit se protege más el músculo (Refalo 2025), así que se usa 1,8. El coach dice 1,6 g/kg y como mucho 2",
+      "claim": "NUT-003",
+      "desde": "2026-12-27",
+      "cambio": "cambia",
+      "antes": 2,
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DhInbVdRqG3/",
+          "fecha": "2026-12-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Dha5XYVIlP2/",
+          "fecha": "2026-12-26"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Morton y cols. 2018, Br J Sports Med (metaanálisis, 49 estudios)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/"
+        },
+        {
+          "cita": "Refalo, Trexler y Helms 2025, Strength Cond J (metarregresión en déficit)",
+          "url": "https://doi.org/10.1519/ssc.0000000000000888"
+        }
+      ]
     },
     "proteina_deficit_max_g_kg": {
       "unidad": "g/kg de peso",
@@ -844,10 +888,32 @@
     },
     "proteina_agresivo_g_kg": {
       "unidad": "g/kg de peso",
-      "nivel": "D",
+      "nivel": "B",
       "tipo": "metodo",
-      "fuente": "Especificación §4.3 (regla del coach). Ningún estudio de la biblioteca da 2,0–2,4 g/kg de peso; la ISSN da 2,3–3,1 g/kg/día en déficit (Jäger 2017)",
-      "claim": "NUT-003"
+      "fuente": "Regla del método dentro del rango de la evidencia (decisión del dueño, 2026-12-27): déficit agresivo, o déficit moderado de alguien delgado (16 % de grasa o menos en hombres, 24 % o menos en mujeres). Es el techo del intervalo de Morton 2018; Helms 2014 da 2,3–3,1 g por kg de masa libre de grasa en atletas delgados en déficit (~2,0–2,6 g/kg de peso con 15 % de grasa); en déficit, el beneficio de más proteína fue más claro en los más delgados (Refalo 2025)",
+      "claim": "NUT-003",
+      "desde": "2026-12-27",
+      "cambio": "cambia",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DhInbVdRqG3/",
+          "fecha": "2026-12-19"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Morton y cols. 2018, Br J Sports Med (metaanálisis, 49 estudios)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/"
+        },
+        {
+          "cita": "Helms y cols. 2014, Int J Sport Nutr Exerc Metab (revisión sistemática)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24092765/"
+        },
+        {
+          "cita": "Refalo, Trexler y Helms 2025, Strength Cond J (metarregresión en déficit)",
+          "url": "https://doi.org/10.1519/ssc.0000000000000888"
+        }
+      ]
     },
     "pasos_minimos_60": {
       "unidad": "pasos/día",
@@ -1432,6 +1498,74 @@
       "tipo": "adaptacion",
       "fuente": "Especificación §7.4 (pausa de dieta en mantenimiento); duración por defecto decidida por el dueño (2026-12-15), con aviso al final para retomar el plan"
     },
+    "pausa_dieta_semanas_max": {
+      "unidad": "semanas",
+      "nivel": "C",
+      "tipo": "metodo",
+      "fuente": "Video del coach del 18 dic 2026 (diet break de 2–4 semanas en mantenimiento); decisión del dueño (2026-12-27): 2 por defecto, la persona puede elegir hasta 4. ICECAP (Peos 2021): las semanas en mantenimiento no aceleran ni frenan la pérdida de grasa y bajan el hambre",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "coach": [
+        {
+          "url": "https://www.youtube.com/watch?v=TDhpDtM_NzU",
+          "fecha": "2026-12-18"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Peos y cols. 2021, Med Sci Sports Exerc (ensayo ICECAP)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33587549/"
+        }
+      ]
+    },
+    "pausa_dieta_grasa_inicial_pct": {
+      "unidad": "% de grasa al empezar el déficit",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Regla del coach (reel del 9 dic 2026: diet breaks con quien parte de más de 30 % de grasa; video del 4 dic: con 30–45 %, déficit moderado en escalones con diet breaks); mujeres, +8 puntos como en FASE-MUJ-01. Decisión del dueño (2026-12-27): proponer una pausa cada 12 semanas de déficit (pausa_dieta_tras_semanas_deficit). Ningún estudio fija esa frecuencia: ICECAP (3 semanas de déficit y 1 de mantenimiento) dio la misma pérdida de grasa y menos hambre; MATADOR (2 y 2), más pérdida en hombres con obesidad",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DgvuHfWIweR/",
+          "fecha": "2026-12-09"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=CEeajpDcYYw",
+          "fecha": "2026-12-04"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Peos y cols. 2021, Med Sci Sports Exerc (ensayo ICECAP)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33587549/"
+        },
+        {
+          "cita": "Byrne y cols. 2018, Int J Obes (ensayo MATADOR)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28925405/"
+        }
+      ]
+    },
+    "pausa_dieta_continuo_max_semanas": {
+      "unidad": "semanas seguidas en déficit",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Regla del coach (reel del 9 dic 2026: «no está bien llevar 9 meses seguidos en déficit»); 9 meses ≈ 36 semanas. Decisión del dueño (2026-12-27): proponer la pausa a todos al llegar ahí. ICECAP: la pausa no frena la pérdida de grasa",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DgvuHfWIweR/",
+          "fecha": "2026-12-09"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Peos y cols. 2021, Med Sci Sports Exerc (ensayo ICECAP)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33587549/"
+        }
+      ]
+    },
     "ritmo_max_semanas_iniciales": {
       "unidad": "semanas",
       "nivel": "B",
@@ -1600,6 +1734,36 @@
       "nivel": "D",
       "tipo": "producto",
       "fuente": "Parámetros del ajuste automático de porciones al cambiar un alimento (especificación §8: se propone con el antes y el después); no son reglas del método"
+    },
+    "cardio_meta_semanal": {
+      "unidad": "sesiones de cardio por semana",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Base §10 («cardio 2–3 veces» por semana) y RUT-CARDIO-01 (1 sesión de intervalos y 1 de zona 2). Antes estaba escrito en el código (D-CARDIO-01)",
+      "desde": "2026-12-27",
+      "cambio": "nueva"
+    },
+    "viaje": {
+      "unidad": "semanas; días; minutos; series; RIR; días entre sesiones",
+      "nivel": "D",
+      "tipo": "metodo",
+      "fuente": "Modo viaje (decisión del dueño, 2026-12-27) con la plantilla R16 y el video del coach del 15 dic 2026: full body 2 veces por semana, ~60 min, 1–2 series por ejercicio al fallo o muy cerca y no más de 4–5 días entre sesiones; reels del 19 y 22 dic (seguir entrenando de viaje). Hasta 4 semanas. RIR 0–1 solo con 6+ meses de experiencia; principiantes RIR 1–2; en compuestos con peso libre, RIR 1 (el fallo solo en máquinas y aislados, especificación §5.5). 2 series en los compuestos y 1 en los aislados: reparto de la app dentro del rango del coach",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "coach": [
+        {
+          "url": "https://www.youtube.com/watch?v=9I3VU__VlT8",
+          "fecha": "2026-12-15"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DhImugSRQJx/",
+          "fecha": "2026-12-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DhQh-nsoNU1/",
+          "fecha": "2026-12-22"
+        }
+      ]
     }
   },
   "reglas": [
@@ -1669,9 +1833,36 @@
     {
       "id": "NUT-PROT-01",
       "tipo": "metodo",
-      "texto": "Proteína 1,6 g por kg por defecto. Déficit moderado: 2,0 g/kg. Déficit agresivo o muy delgado: 2,2–2,4. Con mucha grasa (hombres >30 %, mujeres >38 %): calcular con el peso meta o 2,2 g por kg de masa magra. Tope 2,2 (2,4 en déficit).",
-      "fuente": "Base §4; Especificación §4.3; claim NUT-003",
-      "desde": "2026-12-07"
+      "nombre": "Proteína según la fase",
+      "texto": "Proteína 1,6 g por kg por defecto. Déficit moderado: 1,8 g/kg. Déficit agresivo, o déficit de alguien delgado (hombres 16 % o menos, mujeres 24 % o menos): 2,2 g/kg. Con mucha grasa (hombres >30 %, mujeres >38 %): calcular con el peso meta o 2,2 g por kg de masa magra. Tope 2,2 (2,4 en déficit).",
+      "fuente": "Base §4 y §5; Especificación §4.3; claim NUT-003. Regla del método dentro del rango de la evidencia (Morton 2018, Helms 2014, Refalo 2025); decisión del dueño (2026-12-27)",
+      "desde": "2026-12-27",
+      "cambio": "cambia",
+      "nivel": "B",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DhInbVdRqG3/",
+          "fecha": "2026-12-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Dha5XYVIlP2/",
+          "fecha": "2026-12-26"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Morton y cols. 2018, Br J Sports Med (metaanálisis, 49 estudios)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/"
+        },
+        {
+          "cita": "Helms y cols. 2014, Int J Sport Nutr Exerc Metab (revisión sistemática)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24092765/"
+        },
+        {
+          "cita": "Refalo, Trexler y Helms 2025, Strength Cond J (metarregresión en déficit)",
+          "url": "https://doi.org/10.1519/ssc.0000000000000888"
+        }
+      ]
     },
     {
       "id": "NUT-GRASA-01",
@@ -2080,6 +2271,58 @@
       "desde": "2026-12-15"
     },
     {
+      "id": "AJ-PAUSA-02",
+      "tipo": "metodo",
+      "nombre": "Pausa de dieta si empezó con mucha grasa",
+      "texto": "Si empezó el déficit con más de 30 % de grasa (hombres) o 38 % (mujeres): proponer una pausa de dieta en mantenimiento cada 12 semanas de déficit, aunque no tenga hambre. 2 semanas por defecto; la persona puede elegir hasta 4. Siempre como propuesta con el antes y el después, nunca automática.",
+      "fuente": "Base §7 (diet breaks) y §11B (video del 4 dic); decisión del dueño (2026-12-27); Base científica §1 (ICECAP)",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "nivel": "D",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DgvuHfWIweR/",
+          "fecha": "2026-12-09"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=CEeajpDcYYw",
+          "fecha": "2026-12-04"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Peos y cols. 2021, Med Sci Sports Exerc (ensayo ICECAP)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33587549/"
+        },
+        {
+          "cita": "Byrne y cols. 2018, Int J Obes (ensayo MATADOR)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28925405/"
+        }
+      ]
+    },
+    {
+      "id": "AJ-PAUSA-03",
+      "tipo": "metodo",
+      "nombre": "Pausa de dieta tras 36 semanas seguidas",
+      "texto": "Para todos: al llegar a 36 semanas seguidas en déficit (unos 9 meses), proponer una pausa de dieta en mantenimiento. 2 semanas por defecto; la persona puede elegir hasta 4. Siempre como propuesta con el antes y el después.",
+      "fuente": "Base §7 (diet breaks); decisión del dueño (2026-12-27); Base científica §1 (ICECAP)",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "nivel": "D",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DgvuHfWIweR/",
+          "fecha": "2026-12-09"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Peos y cols. 2021, Med Sci Sports Exerc (ensayo ICECAP)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33587549/"
+        }
+      ]
+    },
+    {
       "id": "AJ-RECOMP-01",
       "tipo": "metodo",
       "texto": "Recomposición con el peso estable, la fuerza subiendo y la cintura bajando: no cambiar nada y mostrar que funciona.",
@@ -2159,9 +2402,76 @@
     {
       "id": "SEG-FARMACOS-01",
       "tipo": "complemento",
-      "texto": "Nunca recomendar testosterona, péptidos, SARMs, quemadores, diuréticos ni laxantes. Si la persona pregunta: explicar los riesgos en lenguaje simple y derivar a un médico.",
-      "fuente": "Especificación §9.1",
-      "desde": "2026-12-16"
+      "nombre": "Hormonas y fármacos",
+      "texto": "Nunca recomendar testosterona (TRT), péptidos, SARMs, quemadores, diuréticos ni laxantes, ni sugerir dosis, uso sin receta o cambios de dosis de GLP-1 (semaglutida, tirzepatida): eso lo decide el médico que los receta. Si la persona pregunta: explicar los riesgos en lenguaje simple y derivar a un médico.",
+      "fuente": "Especificación §9.1; Base §0B (Correcciones: GLP-1, testosterona); Endocrine Society 2018",
+      "desde": "2026-12-27",
+      "cambio": "cambia",
+      "nivel": "A",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DgfjZ0TJRwe/",
+          "fecha": "2026-12-03"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Dg3Mc7hR6LY/",
+          "fecha": "2026-12-12"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=P33YrJW7R0c",
+          "fecha": "2026-12-11"
+        }
+      ],
+      "ciencia": [
+        {
+          "cita": "Bhasin y cols. 2018, J Clin Endocrinol Metab (guía de la Endocrine Society)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29562364/"
+        }
+      ]
+    },
+    {
+      "id": "SEG-SUPL-02",
+      "tipo": "complemento",
+      "nombre": "Melatonina, potasio y agua",
+      "texto": "La melatonina no se recomienda como rutina diaria: primero hábitos de sueño y, si hay problemas para dormir, consultar a un médico. Nunca suplementos de potasio. Para la hinchazón no se recomiendan cantidades de agua: se bebe según la sed, con la referencia diaria de la app (agua_ml_kg), y la hinchazón se va sola en pocos días. Con problemas renales o cardíacos o medicamentos para la presión, consultar al médico.",
+      "fuente": "Base §0B (Correcciones: melatonina, agua y potasio para la hinchazón); decisión del dueño (2026-12-27)",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "nivel": "C",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DgkZt1pJ9B3/",
+          "fecha": "2026-12-05"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DhG_aHTxZ_D/",
+          "fecha": "2026-12-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DhYOzScIWQI/",
+          "fecha": "2026-12-25"
+        }
+      ]
+    },
+    {
+      "id": "SEG-ATRACON-01",
+      "tipo": "complemento",
+      "nombre": "Después de un atracón",
+      "texto": "Después de un atracón: volver al plan en la siguiente comida, sin compensar (no comer menos, no saltarse comidas, no ayunar, no hacer cardio extra). Si los atracones son frecuentes o hay pérdida de control, sugerir con tacto apoyo profesional (psicólogo o nutricionista). Una comida libre planificada no es un atracón: se puede preparar con calorie banking.",
+      "fuente": "Base §6 («Después de un atracón» y «Cheat meal planificado»); decisión del dueño (2026-12-27)",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "nivel": "C",
+      "coach": [
+        {
+          "url": "https://www.instagram.com/reel/DhYOFFzopbg/",
+          "fecha": "2026-12-25"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DhVvmx2ouiA/",
+          "fecha": "2026-12-24"
+        }
+      ]
     },
     {
       "id": "SEG-MENOR-01",
@@ -2225,6 +2535,56 @@
       "texto": "Con días de deporte fijos: el día antes no va pierna con alta carga; el deporte se suma a las calorías de su día (50–75 % del gasto, §4.6) y no también en el factor de actividad.",
       "fuente": "Especificación §4.6, §5.1 y §5.7",
       "desde": "2026-12-17"
+    },
+    {
+      "id": "VIAJE-01",
+      "tipo": "metodo",
+      "nombre": "Modo viaje",
+      "texto": "De viaje o vacaciones (hasta 4 semanas, con fechas): rutina aparte de cuerpo completo 2 veces por semana, ~60 min, 2 series en compuestos y 1 en aislados, al fallo o muy cerca (RIR 0–1 con 6+ meses de experiencia; principiantes RIR 1–2; compuestos con peso libre, RIR 1), con el equipo del hotel. Calorías en mantenimiento y proteína 1,6 g/kg; pasos diarios. La rutina normal no se toca. Siguen aplicando la aprobación médica y los límites de seguridad.",
+      "fuente": "Plantilla R16; Base §6 («De viaje») y §11B (video del 15 dic); decisión del dueño (2026-12-27)",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "nivel": "D",
+      "coach": [
+        {
+          "url": "https://www.youtube.com/watch?v=9I3VU__VlT8",
+          "fecha": "2026-12-15"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DhImugSRQJx/",
+          "fecha": "2026-12-19"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DhQh-nsoNU1/",
+          "fecha": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "VIAJE-AVISO-01",
+      "tipo": "metodo",
+      "nombre": "Aviso de viaje: días sin entrenar",
+      "texto": "En modo viaje, si pasan más de 5 días desde la última sesión, avisar: para mantener el músculo no conviene pasar de 4–5 días sin estímulo.",
+      "fuente": "Video del coach del 15 dic 2026 (1 serie al fallo por músculo cada 4–5 días); decisión del dueño (2026-12-27)",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "nivel": "D",
+      "coach": [
+        {
+          "url": "https://www.youtube.com/watch?v=9I3VU__VlT8",
+          "fecha": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "VIAJE-FIN-01",
+      "tipo": "metodo",
+      "nombre": "Volver del viaje",
+      "texto": "Al terminar las fechas del viaje (o antes, si la persona lo pide): proponer volver al plan normal con el antes y el después (la rutina de siempre y las calorías de antes del viaje). Las cargas vuelven con la regla de regreso (85–90 %).",
+      "fuente": "Decisión del dueño (2026-12-27); SES-META-01 (regreso tras 2+ semanas)",
+      "desde": "2026-12-27",
+      "cambio": "nueva",
+      "nivel": "D"
     }
   ]
 }

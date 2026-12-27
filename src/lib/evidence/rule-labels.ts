@@ -77,7 +77,7 @@ export const RULE_LABELS: Record<string, RuleLabel> = {
     plan: "dieta",
   },
   proteina_agresivo_g_kg: {
-    label: "Proteína en déficit agresivo",
+    label: "Proteína en déficit agresivo o con poca grasa",
     plan: "dieta",
   },
   pasos_minimos_60: { label: "Pasos mínimos en personas mayores", plan: null },
@@ -355,6 +355,18 @@ export const RULE_LABELS: Record<string, RuleLabel> = {
     plan: null,
   },
   pausa_dieta_semanas: { label: "Duración de la pausa de dieta", plan: null },
+  pausa_dieta_semanas_max: {
+    label: "Duración máxima de la pausa de dieta",
+    plan: null,
+  },
+  pausa_dieta_grasa_inicial_pct: {
+    label: "Grasa al empezar el déficit para proponer pausas periódicas",
+    plan: null,
+  },
+  pausa_dieta_continuo_max_semanas: {
+    label: "Semanas seguidas en déficit para proponer una pausa",
+    plan: null,
+  },
   ritmo_max_semanas_iniciales: {
     label: "Semanas iniciales con pérdida más rápida permitida",
     plan: "dieta",
@@ -443,6 +455,11 @@ export const RULE_LABELS: Record<string, RuleLabel> = {
     plan: null,
   },
   cargas_bajan: { label: "Cuándo cuenta que bajaron las cargas", plan: null },
+  cardio_meta_semanal: {
+    label: "Sesiones de cardio por semana",
+    plan: null,
+  },
+  viaje: { label: "Modo viaje (rutina y duración)", plan: null },
   valoracion_ejercicio: {
     label: "Umbrales internos de las fichas de ejercicio (escalas 1–10)",
     plan: null,
