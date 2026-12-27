@@ -75,3 +75,6 @@ scripts/_*
 
 # Respaldos locales de producción (pg_dump)
 respaldos/
+
+# Scripts y archivos de trabajo locales (nunca a git)
+/tmp/

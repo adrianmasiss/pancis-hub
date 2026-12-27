@@ -700,6 +700,69 @@ toque el método, para no abrir otra versión de reglas.json solo por esto.
 leerlo desde `met.ts` y generar la migración del registro con
 `npm run metodo`.
 
+**RESUELTO el 2026-12-27** en la rama `metodo-2026-12-27`:
+`valores.cardio_meta_semanal` en reglas.json, leído por `met.ts`.
+
+## D-PROT-01 · Salto de proteína en el límite de «mucha grasa»
+
+**PENDIENTE (para la próxima ronda del método).** Detectado el 2026-12-27
+en la rama `metodo-2026-12-27`, al revisar con el dueño el ejemplo «mujer de
+90 kg con 38 % de grasa». Ya existía antes de 2026.12.27; con la proteína en
+déficit a 1,8 g/kg el salto es algo menor, pero sigue ahí.
+
+**Qué pasa:** en déficit, hasta el umbral de «mucha grasa» (mujeres 38 %,
+hombres 30 %, `proteina_grasa_alta_pct` en reglas.json) la proteína es
+1,8 g por kg de peso; una décima por encima pasa a 2,2 g por kg de masa
+magra (o el peso meta). Con el mismo cuerpo, la cifra cae de golpe:
+
+| Persona | Grasa | Hoy | Cálculo |
+| --- | --- | --- | --- |
+| Mujer, 90 kg | 38 % | 162 g | 1,8 × 90 kg |
+| Mujer, 90 kg | 38,1 % | **123 g** (−39 g) | 2,2 × 55,7 kg de masa magra |
+| Hombre, 100 kg | 30 % | 180 g | 1,8 × 100 kg |
+| Hombre, 100 kg | 30,1 % | **154 g** (−26 g) | 2,2 × 69,9 kg de masa magra |
+
+Una décima de grasa está dentro del error de cualquier báscula de
+bioimpedancia, así que dos mediciones casi iguales pueden dar planes muy
+distintos, y el check-in puede proponer un cambio grande sin que el cuerpo
+haya cambiado.
+
+**Propuesta: transición suave entre rangos.** Dos opciones; las cifras son
+de `calculateMethodTargets` (las de hoy) y del cálculo propuesto, sin peso
+meta.
+
+*Opción A: mezcla en una franja del ancho del error de la báscula
+(recomendada).* Entre el umbral y el umbral + 4 puntos se mezclan las dos
+fórmulas en proporción a lo que se avanzó en la franja:
+`(1 − f) × 1,8 × peso + f × 2,2 × masa magra`, con
+`f = (grasa − umbral) / 4`. El ancho sale de un valor que ya está en
+reglas.json: `bia_error_puntos_grasa` = [3, 4] (se usa el 4), así que no
+hace falta un número nuevo. Fuera de la franja todo queda igual que hoy, así
+que la regla de «mucha grasa» que aprobó el dueño no cambia.
+
+| Grasa | Mujer 90 kg: hoy → A | Grasa | Hombre 100 kg: hoy → A |
+| --- | --- | --- | --- |
+| 38 % | 162 → 162 | 30 % | 180 → 180 |
+| 38,1 % | 123 → 161 | 30,1 % | 154 → 179 |
+| 39 % | 121 → 152 | 31 % | 152 → 173 |
+| 40 % | 119 → 140 | 32 % | 150 → 165 |
+| 42 % | 115 → 115 | 34 % | 145 → 145 |
+
+*Opción B: peso ajustado al umbral, sin números nuevos.* Con mucha grasa,
+1,8 g/kg sobre el peso que tendría la persona con su masa magra y el
+umbral de grasa: `1,8 × masa magra / (1 − umbral)`. Es continua por
+construcción, pero da bastante más proteína que la regla aprobada con mucha
+grasa (mujer de 90 kg con 50 %: 131 g frente a 99 g hoy; hombre de 100 kg
+con 40 %: 154 g frente a 132 g), así que cambia la regla de «mucha grasa»,
+no solo el borde.
+
+**Qué hacer:** que el dueño elija A o B (o ninguna). Con A: leer el ancho
+de `bia_error_puntos_grasa` (o, si el dueño prefiere separarlos, una clave
+propia con su registro), aplicarlo en `proteinPerKg`/`calculateMethodTargets` (también con peso meta: la
+mezcla se hace con el mayor entre peso meta × 1,8 y 2,2 × masa magra),
+pruebas de antes y después en el borde y en la franja, y `npm run metodo`.
+Respetar los topes de 2,4 g/kg y 3,1 g/kg de masa magra.
+
 ## Pruebas inestables (e2e)
 
 ### `flujo-minimo` › «corregir un alimento del catálogo»
