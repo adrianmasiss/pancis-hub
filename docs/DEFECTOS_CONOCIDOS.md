@@ -705,7 +705,8 @@ leerlo desde `met.ts` y generar la migración del registro con
 
 ## D-PROT-01 · Salto de proteína en el límite de «mucha grasa»
 
-**PENDIENTE (para la próxima ronda del método).** Detectado el 2026-12-27
+**PENDIENTE — el dueño eligió la opción A (2026-12-27); se implementa en la
+próxima ronda del método, todavía no.** Detectado el 2026-12-27
 en la rama `metodo-2026-12-27`, al revisar con el dueño el ejemplo «mujer de
 90 kg con 38 % de grasa». Ya existía antes de 2026.12.27; con la proteína en
 déficit a 1,8 g/kg el salto es algo menor, pero sigue ahí.
@@ -756,7 +757,10 @@ grasa (mujer de 90 kg con 50 %: 131 g frente a 99 g hoy; hombre de 100 kg
 con 40 %: 154 g frente a 132 g), así que cambia la regla de «mucha grasa»,
 no solo el borde.
 
-**Qué hacer:** que el dueño elija A o B (o ninguna). Con A: leer el ancho
+**Decisión del dueño (2026-12-27): opción A.** La B queda descartada. No se
+implementa en la ronda 2026.12.27; va en la próxima.
+
+**Qué hacer (próxima ronda):** leer el ancho
 de `bia_error_puntos_grasa` (o, si el dueño prefiere separarlos, una clave
 propia con su registro), aplicarlo en `proteinPerKg`/`calculateMethodTargets` (también con peso meta: la
 mezcla se hace con el mayor entre peso meta × 1,8 y 2,2 × masa magra),
