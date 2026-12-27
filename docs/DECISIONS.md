@@ -1920,6 +1920,8 @@ Decisiones:
   (`travel_modes`, registro 2026.12.27 y Bickel 2011) en una sola transacción
   con ON_ERROR_STOP, anotadas en `schema_migrations`, tras el respaldo
   `prod-antes-metodo-2026-12-27`. Verificado: 148 claves activas, 95 estudios y
-  RLS de `travel_modes` probada (insert ajeno rechazado). Los scripts de prod
+  RLS de `travel_modes` probada con un viaje ajeno presente
+  (lectura, edición, borrado e inserción ajenos bloqueados; controles
+  positivos bien; todo con rollback). Los scripts de prod
   los corre el dueño; viven en `tmp/` del proyecto, fuera de git.
 
