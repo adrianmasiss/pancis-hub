@@ -228,16 +228,16 @@ export const ESCANEOS = [
   {
     id: "m1",
     fecha: "20 ago 2026",
-    fuente: "INB",
+    fuente: "InBody",
     detalle: "65,1 kg · 17,1 % grasa · 30,4 kg músculo",
   },
   {
     id: "m2",
     fecha: "14 ago 2026",
-    fuente: "78",
+    fuente: "InBody",
     detalle: "66,5 kg · 17,5 % grasa · 30,8 kg músculo",
   },
-  { id: "m3", fecha: "31 jul 2026", fuente: "MAN", detalle: "69,1 kg" },
+  { id: "m3", fecha: "31 jul 2026", fuente: "A mano", detalle: "69,1 kg" },
 ];
 
 export const HISTORIAL_ENTRENO = [

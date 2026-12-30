@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Camera, ChevronRight, Plus, Scale } from "lucide-react";
+import {
+  Camera,
+  ChevronRight,
+  PencilLine,
+  Plus,
+  Scale,
+  ScanLine,
+} from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import { ModuleTabs } from "@/mobile/shell/module-tabs";
 import { Sheet } from "@/mobile/ui/sheet";
@@ -409,10 +416,18 @@ function Escaneos() {
             )
           }
         >
-          <span className="m-list-row-lead">{m.fuente}</span>
+          <span className="m-list-row-lead" aria-hidden="true">
+            {m.fuente === "A mano" ? (
+              <PencilLine size={18} />
+            ) : (
+              <ScanLine size={18} />
+            )}
+          </span>
           <span className="m-list-row-main">
             <span className="m-list-row-title">{m.fecha}</span>
-            <span className="m-list-row-sub">{m.detalle}</span>
+            <span className="m-list-row-sub">
+              {m.fuente} · {m.detalle}
+            </span>
           </span>
           <ChevronRight size={18} className="m-chevron" aria-hidden="true" />
         </button>
