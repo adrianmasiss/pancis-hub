@@ -1,0 +1,578 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Play,
+  SlidersHorizontal,
+} from "lucide-react";
+import { triggerHaptic } from "@/lib/haptics";
+import { Bar, Ring } from "@/mobile/ui/display";
+import { Haptic } from "@/mobile/ui/haptic";
+import { Sheet } from "@/mobile/ui/sheet";
+import { kcal } from "@/mobile/screens/nutrition/format";
+import { WeekStrip } from "@/mobile/screens/training/week";
+import {
+  COMIDAS,
+  EJERCICIOS,
+  HOY,
+  METAS,
+  PESO,
+  PESOS,
+  RUTINA,
+  SEMANA,
+  USUARIO,
+} from "../datos";
+import { usePrototipo, type PasoId } from "../estado";
+import { P } from "../rutas";
+import { BotonPreguntar, ComoFunciona, Ir, Pista, Seccion } from "../ui";
+import { HojaPeso } from "./progreso";
+import { AguaFila } from "./nutricion";
+
+const MACROS_HOY = [
+  {
+    label: "Proteína",
+    meta: METAS.proteina,
+    color: "var(--m-protein)",
+    key: "p",
+  },
+  {
+    label: "Carbohidratos",
+    meta: METAS.carbohidratos,
+    color: "var(--m-carbs)",
+    key: "c",
+  },
+  { label: "Grasas", meta: METAS.grasas, color: "var(--m-fat)", key: "g" },
+] as const;
+
+/** Línea de los últimos pesos, del mismo trazo que la tendencia de Progreso. */
+export function Linea({
+  puntos,
+  alto = 36,
+}: {
+  puntos: number[];
+  alto?: number;
+}) {
+  const W = 120;
+  const min = Math.min(...puntos);
+  const max = Math.max(...puntos);
+  const pts = puntos.map((v, i) => [
+    (i / (puntos.length - 1)) * W,
+    4 + ((max - v) / (max - min || 1)) * (alto - 8),
+  ]);
+  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+  const fin = pts.at(-1)!;
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${alto}`}
+      width="100%"
+      height={alto}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="m-chart"
+    >
+      <path d={d} className="m-chart-line" pathLength={1} />
+      <circle cx={fin[0]} cy={fin[1]} r="3.5" className="m-chart-dot" />
+    </svg>
+  );
+}
+
+const PASOS: { id: PasoId; texto: string; href: string }[] = [
+  { id: "perfil", texto: "Completar tu perfil", href: P.cuestionario },
+  {
+    id: "rutina",
+    texto: "Elegir tu rutina",
+    href: `${P.entrenar}?vista=rutinas`,
+  },
+  {
+    id: "plan",
+    texto: "Crear tu plan de comidas",
+    href: `${P.nutricion}?vista=plan`,
+  },
+  { id: "peso", texto: "Registrar tu peso", href: P.progreso },
+  { id: "sesion", texto: "Hacer tu primera sesión", href: P.entrenar },
+];
+
+/** «Primeros pasos»: desaparece al completarse (Zeigarnik: se ve cuánto falta). */
+function PrimerosPasos() {
+  const { pasos } = usePrototipo();
+  const hechos = PASOS.filter((p) => pasos[p.id]).length;
+  if (hechos === PASOS.length) return null;
+  return (
+    <section className="m-card" aria-labelledby="p-pasos">
+      <div className="m-home-row">
+        <span id="p-pasos" className="m-home-card-title">
+          Primeros pasos
+        </span>
+        <span className="m-sub m-num">
+          {hechos} de {PASOS.length}
+        </span>
+      </div>
+      <Bar value={hechos / PASOS.length} color="var(--m-accent)" />
+      <ol className="p-pasos">
+        {PASOS.map((p) => (
+          <li key={p.id}>
+            <Ir
+              href={p.href}
+              className="p-paso m-press"
+              data-done={pasos[p.id] ? "" : undefined}
+            >
+              <span className="p-paso-dot" aria-hidden="true">
+                {pasos[p.id] && <Check size={14} strokeWidth={3} />}
+              </span>
+              <span className="p-paso-text">
+                {p.texto}
+                <span className="sr-only">{pasos[p.id] ? " (hecho)" : ""}</span>
+              </span>
+              {!pasos[p.id] && (
+                <ChevronRight
+                  size={18}
+                  className="m-chevron"
+                  aria-hidden="true"
+                />
+              )}
+            </Ir>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+const CAMBIOS = [
+  {
+    id: "deporte",
+    label: "Hice deporte extra",
+    antes: "2.091 kcal",
+    despues: "2.391 kcal",
+    nota: "+300 kcal solo hoy, en carbohidratos.",
+  },
+  {
+    id: "alcohol",
+    label: "Voy a tomar alcohol",
+    antes: "56 g de grasa",
+    despues: "36 g de grasa",
+    nota: "Se descuenta de grasas y carbohidratos; la proteína no se toca.",
+  },
+  {
+    id: "sueno",
+    label: "Dormí mal",
+    antes: "Día A · 10 series",
+    despues: "Día A · 7 series",
+    nota: "Mismos ejercicios, una serie menos en cada uno.",
+  },
+  {
+    id: "viaje",
+    label: "Estoy de viaje",
+    antes: "Full body 3 días",
+    despues: "Hotel sin equipo",
+    nota: "Tu rutina de viaje hasta que vuelvas.",
+  },
+  {
+    id: "fuera",
+    label: "Como fuera",
+    antes: "Arroz con pollo · 610 kcal",
+    despues: "Plato de restaurante · ~650 kcal",
+    nota: "Te sugerimos qué pedir para mantener tu proteína.",
+  },
+];
+
+/** «Cambiar hoy»: propone con el antes y el después y espera tu «sí». */
+function HojaCambiarHoy({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
+  const [elegido, setElegido] = useState<string | null>(null);
+  const { registrar } = usePrototipo();
+  const c = CAMBIOS.find((x) => x.id === elegido);
+  const cerrar = (o: boolean) => {
+    onOpenChange(o);
+    if (!o) setElegido(null);
+  };
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={cerrar}
+      title={c ? c.label : "Cambiar hoy"}
+      description={
+        c
+          ? "Solo este día. Tu plan no cambia."
+          : "¿Qué cambió hoy? Ajustamos solo este día."
+      }
+    >
+      {c ? (
+        <>
+          <div className="m-pref-card">
+            <div className="m-pref-row">
+              <span className="m-pref-label">Antes</span>
+              <span className="m-pref-value m-num">{c.antes}</span>
+            </div>
+            <div className="m-pref-row">
+              <span className="m-pref-label">Después</span>
+              <span
+                className="m-pref-value m-num"
+                style={{ color: "var(--m-text)" }}
+              >
+                {c.despues}
+              </span>
+            </div>
+          </div>
+          <p className="m-sheet-text">{c.nota}</p>
+          <button
+            type="button"
+            className="m-btn m-press"
+            data-variant="primary"
+            data-block=""
+            onClick={() => {
+              registrar();
+              cerrar(false);
+              toast(`${c.label}: aplicado solo hoy`, {
+                action: {
+                  label: "Deshacer",
+                  onClick: () => toast("Hoy vuelve a tu plan."),
+                },
+              });
+            }}
+          >
+            Aplicar solo hoy
+          </button>
+          <button
+            type="button"
+            className="m-btn m-press"
+            data-variant="ghost"
+            data-block=""
+            onClick={() => setElegido(null)}
+          >
+            Elegir otro
+          </button>
+        </>
+      ) : (
+        <div className="m-chips" role="group" aria-label="Qué cambió hoy">
+          {CAMBIOS.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              className="m-chip-toggle m-press"
+              style={{ height: 48 }}
+              onClick={() => setElegido(x.id)}
+            >
+              {x.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+function HoyDatos() {
+  const p = usePrototipo();
+  const [cambiar, setCambiar] = useState(false);
+  const [peso, setPeso] = useState(false);
+  const vacio = p.vacio("hoy");
+  const comidas = vacio ? [] : COMIDAS;
+  const hechas = comidas.filter((c) => p.comidas.includes(c.id));
+  const siguiente = comidas.find((c) => !p.comidas.includes(c.id)) ?? null;
+  const consumido = hechas.reduce((t, c) => t + c.kcal, 0);
+  const restantes = Math.max(0, METAS.kcal - consumido);
+  const fraccion = consumido / METAS.kcal;
+  const pesoActual = p.peso ?? (vacio ? null : PESO.kg);
+
+  const yaComi = (id: string, nombre: string) => {
+    triggerHaptic("medium");
+    p.registrar();
+    p.set((d) => ({ comidas: [...d.comidas, id] }));
+    toast(`${nombre}: marcada`, {
+      action: {
+        label: "Deshacer",
+        onClick: () =>
+          p.set((d) => ({ comidas: d.comidas.filter((x) => x !== id) })),
+      },
+    });
+  };
+
+  return (
+    <div className="m-screen m-home">
+      <div className="m-home-glow" aria-hidden="true" />
+      <header className="m-home-head">
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="m-home-date">
+            {HOY.corto} · <ComoFunciona seccion="hoy" />
+          </div>
+          <h1 className="m-home-hello">Hola, {USUARIO.nombre}</h1>
+        </div>
+        <BotonPreguntar contexto="hoy" />
+      </header>
+
+      <div className="m-body m-stagger m-home-body">
+        {vacio && <PrimerosPasos />}
+
+        {/* 1 · Entrenar hoy */}
+        <section
+          className="m-card m-home-train"
+          data-glow=""
+          aria-labelledby="p-home-train"
+        >
+          <div className="m-home-row">
+            <span className="m-eyebrow">
+              {vacio ? "Entreno" : "Entreno de hoy · Día 1"}
+            </span>
+            <Ir href={P.entrenar} className="m-home-link">
+              {vacio ? "Entrenar" : "Ver rutina"}
+              <ArrowUpRight size={14} strokeWidth={2.4} aria-hidden="true" />
+            </Ir>
+          </div>
+          {vacio ? (
+            <>
+              <div>
+                <h2 id="p-home-train" className="m-home-title">
+                  Sin rutina todavía
+                </h2>
+                <p className="m-home-sub">
+                  Te armamos una con tus días y tu equipo en 1 minuto.
+                </p>
+              </div>
+              <Ir
+                href={`${P.entrenar}?vista=rutinas`}
+                className="m-home-go m-press"
+              >
+                Elegir mi rutina
+                <span className="m-home-go-disc" aria-hidden="true">
+                  <ArrowUpRight size={16} strokeWidth={2.4} />
+                </span>
+              </Ir>
+            </>
+          ) : (
+            <>
+              <div>
+                <h2 id="p-home-train" className="m-home-title">
+                  {RUTINA.dias[0]!.nombre}
+                </h2>
+                <p className="m-home-sub">
+                  {EJERCICIOS.length} ejercicios · ~26 min
+                </p>
+              </div>
+              <WeekStrip week={SEMANA} />
+              <Pista seccion="hoy" lado="above">
+                <Ir href={P.sesion} className="m-home-go m-press">
+                  Empezar entreno
+                  <span className="m-home-go-disc" aria-hidden="true">
+                    <Play size={14} fill="currentColor" />
+                  </span>
+                </Ir>
+              </Pista>
+            </>
+          )}
+        </section>
+
+        {/* 2 · Comer según el plan y marcarlo */}
+        {vacio ? (
+          <section
+            className="m-card m-home-nutri"
+            aria-labelledby="p-home-nutri"
+          >
+            <span className="m-home-card-title">Nutrición</span>
+            <div>
+              <h2 id="p-home-nutri" className="m-home-title">
+                Tu plan de comidas
+              </h2>
+              <p className="m-home-sub">
+                Créalo con el Método AMS o sube el de tu nutricionista.
+              </p>
+            </div>
+            <Ir
+              href={`${P.nutricion}?vista=plan`}
+              className="m-btn m-press"
+              data-block=""
+            >
+              Crear mi plan
+            </Ir>
+          </section>
+        ) : (
+          <section
+            className="m-card m-home-nutri"
+            aria-labelledby="p-home-nutri"
+          >
+            <span className="m-home-row">
+              <h2
+                id="p-home-nutri"
+                className="m-home-card-title"
+                style={{ margin: 0 }}
+              >
+                Nutrición
+              </h2>
+              <Ir
+                href={P.nutricion}
+                className="m-home-arrow m-press"
+                aria-label="Abrir Nutrición"
+              >
+                <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+              </Ir>
+            </span>
+            <span className="m-row" style={{ gap: 18 }}>
+              <Ring value={fraccion} size={116} stroke={10}>
+                <span className="m-num m-home-ring-value">
+                  {kcal(restantes)}
+                </span>
+                <span className="m-home-ring-label">kcal restantes</span>
+              </Ring>
+              <span className="m-stack" style={{ flex: 1, gap: 10 }}>
+                {MACROS_HOY.map((m) => {
+                  const g = Math.round(m.meta * fraccion);
+                  return (
+                    <span key={m.key} className="m-stack" style={{ gap: 5 }}>
+                      <span className="m-home-macro">
+                        <span>{m.label}</span>
+                        <span className="m-num">
+                          {g}
+                          <small> / {m.meta} g</small>
+                        </span>
+                      </span>
+                      <Bar value={fraccion} color={m.color} />
+                    </span>
+                  );
+                })}
+              </span>
+            </span>
+            {siguiente ? (
+              <span className="m-home-next">
+                <span className="m-home-next-text">
+                  <span className="m-home-next-label">
+                    Siguiente <span className="m-num">· {siguiente.hora}</span>{" "}
+                    · <span className="m-num">{kcal(siguiente.kcal)}</span> kcal
+                  </span>
+                  <span className="m-home-next-name">{siguiente.nombre}</span>
+                </span>
+                <button
+                  type="button"
+                  className="m-home-next-kcal m-press"
+                  style={{
+                    height: 48,
+                    padding: "0 16px",
+                    background: "var(--m-surface)",
+                    color: "var(--m-text)",
+                    boxShadow: "var(--m-card-edge)",
+                  }}
+                  onClick={() => yaComi(siguiente.id, siguiente.nombre)}
+                >
+                  <Haptic />
+                  <Check
+                    size={16}
+                    strokeWidth={3}
+                    aria-hidden="true"
+                    style={{ marginRight: 4 }}
+                  />
+                  Ya comí
+                </button>
+              </span>
+            ) : (
+              <span className="m-home-next">
+                <span className="m-home-next-text">
+                  <span className="m-home-next-label">Plan del día</span>
+                  <span className="m-home-next-name">Completo</span>
+                </span>
+                <span className="m-home-next-kcal" aria-hidden="true">
+                  <Check size={14} strokeWidth={3} />
+                </span>
+              </span>
+            )}
+            <Ir
+              href={`${P.nutricion}?vista=plan`}
+              className="m-home-link"
+              style={{ margin: "-8px 0" }}
+            >
+              Ver mi plan
+              <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
+            </Ir>
+          </section>
+        )}
+
+        {/* 3 · Ver si voy bien */}
+        <section
+          className="m-card"
+          aria-labelledby="p-home-peso"
+          data-numeros=""
+        >
+          <div className="m-home-row">
+            <h2 id="p-home-peso" className="m-home-small-label">
+              Peso
+            </h2>
+            <Ir href={P.progreso} className="m-home-link">
+              Progreso
+              <ArrowUpRight size={14} strokeWidth={2.4} aria-hidden="true" />
+            </Ir>
+          </div>
+          {pesoActual !== null ? (
+            <div className="m-row" style={{ gap: 16, alignItems: "flex-end" }}>
+              <div style={{ flex: "none" }}>
+                <div className="m-home-big m-num">
+                  {pesoActual.toLocaleString("es-CR")}
+                  <small> kg</small>
+                </div>
+                <span
+                  className="m-home-change"
+                  data-tone={vacio ? undefined : "positive"}
+                >
+                  {vacio
+                    ? "Primer registro"
+                    : `−${Math.abs(PESO.cambio).toLocaleString("es-CR")} kg ${PESO.lapso}`}
+                </span>
+              </div>
+              {!vacio && (
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <Linea puntos={PESOS} />
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="m-home-sub" style={{ margin: 0 }}>
+              Pésate en ayunas: con unos días verás tu tendencia.
+            </p>
+          )}
+          <button
+            type="button"
+            className="m-btn m-press"
+            data-variant="soft"
+            data-block=""
+            onClick={() => setPeso(true)}
+          >
+            <Haptic />
+            Registrar peso
+          </button>
+        </section>
+
+        {/* Agua, en una fila: la tarjeta de agua de Nutrición */}
+        <AguaFila />
+
+        <button
+          type="button"
+          className="m-btn m-press"
+          data-block=""
+          style={{ height: 48 }}
+          onClick={() => setCambiar(true)}
+        >
+          <Haptic />
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          Cambiar hoy
+        </button>
+      </div>
+
+      <HojaCambiarHoy open={cambiar} onOpenChange={setCambiar} />
+      <HojaPeso open={peso} onOpenChange={setPeso} />
+    </div>
+  );
+}
+
+export function PantallaHoy() {
+  return (
+    <Seccion id="hoy">
+      <HoyDatos />
+    </Seccion>
+  );
+}

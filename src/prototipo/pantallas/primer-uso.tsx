@@ -1,0 +1,572 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Check,
+  ChevronLeft,
+  Dumbbell,
+  Eye,
+  EyeOff,
+  TrendingUp,
+  Utensils,
+} from "lucide-react";
+import { markNav } from "@/mobile/nav-direction";
+import { Stepper } from "@/mobile/ui/controls";
+import { Haptic } from "@/mobile/ui/haptic";
+import { usePrototipo } from "../estado";
+import { P } from "../rutas";
+import { Ir } from "../ui";
+
+function useIr() {
+  const router = useRouter();
+  return (href: string, dir: "forward" | "back" = "forward") => {
+    markNav(dir);
+    router.push(href);
+  };
+}
+
+/** Registro: 3 campos (el nombre ya no se vuelve a pedir en el cuestionario). */
+export function PantallaRegistro() {
+  const ir = useIr();
+  const [ver, setVer] = useState(false);
+  const [nombre, setNombre] = useState("");
+  const [correo, setCorreo] = useState("");
+  const [clave, setClave] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const falta = !nombre.trim()
+    ? "Escribe tu nombre"
+    : !/.+@.+\..+/.test(correo)
+      ? "Escribe tu correo"
+      : clave.length < 8
+        ? "La contraseña necesita 8 caracteres"
+        : null;
+  return (
+    <form
+      className="m-screen m-form"
+      data-m-fullscreen=""
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (falta) return setError(falta);
+        ir(P.recorrido);
+      }}
+    >
+      <header className="m-step-head">
+        <h1 className="m-form-title">Crea tu cuenta</h1>
+      </header>
+      <div className="m-body m-stagger">
+        <p className="m-sheet-text">
+          Tu entreno y tu comida de cada día, en un solo lugar.
+        </p>
+        <section className="m-form-section">
+          <div className="m-form-card">
+            <label className="m-field">
+              <span>Tu nombre</span>
+              <input
+                className="m-input"
+                autoComplete="given-name"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+              />
+            </label>
+            <label className="m-field">
+              <span>Correo</span>
+              <input
+                className="m-input"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+              />
+            </label>
+            <label
+              className="m-field"
+              data-invalid={error && clave.length < 8 ? "" : undefined}
+            >
+              <span>Contraseña</span>
+              <span className="m-row" style={{ gap: 8 }}>
+                <input
+                  className="m-input"
+                  type={ver ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={clave}
+                  onChange={(e) => setClave(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="m-icon-btn m-press"
+                  aria-label={ver ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  onClick={() => setVer(!ver)}
+                  style={{ width: 48, height: 48, borderRadius: 24 }}
+                >
+                  {ver ? (
+                    <EyeOff size={18} aria-hidden="true" />
+                  ) : (
+                    <Eye size={18} aria-hidden="true" />
+                  )}
+                </button>
+              </span>
+              <small className="m-field-hint">Al menos 8 caracteres.</small>
+            </label>
+          </div>
+        </section>
+        {error && (
+          <p className="m-notice" data-tone="warn" role="alert">
+            {error}.
+          </p>
+        )}
+        <Ir href={P.hoy} className="m-link" style={{ alignSelf: "center" }}>
+          Ya tengo cuenta · Entrar
+        </Ir>
+      </div>
+      <div className="m-step-foot">
+        <button type="submit" className="m-btn m-press" data-variant="primary">
+          <Haptic />
+          Crear cuenta
+        </button>
+      </div>
+    </form>
+  );
+}
+
+const TOUR = [
+  {
+    icon: Dumbbell,
+    titulo: "Entrena lo que toca hoy",
+    texto:
+      "Tu rutina te dice qué día sigue. Registras cada serie con un toque, aunque no haya señal.",
+  },
+  {
+    icon: Utensils,
+    titulo: "Come según tu plan",
+    texto:
+      "Tu plan de comidas con horarios. Marcas cada comida al comerla y ves lo que te queda.",
+  },
+  {
+    icon: TrendingUp,
+    titulo: "Mira si vas bien",
+    texto:
+      "Tu peso en tendencia, no día a día. Cada semana el plan se ajusta si hace falta.",
+  },
+];
+
+/** Recorrido de 3 pantallas, que se puede saltar. */
+export function PantallaRecorrido() {
+  const ir = useIr();
+  const [i, setI] = useState(0);
+  const s = TOUR[i]!;
+  const Icon = s.icon;
+  return (
+    <div className="m-screen m-form" data-m-fullscreen="">
+      <header className="m-step-head" style={{ justifyContent: "flex-end" }}>
+        <button
+          type="button"
+          className="m-link"
+          onClick={() => ir(P.cuestionario)}
+        >
+          Saltar
+        </button>
+      </header>
+      <div className="p-tour" key={i}>
+        <div className="p-tour-art" aria-hidden="true">
+          <Icon size={72} strokeWidth={1.5} />
+        </div>
+        <h1 className="m-title">{s.titulo}</h1>
+        <p className="m-sheet-text">{s.texto}</p>
+        <div
+          className="p-dots"
+          role="img"
+          aria-label={`Pantalla ${i + 1} de ${TOUR.length}`}
+        >
+          {TOUR.map((t, j) => (
+            <i key={t.titulo} data-on={j === i ? "" : undefined} />
+          ))}
+        </div>
+      </div>
+      <div className="m-step-foot">
+        {i > 0 && (
+          <button
+            type="button"
+            className="m-btn m-press"
+            style={{ flex: "none", height: 52 }}
+            onClick={() => setI(i - 1)}
+            aria-label="Anterior"
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          className="m-btn m-press"
+          data-variant="primary"
+          onClick={() =>
+            i < TOUR.length - 1 ? setI(i + 1) : ir(P.cuestionario)
+          }
+        >
+          <Haptic />
+          {i < TOUR.length - 1 ? "Siguiente" : "Crear mi perfil"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type Paso = { titulo: string; ayuda: string };
+const PASOS: Paso[] = [
+  { titulo: "Sobre ti", ayuda: "Para calcular tu gasto de energía." },
+  { titulo: "Tu cuerpo", ayuda: "Empieza con valores comunes; ajústalos." },
+  { titulo: "Tu objetivo", ayuda: "Puedes cambiarlo cuando quieras." },
+  { titulo: "Tu entreno", ayuda: "Para armar tu rutina." },
+  { titulo: "Tu comida", ayuda: "Para tu plan de comidas." },
+  { titulo: "Tu salud", ayuda: "Si algo aplica, el plan lo toma en cuenta." },
+];
+
+function Opciones({
+  valor,
+  opciones,
+  onChange,
+  label,
+}: {
+  valor: string;
+  opciones: string[];
+  onChange: (v: string) => void;
+  label: string;
+}) {
+  return (
+    <div className="m-stack" role="group" aria-label={label}>
+      {opciones.map((o, i) => (
+        <button
+          key={o}
+          type="button"
+          className="m-choice m-press"
+          aria-pressed={valor === o}
+          style={{ minHeight: 56, justifyContent: "center" }}
+          onClick={() => onChange(o)}
+        >
+          <span className="m-list-row-title">
+            {o}
+            {i === 0 && label === "Objetivo" && (
+              <span className="m-sub"> · el más común</span>
+            )}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Cuestionario: 6 pasos cortos, con valores por defecto y guardado a medias. */
+export function PantallaCuestionario() {
+  const ir = useIr();
+  const p = usePrototipo();
+  const paso = Math.min(6, Math.max(1, p.cuestionario.paso));
+  const r = p.cuestionario.respuestas;
+  const set = (k: string, v: string) =>
+    p.set((d) => ({
+      cuestionario: {
+        ...d.cuestionario,
+        respuestas: { ...d.cuestionario.respuestas, [k]: v },
+      },
+    }));
+  const irPaso = (n: number) =>
+    p.set((d) => ({ cuestionario: { ...d.cuestionario, paso: n } }));
+  const val = (k: string, def: string) => r[k] ?? def;
+  const num = (k: string, def: number) => Number(r[k] ?? def);
+  const info = PASOS[paso - 1]!;
+  const minutos = Math.max(1, Math.round(((6 - paso + 1) / 6) * 2));
+  return (
+    <div className="m-screen m-form" data-m-fullscreen="">
+      <header className="m-step-head">
+        <button
+          type="button"
+          className="m-icon-btn m-press"
+          aria-label={paso > 1 ? "Paso anterior" : "Volver"}
+          onClick={() =>
+            paso > 1 ? irPaso(paso - 1) : ir(P.recorrido, "back")
+          }
+        >
+          <ChevronLeft size={20} aria-hidden="true" />
+        </button>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="m-sub m-num">
+            Paso {paso} de 6 · {minutos} min
+          </div>
+          <div
+            className="m-progress"
+            role="progressbar"
+            aria-label="Avance del cuestionario"
+            aria-valuemin={1}
+            aria-valuemax={6}
+            aria-valuenow={paso}
+          >
+            <div style={{ width: `${(paso / 6) * 100}%` }} />
+          </div>
+        </div>
+      </header>
+      <div className="m-body m-stagger" key={paso}>
+        <div>
+          <h1 className="m-form-title">{info.titulo}</h1>
+          <p className="m-sub">
+            {info.ayuda} Se guarda solo; puedes salir y seguir después.
+          </p>
+        </div>
+        {paso === 1 && (
+          <>
+            <label className="m-field">
+              <span>Fecha de nacimiento</span>
+              <input
+                className="m-input"
+                type="date"
+                value={val("nac", "1995-06-15")}
+                onChange={(e) => set("nac", e.target.value)}
+              />
+            </label>
+            <Opciones
+              label="Sexo"
+              valor={val("sexo", "Hombre")}
+              opciones={["Hombre", "Mujer"]}
+              onChange={(v) => set("sexo", v)}
+            />
+          </>
+        )}
+        {paso === 2 && (
+          <div className="m-stack" style={{ alignItems: "center", gap: 16 }}>
+            <span className="m-list-row-sub">Estatura</span>
+            <Stepper
+              label="Estatura"
+              value={num("cm", 170)}
+              step={1}
+              min={120}
+              max={220}
+              unit="cm"
+              onChange={(v) => set("cm", String(v))}
+            />
+            <span className="m-list-row-sub">Peso</span>
+            <Stepper
+              label="Peso"
+              value={num("kg", 70)}
+              step={0.5}
+              min={35}
+              max={250}
+              unit="kg"
+              onChange={(v) => set("kg", String(v))}
+            />
+            <p className="m-sub">
+              Si un valor parece fuera de rango, te lo avisamos antes de seguir.
+            </p>
+          </div>
+        )}
+        {paso === 3 && (
+          <Opciones
+            label="Objetivo"
+            valor={val("obj", "Recomposición corporal")}
+            opciones={[
+              "Recomposición corporal",
+              "Perder grasa",
+              "Ganar músculo",
+            ]}
+            onChange={(v) => set("obj", v)}
+          />
+        )}
+        {paso === 4 && (
+          <>
+            <div className="m-stack" style={{ alignItems: "center" }}>
+              <span className="m-list-row-sub">Días por semana</span>
+              <Stepper
+                label="Días por semana"
+                value={num("dias", 3)}
+                step={1}
+                min={1}
+                max={7}
+                unit="días"
+                onChange={(v) => set("dias", String(v))}
+              />
+            </div>
+            <Opciones
+              label="Dónde entrenas"
+              valor={val("donde", "Gimnasio")}
+              opciones={["Gimnasio", "Casa con equipo", "Casa sin equipo"]}
+              onChange={(v) => set("donde", v)}
+            />
+          </>
+        )}
+        {paso === 5 && (
+          <>
+            <Opciones
+              label="Cómo comes"
+              valor={val("dieta", "Como de todo")}
+              opciones={["Como de todo", "Vegetariano", "Vegano"]}
+              onChange={(v) => set("dieta", v)}
+            />
+            <label className="m-field">
+              <span>
+                Alergias o alimentos que no comes{" "}
+                <small className="m-field-optional"> · opcional</small>
+              </span>
+              <input
+                className="m-input"
+                value={val("alergias", "")}
+                onChange={(e) => set("alergias", e.target.value)}
+              />
+            </label>
+          </>
+        )}
+        {paso === 6 && (
+          <div className="m-pref-card">
+            {[
+              "Diabetes",
+              "Presión alta",
+              "Embarazo o lactancia",
+              "Lesión que limite el entreno",
+              "Trastorno de la conducta alimentaria",
+            ].map((q) => (
+              <div key={q} className="m-pref-row">
+                <span className="m-pref-label">{q}</span>
+                <div
+                  className="m-row"
+                  style={{ gap: 6 }}
+                  role="group"
+                  aria-label={q}
+                >
+                  {["No", "Sí"].map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      className="m-chip-toggle m-press"
+                      aria-pressed={val(q, "No") === o}
+                      style={{ height: 44, minWidth: 52 }}
+                      onClick={() => set(q, o)}
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="m-step-foot">
+        <button
+          type="button"
+          className="m-btn m-press"
+          data-variant="primary"
+          onClick={() => {
+            if (paso < 6) irPaso(paso + 1);
+            else {
+              p.marcarPaso("perfil");
+              irPaso(1);
+              ir(P.bienvenida);
+            }
+          }}
+        >
+          <Haptic />
+          {paso < 6 ? "Siguiente" : "Terminar"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const CAMINOS = [
+  {
+    id: "ams",
+    titulo: "Crear mi plan con el Método AMS",
+    texto: "Rutina y plan de comidas hechos para ti, en 2 minutos.",
+    href: P.hoy,
+    recomendado: true,
+  },
+  {
+    id: "coach",
+    titulo: "Ya tengo coach o nutricionista",
+    texto: "Importa su rutina o sube su plan.",
+    href: `${P.entrenar}?vista=rutinas`,
+    recomendado: false,
+  },
+  {
+    id: "explorar",
+    titulo: "Solo quiero mirar",
+    texto: "Entra a Hoy y empieza cuando quieras.",
+    href: P.hoy,
+    recomendado: false,
+  },
+];
+
+/** Bienvenida con una opción recomendada (Hick, Von Restorff). */
+export function PantallaBienvenida() {
+  const ir = useIr();
+  const p = usePrototipo();
+  const [elegido, setElegido] = useState("ams");
+  const c = CAMINOS.find((x) => x.id === elegido)!;
+  return (
+    <div className="m-screen m-form" data-m-fullscreen="">
+      <header className="m-step-head" />
+      <div className="m-body m-stagger">
+        <div>
+          <span className="m-sheet-icon" data-tone="accent" aria-hidden="true">
+            <Check size={24} />
+          </span>
+          <h1 className="m-form-title" style={{ marginTop: 12 }}>
+            Listo, ya te conocemos
+          </h1>
+          <p className="m-sub">¿Por dónde empiezas?</p>
+        </div>
+        <div className="m-stack" role="group" aria-label="Por dónde empezar">
+          {CAMINOS.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              className={[
+                "m-choice",
+                "m-press",
+                x.recomendado ? "p-recomendada" : "",
+              ]
+                .join(" ")
+                .trim()}
+              aria-pressed={elegido === x.id}
+              onClick={() => setElegido(x.id)}
+            >
+              {x.recomendado && (
+                <span
+                  className="m-tag"
+                  data-tone="accent"
+                  style={{ alignSelf: "flex-start", marginBottom: 6 }}
+                >
+                  Recomendado
+                </span>
+              )}
+              <span
+                className="m-list-row-title"
+                style={{ whiteSpace: "normal" }}
+              >
+                {x.titulo}
+              </span>
+              <span className="m-sub">{x.texto}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="m-step-foot">
+        <button
+          type="button"
+          className="m-btn m-press"
+          data-variant="primary"
+          onClick={() => {
+            p.set({ pistas: [] });
+            if (c.id === "ams")
+              p.pendiente(
+                "Crear mi plan con el Método AMS",
+                "El cuestionario corto de rutina y dieta, sin cambios. Al terminarlo llegas a Hoy con «Primeros pasos» y las pistas de cada sección.",
+              );
+            ir(c.href);
+          }}
+        >
+          <Haptic />
+          Empezar
+        </button>
+      </div>
+    </div>
+  );
+}
