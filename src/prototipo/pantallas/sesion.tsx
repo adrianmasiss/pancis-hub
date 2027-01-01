@@ -27,9 +27,43 @@ import { Haptic } from "@/mobile/ui/haptic";
 import { Sheet } from "@/mobile/ui/sheet";
 import { EJERCICIOS } from "../datos";
 import { usePrototipo } from "../estado";
+import { Isla } from "../piezas";
 import { P } from "../rutas";
 
 type Serie = { kg: number; reps: number; rir: number };
+
+const ACCIONES = [
+  {
+    icon: ArrowLeftRight,
+    label: "Cambiar solo hoy",
+    corto: "Cambiar",
+    sub: "Otro ejercicio para los mismos músculos",
+  },
+  {
+    icon: BookOpen,
+    label: "Ver la técnica",
+    corto: "Técnica",
+    sub: "Fotos, pasos y músculos",
+  },
+  {
+    icon: MessageCircleQuestion,
+    label: "Preguntar sobre este ejercicio",
+    corto: "Preguntar",
+    sub: "El copiloto con tu historial",
+  },
+  {
+    icon: Plus,
+    label: "Agregar una serie",
+    corto: "+1 serie",
+    sub: "Una más que la meta",
+  },
+  {
+    icon: SkipForward,
+    label: "Saltar este ejercicio",
+    corto: "Saltar",
+    sub: "No se registra nada de él",
+  },
+];
 
 const mmss = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -96,6 +130,19 @@ export function PantallaSesion() {
   const salir = (href: string) => {
     markNav("back");
     router.push(href);
+  };
+
+  const accion = (label: string) => {
+    setHoja(null);
+    if (label === "Preguntar sobre este ejercicio")
+      p.abrir({ tipo: "preguntar", seccion: "sesion" });
+    else if (label === "Agregar una serie") toast("Serie agregada");
+    else if (label === "Saltar este ejercicio" && siguiente) ir(index + 1);
+    else
+      p.pendiente(
+        label,
+        "Es la hoja actual de la sesión, sin cambios: aquí solo se agrupa bajo «⋯».",
+      );
   };
 
   return (
@@ -389,60 +436,105 @@ export function PantallaSesion() {
         title="Opciones del ejercicio"
         description={e.nombre}
       >
-        <div className="m-stack">
-          {[
-            {
-              icon: ArrowLeftRight,
-              label: "Cambiar solo hoy",
-              sub: "Otro ejercicio para los mismos músculos",
-            },
-            {
-              icon: BookOpen,
-              label: "Ver la técnica",
-              sub: "Fotos, pasos y músculos",
-            },
-            {
-              icon: MessageCircleQuestion,
-              label: "Preguntar sobre este ejercicio",
-              sub: "El copiloto con tu historial",
-            },
-            {
-              icon: Plus,
-              label: "Agregar una serie",
-              sub: "Una más que la meta",
-            },
-            {
-              icon: SkipForward,
-              label: "Saltar este ejercicio",
-              sub: "No se registra nada de él",
-            },
-          ].map(({ icon: Icon, label, sub }) => (
+        {p.disenos.opciones === "a" ? (
+          <>
+            <div className="p-mosaico m-stagger">
+              {[ACCIONES[0]!, ACCIONES[1]!, ACCIONES[2]!, ACCIONES[3]!].map(
+                ({ icon: Icon, label, sub }, i) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="p-tile m-press"
+                    data-ancho={i === 0 || i === 3 ? "" : undefined}
+                    onClick={() => accion(label)}
+                  >
+                    <Haptic />
+                    <span className="p-tile-ico" aria-hidden="true">
+                      <Icon size={20} />
+                    </span>
+                    <span className="m-stack" style={{ gap: 2 }}>
+                      <span className="p-tile-label">{label}</span>
+                      <span className="p-tile-sub">{sub}</span>
+                    </span>
+                  </button>
+                ),
+              )}
+            </div>
             <button
-              key={label}
               type="button"
-              className="m-list-row m-press"
-              onClick={() => {
-                setHoja(null);
-                if (label === "Preguntar sobre este ejercicio")
-                  p.abrir({ tipo: "preguntar", seccion: "sesion" });
-                else if (label === "Agregar una serie") toast("Serie agregada");
-                else if (label === "Saltar este ejercicio" && siguiente)
-                  ir(index + 1);
-                else
-                  p.pendiente(
-                    label,
-                    "Es la hoja actual de la sesión, sin cambios: aquí solo se agrupa bajo «⋯».",
-                  );
-              }}
+              className="m-btn m-press p-aparte"
+              data-variant="ghost"
+              data-block=""
+              onClick={() => accion("Saltar este ejercicio")}
             >
-              <Icon size={18} aria-hidden="true" />
-              <span className="m-list-row-main">
-                <span className="m-list-row-title">{label}</span>
-                <span className="m-list-row-sub">{sub}</span>
-              </span>
+              <SkipForward size={16} aria-hidden="true" />
+              Saltar este ejercicio
             </button>
-          ))}
-        </div>
+          </>
+        ) : p.disenos.opciones === "b" ? (
+          <div className="m-stack" style={{ gap: 14 }}>
+            <div className="p-ficha-cab">
+              {/* eslint-disable-next-line @next/next/no-img-element -- foto del catálogo (CDN público) */}
+              <img src={e.imagen} alt="" />
+              <span className="m-stack" style={{ gap: 2, minWidth: 0 }}>
+                <span className="m-list-row-title">{e.nombre}</span>
+                <span className="m-list-row-sub m-num">
+                  Serie {Math.min(hechas[index]!.length + 1, e.series.length)}{" "}
+                  de {e.series.length}
+                </span>
+              </span>
+            </div>
+            <div className="p-rapidas">
+              {[ACCIONES[1]!, ACCIONES[2]!, ACCIONES[3]!].map(
+                ({ icon: Icon, corto, label }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="p-rapida m-press"
+                    onClick={() => accion(label)}
+                  >
+                    <Haptic />
+                    <span aria-hidden="true">
+                      <Icon size={20} />
+                    </span>
+                    {corto}
+                  </button>
+                ),
+              )}
+            </div>
+            <Isla
+              icon={<ArrowLeftRight size={20} />}
+              titulo="Cambiar solo hoy"
+              sub="Otro ejercicio para los mismos músculos"
+              onClick={() => accion("Cambiar solo hoy")}
+            />
+            <button
+              type="button"
+              className="m-link m-press p-aparte"
+              style={{ alignSelf: "center", height: 44 }}
+              onClick={() => accion("Saltar este ejercicio")}
+            >
+              Saltar este ejercicio
+            </button>
+          </div>
+        ) : (
+          <div className="m-stack">
+            {ACCIONES.map(({ icon: Icon, label, sub }) => (
+              <button
+                key={label}
+                type="button"
+                className="m-list-row m-press"
+                onClick={() => accion(label)}
+              >
+                <Icon size={18} aria-hidden="true" />
+                <span className="m-list-row-main">
+                  <span className="m-list-row-title">{label}</span>
+                  <span className="m-list-row-sub">{sub}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
       </Sheet>
 
       <Sheet

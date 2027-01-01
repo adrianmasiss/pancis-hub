@@ -1,10 +1,11 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { Sheet } from "@/mobile/ui/sheet";
 import { Segmented, Switch } from "@/mobile/ui/controls";
 import { SECCIONES, usePrototipo, type EstadoSeccion } from "./estado";
 import { P } from "./rutas";
+import { DISENOS } from "./variantes";
 
 const ESTADOS: { value: EstadoSeccion; label: string }[] = [
   { value: "normal", label: "Normal" },
@@ -35,6 +36,58 @@ export function PanelPrueba({
         className="m-stack"
         style={{ gap: 14, maxHeight: "60svh", overflowY: "auto" }}
       >
+        <section className="m-stack" aria-labelledby="p-panel-disenos">
+          <h3 id="p-panel-disenos" className="m-eyebrow">
+            Diseños para elegir
+          </h3>
+          {DISENOS.map((d) => {
+            const v = p.disenos[d.id];
+            const idea = d.opciones.find((o) => o.value === v)?.idea;
+            return (
+              <div key={d.id} className="m-stack p-panel-diseno">
+                <div className="m-row" style={{ gap: 8 }}>
+                  <span className="m-list-row-title" style={{ flex: 1 }}>
+                    {d.nombre}
+                    <small
+                      className="m-list-row-sub"
+                      style={{ display: "block" }}
+                    >
+                      {d.donde}
+                    </small>
+                  </span>
+                  <button
+                    type="button"
+                    className="m-chip-toggle m-press p-chip-ico"
+                    onClick={() => {
+                      onIr(d.href);
+                      if (d.id === "copiloto")
+                        window.setTimeout(
+                          () => p.abrir({ tipo: "preguntar", seccion: "hoy" }),
+                          400,
+                        );
+                    }}
+                  >
+                    Ver
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </button>
+                </div>
+                <Segmented
+                  label={`Diseño de ${d.nombre}`}
+                  value={v}
+                  onChange={(x) =>
+                    p.set((s) => ({ disenos: { ...s.disenos, [d.id]: x } }))
+                  }
+                  options={d.opciones.map((o) => ({
+                    value: o.value,
+                    label: o.label,
+                  }))}
+                />
+                {idea && <span className="m-sub">{idea}</span>}
+              </div>
+            );
+          })}
+        </section>
+
         <section className="m-stack">
           <h3 className="m-eyebrow">Cuenta</h3>
           <Segmented

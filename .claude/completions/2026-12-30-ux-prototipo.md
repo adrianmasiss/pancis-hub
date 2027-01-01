@@ -56,3 +56,25 @@ directos, en `ux-prototipo`:
 
 Pendiente: paso 2 (opciones premium de Cambiar hoy, cardio, opciones del ejercicio, Explorar, copiloto con
 chat y primer uso).
+
+## 2027-01-01 · Paso 2: diseños para elegir
+
+Cada pieza tiene «Actual» y dos diseños (A, B) hechos con los tokens de la app, que se cambian en vivo desde
+el panel de prueba (sección «Diseños para elegir»; estado `disenos` en `pc-prototipo-v1`). Catálogo en
+`src/prototipo/variantes.ts`; piezas comunes (bisel doble, botón isla, comparador) en `piezas.tsx`; estilos
+`.p-*` al final de `prototipo.css`.
+
+- Cambiar hoy: Tarjeta (razones a la vista en Hoy) · Isla (barra + mosaico con lo que cambia). Antes y
+  después en comparador.
+- Cardio (`pantallas/cardio.tsx`): Anillo (anillo semanal + «+») · Un toque (tipos como botones). Hoja de
+  registro con tipo y minutos; se guarda en el estado y se puede deshacer.
+- Opciones del ejercicio: Mosaico · Ficha.
+- Explorar: Bento · Estante.
+- Copiloto: Contexto (qué datos usa) · Pantalla (chat a pantalla completa). En los tres, el chat responde:
+  pregunta, «pensando», respuesta de ejemplo con «Basado en», propuesta con antes/después y «Sí, aplicar»,
+  «¿Por qué?» y Evidencia (dice que sale de tus datos, no de un estudio). Respuestas en `textos.ts`.
+- Primer uso: Historias (barras, foto de acceso de fondo, avanza cada 6 s) · Vista previa (una pieza real
+  de la app por pantalla). Bienvenida con caminos en bisel.
+- Arreglo: los iconos dentro de chips quedaban encima del texto (`.p-chip-ico`).
+
+Pendiente: que el dueño elija; lo elegido se lleva a la app en su propia rama.

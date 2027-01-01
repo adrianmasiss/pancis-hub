@@ -204,7 +204,7 @@ export function ExplorarInicio() {
               <Ir
                 key={id}
                 href={RUTAS_EXPLORAR.alimento(id)}
-                className="m-chip-toggle m-press"
+                className="m-chip-toggle m-press p-chip-ico"
                 style={{ height: 44 }}
               >
                 <Clock size={14} aria-hidden="true" />
@@ -214,6 +214,153 @@ export function ExplorarInicio() {
           </div>
         </section>
       )}
+      <Herramientas />
+    </div>
+  );
+}
+
+const TODAS = HERRAMIENTAS.flatMap((g) => g.filas);
+const herr = (id: string) => TODAS.find((f) => f.id === id)!;
+
+/** Lo que hay dentro de cada herramienta, para el estante. */
+function dato(id: string, hay: number): { n: string; u: string } | null {
+  switch (id) {
+    case "biblioteca":
+      return { n: String(ALIMENTOS_BIBLIO.length), u: "alimentos" };
+    case "comparar":
+    case "escanear":
+      return null;
+    case "fuera":
+      return { n: String(RESTAURANTES.length), u: "restaurantes" };
+    case "recetas":
+      return { n: String(RECETAS.length), u: "recetas" };
+    default:
+      return { n: `${hay}/${DESPENSA.length}`, u: "en casa" };
+  }
+}
+
+/** Las herramientas según el diseño elegido en el panel de prueba. */
+function Herramientas() {
+  const { disenos } = usePrototipo();
+  const hay = DESPENSA.filter((d) => d.hay).length;
+
+  if (disenos.explorar === "a") {
+    const Bib = herr("biblioteca");
+    const chicas = ["fuera", "recetas", "despensa"].map(herr);
+    return (
+      <section
+        className="m-stack"
+        aria-label="Herramientas"
+        style={{ gap: 10 }}
+      >
+        <div className="p-bento m-stagger">
+          <Ir
+            href={RUTAS_EXPLORAR.h("biblioteca")}
+            className="p-bento-tile m-press"
+            data-alto=""
+          >
+            <span className="p-tile-ico" aria-hidden="true">
+              <Bib.icon size={20} />
+            </span>
+            <span className="m-stack" style={{ gap: 8 }}>
+              <span className="p-bento-thumbs" aria-hidden="true">
+                {ALIMENTOS_BIBLIO.slice(0, 4).map((x) => (
+                  <FoodThumb key={x.id} foodGroup={x.grupo} size={30} />
+                ))}
+              </span>
+              <span className="p-tile-label">{Bib.label}</span>
+              <span className="p-tile-sub">{Bib.sub}</span>
+            </span>
+          </Ir>
+          {["escanear", "comparar"]
+            .map(herr)
+            .map(({ id, icon: Icon, label, sub }) => (
+              <Ir
+                key={id}
+                href={RUTAS_EXPLORAR.h(id)}
+                className="p-bento-tile m-press"
+              >
+                <span className="p-tile-ico" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+                <span className="m-stack" style={{ gap: 2 }}>
+                  <span className="p-tile-label">{label}</span>
+                  <span className="p-tile-sub">{sub}</span>
+                </span>
+              </Ir>
+            ))}
+        </div>
+        <div className="p-bento-fila">
+          {chicas.map(({ id, icon: Icon, label }) => (
+            <Ir
+              key={id}
+              href={RUTAS_EXPLORAR.h(id)}
+              className="p-bento-tile m-press"
+            >
+              <Icon
+                size={20}
+                aria-hidden="true"
+                style={{ color: "var(--m-accent-line)" }}
+              />
+              <span className="p-tile-label" style={{ fontSize: 13 }}>
+                {label}
+              </span>
+            </Ir>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (disenos.explorar === "b")
+    return (
+      <>
+        {HERRAMIENTAS.map((g) => (
+          <section key={g.titulo} className="m-stack" style={{ gap: 8 }}>
+            <h2 className="m-eyebrow">{g.titulo}</h2>
+            <div className="p-estante">
+              {g.filas.map(({ id, icon: Icon, label, sub }) => {
+                const d = dato(id, hay);
+                return (
+                  <Ir
+                    key={id}
+                    href={RUTAS_EXPLORAR.h(id)}
+                    className="p-bezel p-estante-card m-press"
+                  >
+                    <span className="p-bezel-core">
+                      <span
+                        className="m-row"
+                        style={{ justifyContent: "space-between" }}
+                      >
+                        <span className="p-tile-ico" aria-hidden="true">
+                          <Icon size={20} />
+                        </span>
+                        <span className="p-isla-end" aria-hidden="true">
+                          <ChevronRight size={18} />
+                        </span>
+                      </span>
+                      <span className="m-stack" style={{ gap: 2 }}>
+                        {d && (
+                          <span className="p-estante-dato">
+                            {d.n}
+                            <small>{d.u}</small>
+                          </span>
+                        )}
+                        <span className="p-tile-label">{label}</span>
+                        <span className="p-tile-sub">{sub}</span>
+                      </span>
+                    </span>
+                  </Ir>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </>
+    );
+
+  return (
+    <>
       {HERRAMIENTAS.map((g) => (
         <section key={g.titulo} className="m-pref-group">
           <h2 className="m-eyebrow m-pref-title">{g.titulo}</h2>
@@ -245,7 +392,7 @@ export function ExplorarInicio() {
           </div>
         </section>
       ))}
-    </div>
+    </>
   );
 }
 

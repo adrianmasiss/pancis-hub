@@ -25,6 +25,11 @@ export const SECCIONES: { id: SeccionId; nombre: string }[] = [
   { id: "tu", nombre: "Tú" },
 ];
 
+/** Las piezas del paso 2 que tienen diseños para elegir (panel de prueba). */
+export type DisenoId =
+  "cambiar" | "cardio" | "opciones" | "explorar" | "copiloto" | "primeruso";
+export type Variante = "actual" | "a" | "b";
+
 export type PasoId = "perfil" | "rutina" | "plan" | "peso" | "sesion";
 
 type Datos = {
@@ -41,6 +46,9 @@ type Datos = {
   cuestionario: { paso: number; respuestas: Record<string, string> };
   rutinaActiva: string;
   favoritos: string[];
+  disenos: Record<DisenoId, Variante>;
+  /** Cardio registrado esta semana (solo en el prototipo). */
+  cardio: { tipo: string; min: number }[];
 };
 
 const INICIAL: Datos = {
@@ -62,6 +70,15 @@ const INICIAL: Datos = {
   cuestionario: { paso: 1, respuestas: {} },
   rutinaActiva: "r1",
   favoritos: [],
+  disenos: {
+    cambiar: "actual",
+    cardio: "actual",
+    opciones: "actual",
+    explorar: "actual",
+    copiloto: "actual",
+    primeruso: "actual",
+  },
+  cardio: [],
 };
 
 const NUEVA: Partial<Datos> = {
@@ -126,8 +143,15 @@ export function EstadoPrototipo({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const guardado = window.localStorage.getItem(CLAVE);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- leer el almacenamiento solo puede pasar después de hidratar
-      if (guardado) setD({ ...INICIAL, ...(JSON.parse(guardado) as Datos) });
+      if (guardado) {
+        const g = JSON.parse(guardado) as Datos;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- leer el almacenamiento solo puede pasar después de hidratar
+        setD({
+          ...INICIAL,
+          ...g,
+          disenos: { ...INICIAL.disenos, ...g.disenos },
+        });
+      }
     } catch {
       /* Sin almacenamiento (privado): se queda el estado inicial. */
     }

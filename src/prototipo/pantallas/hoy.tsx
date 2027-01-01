@@ -6,9 +6,14 @@ import {
   ArrowUpRight,
   Check,
   ChevronRight,
+  Flame,
+  Moon,
+  Plane,
   Play,
   SlidersHorizontal,
   Sparkles,
+  Utensils,
+  Wine,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import { Bar, Ring } from "@/mobile/ui/display";
@@ -28,6 +33,7 @@ import {
 } from "../datos";
 import { usePrototipo, type PasoId } from "../estado";
 import { P } from "../rutas";
+import { Bisel, Comparador, Isla } from "../piezas";
 import { ComoFunciona, Ir, Pista, Seccion } from "../ui";
 import { HojaPeso } from "./progreso";
 
@@ -113,6 +119,8 @@ const CAMBIOS = [
   {
     id: "deporte",
     label: "Hice deporte extra",
+    corto: "+300 kcal",
+    icon: Flame,
     antes: "2.091 kcal",
     despues: "2.391 kcal",
     nota: "+300 kcal solo hoy, en carbohidratos.",
@@ -120,6 +128,8 @@ const CAMBIOS = [
   {
     id: "alcohol",
     label: "Voy a tomar alcohol",
+    corto: "Menos grasa",
+    icon: Wine,
     antes: "56 g de grasa",
     despues: "36 g de grasa",
     nota: "Se descuenta de grasas y carbohidratos; la proteína no se toca.",
@@ -127,6 +137,8 @@ const CAMBIOS = [
   {
     id: "sueno",
     label: "Dormí mal",
+    corto: "Una serie menos",
+    icon: Moon,
     antes: "Día A · 10 series",
     despues: "Día A · 7 series",
     nota: "Mismos ejercicios, una serie menos en cada uno.",
@@ -134,6 +146,8 @@ const CAMBIOS = [
   {
     id: "viaje",
     label: "Estoy de viaje",
+    corto: "Rutina de hotel",
+    icon: Plane,
     antes: "Full body 3 días",
     despues: "Hotel sin equipo",
     nota: "Tu rutina de viaje hasta que vuelvas.",
@@ -141,22 +155,87 @@ const CAMBIOS = [
   {
     id: "fuera",
     label: "Como fuera",
+    corto: "Qué pedir",
+    icon: Utensils,
     antes: "Arroz con pollo · 610 kcal",
     despues: "Plato de restaurante · ~650 kcal",
     nota: "Te sugerimos qué pedir para mantener tu proteína.",
   },
 ];
 
+/** La entrada a «Cambiar hoy» en Hoy, según el diseño elegido en el panel. */
+function EntradaCambiarHoy({
+  onElegir,
+}: {
+  onElegir: (id: string | null) => void;
+}) {
+  const { disenos } = usePrototipo();
+  if (disenos.cambiar === "a")
+    return (
+      <Bisel glow>
+        <div className="m-stack" style={{ gap: 4 }}>
+          <span className="m-eyebrow" data-tone="accent">
+            ¿Cambió algo hoy?
+          </span>
+          <h2 className="m-card-title">Ajusta solo este día</h2>
+          <p className="m-sub">Tu plan no cambia. Ves el antes y el después.</p>
+        </div>
+        <div className="p-razones" role="group" aria-label="Qué cambió hoy">
+          {CAMBIOS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className="p-razon m-press"
+              onClick={() => onElegir(id)}
+            >
+              <Haptic />
+              <span aria-hidden="true">
+                <Icon size={18} />
+              </span>
+              {label}
+            </button>
+          ))}
+        </div>
+      </Bisel>
+    );
+  if (disenos.cambiar === "b")
+    return (
+      <Isla
+        icon={<SlidersHorizontal size={20} />}
+        titulo="Cambiar hoy"
+        sub="Deporte, alcohol, sueño, viaje o comer fuera"
+        onClick={() => onElegir(null)}
+      />
+    );
+  return (
+    <button
+      type="button"
+      className="m-btn m-press"
+      data-block=""
+      style={{ height: 48 }}
+      onClick={() => onElegir(null)}
+    >
+      <Haptic />
+      <SlidersHorizontal size={16} aria-hidden="true" />
+      Cambiar hoy
+    </button>
+  );
+}
+
 /** «Cambiar hoy»: propone con el antes y el después y espera tu «sí». */
 function HojaCambiarHoy({
   open,
   onOpenChange,
+  elegido,
+  setElegido,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  elegido: string | null;
+  setElegido: (id: string | null) => void;
 }) {
-  const [elegido, setElegido] = useState<string | null>(null);
-  const { registrar } = usePrototipo();
+  const { registrar, disenos } = usePrototipo();
+  const nuevo = disenos.cambiar !== "actual";
   const c = CAMBIOS.find((x) => x.id === elegido);
   const cerrar = (o: boolean) => {
     onOpenChange(o);
@@ -175,21 +254,25 @@ function HojaCambiarHoy({
     >
       {c ? (
         <>
-          <div className="m-pref-card">
-            <div className="m-pref-row">
-              <span className="m-pref-label">Antes</span>
-              <span className="m-pref-value m-num">{c.antes}</span>
+          {nuevo ? (
+            <Comparador antes={c.antes} despues={c.despues} />
+          ) : (
+            <div className="m-pref-card">
+              <div className="m-pref-row">
+                <span className="m-pref-label">Antes</span>
+                <span className="m-pref-value m-num">{c.antes}</span>
+              </div>
+              <div className="m-pref-row">
+                <span className="m-pref-label">Después</span>
+                <span
+                  className="m-pref-value m-num"
+                  style={{ color: "var(--m-text)" }}
+                >
+                  {c.despues}
+                </span>
+              </div>
             </div>
-            <div className="m-pref-row">
-              <span className="m-pref-label">Después</span>
-              <span
-                className="m-pref-value m-num"
-                style={{ color: "var(--m-text)" }}
-              >
-                {c.despues}
-              </span>
-            </div>
-          </div>
+          )}
           <p className="m-sheet-text">{c.nota}</p>
           <button
             type="button"
@@ -219,6 +302,31 @@ function HojaCambiarHoy({
             Elegir otro
           </button>
         </>
+      ) : disenos.cambiar === "b" ? (
+        <div
+          className="p-mosaico m-stagger"
+          role="group"
+          aria-label="Qué cambió hoy"
+        >
+          {CAMBIOS.map(({ id, label, corto, icon: Icon }, i) => (
+            <button
+              key={id}
+              type="button"
+              className="p-tile m-press"
+              data-ancho={i === CAMBIOS.length - 1 ? "" : undefined}
+              onClick={() => setElegido(id)}
+            >
+              <Haptic />
+              <span className="p-tile-ico" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <span className="m-stack" style={{ gap: 2 }}>
+                <span className="p-tile-label">{label}</span>
+                <span className="p-tile-sub">{corto}</span>
+              </span>
+            </button>
+          ))}
+        </div>
       ) : (
         <div className="m-chips" role="group" aria-label="Qué cambió hoy">
           {CAMBIOS.map((x) => (
@@ -241,6 +349,7 @@ function HojaCambiarHoy({
 function HoyDatos() {
   const p = usePrototipo();
   const [cambiar, setCambiar] = useState(false);
+  const [cambio, setCambio] = useState<string | null>(null);
   const [peso, setPeso] = useState(false);
   const vacio = p.vacio("hoy");
   const comidas = vacio ? [] : COMIDAS;
@@ -545,20 +654,20 @@ function HoyDatos() {
           </section>
         </div>
 
-        <button
-          type="button"
-          className="m-btn m-press"
-          data-block=""
-          style={{ height: 48 }}
-          onClick={() => setCambiar(true)}
-        >
-          <Haptic />
-          <SlidersHorizontal size={16} aria-hidden="true" />
-          Cambiar hoy
-        </button>
+        <EntradaCambiarHoy
+          onElegir={(id) => {
+            setCambio(id);
+            setCambiar(true);
+          }}
+        />
       </div>
 
-      <HojaCambiarHoy open={cambiar} onOpenChange={setCambiar} />
+      <HojaCambiarHoy
+        open={cambiar}
+        onOpenChange={setCambiar}
+        elegido={cambio}
+        setElegido={setCambio}
+      />
       <HojaPeso open={peso} onOpenChange={setPeso} />
     </div>
   );

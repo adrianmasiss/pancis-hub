@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ArrowRight,
   AtSign,
   Check,
   ChevronLeft,
@@ -23,7 +25,11 @@ import { registerSchema, type RegisterInput } from "@/features/auth/schemas";
 import { messages } from "@/i18n/es-419";
 import { markNav } from "@/mobile/nav-direction";
 import { Stepper } from "@/mobile/ui/controls";
+import { Bar, Ring } from "@/mobile/ui/display";
 import { Haptic } from "@/mobile/ui/haptic";
+import { PESO, PESOS } from "../datos";
+import cuerpo from "../img/cuerpo.png";
+import { Bisel } from "../piezas";
 import { usePrototipo } from "../estado";
 import { P } from "../rutas";
 import { Ir } from "../ui";
@@ -163,8 +169,254 @@ const TOUR = [
   },
 ];
 
-/** Recorrido de 3 pantallas, que se puede saltar. */
+/** Recorrido de 3 pantallas, que se puede saltar; el diseño sale del panel. */
 export function PantallaRecorrido() {
+  const { disenos } = usePrototipo();
+  if (disenos.primeruso === "a") return <RecorridoHistorias />;
+  if (disenos.primeruso === "b") return <RecorridoPrevia />;
+  return <RecorridoActual />;
+}
+
+/** Historias: barras arriba, la foto de la app de fondo, avanza sola. */
+function RecorridoHistorias() {
+  const ir = useIr();
+  const [i, setI] = useState(0);
+  const s = TOUR[i]!;
+  const ultimo = i === TOUR.length - 1;
+  useEffect(() => {
+    if (ultimo) return;
+    const t = window.setTimeout(() => setI((x) => x + 1), 6000);
+    return () => window.clearTimeout(t);
+  }, [i, ultimo]);
+  return (
+    <div className="p-historia" data-m-fullscreen="">
+      <div className="p-historia-fondo" aria-hidden="true" />
+      <div
+        className="p-historia-barras"
+        role="img"
+        aria-label={`Pantalla ${i + 1} de ${TOUR.length}`}
+      >
+        {TOUR.map((t, j) => (
+          <i
+            key={`${t.titulo}-${j === i ? i : "x"}`}
+            data-hecho={j < i ? "" : undefined}
+            data-on={j === i && !ultimo ? "" : undefined}
+            style={
+              j === i && ultimo ? { background: "var(--m-text)" } : undefined
+            }
+          />
+        ))}
+      </div>
+      <div className="p-historia-toque">
+        <button
+          type="button"
+          aria-label="Anterior"
+          onClick={() => setI(Math.max(0, i - 1))}
+        />
+        <button
+          type="button"
+          aria-label="Siguiente"
+          onClick={() => (ultimo ? undefined : setI(i + 1))}
+        />
+      </div>
+      <header
+        className="m-step-head"
+        style={{
+          justifyContent: "flex-end",
+          position: "relative",
+          paddingTop: 8,
+        }}
+      >
+        <button
+          type="button"
+          className="m-link"
+          onClick={() => ir(P.cuestionario)}
+        >
+          Saltar
+        </button>
+      </header>
+      <div className="p-historia-cuerpo p-aparece" key={i}>
+        <span className="m-eyebrow" data-tone="accent">
+          {i + 1} de {TOUR.length}
+        </span>
+        <h1 className="m-title">{s.titulo}</h1>
+        <p className="m-sheet-text" style={{ color: "var(--m-text-soft)" }}>
+          {s.texto}
+        </p>
+      </div>
+      <div
+        className="m-step-foot"
+        style={{ position: "relative", background: "none" }}
+      >
+        <button
+          type="button"
+          className="m-btn m-press"
+          data-variant="primary"
+          onClick={() => (ultimo ? ir(P.cuestionario) : setI(i + 1))}
+        >
+          <Haptic />
+          {ultimo ? "Crear mi perfil" : "Siguiente"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** La pieza real de la app que enseña cada pantalla del recorrido. */
+function PiezaPrevia({ i }: { i: number }) {
+  if (i === 0)
+    return (
+      <Bisel glow>
+        <div className="m-row" style={{ gap: 12, alignItems: "center" }}>
+          <div className="m-stack" style={{ gap: 6, flex: 1 }}>
+            <span className="m-eyebrow" data-tone="accent">
+              Hoy · Día 1
+            </span>
+            <span className="m-card-title">Día A</span>
+            <span className="m-sub m-num">3 ejercicios · ~26 min</span>
+            <span
+              className="m-btn m-press"
+              data-variant="primary"
+              aria-hidden="true"
+              style={{ height: 40, marginTop: 6 }}
+            >
+              Empezar
+            </span>
+          </div>
+          <Image src={cuerpo} alt="" className="p-previa-img" priority />
+        </div>
+      </Bisel>
+    );
+  if (i === 1)
+    return (
+      <Bisel>
+        <div className="m-row" style={{ gap: 16, alignItems: "center" }}>
+          <Ring value={0.25} size={96} stroke={7} label="Calorías de hoy">
+            <span className="p-cardio-num">
+              1.567
+              <br />
+              <small>kcal</small>
+            </span>
+          </Ring>
+          <div className="m-stack" style={{ gap: 10, flex: 1 }}>
+            {[
+              { l: "Proteína", v: 0.3, c: "var(--m-protein)" },
+              { l: "Carbohidratos", v: 0.22, c: "var(--m-carbs)" },
+              { l: "Grasas", v: 0.26, c: "var(--m-fat)" },
+            ].map((m) => (
+              <div key={m.l} className="m-stack" style={{ gap: 4 }}>
+                <span className="m-list-row-sub">{m.l}</span>
+                <Bar value={m.v} color={m.c} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div
+          className="p-comp-lado"
+          style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+        >
+          <Check
+            size={16}
+            aria-hidden="true"
+            style={{ color: "var(--m-accent-line)" }}
+          />
+          <span className="m-list-row-title">07:00 · Pinto con huevo</span>
+        </div>
+      </Bisel>
+    );
+  const max = Math.max(...PESOS);
+  const min = Math.min(...PESOS);
+  const pts = PESOS.map(
+    (v, j) =>
+      `${(j / (PESOS.length - 1)) * 280},${8 + ((max - v) / (max - min)) * 84}`,
+  ).join(" ");
+  return (
+    <Bisel>
+      <span className="m-eyebrow">Peso · tendencia</span>
+      <span className="p-estante-dato">
+        {PESO.kg.toLocaleString("es-CR")}
+        <small>kg</small>
+      </span>
+      <svg viewBox="0 0 280 100" width="100%" height="100" aria-hidden="true">
+        <polyline
+          points={pts}
+          fill="none"
+          stroke="var(--m-accent)"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <span className="m-sub m-num" style={{ color: "var(--m-good-text)" }}>
+        {PESO.cambio.toLocaleString("es-CR")} kg {PESO.lapso} · vas bien
+      </span>
+    </Bisel>
+  );
+}
+
+/** Vista previa: cada pantalla enseña una pieza real de la app. */
+function RecorridoPrevia() {
+  const ir = useIr();
+  const [i, setI] = useState(0);
+  const s = TOUR[i]!;
+  const ultimo = i === TOUR.length - 1;
+  return (
+    <div className="m-screen m-form" data-m-fullscreen="">
+      <header className="m-step-head" style={{ justifyContent: "flex-end" }}>
+        <button
+          type="button"
+          className="m-link"
+          onClick={() => ir(P.cuestionario)}
+        >
+          Saltar
+        </button>
+      </header>
+      <div className="p-previa" key={i}>
+        <div className="p-previa-bandeja">
+          <PiezaPrevia i={i} />
+        </div>
+        <div className="m-stack p-aparece" style={{ gap: 8 }}>
+          <h1 className="m-title">{s.titulo}</h1>
+          <p className="m-sheet-text">{s.texto}</p>
+        </div>
+        <div
+          className="p-dots"
+          role="img"
+          aria-label={`Pantalla ${i + 1} de ${TOUR.length}`}
+          style={{ justifyContent: "flex-start" }}
+        >
+          {TOUR.map((t, j) => (
+            <i key={t.titulo} data-on={j === i ? "" : undefined} />
+          ))}
+        </div>
+      </div>
+      <div className="m-step-foot">
+        {i > 0 && (
+          <button
+            type="button"
+            className="m-btn m-press"
+            style={{ flex: "none", height: 52 }}
+            onClick={() => setI(i - 1)}
+            aria-label="Anterior"
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          className="m-btn m-press"
+          data-variant="primary"
+          onClick={() => (ultimo ? ir(P.cuestionario) : setI(i + 1))}
+        >
+          <Haptic />
+          {ultimo ? "Crear mi perfil" : "Siguiente"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function RecorridoActual() {
   const ir = useIr();
   const [i, setI] = useState(0);
   const s = TOUR[i]!;
@@ -511,6 +763,102 @@ export function PantallaBienvenida() {
   const p = usePrototipo();
   const [elegido, setElegido] = useState("ams");
   const c = CAMINOS.find((x) => x.id === elegido)!;
+  const empezar = () => {
+    p.set({ pistas: [] });
+    if (c.id === "ams")
+      p.pendiente(
+        "Crear mi plan con el Método AMS",
+        "El cuestionario corto de rutina y dieta, sin cambios. Al terminarlo llegas a Hoy con «Primeros pasos» y las pistas de cada sección.",
+      );
+    ir(c.href);
+  };
+  const v = p.disenos.primeruso;
+  if (v !== "actual")
+    return (
+      <div
+        className={v === "a" ? "p-historia" : "m-screen m-form"}
+        data-m-fullscreen=""
+      >
+        {v === "a" && <div className="p-historia-fondo" aria-hidden="true" />}
+        <header className="m-step-head" style={{ position: "relative" }} />
+        <div
+          className="m-body m-stagger"
+          style={{ position: "relative", marginTop: v === "a" ? "auto" : 0 }}
+        >
+          <div className="m-stack" style={{ gap: 6 }}>
+            <span className="m-eyebrow" data-tone="accent">
+              Tu perfil está listo
+            </span>
+            <h1 className="m-title" style={{ fontSize: 32 }}>
+              ¿Por dónde empiezas?
+            </h1>
+          </div>
+          <div className="m-stack" role="group" aria-label="Por dónde empezar">
+            {CAMINOS.map((x, j) => (
+              <button
+                key={x.id}
+                type="button"
+                className="p-bezel p-camino m-press"
+                data-glow={x.recomendado ? "" : undefined}
+                aria-pressed={elegido === x.id}
+                onClick={() => setElegido(x.id)}
+              >
+                <span className="p-bezel-core" style={{ gap: 4 }}>
+                  <span
+                    className="m-row"
+                    style={{ justifyContent: "space-between" }}
+                  >
+                    {v === "b" ? (
+                      <span className="p-camino-num">0{j + 1}</span>
+                    ) : (
+                      <span />
+                    )}
+                    {x.recomendado && (
+                      <span className="m-tag" data-tone="accent">
+                        Recomendado
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className="m-list-row-title"
+                    style={{ whiteSpace: "normal" }}
+                  >
+                    {x.titulo}
+                  </span>
+                  <span className="m-sub">{x.texto}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div
+          className="m-step-foot"
+          style={v === "a" ? { position: "relative" } : undefined}
+        >
+          <button
+            type="button"
+            className="m-btn m-press"
+            data-variant="primary"
+            onClick={empezar}
+          >
+            <Haptic />
+            Empezar
+            <span
+              className="p-isla-end"
+              aria-hidden="true"
+              style={{
+                width: 32,
+                height: 32,
+                background: "rgb(0 0 0 / 0.12)",
+                color: "inherit",
+              }}
+            >
+              <ArrowRight size={16} />
+            </span>
+          </button>
+        </div>
+      </div>
+    );
   return (
     <div className="m-screen m-form" data-m-fullscreen="">
       <header className="m-step-head" />

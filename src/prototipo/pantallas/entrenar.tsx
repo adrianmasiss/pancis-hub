@@ -9,13 +9,11 @@ import {
   Clock,
   Dumbbell,
   FileUp,
-  HeartPulse,
   Layers,
   ListChecks,
   ListFilter,
   Plane,
   Play,
-  Plus,
   Rotate3d,
   Search,
   Sparkles,
@@ -38,6 +36,7 @@ import {
 import { usePrototipo } from "../estado";
 import { P } from "../rutas";
 import { Encabezado, Ir, Pista, Seccion } from "../ui";
+import { Cardio } from "./cardio";
 import cuerpo from "../img/cuerpo.png";
 import {
   FichaEjercicio,
@@ -60,43 +59,6 @@ const MUSCULOS = EJERCICIOS.map((e) => ({
   primaryMuscle: e.primario,
   secondaryMuscles: e.secundarios,
 }));
-
-function Cardio() {
-  const { pendiente, vacio } = usePrototipo();
-  return (
-    <section className="m-card" aria-labelledby="p-cardio">
-      <div
-        className="m-row"
-        style={{ justifyContent: "space-between", alignItems: "flex-start" }}
-      >
-        <div className="m-stack" style={{ gap: 4 }}>
-          <span className="m-eyebrow" data-tone="accent">
-            Cardio · esta semana
-          </span>
-          <h2 id="p-cardio" className="m-card-title">
-            {vacio("entrenar") ? "Meta: 2–3 sesiones" : "0 de 2–3 sesiones"}
-          </h2>
-          <p className="m-sub">Te faltan 2 sesiones para la meta</p>
-        </div>
-        <HeartPulse size={26} aria-hidden="true" />
-      </div>
-      <button
-        type="button"
-        className="m-btn m-press"
-        data-block=""
-        onClick={() =>
-          pendiente(
-            "Registrar cardio",
-            "El registro de cardio es la hoja actual de Entrenar › Cardio, sin cambios.",
-          )
-        }
-      >
-        <Plus size={16} aria-hidden="true" />
-        Registrar cardio
-      </button>
-    </section>
-  );
-}
 
 /**
  * La figura del día: una imagen fija, transparente, del mismo maniquí. El 3D

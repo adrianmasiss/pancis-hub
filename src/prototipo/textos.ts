@@ -91,3 +91,97 @@ export const SUGERENCIAS: Record<string, string[]> = {
     "¿De dónde salen las cifras del método?",
   ],
 };
+
+/**
+ * Respuestas de ejemplo del copiloto. Solo usan los datos de ejemplo del
+ * prototipo (plan, comidas, rutina); ninguna cifra nueva. La evidencia dice
+ * la verdad: estas respuestas salen de tus datos, no de un estudio.
+ */
+export type RespuestaEjemplo = {
+  accion: string;
+  texto: string;
+  datos: string[];
+  propuesta?: { antes: string; despues: string; aplicado: string };
+  ir?: { label: string; href: string };
+};
+
+export const RESPUESTAS: Record<string, RespuestaEjemplo> = {
+  "¿Qué como ahora? Me quedan 1.567 kcal": {
+    accion: "Toca tu merienda: yogur con banano, 225 kcal.",
+    texto:
+      "Es la siguiente comida de tu plan y te deja 1.342 kcal para el almuerzo, la merienda de la tarde y la cena. Si no tienes yogur, cámbialo solo por hoy desde la comida.",
+    datos: ["Tu plan de hoy", "Lo que ya marcaste"],
+    ir: { label: "Ver mi plan", href: "/prototipo/nutricion?vista=plan" },
+  },
+  "¿Qué como? Me quedan 1.567 kcal": {
+    accion: "Toca tu merienda: yogur con banano, 225 kcal.",
+    texto:
+      "Es la siguiente comida de tu plan y te deja 1.342 kcal para el resto del día.",
+    datos: ["Tu plan de hoy", "Lo que ya marcaste"],
+  },
+  "Dormí mal, ¿bajo la intensidad hoy?": {
+    accion: "Sí: haz el Día A con una serie menos en cada ejercicio.",
+    texto:
+      "Mismos ejercicios y mismos pesos; solo baja el volumen de hoy. Mañana vuelves a tu rutina sin tocar nada.",
+    datos: ["Tu rutina", "Tu sesión de hoy"],
+    propuesta: {
+      antes: "Día A · 10 series",
+      despues: "Día A · 7 series",
+      aplicado: "Día A con una serie menos, solo hoy",
+    },
+  },
+  "¿Por qué mi siguiente comida es pinto con huevo?": {
+    accion: "Porque es el desayuno de tu plan: 524 kcal.",
+    texto:
+      "Tu plan reparte la proteína en las 5 comidas del día; el huevo del desayuno es la de la mañana. Si hoy no te provoca, puedes cambiarlo solo por hoy.",
+    datos: ["Tu plan de comidas"],
+    ir: { label: "Ver mi plan", href: "/prototipo/nutricion?vista=plan" },
+  },
+  "Voy a comer fuera, ¿qué pido?": {
+    accion: "En la soda, pide el casado con pollo.",
+    texto:
+      "Es el plato con más proteína del menú (~42 g, ~780 kcal estimadas). Pide más ensalada y medio arroz para acercarte a tu almuerzo del plan.",
+    datos: ["Tu plan de hoy", "Menú de Comer fuera"],
+    propuesta: {
+      antes: "Arroz con pollo · 610 kcal",
+      despues: "Casado con pollo · ~780 kcal",
+      aplicado: "Almuerzo cambiado solo hoy",
+    },
+  },
+};
+
+export const RESPUESTA_GENERAL: RespuestaEjemplo = {
+  accion: "Aquí va la respuesta del copiloto, con tus datos.",
+  texto:
+    "En el prototipo esta respuesta es de ejemplo. En la app responde con tu plan, tu entreno y tu progreso, dice de dónde sale cada cifra y, si propone un cambio, te muestra el antes y el después.",
+  datos: ["Tus datos de hoy"],
+};
+
+/** Lo que el copiloto ve de ti en cada sección (diseño «Contexto»). */
+export const CONTEXTO: Record<string, { label: string; valor: string }[]> = {
+  hoy: [
+    { label: "Por comer", valor: "1.567 kcal" },
+    { label: "Entreno", valor: "Día A" },
+    { label: "Peso", valor: "65,1 kg" },
+  ],
+  entrenar: [
+    { label: "Rutina", valor: "Full body 3 días" },
+    { label: "Hoy", valor: "Día A" },
+  ],
+  sesion: [
+    { label: "Ejercicio", valor: "Press de banca en polea" },
+    { label: "Sesión", valor: "Día A" },
+  ],
+  nutricion: [
+    { label: "Por comer", valor: "1.567 kcal" },
+    { label: "Siguiente", valor: "Merienda" },
+  ],
+  progreso: [
+    { label: "Peso", valor: "65,1 kg" },
+    { label: "4 semanas", valor: "−4,5 kg" },
+  ],
+  tu: [
+    { label: "Objetivo", valor: "Recomposición" },
+    { label: "Método", valor: "AMS" },
+  ],
+};
