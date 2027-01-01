@@ -316,10 +316,7 @@ function PiezaPrevia({ i }: { i: number }) {
             ))}
           </div>
         </div>
-        <div
-          className="p-comp-lado"
-          style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
-        >
+        <div className="p-pieza-fila">
           <Check
             size={16}
             aria-hidden="true"

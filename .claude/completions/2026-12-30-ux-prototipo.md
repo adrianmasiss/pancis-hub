@@ -93,3 +93,10 @@ Actual, Primer uso = Historias. Ahora son el diseño por defecto del prototipo (
   ficha de alimento, comparar, comer fuera, restaurante, recetas, receta y despensa. Escanear sigue igual.
 - Historias: cada historia lleva la ilustración de la Vista previa (Día A, calorías, tendencia de peso).
 - Probado: tsc, eslint, prettier; flujo3 (10 ok) y flujo4 (9 ok), sin errores de consola.
+
+## 2027-01-01 · Sin tarjetas dentro de tarjetas
+
+El dueño no quiere la bandeja con borde por detrás (bisel doble). `Bisel` ahora es una sola superficie; la
+isla ya no va en bandeja; la foto de la ficha sin marco; el comparador antes/después sin cajas (antes
+tachado, después en naranja); la fila de la ilustración de calorías separada por una línea. Mismos flujos
+(flujo3 10 ok, flujo4 9 ok).

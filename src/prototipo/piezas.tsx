@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { Haptic } from "@/mobile/ui/haptic";
 
-/** Bisel doble: bandeja fina y tarjeta dentro (paso 2). */
+/** Tarjeta de una sola superficie con brillo (sin bandeja detrás). */
 export function Bisel({
   children,
   glow,
@@ -26,8 +26,8 @@ export function Bisel({
 
 /**
  * Botón isla: icono al frente y la flecha en su propio círculo. Con `iconos`,
- * va en su bandeja (bisel), con brillo y los iconos de lo que hay dentro en
- * fila, en vez de un texto que se parte en dos líneas.
+ * lleva brillo y los iconos de lo que hay dentro en fila, en vez de un texto
+ * que se parte en dos líneas. Una sola superficie, sin bandeja por detrás.
  */
 export function Isla({
   icon,
@@ -42,7 +42,7 @@ export function Isla({
   iconos?: ReactNode[];
   onClick: () => void;
 }) {
-  const boton = (
+  return (
     <button
       type="button"
       className="p-isla m-press"
@@ -71,8 +71,6 @@ export function Isla({
       </span>
     </button>
   );
-  if (!iconos) return boton;
-  return <div className="p-isla-bandeja">{boton}</div>;
 }
 
 /** Antes → después, lado a lado. */
