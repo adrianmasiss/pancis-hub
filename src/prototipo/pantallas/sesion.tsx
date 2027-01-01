@@ -27,7 +27,7 @@ import { Haptic } from "@/mobile/ui/haptic";
 import { Sheet } from "@/mobile/ui/sheet";
 import { EJERCICIOS } from "../datos";
 import { usePrototipo } from "../estado";
-import { Isla } from "../piezas";
+import { Bisel, Isla } from "../piezas";
 import { P } from "../rutas";
 
 type Serie = { kg: number; reps: number; rir: number };
@@ -434,7 +434,7 @@ export function PantallaSesion() {
         open={hoja === "opciones"}
         onOpenChange={(o) => !o && setHoja(null)}
         title="Opciones del ejercicio"
-        description={e.nombre}
+        description={p.disenos.opciones === "b" ? undefined : e.nombre}
       >
         {p.disenos.opciones === "a" ? (
           <>
@@ -473,18 +473,36 @@ export function PantallaSesion() {
           </>
         ) : p.disenos.opciones === "b" ? (
           <div className="m-stack" style={{ gap: 14 }}>
-            <div className="p-ficha-cab">
-              {/* eslint-disable-next-line @next/next/no-img-element -- foto del catálogo (CDN público) */}
-              <img src={e.imagen} alt="" />
-              <span className="m-stack" style={{ gap: 2, minWidth: 0 }}>
-                <span className="m-list-row-title">{e.nombre}</span>
-                <span className="m-list-row-sub m-num">
-                  Serie {Math.min(hechas[index]!.length + 1, e.series.length)}{" "}
-                  de {e.series.length}
+            <Bisel glow>
+              <div className="p-ficha-cab">
+                <span className="p-ficha-foto">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- foto del catálogo (CDN público) */}
+                  <img src={e.imagen} alt="" />
                 </span>
-              </span>
-            </div>
-            <div className="p-rapidas">
+                <span className="m-stack" style={{ gap: 6, minWidth: 0 }}>
+                  <span className="m-eyebrow" data-tone="accent">
+                    {e.musculos.join(" · ")}
+                  </span>
+                  <span className="p-ficha-nombre">{e.nombre}</span>
+                </span>
+              </div>
+              <div className="p-ficha-series">
+                <span className="m-list-row-sub m-num">
+                  Serie {Math.min(done.length + 1, e.series.length)} de{" "}
+                  {e.series.length}
+                </span>
+                <span className="p-ficha-dots" aria-hidden="true">
+                  {e.series.map((_, j) => (
+                    <i
+                      key={j}
+                      data-hecho={j < done.length ? "" : undefined}
+                      data-on={j === done.length ? "" : undefined}
+                    />
+                  ))}
+                </span>
+              </div>
+            </Bisel>
+            <div className="p-rapidas" data-premium="">
               {[ACCIONES[1]!, ACCIONES[2]!, ACCIONES[3]!].map(
                 ({ icon: Icon, corto, label }) => (
                   <button
@@ -505,15 +523,22 @@ export function PantallaSesion() {
             <Isla
               icon={<ArrowLeftRight size={20} />}
               titulo="Cambiar solo hoy"
-              sub="Otro ejercicio para los mismos músculos"
+              sub="Mismos músculos"
+              iconos={e.musculos.map((m) => (
+                <span key={m} className="p-isla-txt">
+                  {m}
+                </span>
+              ))}
               onClick={() => accion("Cambiar solo hoy")}
             />
             <button
               type="button"
-              className="m-link m-press p-aparte"
+              className="m-btn m-press p-aparte"
+              data-variant="ghost"
               style={{ alignSelf: "center", height: 44 }}
               onClick={() => accion("Saltar este ejercicio")}
             >
+              <SkipForward size={16} aria-hidden="true" />
               Saltar este ejercicio
             </button>
           </div>

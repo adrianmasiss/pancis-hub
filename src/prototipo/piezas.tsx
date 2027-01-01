@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { Haptic } from "@/mobile/ui/haptic";
 
 /** Bisel doble: bandeja fina y tarjeta dentro (paso 2). */
@@ -24,33 +24,55 @@ export function Bisel({
   );
 }
 
-/** Botón isla: icono al frente y la flecha en su propio círculo. */
+/**
+ * Botón isla: icono al frente y la flecha en su propio círculo. Con `iconos`,
+ * va en su bandeja (bisel), con brillo y los iconos de lo que hay dentro en
+ * fila, en vez de un texto que se parte en dos líneas.
+ */
 export function Isla({
   icon,
   titulo,
   sub,
+  iconos,
   onClick,
 }: {
   icon: ReactNode;
   titulo: string;
   sub?: string;
+  iconos?: ReactNode[];
   onClick: () => void;
 }) {
-  return (
-    <button type="button" className="p-isla m-press" onClick={onClick}>
+  const boton = (
+    <button
+      type="button"
+      className="p-isla m-press"
+      data-premium={iconos ? "" : undefined}
+      onClick={onClick}
+    >
       <Haptic />
       <span className="p-isla-lead" aria-hidden="true">
         {icon}
       </span>
       <span className="p-isla-main">
         <span className="m-list-row-title">{titulo}</span>
-        {sub && <span className="m-list-row-sub">{sub}</span>}
+        {iconos ? (
+          <span className="p-isla-iconos" aria-hidden="true">
+            {iconos.map((x, i) => (
+              <span key={i}>{x}</span>
+            ))}
+            {sub && <small>{sub}</small>}
+          </span>
+        ) : (
+          sub && <span className="m-list-row-sub">{sub}</span>
+        )}
       </span>
       <span className="p-isla-end" aria-hidden="true">
-        <ChevronRight size={18} />
+        {iconos ? <ArrowUpRight size={18} /> : <ChevronRight size={18} />}
       </span>
     </button>
   );
+  if (!iconos) return boton;
+  return <div className="p-isla-bandeja">{boton}</div>;
 }
 
 /** Antes → después, lado a lado. */

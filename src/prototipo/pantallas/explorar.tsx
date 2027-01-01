@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -38,6 +38,7 @@ import {
   type EjemploAlimentoBiblio,
 } from "../datos";
 import { usePrototipo } from "../estado";
+import { Bisel } from "../piezas";
 import { P } from "../rutas";
 import { Ir } from "../ui";
 
@@ -120,7 +121,58 @@ function Volver({ href, glass }: { href: string; glass?: boolean }) {
   );
 }
 
-function Cabeza({ titulo, volver }: { titulo: string; volver: string }) {
+/**
+ * Cabeza de cada herramienta. Con el diseño Bento, la herramienta abre con su
+ * misma tarjeta en grande (bisel con brillo, icono, lo que hay dentro), para
+ * que se sienta la continuación del mosaico.
+ */
+function Cabeza({
+  titulo,
+  volver,
+  icono,
+  eyebrow,
+  sub,
+  dato: d,
+  adorno,
+}: {
+  titulo: string;
+  volver: string;
+  icono?: ReactNode;
+  eyebrow?: string;
+  sub?: string;
+  dato?: { n: string; u: string } | null;
+  adorno?: ReactNode;
+}) {
+  const { disenos } = usePrototipo();
+  if (disenos.explorar === "a" && icono)
+    return (
+      <header className="p-herr-cab">
+        <Volver href={volver} />
+        <Bisel glow className="p-herr-hero">
+          <span className="m-row" style={{ justifyContent: "space-between" }}>
+            <span className="p-tile-ico" aria-hidden="true">
+              {icono}
+            </span>
+            {d && (
+              <span className="p-estante-dato">
+                {d.n}
+                <small>{d.u}</small>
+              </span>
+            )}
+          </span>
+          <span className="m-stack" style={{ gap: 4 }}>
+            {eyebrow && (
+              <span className="m-eyebrow" data-tone="accent">
+                {eyebrow}
+              </span>
+            )}
+            <h1 className="p-herr-titulo">{titulo}</h1>
+            {sub && <span className="m-sub">{sub}</span>}
+          </span>
+          {adorno}
+        </Bisel>
+      </header>
+    );
   return (
     <header className="m-step-head">
       <Volver href={volver} />
@@ -405,7 +457,21 @@ function Biblioteca() {
   );
   return (
     <div className="m-screen" data-m-fullscreen="">
-      <Cabeza titulo="Biblioteca de alimentos" volver={BASE} />
+      <Cabeza
+        titulo="Biblioteca de alimentos"
+        volver={BASE}
+        icono={<BookOpen size={20} />}
+        eyebrow="Buscar y comparar"
+        sub="Por 100 g, de USDA FoodData Central"
+        dato={dato("biblioteca", 0)}
+        adorno={
+          <span className="p-bento-thumbs" aria-hidden="true">
+            {ALIMENTOS_BIBLIO.slice(0, 6).map((x) => (
+              <FoodThumb key={x.id} foodGroup={x.grupo} size={30} />
+            ))}
+          </span>
+        }
+      />
       <div className="m-body">
         <Buscador valor={q} onCambio={setQ} />
         <div className="m-chips-scroll" role="group" aria-label="Categoría">
@@ -525,18 +591,27 @@ function AgregarAHoy({
 }
 
 function FichaAlimento({ id, volver }: { id: string; volver: string }) {
+  const bento = usePrototipo().disenos.explorar === "a";
   const a = ALIMENTOS_BIBLIO.find((x) => x.id === id);
   const [g, setG] = useState(100);
   const [agregar, setAgregar] = useState(false);
   if (!a) return null;
   return (
     <div className="m-screen" data-m-fullscreen="">
-      <Cabeza titulo={a.nombre} volver={volver} />
+      <Cabeza
+        titulo={a.nombre}
+        volver={volver}
+        icono={<FoodThumb foodGroup={a.grupo} size={40} />}
+        eyebrow={a.categoria}
+        sub="Fuente: USDA FoodData Central"
+      />
       <div className="m-body m-stagger">
-        <div className="m-row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <Tag>{a.categoria}</Tag>
-          <span className="m-sub">Fuente: USDA FoodData Central</span>
-        </div>
+        {!bento && (
+          <div className="m-row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <Tag>{a.categoria}</Tag>
+            <span className="m-sub">Fuente: USDA FoodData Central</span>
+          </div>
+        )}
         <div className="m-chips" role="group" aria-label="Cantidad">
           {[
             { label: "100 g", g: 100 },
@@ -606,7 +681,13 @@ function Comparar({ inicial }: { inicial: string | null }) {
   ] as const;
   return (
     <div className="m-screen" data-m-fullscreen="">
-      <Cabeza titulo="Comparar" volver={BASE} />
+      <Cabeza
+        titulo="Comparar"
+        volver={BASE}
+        icono={<GitCompare size={20} />}
+        eyebrow="Buscar y comparar"
+        sub="Toca un alimento para cambiarlo"
+      />
       <div className="m-body m-stagger">
         <div className="m-grid-2">
           {[A, B].map((x, i) => (
@@ -790,16 +871,26 @@ function Escanear() {
 }
 
 function ComerFuera({ rest }: { rest: string | null }) {
+  const bento = usePrototipo().disenos.explorar === "a";
   const [q, setQ] = useState("");
   const r = RESTAURANTES.find((x) => x.id === rest);
   if (r)
     return (
       <div className="m-screen" data-m-fullscreen="">
-        <Cabeza titulo={r.nombre} volver={RUTAS_EXPLORAR.h("fuera")} />
+        <Cabeza
+          titulo={r.nombre}
+          volver={RUTAS_EXPLORAR.h("fuera")}
+          icono={<span className="p-herr-letra">{r.nombre.charAt(0)}</span>}
+          eyebrow={r.tipo}
+          sub="Estimados por plato; tócalo para agregarlo a hoy"
+          dato={{ n: String(r.platos.length), u: "platos" }}
+        />
         <div className="m-body m-stagger">
-          <p className="m-sub">
-            {r.tipo} · estimados por plato; tócalo para agregarlo a hoy
-          </p>
+          {!bento && (
+            <p className="m-sub">
+              {r.tipo} · estimados por plato; tócalo para agregarlo a hoy
+            </p>
+          )}
           {r.platos.map((d) => (
             <PlatoFuera key={d.nombre} plato={d} />
           ))}
@@ -811,7 +902,14 @@ function ComerFuera({ rest }: { rest: string | null }) {
   );
   return (
     <div className="m-screen" data-m-fullscreen="">
-      <Cabeza titulo="Comer fuera" volver={BASE} />
+      <Cabeza
+        titulo="Comer fuera"
+        volver={BASE}
+        icono={<MapPin size={20} />}
+        eyebrow="Cocinar y salir"
+        sub="Platos de restaurantes, con su estimado"
+        dato={dato("fuera", 0)}
+      />
       <div className="m-body m-stagger">
         <Buscador valor={q} onCambio={setQ} texto="Buscar restaurante" />
         {lista.map((x) => (
@@ -885,6 +983,7 @@ function macrosDe(ings: { id: string; g: number }[]) {
 }
 
 function Recetas({ receta }: { receta: string | null }) {
+  const bento = usePrototipo().disenos.explorar === "a";
   const [agregar, setAgregar] = useState(false);
   const r = RECETAS.find((x) => x.id === receta);
   if (r) {
@@ -897,12 +996,20 @@ function Recetas({ receta }: { receta: string | null }) {
     };
     return (
       <div className="m-screen" data-m-fullscreen="">
-        <Cabeza titulo={r.nombre} volver={RUTAS_EXPLORAR.h("recetas")} />
+        <Cabeza
+          titulo={r.nombre}
+          volver={RUTAS_EXPLORAR.h("recetas")}
+          icono={<ChefHat size={20} />}
+          eyebrow={`${r.porciones} ${r.porciones === 1 ? "porción" : "porciones"} · ${r.minutos} min`}
+          dato={{ n: kcal(porcion.kcal), u: "kcal por porción" }}
+        />
         <div className="m-body m-stagger">
-          <p className="m-sub m-num">
-            {r.porciones} {r.porciones === 1 ? "porción" : "porciones"} ·{" "}
-            {r.minutos} min
-          </p>
+          {!bento && (
+            <p className="m-sub m-num">
+              {r.porciones} {r.porciones === 1 ? "porción" : "porciones"} ·{" "}
+              {r.minutos} min
+            </p>
+          )}
           <section className="m-card" aria-label="Por porción">
             <span className="m-eyebrow">Por porción</span>
             <div className="m-nutri-sum-big">
@@ -963,7 +1070,14 @@ function Recetas({ receta }: { receta: string | null }) {
   }
   return (
     <div className="m-screen" data-m-fullscreen="">
-      <Cabeza titulo="Recetas" volver={BASE} />
+      <Cabeza
+        titulo="Recetas"
+        volver={BASE}
+        icono={<ChefHat size={20} />}
+        eyebrow="Cocinar y salir"
+        sub="Con sus macros por porción"
+        dato={dato("recetas", 0)}
+      />
       <div className="m-body m-stagger">
         {RECETAS.map((x) => {
           const t = macrosDe(x.ingredientes);
@@ -1004,11 +1118,20 @@ function Despensa() {
   const cuantos = Object.values(hay).filter(Boolean).length;
   return (
     <div className="m-screen" data-m-fullscreen="">
-      <Cabeza titulo="Despensa" volver={BASE} />
+      <Cabeza
+        titulo="Despensa"
+        volver={BASE}
+        icono={<Package size={20} />}
+        eyebrow="Cocinar y salir"
+        sub="Marca lo que se acabó"
+        dato={{ n: `${cuantos}/${DESPENSA.length}`, u: "en casa" }}
+      />
       <div className="m-body m-stagger">
-        <p className="m-sub">
-          {cuantos} de {DESPENSA.length} en casa. Marca lo que se acabó.
-        </p>
+        {p.disenos.explorar !== "a" && (
+          <p className="m-sub">
+            {cuantos} de {DESPENSA.length} en casa. Marca lo que se acabó.
+          </p>
+        )}
         <div className="m-pref-card">
           {DESPENSA.map((d) => {
             const a = alimento(d.id);

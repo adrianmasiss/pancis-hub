@@ -203,7 +203,10 @@ function EntradaCambiarHoy({
       <Isla
         icon={<SlidersHorizontal size={20} />}
         titulo="Cambiar hoy"
-        sub="Deporte, alcohol, sueño, viaje o comer fuera"
+        sub="Solo este día"
+        iconos={CAMBIOS.map(({ id, icon: Icon }) => (
+          <Icon key={id} size={13} />
+        ))}
         onClick={() => onElegir(null)}
       />
     );
@@ -254,7 +257,17 @@ function HojaCambiarHoy({
     >
       {c ? (
         <>
-          {nuevo ? (
+          {disenos.cambiar === "b" ? (
+            <Bisel glow>
+              <span className="p-isla-cab">
+                <span className="p-tile-ico" aria-hidden="true">
+                  <c.icon size={20} />
+                </span>
+                <span className="p-tile-pill m-num">{c.corto}</span>
+              </span>
+              <Comparador antes={c.antes} despues={c.despues} />
+            </Bisel>
+          ) : nuevo ? (
             <Comparador antes={c.antes} despues={c.despues} />
           ) : (
             <div className="m-pref-card">
@@ -313,6 +326,7 @@ function HojaCambiarHoy({
               key={id}
               type="button"
               className="p-tile m-press"
+              data-premium=""
               data-ancho={i === CAMBIOS.length - 1 ? "" : undefined}
               onClick={() => setElegido(id)}
             >
@@ -320,9 +334,9 @@ function HojaCambiarHoy({
               <span className="p-tile-ico" aria-hidden="true">
                 <Icon size={20} />
               </span>
-              <span className="m-stack" style={{ gap: 2 }}>
+              <span className="m-stack" style={{ gap: 6 }}>
                 <span className="p-tile-label">{label}</span>
-                <span className="p-tile-sub">{corto}</span>
+                <span className="p-tile-pill m-num">{corto}</span>
               </span>
             </button>
           ))}

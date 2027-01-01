@@ -70,13 +70,14 @@ const INICIAL: Datos = {
   cuestionario: { paso: 1, respuestas: {} },
   rutinaActiva: "r1",
   favoritos: [],
+  // Lo que eligió el dueño en el paso 2 (1 ene 2027); el panel deja cambiarlo.
   disenos: {
-    cambiar: "actual",
-    cardio: "actual",
-    opciones: "actual",
-    explorar: "actual",
+    cambiar: "b",
+    cardio: "b",
+    opciones: "b",
+    explorar: "a",
     copiloto: "actual",
-    primeruso: "actual",
+    primeruso: "a",
   },
   cardio: [],
 };

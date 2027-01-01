@@ -235,6 +235,11 @@ function RecorridoHistorias() {
           Saltar
         </button>
       </header>
+      <div className="p-historia-pieza" key={`pieza-${i}`} aria-hidden="true">
+        <div className="p-previa-bandeja">
+          <PiezaPrevia i={i} />
+        </div>
+      </div>
       <div className="p-historia-cuerpo p-aparece" key={i}>
         <span className="m-eyebrow" data-tone="accent">
           {i + 1} de {TOUR.length}

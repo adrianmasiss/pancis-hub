@@ -950,3 +950,260 @@
   gap: 6px;
   white-space: nowrap;
 }
+
+/* ── Paso 3: pulido de lo elegido ───────────────────────────────────────── */
+
+/* Isla premium: bandeja fina, vidrio con brillo y la flecha en naranja. */
+.p-isla-bandeja {
+  padding: 5px;
+  border-radius: 38px;
+  background: rgb(255 255 255 / 0.025);
+  box-shadow: inset 0 0 0 1px var(--m-glass-line);
+}
+.p-isla[data-premium] {
+  position: relative;
+  overflow: hidden;
+  min-height: 72px;
+  padding: 10px;
+  gap: 14px;
+  background:
+    radial-gradient(
+      90% 140% at 0% 50%,
+      color-mix(in srgb, var(--m-accent-line) 14%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(180deg, var(--m-surface-2), var(--m-surface));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+/* Un reflejo cruza la isla una vez al aparecer. */
+.p-isla[data-premium]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.07) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: p-reflejo 1.6s 0.4s var(--m-ease) both;
+}
+@keyframes p-reflejo {
+  to {
+    transform: translateX(100%);
+  }
+}
+.p-isla[data-premium] .p-isla-lead {
+  width: 52px;
+  height: 52px;
+  border-radius: 26px;
+  background: radial-gradient(
+    circle at 30% 25%,
+    color-mix(in srgb, var(--m-accent-line) 34%, transparent),
+    color-mix(in srgb, var(--m-accent-line) 10%, transparent) 70%
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--m-accent-line) 35%, transparent);
+}
+.p-isla[data-premium] .p-isla-main {
+  gap: 7px;
+}
+.p-isla[data-premium] .m-list-row-title {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.p-isla[data-premium] .p-isla-end {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+  box-shadow: 0 8px 20px -8px var(--m-accent);
+}
+.p-isla[data-premium]:active .p-isla-end {
+  transform: translate(2px, -2px) scale(1.06);
+}
+.p-isla-iconos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--m-text-soft);
+}
+.p-isla-iconos > span {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 12px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--m-surface-3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.p-isla-iconos small {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--m-muted);
+}
+.p-isla-txt {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Mosaico premium: hilo de luz, icono con halo y lo que cambia en cápsula. */
+.p-tile[data-premium] {
+  background: linear-gradient(180deg, var(--m-surface-2), var(--m-surface));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  justify-content: space-between;
+}
+.p-tile[data-premium] .p-tile-ico,
+.p-rapidas[data-premium] .p-rapida > span:first-child {
+  background: radial-gradient(
+    circle at 30% 25%,
+    color-mix(in srgb, var(--m-accent-line) 28%, transparent),
+    color-mix(in srgb, var(--m-accent-line) 8%, transparent) 70%
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--m-accent-line) 30%, transparent);
+}
+.p-tile-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--m-accent-line) 14%, transparent);
+  color: var(--m-accent-line);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.p-isla-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Ficha del ejercicio: foto en su marco, músculos y las series en puntos. */
+.p-ficha-foto {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  padding: 4px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px var(--m-glass-line);
+}
+.p-ficha-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  object-fit: cover;
+  background: #fff;
+}
+.p-ficha-nombre {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.p-ficha-series {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--m-glass-line);
+}
+.p-ficha-dots {
+  display: flex;
+  gap: 5px;
+}
+.p-ficha-dots i {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--m-surface-3);
+}
+.p-ficha-dots i[data-hecho] {
+  background: var(--m-accent);
+}
+.p-ficha-dots i[data-on] {
+  background: color-mix(in srgb, var(--m-accent-line) 55%, transparent);
+  animation: m-breathe 1.6s ease-in-out infinite;
+}
+.p-rapidas[data-premium] .p-rapida {
+  padding: 14px 4px 12px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--m-surface-2), var(--m-surface));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+
+/* Explorar · Bento: cada herramienta abre con su tarjeta en grande. */
+.p-herr-cab {
+  padding: var(--m-top) 20px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.p-herr-hero {
+  align-self: stretch;
+  animation: p-aparece 0.6s var(--m-ease) both;
+}
+.p-herr-hero .p-bezel-core {
+  gap: 16px;
+  padding: 18px;
+}
+.p-herr-titulo {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.p-herr-letra {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* Historias con ilustración: la pieza de la app flota sobre la foto. */
+.p-historia-pieza {
+  position: relative;
+  pointer-events: none;
+  margin-top: auto;
+  padding: 0 20px;
+}
+.p-historia-pieza + .p-historia-cuerpo {
+  margin-top: 26px;
+}
+.p-historia-pieza .p-bezel {
+  background: rgb(255 255 255 / 0.05);
+  box-shadow:
+    inset 0 0 0 1px var(--m-glass-line),
+    0 30px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-isla[data-premium]::after,
+  .p-herr-hero,
+  .p-ficha-dots i[data-on] {
+    animation: none;
+  }
+  .p-isla[data-premium]::after {
+    opacity: 0;
+  }
+}
+.p-tile[data-premium][data-ancho] {
+  justify-content: flex-start;
+}

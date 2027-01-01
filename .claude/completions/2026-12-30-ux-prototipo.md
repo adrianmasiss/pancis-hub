@@ -78,3 +78,18 @@ el panel de prueba (sección «Diseños para elegir»; estado `disenos` en `pc-p
 - Arreglo: los iconos dentro de chips quedaban encima del texto (`.p-chip-ico`).
 
 Pendiente: que el dueño elija; lo elegido se lleva a la app en su propia rama.
+
+## 2027-01-01 · Paso 3: pulido de lo elegido
+
+Elección del dueño: Cambiar hoy = Isla, Cardio = Un toque, Opciones = Ficha, Explorar = Bento, Copiloto =
+Actual, Primer uso = Historias. Ahora son el diseño por defecto del prototipo (`INICIAL.disenos`).
+
+- Isla premium (`Isla` con `iconos`): bandeja de bisel, vidrio con degradado, reflejo al aparecer, icono
+  con halo y flecha en círculo naranja; en vez del texto partido, los iconos de los 5 motivos. El mosaico
+  de la hoja lleva lo que cambia en cápsula naranja y el antes/después va en bisel con brillo.
+- Ficha del ejercicio: cabeza en bisel con la foto enmarcada, músculos, nombre y las series en puntos;
+  acciones rápidas con halo; «Cambiar solo hoy» como isla premium; «Saltar» con icono.
+- Explorar · Bento: cada herramienta abre con su tarjeta en grande (`Cabeza` con `icono`): biblioteca,
+  ficha de alimento, comparar, comer fuera, restaurante, recetas, receta y despensa. Escanear sigue igual.
+- Historias: cada historia lleva la ilustración de la Vista previa (Día A, calorías, tendencia de peso).
+- Probado: tsc, eslint, prettier; flujo3 (10 ok) y flujo4 (9 ok), sin errores de consola.
