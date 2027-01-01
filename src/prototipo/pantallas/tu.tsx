@@ -75,6 +75,9 @@ function TuDatos() {
   const [unidad, setUnidad] = useState<"kg" | "lb">("kg");
   const [ajuste, setAjuste] = useState(false);
   const [creditos, setCreditos] = useState(false);
+  const [colores, setColores] = useState(false);
+  const [acento, setAcento] = useState("naranja");
+  const [faceId, setFaceId] = useState(true);
   return (
     <div className="m-screen m-profile">
       <Encabezado titulo="Tú" subtitulo="Tus datos" seccion="tu" />
@@ -291,32 +294,22 @@ function TuDatos() {
                 ]}
               />
             </div>
-            <div className="m-pref-row" data-stack="">
+            <button
+              type="button"
+              className="m-pref-row m-press"
+              style={{ width: "100%", textAlign: "left" }}
+              onClick={() => setColores(true)}
+            >
               <span className="m-pref-label">Color de acento</span>
-              <div
-                className="m-swatches"
-                role="radiogroup"
-                aria-label="Color de acento"
-              >
-                {Object.entries(MOBILE_ACCENTS).map(([k, a]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    role="radio"
-                    aria-checked={k === "naranja"}
-                    aria-label={a.label}
-                    className="m-swatch m-press"
-                    style={{ background: a.fill }}
-                    onClick={() =>
-                      p.pendiente(
-                        "Color de acento",
-                        "Cambiar el acento es el mismo control de hoy en Perfil.",
-                      )
-                    }
-                  />
-                ))}
-              </div>
-            </div>
+              <span className="m-pref-value">
+                {MOBILE_ACCENTS[acento as keyof typeof MOBILE_ACCENTS].label}
+              </span>
+              <ChevronRight
+                size={18}
+                className="m-chevron"
+                aria-hidden="true"
+              />
+            </button>
             <div className="m-pref-row">
               <span className="m-pref-label">Unidades</span>
               <Segmented
@@ -352,11 +345,6 @@ function TuDatos() {
           filas={[
             { label: "Correo", value: USUARIO.correo, pendiente: "Correo" },
             {
-              label: "Entrar con Face ID o huella",
-              value: "Configurar",
-              pendiente: "Face ID o huella",
-            },
-            {
               label: "Fotos de progreso",
               value: "Siempre privadas",
               href: `${P.progreso}?vista=fotos`,
@@ -368,6 +356,21 @@ function TuDatos() {
             },
           ]}
         />
+        <div className="m-pref-card">
+          <div className="m-pref-row">
+            <span className="m-pref-label" style={{ flex: 1 }}>
+              Entrar con Face ID o huella
+              <small className="m-list-row-sub" style={{ display: "block" }}>
+                {faceId ? "Activado en este teléfono" : "Apagado"}
+              </small>
+            </span>
+            <Switch
+              label="Entrar con Face ID o huella"
+              checked={faceId}
+              onCheckedChange={setFaceId}
+            />
+          </div>
+        </div>
         <button
           type="button"
           className="m-btn m-press"
@@ -395,6 +398,35 @@ function TuDatos() {
           Cerrar sesión
         </button>
       </div>
+
+      <Sheet
+        open={colores}
+        onOpenChange={setColores}
+        title="Color de acento"
+        description="Cambia el color de los botones y las barras."
+      >
+        <div
+          className="m-swatches"
+          role="radiogroup"
+          aria-label="Color de acento"
+        >
+          {Object.entries(MOBILE_ACCENTS).map(([k, a]) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={k === acento}
+              aria-label={a.label}
+              className="m-swatch m-press"
+              style={{ background: a.fill }}
+              onClick={() => {
+                setAcento(k);
+                setColores(false);
+              }}
+            />
+          ))}
+        </div>
+      </Sheet>
 
       <Sheet open={creditos} onOpenChange={setCreditos} title="Método AMS">
         <p className="m-sheet-text">{METHOD_CREDITS}</p>

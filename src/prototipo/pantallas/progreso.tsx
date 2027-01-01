@@ -365,7 +365,7 @@ function Resumen() {
           style={{ height: 48 }}
           onClick={() => setCheckin(true)}
         >
-          Hacer check-in · 1 min
+          Hacer check-in · 2 min
         </button>
       </section>
 

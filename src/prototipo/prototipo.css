@@ -208,3 +208,68 @@
 .p-check-steps i[data-on] {
   background: var(--m-accent);
 }
+
+/* Hoy: la barra del copiloto, con el vidrio del chat (m-composer). */
+.p-hoy-copi {
+  padding: 0 20px;
+  margin: 4px 0 14px;
+  position: relative;
+}
+.p-hoy-copi .m-composer {
+  width: 100%;
+  height: 56px;
+  text-align: left;
+  color: var(--m-muted);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.p-hoy-copi .m-composer-attach {
+  display: grid;
+  place-items: center;
+  color: var(--m-accent);
+  width: 44px;
+  height: 44px;
+}
+.p-hoy-copi-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Entrenar: la figura fija del día, transparente; el 3D carga al tocarla. */
+.p-figura {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.p-figura-img {
+  width: 100%;
+  height: 100%;
+  max-height: 260px;
+  object-fit: contain;
+}
+.p-figura-3d {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  gap: 5px;
+  height: 36px;
+  white-space: nowrap;
+  color: var(--m-text);
+}
+
+/* Rutinas: el buscador que abre la biblioteca. */
+.p-buscar-link {
+  color: var(--m-muted);
+  text-decoration: none;
+}
+
+/* Registro: el de la app, con la letra de toda la app (Manrope). */
+.p-registro,
+.p-registro * {
+  font-family: var(--m-font-ui-stack) !important;
+}

@@ -8,12 +8,13 @@ import {
   ChevronRight,
   Play,
   SlidersHorizontal,
+  Sparkles,
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import { Bar, Ring } from "@/mobile/ui/display";
 import { Haptic } from "@/mobile/ui/haptic";
 import { Sheet } from "@/mobile/ui/sheet";
-import { kcal } from "@/mobile/screens/nutrition/format";
+import { kcal, litros } from "@/mobile/screens/nutrition/format";
 import { WeekStrip } from "@/mobile/screens/training/week";
 import {
   COMIDAS,
@@ -21,16 +22,14 @@ import {
   HOY,
   METAS,
   PESO,
-  PESOS,
   RUTINA,
   SEMANA,
   USUARIO,
 } from "../datos";
 import { usePrototipo, type PasoId } from "../estado";
 import { P } from "../rutas";
-import { BotonPreguntar, ComoFunciona, Ir, Pista, Seccion } from "../ui";
+import { ComoFunciona, Ir, Pista, Seccion } from "../ui";
 import { HojaPeso } from "./progreso";
-import { AguaFila } from "./nutricion";
 
 const MACROS_HOY = [
   {
@@ -47,38 +46,6 @@ const MACROS_HOY = [
   },
   { label: "Grasas", meta: METAS.grasas, color: "var(--m-fat)", key: "g" },
 ] as const;
-
-/** Línea de los últimos pesos, del mismo trazo que la tendencia de Progreso. */
-export function Linea({
-  puntos,
-  alto = 36,
-}: {
-  puntos: number[];
-  alto?: number;
-}) {
-  const W = 120;
-  const min = Math.min(...puntos);
-  const max = Math.max(...puntos);
-  const pts = puntos.map((v, i) => [
-    (i / (puntos.length - 1)) * W,
-    4 + ((max - v) / (max - min || 1)) * (alto - 8),
-  ]);
-  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
-  const fin = pts.at(-1)!;
-  return (
-    <svg
-      viewBox={`0 0 ${W} ${alto}`}
-      width="100%"
-      height={alto}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      className="m-chart"
-    >
-      <path d={d} className="m-chart-line" pathLength={1} />
-      <circle cx={fin[0]} cy={fin[1]} r="3.5" className="m-chart-dot" />
-    </svg>
-  );
-}
 
 const PASOS: { id: PasoId; texto: string; href: string }[] = [
   { id: "perfil", texto: "Completar tu perfil", href: P.cuestionario },
@@ -283,6 +250,7 @@ function HoyDatos() {
   const restantes = Math.max(0, METAS.kcal - consumido);
   const fraccion = consumido / METAS.kcal;
   const pesoActual = p.peso ?? (vacio ? null : PESO.kg);
+  const llenos = Math.min(10, Math.floor((p.aguaMl / METAS.aguaMl) * 10));
 
   const yaComi = (id: string, nombre: string) => {
     triggerHaptic("medium");
@@ -307,8 +275,22 @@ function HoyDatos() {
           </div>
           <h1 className="m-home-hello">Hola, {USUARIO.nombre}</h1>
         </div>
-        <BotonPreguntar contexto="hoy" />
       </header>
+
+      {/* El copiloto, a mano en Hoy: la barra de vidrio del chat. */}
+      <div className="p-hoy-copi">
+        <button
+          type="button"
+          className="m-composer m-press"
+          onClick={() => p.abrir({ tipo: "preguntar", seccion: "hoy" })}
+        >
+          <Haptic />
+          <span className="m-icon-btn m-composer-attach" aria-hidden="true">
+            <Sparkles size={20} />
+          </span>
+          <span className="p-hoy-copi-text">Pregúntale algo a tu copiloto</span>
+        </button>
+      </div>
 
       <div className="m-body m-stagger m-home-body">
         {vacio && <PrimerosPasos />}
@@ -408,9 +390,9 @@ function HoyDatos() {
                 Nutrición
               </h2>
               <Ir
-                href={P.nutricion}
+                href={`${P.nutricion}?vista=plan`}
                 className="m-home-arrow m-press"
-                aria-label="Abrir Nutrición"
+                aria-label="Abrir mi plan"
               >
                 <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
               </Ir>
@@ -493,24 +475,48 @@ function HoyDatos() {
           </section>
         )}
 
-        {/* 3 · Ver si voy bien */}
-        <section
-          className="m-card"
-          aria-labelledby="p-home-peso"
-          data-numeros=""
-        >
-          <div className="m-home-row">
-            <h2 id="p-home-peso" className="m-home-small-label">
+        {/* 3 · Agua y peso: las dos tarjetas de la app, sin cambios */}
+        <div className="m-home-pair">
+          <section
+            className="m-card m-home-water"
+            aria-labelledby="p-home-water"
+          >
+            <h2 id="p-home-water" className="m-home-small-label">
+              Agua
+            </h2>
+            <div className="m-home-big m-num">
+              {litros(p.aguaMl)}
+              <small> / {litros(METAS.aguaMl)} L</small>
+            </div>
+            <div className="m-home-drops" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, i) => (
+                <span key={i} data-on={i < llenos ? "" : undefined} />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="m-btn m-press"
+              data-variant="soft"
+              onClick={() => {
+                triggerHaptic("light");
+                p.registrar();
+                p.set((d) => ({ aguaMl: d.aguaMl + 250 }));
+              }}
+            >
+              <Haptic />+ 250 ml
+            </button>
+          </section>
+
+          <section
+            className="m-card m-home-weight"
+            aria-labelledby="p-home-weight"
+            data-numeros=""
+          >
+            <h2 id="p-home-weight" className="m-home-small-label">
               Peso
             </h2>
-            <Ir href={P.progreso} className="m-home-link">
-              Progreso
-              <ArrowUpRight size={14} strokeWidth={2.4} aria-hidden="true" />
-            </Ir>
-          </div>
-          {pesoActual !== null ? (
-            <div className="m-row" style={{ gap: 16, alignItems: "flex-end" }}>
-              <div style={{ flex: "none" }}>
+            {pesoActual !== null ? (
+              <>
                 <div className="m-home-big m-num">
                   {pesoActual.toLocaleString("es-CR")}
                   <small> kg</small>
@@ -520,35 +526,24 @@ function HoyDatos() {
                   data-tone={vacio ? undefined : "positive"}
                 >
                   {vacio
-                    ? "Primer registro"
+                    ? "Último registro"
                     : `−${Math.abs(PESO.cambio).toLocaleString("es-CR")} kg ${PESO.lapso}`}
                 </span>
-              </div>
-              {!vacio && (
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <Linea puntos={PESOS} />
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="m-home-sub" style={{ margin: 0 }}>
-              Pésate en ayunas: con unos días verás tu tendencia.
-            </p>
-          )}
-          <button
-            type="button"
-            className="m-btn m-press"
-            data-variant="soft"
-            data-block=""
-            onClick={() => setPeso(true)}
-          >
-            <Haptic />
-            Registrar peso
-          </button>
-        </section>
-
-        {/* Agua, en una fila: la tarjeta de agua de Nutrición */}
-        <AguaFila />
+              </>
+            ) : (
+              <span className="m-home-change">Sin medidas recientes</span>
+            )}
+            <button
+              type="button"
+              className="m-btn m-press"
+              data-variant="soft"
+              onClick={() => setPeso(true)}
+            >
+              <Haptic />
+              Registrar
+            </button>
+          </section>
+        </div>
 
         <button
           type="button"

@@ -17,14 +17,14 @@ export const COMO_FUNCIONA: Record<
     titulo: "Cómo funciona Entrenar",
     puntos: [
       "Hoy te dice qué día de tu rutina toca. Toca «Empezar entrenamiento» y registra cada serie con peso, repeticiones y RIR (las que te sobraban).",
-      "En Rutinas eliges la activa o creas otra con el «+»: con IA, a mano, importada de tu coach o un modo viaje.",
+      "En Rutinas abres cada rutina, eliges la activa o creas otra con el «+»: con IA, a mano, importada de tu coach o un modo viaje. Ahí también está la biblioteca de ejercicios.",
       "En Historial ves cada sesión que hiciste.",
     ],
   },
   nutricion: {
     titulo: "Cómo funciona Nutrición",
     puntos: [
-      "Hoy muestra tus comidas del plan en orden. Marca cada una al comerla.",
+      "Hoy muestra lo que te queda y tus comidas del plan en orden. Marca cada una al comerla; tócala para ver sus alimentos y macros.",
       "Mi plan junta todo tu plan: comidas, horarios, versiones, PDF y el chat para pedir cambios.",
       "Explorar tiene la biblioteca de alimentos, comparar, comer fuera, recetas y tu despensa.",
     ],
@@ -51,7 +51,8 @@ export const COMO_FUNCIONA: Record<
 export const PISTAS: Record<SeccionId, string> = {
   hoy: "Empieza por aquí: tu entreno de hoy en un toque.",
   entrenar: "Toca un día de la semana para ver qué entrenaste o qué toca.",
-  nutricion: "Marca cada comida con el círculo al comerla.",
+  nutricion:
+    "Marca cada comida con el círculo al comerla. Tócala para ver sus alimentos y macros.",
   progreso: "Registra tu peso aquí; la tendencia se arma sola.",
   tu: "Tus planes viven aquí: la rutina y el plan de comidas.",
 };

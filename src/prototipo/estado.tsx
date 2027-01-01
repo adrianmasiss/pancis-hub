@@ -39,6 +39,8 @@ type Datos = {
   peso: number | null;
   /** Lo hecho del cuestionario (se guarda paso a paso). */
   cuestionario: { paso: number; respuestas: Record<string, string> };
+  rutinaActiva: string;
+  favoritos: string[];
 };
 
 const INICIAL: Datos = {
@@ -58,6 +60,8 @@ const INICIAL: Datos = {
   aguaMl: 0,
   peso: null,
   cuestionario: { paso: 1, respuestas: {} },
+  rutinaActiva: "r1",
+  favoritos: [],
 };
 
 const NUEVA: Partial<Datos> = {

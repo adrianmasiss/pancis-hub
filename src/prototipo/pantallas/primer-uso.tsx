@@ -2,15 +2,25 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AtSign,
   Check,
   ChevronLeft,
   Dumbbell,
-  Eye,
-  EyeOff,
+  Mail,
   TrendingUp,
+  User,
   Utensils,
 } from "lucide-react";
+import { ActionButton } from "@/components/ui/action";
+import { IconField } from "@/features/auth/components/icon-field";
+import { LoginStage } from "@/features/auth/components/login-stage";
+import { PasswordField } from "@/features/auth/components/password-field";
+import { SocialAuthRow } from "@/features/auth/components/social-auth-row";
+import { registerSchema, type RegisterInput } from "@/features/auth/schemas";
+import { messages } from "@/i18n/es-419";
 import { markNav } from "@/mobile/nav-direction";
 import { Stepper } from "@/mobile/ui/controls";
 import { Haptic } from "@/mobile/ui/haptic";
@@ -26,108 +36,109 @@ function useIr() {
   };
 }
 
-/** Registro: 3 campos (el nombre ya no se vuelve a pedir en el cuestionario). */
+/**
+ * Registro: el de la app, igual (los mismos campos, la misma validación y el
+ * mismo escenario con la foto). Solo cambia la letra: la de toda la app. No
+ * crea ninguna cuenta; al enviarlo sigue el recorrido.
+ */
 export function PantallaRegistro() {
   const ir = useIr();
-  const [ver, setVer] = useState(false);
-  const [nombre, setNombre] = useState("");
-  const [correo, setCorreo] = useState("");
-  const [clave, setClave] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const falta = !nombre.trim()
-    ? "Escribe tu nombre"
-    : !/.+@.+\..+/.test(correo)
-      ? "Escribe tu correo"
-      : clave.length < 8
-        ? "La contraseña necesita 8 caracteres"
-        : null;
+  const form = useForm<RegisterInput>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      displayName: "",
+      username: "",
+      email: "",
+      password: "",
+      passwordConfirm: "",
+    },
+  });
+  const t = messages.auth;
   return (
-    <form
-      className="m-screen m-form"
-      data-m-fullscreen=""
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (falta) return setError(falta);
-        ir(P.recorrido);
-      }}
-    >
-      <header className="m-step-head">
-        <h1 className="m-form-title">Crea tu cuenta</h1>
-      </header>
-      <div className="m-body m-stagger">
-        <p className="m-sheet-text">
-          Tu entreno y tu comida de cada día, en un solo lugar.
-        </p>
-        <section className="m-form-section">
-          <div className="m-form-card">
-            <label className="m-field">
-              <span>Tu nombre</span>
-              <input
-                className="m-input"
-                autoComplete="given-name"
-                value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
-              />
-            </label>
-            <label className="m-field">
-              <span>Correo</span>
-              <input
-                className="m-input"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                value={correo}
-                onChange={(e) => setCorreo(e.target.value)}
-              />
-            </label>
-            <label
-              className="m-field"
-              data-invalid={error && clave.length < 8 ? "" : undefined}
-            >
-              <span>Contraseña</span>
-              <span className="m-row" style={{ gap: 8 }}>
-                <input
-                  className="m-input"
-                  type={ver ? "text" : "password"}
-                  autoComplete="new-password"
-                  value={clave}
-                  onChange={(e) => setClave(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="m-icon-btn m-press"
-                  aria-label={ver ? "Ocultar contraseña" : "Mostrar contraseña"}
-                  onClick={() => setVer(!ver)}
-                  style={{ width: 48, height: 48, borderRadius: 24 }}
-                >
-                  {ver ? (
-                    <EyeOff size={18} aria-hidden="true" />
-                  ) : (
-                    <Eye size={18} aria-hidden="true" />
-                  )}
-                </button>
-              </span>
-              <small className="m-field-hint">Al menos 8 caracteres.</small>
-            </label>
+    <div className="p-registro" data-m-fullscreen="">
+      <LoginStage>
+        <div className="auth-reference-form flex flex-col items-center gap-6">
+          <div
+            className="auth-step w-full"
+            style={{ "--step": 0 } as React.CSSProperties}
+          >
+            <h1 className="page-display text-balance">{t.register.title}</h1>
           </div>
-        </section>
-        {error && (
-          <p className="m-notice" data-tone="warn" role="alert">
-            {error}.
+          <form
+            onSubmit={form.handleSubmit(() => ir(P.recorrido))}
+            className="auth-step flex w-full flex-col gap-4"
+            style={{ "--step": 1 } as React.CSSProperties}
+            noValidate
+          >
+            <IconField
+              icon={User}
+              label={t.fields.displayName}
+              autoComplete="name"
+              placeholder={t.fields.displayName}
+              error={form.formState.errors.displayName?.message}
+              {...form.register("displayName")}
+            />
+            <IconField
+              icon={AtSign}
+              label={t.fields.username}
+              autoComplete="username"
+              spellCheck={false}
+              autoCapitalize="none"
+              placeholder={t.fields.usernamePlaceholder}
+              error={form.formState.errors.username?.message}
+              hint={t.fields.usernameHint}
+              {...form.register("username")}
+            />
+            <IconField
+              icon={Mail}
+              label={t.fields.email}
+              type="email"
+              autoComplete="email"
+              placeholder={t.fields.emailPlaceholder}
+              error={form.formState.errors.email?.message}
+              {...form.register("email")}
+            />
+            <PasswordField
+              label={t.fields.password}
+              autoComplete="new-password"
+              placeholder={t.fields.passwordPlaceholder}
+              error={form.formState.errors.password?.message}
+              {...form.register("password")}
+            />
+            <PasswordField
+              label={t.fields.passwordConfirm}
+              autoComplete="new-password"
+              placeholder={t.fields.passwordConfirm}
+              error={form.formState.errors.passwordConfirm?.message}
+              {...form.register("passwordConfirm")}
+            />
+            <ActionButton family="add" className="w-full" type="submit">
+              {t.register.submit}
+            </ActionButton>
+          </form>
+          <p
+            className="auth-step auth-account-link flex flex-wrap items-center justify-center gap-2 text-sm"
+            style={{ "--step": 2 } as React.CSSProperties}
+          >
+            <span className="text-muted-foreground">
+              {t.register.hasAccount}
+            </span>
+            <Ir
+              href={P.hoy}
+              className="text-foreground hover:text-primary font-semibold transition-colors"
+            >
+              {t.register.loginLink}
+            </Ir>
           </p>
-        )}
-        <Ir href={P.hoy} className="m-link" style={{ alignSelf: "center" }}>
-          Ya tengo cuenta · Entrar
-        </Ir>
-      </div>
-      <div className="m-step-foot">
-        <button type="submit" className="m-btn m-press" data-variant="primary">
-          <Haptic />
-          Crear cuenta
-        </button>
-      </div>
-    </form>
+          <div
+            className="auth-step flex w-full flex-col items-center gap-4"
+            style={{ "--step": 3 } as React.CSSProperties}
+          >
+            <SocialAuthRow />
+          </div>
+        </div>
+      </LoginStage>
+    </div>
   );
 }
 

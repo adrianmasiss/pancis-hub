@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import {
   BookOpen,
@@ -15,6 +16,8 @@ import {
   Plane,
   Play,
   Plus,
+  Rotate3d,
+  Search,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -22,6 +25,7 @@ import { ModuleTabs } from "@/mobile/shell/module-tabs";
 import { WeekStrip } from "@/mobile/screens/training/week";
 import { ExerciseModel } from "@/mobile/ui/exercise-model";
 import { Fab } from "@/mobile/ui/fab";
+import { Haptic } from "@/mobile/ui/haptic";
 import { Sheet } from "@/mobile/ui/sheet";
 import { Tag } from "@/mobile/ui/display";
 import {
@@ -34,6 +38,13 @@ import {
 import { usePrototipo } from "../estado";
 import { P } from "../rutas";
 import { Encabezado, Ir, Pista, Seccion } from "../ui";
+import cuerpo from "../img/cuerpo.png";
+import {
+  FichaEjercicio,
+  RUTAS_ENTRENAR,
+  VistaBiblioteca,
+  VistaRutina,
+} from "./biblioteca";
 
 const TABS = [
   { id: "hoy", label: "Hoy", href: P.entrenar },
@@ -84,6 +95,38 @@ function Cardio() {
         Registrar cardio
       </button>
     </section>
+  );
+}
+
+/**
+ * La figura del día: una imagen fija, transparente, del mismo maniquí. El 3D
+ * carga solo al tocar «Ver en 3D», así la pantalla abre más rápido.
+ */
+function Figura() {
+  const [tres, setTres] = useState(false);
+  if (tres)
+    return (
+      <ExerciseModel exercises={MUSCULOS} compact className="m-day-model" />
+    );
+  return (
+    <div className="m-day-model p-figura">
+      <Image
+        src={cuerpo}
+        alt="Músculos de hoy: pecho, cuádriceps y espalda"
+        className="p-figura-img"
+        sizes="160px"
+        priority
+      />
+      <button
+        type="button"
+        className="m-chip m-press p-figura-3d"
+        onClick={() => setTres(true)}
+      >
+        <Haptic />
+        <Rotate3d size={14} aria-hidden="true" />
+        Ver en 3D
+      </button>
+    </div>
   );
 }
 
@@ -168,7 +211,7 @@ function Hoy() {
               ))}
             </dl>
           </div>
-          <ExerciseModel exercises={MUSCULOS} compact className="m-day-model" />
+          <Figura />
         </div>
         <Ir
           href={P.sesion}
@@ -185,35 +228,6 @@ function Hoy() {
       </section>
 
       <Cardio />
-
-      <section className="m-stack" aria-labelledby="p-dias">
-        <h2 id="p-dias" className="m-section">
-          Tu rutina · {RUTINA.nombre}
-        </h2>
-        {RUTINA.dias.map((d, i) => (
-          <button
-            key={d.id}
-            type="button"
-            className="m-list-row m-press"
-            onClick={() =>
-              p.pendiente(
-                `Día ${i + 1} · ${d.nombre}`,
-                "Ver y editar un día de la rutina es la pantalla actual de la rutina activa, sin cambios.",
-              )
-            }
-          >
-            <span className="m-list-row-lead">Día {i + 1}</span>
-            <span className="m-list-row-main">
-              <span className="m-list-row-title">{d.nombre}</span>
-              <span className="m-list-row-sub">
-                {d.enfasis ?? "Pecho, cuádriceps y espalda"}
-              </span>
-            </span>
-            {i === 0 && <Tag tone="accent">Hoy</Tag>}
-            <ChevronRight size={18} className="m-chevron" aria-hidden="true" />
-          </button>
-        ))}
-      </section>
     </div>
   );
 }
@@ -230,6 +244,14 @@ function Rutinas() {
     : RUTINAS.filter((r) => filtro === "Todas" || r.grupo === filtro);
   return (
     <div className="m-body m-stagger">
+      {/* La biblioteca, a mano: el buscador la abre. */}
+      <Ir
+        href={RUTAS_ENTRENAR.biblioteca}
+        className="m-search m-press p-buscar-link"
+      >
+        <Search size={18} aria-hidden="true" />
+        <span>Buscar en la biblioteca de ejercicios</span>
+      </Ir>
       <div className="m-row" style={{ justifyContent: "space-between" }}>
         <p className="m-sub">
           {vacio
@@ -257,16 +279,10 @@ function Rutinas() {
         </section>
       )}
       {lista.map((r) => (
-        <button
+        <Ir
           key={r.id}
-          type="button"
+          href={RUTAS_ENTRENAR.rutina(r.id)}
           className="m-list-row m-press"
-          onClick={() =>
-            p.pendiente(
-              r.nombre,
-              "Ver, activar o editar una rutina es la pantalla actual de Rutinas, sin cambios.",
-            )
-          }
         >
           <span className="m-list-row-main">
             <span className="m-list-row-title">{r.nombre}</span>
@@ -274,24 +290,15 @@ function Rutinas() {
               {r.grupo} · {r.detalle}
             </span>
           </span>
-          {r.activa && <Tag tone="accent">Activa</Tag>}
+          {r.id === p.rutinaActiva && <Tag tone="accent">Activa</Tag>}
           <ChevronRight size={18} className="m-chevron" aria-hidden="true" />
-        </button>
+        </Ir>
       ))}
       <section className="m-stack" aria-labelledby="p-mas-rut">
         <h2 id="p-mas-rut" className="m-eyebrow">
           Más
         </h2>
-        <button
-          type="button"
-          className="m-list-row m-press"
-          onClick={() =>
-            p.pendiente(
-              "Biblioteca de ejercicios",
-              "Los 865 ejercicios con su técnica: la pantalla actual de Entrenar › Biblioteca, sin cambios.",
-            )
-          }
-        >
+        <Ir href={RUTAS_ENTRENAR.biblioteca} className="m-list-row m-press">
           <BookOpen size={18} aria-hidden="true" />
           <span className="m-list-row-main">
             <span className="m-list-row-title">Biblioteca de ejercicios</span>
@@ -300,7 +307,7 @@ function Rutinas() {
             </span>
           </span>
           <ChevronRight size={18} className="m-chevron" aria-hidden="true" />
-        </button>
+        </Ir>
         <button
           type="button"
           className="m-list-row m-press"
@@ -429,8 +436,18 @@ function Historial() {
 }
 
 function EntrenarDatos() {
-  const vista = useSearchParams().get("vista") ?? "hoy";
+  const params = useSearchParams();
+  const vista = params.get("vista") ?? "hoy";
+  const rutina = params.get("rutina");
+  const ejercicio = params.get("ejercicio");
   const { vacio } = usePrototipo();
+  if (ejercicio) {
+    const volver = new URLSearchParams(params);
+    volver.delete("ejercicio");
+    return <FichaEjercicio id={ejercicio} volver={`${P.entrenar}?${volver}`} />;
+  }
+  if (vista === "biblioteca") return <VistaBiblioteca />;
+  if (vista === "rutinas" && rutina) return <VistaRutina id={rutina} />;
   const tab = vista === "rutinas" || vista === "historial" ? vista : "hoy";
   return (
     <div className="m-screen">

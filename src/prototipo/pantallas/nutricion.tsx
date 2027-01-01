@@ -5,19 +5,15 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
   Barcode,
-  BookOpen,
   Camera,
-  ChefHat,
   ChevronDown,
   ChevronRight,
   Copy,
   Droplet,
   FileDown,
-  GitCompare,
   History,
   MapPin,
   MessageCircle,
-  Package,
   Search,
   Sparkles,
   Undo2,
@@ -30,11 +26,20 @@ import { Bar } from "@/mobile/ui/display";
 import { Fab } from "@/mobile/ui/fab";
 import { FoodThumb } from "@/mobile/ui/food-thumb";
 import { Haptic } from "@/mobile/ui/haptic";
-import { kcal, litros } from "@/mobile/screens/nutrition/format";
-import { COMIDAS, HISTORIAL_COMIDA, METAS } from "../datos";
+import { gramos, kcal, litros } from "@/mobile/screens/nutrition/format";
+import { TRES } from "@/mobile/screens/nutrition/macro-split";
+import { MacroRing } from "@/mobile/screens/nutrition/macro-ring";
+import {
+  ALIMENTOS,
+  COMIDAS,
+  HISTORIAL_COMIDA,
+  METAS,
+  type EjemploAlimento,
+} from "../datos";
 import { usePrototipo } from "../estado";
 import { P } from "../rutas";
 import { Encabezado, Pista, Seccion } from "../ui";
+import { ExplorarInicio, HerramientaExplorar } from "./explorar";
 
 /** Agua en una fila: la tarjeta de agua de la app (water.tsx). */
 export function AguaFila() {
@@ -131,6 +136,80 @@ const MACROS4 = [
   { label: "Fibra", meta: METAS.fibra, color: "var(--m-fiber)" },
 ];
 
+/**
+ * Los alimentos de la comida con sus kcal y un anillo por macro: la tabla
+ * que la app muestra al abrir una comida (m-ing), con su total.
+ */
+function TablaAlimentos({ id }: { id: string }) {
+  const filas = ALIMENTOS[id] ?? [];
+  const metas = {
+    proteinG: METAS.proteina,
+    carbohydrateG: METAS.carbohidratos,
+    fatG: METAS.grasas,
+  };
+  const valor = (a: EjemploAlimento) => ({
+    proteinG: a.p,
+    carbohydrateG: a.c,
+    fatG: a.gr,
+  });
+  const total = filas.reduce(
+    (t, a) => ({
+      kcal: t.kcal + a.kcal,
+      proteinG: t.proteinG + a.p,
+      carbohydrateG: t.carbohydrateG + a.c,
+      fatG: t.fatG + a.gr,
+    }),
+    { kcal: 0, proteinG: 0, carbohydrateG: 0, fatG: 0 },
+  );
+  return (
+    <>
+      <div className="m-ing m-ing-head" aria-hidden="true">
+        <span>Ingrediente</span>
+        <span>kcal</span>
+        {TRES.map((m) => (
+          <span key={m.key} style={{ color: m.color }}>
+            {m.short.charAt(0)}
+          </span>
+        ))}
+      </div>
+      <ul className="m-ing-list">
+        {filas.map((a) => (
+          <li key={a.nombre} className="m-ing">
+            <span className="m-ing-name">
+              <FoodThumb foodGroup={a.grupo} size={34} />
+              <span className="m-ing-text">
+                <span>{a.nombre}</span>
+                <small>
+                  <span className="m-num">{gramos(a.g)}</span> g
+                </small>
+              </span>
+            </span>
+            <span className="m-num">{kcal(a.kcal)}</span>
+            {TRES.map((m) => (
+              <MacroRing
+                key={m.key}
+                value={valor(a)[m.key as keyof typeof metas]}
+                goal={metas[m.key as keyof typeof metas]}
+                color={m.color}
+                label={m.label}
+              />
+            ))}
+          </li>
+        ))}
+      </ul>
+      <div className="m-ing m-ing-total">
+        <span>Total</span>
+        <span className="m-num">{kcal(total.kcal)}</span>
+        {TRES.map((m) => (
+          <span key={m.key} className="m-num" style={{ color: m.color }}>
+            {gramos(total[m.key as keyof typeof metas])}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function SinPlan() {
   const p = usePrototipo();
   return (
@@ -207,6 +286,48 @@ function Comidas() {
   };
   return (
     <div className="m-body m-stagger">
+      <section
+        className="m-card m-nutri-sum"
+        data-glow=""
+        aria-label="Resumen del día"
+        data-numeros=""
+      >
+        <div className="m-nutri-sum-big">
+          <span className="m-num">{kcal(restantes)}</span>
+          <small>kcal restantes</small>
+        </div>
+        <Bar value={fr} color="var(--m-accent)" />
+        <div className="m-nutri-sum-foot">
+          <span>
+            <strong className="m-num">{kcal(consumido)}</strong> consumidas
+          </span>
+          <span>
+            Meta <strong className="m-num">{kcal(METAS.kcal)}</strong> kcal
+          </span>
+        </div>
+        <dl className="m-nutri-sum-macros">
+          {MACROS4.map((m) => (
+            <div key={m.label} className="m-nutri-sum-macro">
+              <dt>
+                <span
+                  className="m-dot"
+                  style={{ background: m.color }}
+                  aria-hidden="true"
+                />
+                {m.label}
+              </dt>
+              <dd className="m-nutri-sum-value m-num">
+                <strong>{Math.round(m.meta * fr)}</strong>
+                <small> / {m.meta} g</small>
+              </dd>
+              <dd className="m-nutri-sum-bar">
+                <Bar value={fr} color={m.color} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <section className="m-stack" aria-labelledby="p-plan-title">
         <div className="m-row m-plan-head">
           <div className="m-plan-head-text">
@@ -270,16 +391,7 @@ function Comidas() {
                   <div className="m-disclosure-body" inert={abierta !== c.id}>
                     <div>
                       <div className="m-plan-meal-body">
-                        <ul
-                          className="m-stack"
-                          style={{ listStyle: "none", margin: 0, padding: 0 }}
-                        >
-                          {c.items.map((it) => (
-                            <li key={it} className="m-sheet-text">
-                              {it}
-                            </li>
-                          ))}
-                        </ul>
+                        <TablaAlimentos id={c.id} />
                         <div className="m-meal-tools">
                           <button
                             type="button"
@@ -302,48 +414,6 @@ function Comidas() {
             );
           })}
         </ul>
-      </section>
-
-      <section
-        className="m-card m-nutri-sum"
-        data-glow=""
-        aria-label="Resumen del día"
-        data-numeros=""
-      >
-        <div className="m-nutri-sum-big">
-          <span className="m-num">{kcal(restantes)}</span>
-          <small>kcal restantes</small>
-        </div>
-        <Bar value={fr} color="var(--m-accent)" />
-        <div className="m-nutri-sum-foot">
-          <span>
-            <strong className="m-num">{kcal(consumido)}</strong> consumidas
-          </span>
-          <span>
-            Meta <strong className="m-num">{kcal(METAS.kcal)}</strong> kcal
-          </span>
-        </div>
-        <dl className="m-nutri-sum-macros">
-          {MACROS4.map((m) => (
-            <div key={m.label} className="m-nutri-sum-macro">
-              <dt>
-                <span
-                  className="m-dot"
-                  style={{ background: m.color }}
-                  aria-hidden="true"
-                />
-                {m.label}
-              </dt>
-              <dd className="m-nutri-sum-value m-num">
-                <strong>{Math.round(m.meta * fr)}</strong>
-                <small> / {m.meta} g</small>
-              </dd>
-              <dd className="m-nutri-sum-bar">
-                <Bar value={fr} color={m.color} />
-              </dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <AguaFila />
@@ -486,76 +556,6 @@ function MiPlan() {
   );
 }
 
-function Explorar() {
-  const p = usePrototipo();
-  const grupos = [
-    {
-      titulo: "Buscar y comparar",
-      filas: [
-        {
-          icon: BookOpen,
-          label: "Biblioteca de alimentos",
-          sub: "Con sus macros y fuentes",
-        },
-        {
-          icon: GitCompare,
-          label: "Comparar",
-          sub: "Dos alimentos lado a lado",
-        },
-        {
-          icon: Barcode,
-          label: "Escanear código",
-          sub: "El código del empaque",
-        },
-      ],
-    },
-    {
-      titulo: "Cocinar y salir",
-      filas: [
-        { icon: MapPin, label: "Comer fuera", sub: "Platos de restaurantes" },
-        { icon: ChefHat, label: "Recetas", sub: "Con sus macros" },
-        { icon: Package, label: "Despensa", sub: "Lo que tienes en casa" },
-      ],
-    },
-  ];
-  return (
-    <div className="m-body m-stagger">
-      {grupos.map((g) => (
-        <section key={g.titulo} className="m-pref-group">
-          <h2 className="m-eyebrow m-pref-title">{g.titulo}</h2>
-          <div className="m-pref-card">
-            {g.filas.map(({ icon: Icon, label, sub }) => (
-              <button
-                key={label}
-                type="button"
-                className="m-pref-row m-press"
-                style={{ width: "100%", textAlign: "left" }}
-                onClick={() => p.pendiente(label)}
-              >
-                <Icon size={18} aria-hidden="true" style={{ flex: "none" }} />
-                <span className="m-pref-label" style={{ flex: 1 }}>
-                  {label}
-                  <small
-                    className="m-list-row-sub"
-                    style={{ display: "block" }}
-                  >
-                    {sub}
-                  </small>
-                </span>
-                <ChevronRight
-                  size={18}
-                  className="m-chevron"
-                  aria-hidden="true"
-                />
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
-}
-
 function Historial() {
   const p = usePrototipo();
   if (p.vacio("nutricion"))
@@ -604,8 +604,11 @@ function Historial() {
 }
 
 function NutricionDatos() {
-  const vista = useSearchParams().get("vista") ?? "hoy";
+  const params = useSearchParams();
+  const vista = params.get("vista") ?? "hoy";
   const p = usePrototipo();
+  if (vista === "explorar" && params.get("h"))
+    return <HerramientaExplorar params={new URLSearchParams(params)} />;
   const tab =
     vista === "plan" || vista === "explorar" || vista === "historial"
       ? vista
@@ -626,7 +629,7 @@ function NutricionDatos() {
       {tab === "plan" ? (
         <MiPlan />
       ) : tab === "explorar" ? (
-        <Explorar />
+        <ExplorarInicio />
       ) : tab === "historial" ? (
         <Historial />
       ) : (
