@@ -1,4 +1,4 @@
-import type { DisenoId, Variante } from "./estado";
+import type { DisenoId, Estilo, Variante } from "./estado";
 import { P } from "./rutas";
 
 /**
@@ -122,5 +122,29 @@ export const DISENOS: {
         idea: "Cada pantalla muestra una pieza real de la app",
       },
     ],
+  },
+];
+
+/**
+ * Paso 4: estilos de Hoy inspirados en cómo las apps de streaming presentan
+ * lo que sigue. Solo la idea de la composición; los colores, la letra y el
+ * vidrio son los de la app.
+ */
+export const ESTILOS: { value: Estilo; label: string; idea: string }[] = [
+  { value: "actual", label: "Actual", idea: "Las tarjetas de siempre" },
+  {
+    value: "cartelera",
+    label: "Cartelera",
+    idea: "Como Netflix: tu entreno en portada y filas que se deslizan",
+  },
+  {
+    value: "mezcla",
+    label: "Mezcla",
+    idea: "Como Spotify: accesos rápidos, carátulas y la comida que sigue abajo",
+  },
+  {
+    value: "portada",
+    label: "Portada",
+    idea: "Como Disney+ y Apple TV: carrusel grande y mosaico de secciones",
   },
 ];

@@ -100,3 +100,22 @@ El dueño no quiere la bandeja con borde por detrás (bisel doble). `Bisel` ahor
 isla ya no va en bandeja; la foto de la ficha sin marco; el comparador antes/después sin cajas (antes
 tachado, después en naranja); la fila de la ilustración de calorías separada por una línea. Mismos flujos
 (flujo3 10 ok, flujo4 9 ok).
+
+## Paso 4: Hoy al estilo de las apps de streaming (1 ene 2027)
+
+Pedido: «opciones de diseño basándose en Spotify, Netflix, Disney y demás». Tres estilos de Hoy, elegibles en
+el panel de prueba («Estilo de Hoy»; estado `estilo`, por defecto «actual»):
+
+- **Cartelera** (Netflix): el entreno de hoy como portada a pantalla completa, comidas numeradas (tocar = «Ya
+  comí» con deshacer), «Sigue con tu entreno» en miniaturas con barra de avance.
+- **Mezcla** (Spotify): saludo por hora sobre lavado naranja, filtros, 6 accesos rápidos, carátulas de rutinas y
+  comidas, línea del peso y una mini barra fija con la siguiente comida.
+- **Portada** (Disney+/Apple TV): carrusel grande con asomo y puntos, mosaico de 6 secciones, «A continuación».
+
+Código: `src/prototipo/pantallas/hoy-estilos.tsx` (nuevo), `hoy.tsx` (pasa lo que ya calcula como `HoyCtx`),
+`estado.tsx`, `variantes.ts` (ESTILOS), `panel.tsx`, estilos `p-fila`, `p-cart-*`, `p-mez-*`, `p-mini`, `p-por-*`
+en `prototipo.css`. Sin tarjetas anidadas. Fotos que ya trae la app (`/acceso/fondos`, `/foods`); la foto de cada
+comida es de ejemplo. Con cuenta nueva, Hoy vuelve al de siempre.
+
+Pruebas: tsc, eslint, prettier; flujo5 12/12 (los tres estilos y el de siempre), flujo4 9/9, sin errores de consola.
+Revisión: https://claude.ai/artifact/BnZ2EEiXJE1W3Dan5uLCw6

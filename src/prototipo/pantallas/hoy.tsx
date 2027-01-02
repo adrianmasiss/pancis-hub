@@ -36,6 +36,7 @@ import { P } from "../rutas";
 import { Bisel, Comparador, Isla } from "../piezas";
 import { ComoFunciona, Ir, Pista, Seccion } from "../ui";
 import { HojaPeso } from "./progreso";
+import { HoyEstilo } from "./hoy-estilos";
 
 const MACROS_HOY = [
   {
@@ -388,6 +389,51 @@ function HoyDatos() {
     });
   };
 
+  const hojas = (
+    <>
+      <HojaCambiarHoy
+        open={cambiar}
+        onOpenChange={setCambiar}
+        elegido={cambio}
+        setElegido={setCambio}
+      />
+      <HojaPeso open={peso} onOpenChange={setPeso} />
+    </>
+  );
+  const abrirCambio = (id: string | null) => {
+    setCambio(id);
+    setCambiar(true);
+  };
+
+  // Paso 4: estilos inspirados en streaming (con cuenta nueva, el de siempre).
+  if (p.estilo !== "actual" && !vacio)
+    return (
+      <div className="m-screen p-est" data-estilo={p.estilo}>
+        <HoyEstilo
+          estilo={p.estilo}
+          ctx={{
+            hechas: hechas.map((c) => c.id),
+            siguiente,
+            restantes,
+            fraccion,
+            aguaMl: p.aguaMl,
+            peso: pesoActual,
+            yaComi,
+            agua: () => {
+              triggerHaptic("light");
+              p.registrar();
+              p.set((d) => ({ aguaMl: d.aguaMl + 250 }));
+            },
+            abrirPeso: () => setPeso(true),
+            copiloto: () => p.abrir({ tipo: "preguntar", seccion: "hoy" }),
+            abrirCambiar: () => abrirCambio(null),
+            cambiar: <EntradaCambiarHoy onElegir={abrirCambio} />,
+          }}
+        />
+        {hojas}
+      </div>
+    );
+
   return (
     <div className="m-screen m-home">
       <div className="m-home-glow" aria-hidden="true" />
@@ -676,13 +722,7 @@ function HoyDatos() {
         />
       </div>
 
-      <HojaCambiarHoy
-        open={cambiar}
-        onOpenChange={setCambiar}
-        elegido={cambio}
-        setElegido={setCambio}
-      />
-      <HojaPeso open={peso} onOpenChange={setPeso} />
+      {hojas}
     </div>
   );
 }

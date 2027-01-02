@@ -29,6 +29,8 @@ export const SECCIONES: { id: SeccionId; nombre: string }[] = [
 export type DisenoId =
   "cambiar" | "cardio" | "opciones" | "explorar" | "copiloto" | "primeruso";
 export type Variante = "actual" | "a" | "b";
+/** Estilo de Hoy inspirado en apps de streaming (paso 4; solo prototipo). */
+export type Estilo = "actual" | "cartelera" | "mezcla" | "portada";
 
 export type PasoId = "perfil" | "rutina" | "plan" | "peso" | "sesion";
 
@@ -47,6 +49,7 @@ type Datos = {
   rutinaActiva: string;
   favoritos: string[];
   disenos: Record<DisenoId, Variante>;
+  estilo: Estilo;
   /** Cardio registrado esta semana (solo en el prototipo). */
   cardio: { tipo: string; min: number }[];
 };
@@ -79,6 +82,7 @@ const INICIAL: Datos = {
     copiloto: "actual",
     primeruso: "a",
   },
+  estilo: "actual",
   cardio: [],
 };
 

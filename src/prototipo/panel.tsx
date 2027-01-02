@@ -5,7 +5,7 @@ import { Sheet } from "@/mobile/ui/sheet";
 import { Segmented, Switch } from "@/mobile/ui/controls";
 import { SECCIONES, usePrototipo, type EstadoSeccion } from "./estado";
 import { P } from "./rutas";
-import { DISENOS } from "./variantes";
+import { DISENOS, ESTILOS } from "./variantes";
 
 const ESTADOS: { value: EstadoSeccion; label: string }[] = [
   { value: "normal", label: "Normal" },
@@ -36,6 +36,39 @@ export function PanelPrueba({
         className="m-stack"
         style={{ gap: 14, maxHeight: "60svh", overflowY: "auto" }}
       >
+        <section className="m-stack" aria-labelledby="p-panel-estilo">
+          <h3 id="p-panel-estilo" className="m-eyebrow">
+            Estilo de Hoy
+          </h3>
+          <div className="m-stack p-panel-diseno">
+            <div className="m-row" style={{ gap: 8 }}>
+              <span className="m-list-row-title" style={{ flex: 1 }}>
+                Inspirado en streaming
+                <small className="m-list-row-sub" style={{ display: "block" }}>
+                  Hoy, toda la pantalla
+                </small>
+              </span>
+              <button
+                type="button"
+                className="m-chip-toggle m-press p-chip-ico"
+                onClick={() => onIr(P.hoy)}
+              >
+                Ver
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+            <Segmented
+              label="Estilo de Hoy"
+              value={p.estilo}
+              onChange={(x) => p.set({ estilo: x })}
+              options={ESTILOS.map((o) => ({ value: o.value, label: o.label }))}
+            />
+            <span className="m-sub">
+              {ESTILOS.find((o) => o.value === p.estilo)?.idea}
+            </span>
+          </div>
+        </section>
+
         <section className="m-stack" aria-labelledby="p-panel-disenos">
           <h3 id="p-panel-disenos" className="m-eyebrow">
             Diseños para elegir
