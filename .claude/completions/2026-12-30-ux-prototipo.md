@@ -120,3 +120,26 @@ mosaico, bento, acciones rápidas, miniaturas y hojas. El orden, el contenido, l
 
 Pruebas: tsc, eslint, prettier; flujo3 10/10, flujo4 9/9, flujo6 4/4 (el panel cambia la piel), sin errores.
 Revisión: https://claude.ai/artifact/BnZ2EEiXJE1W3Dan5uLCw6
+
+## Paso 5: movimiento y detalle (2 ene 2027)
+
+Pedido: varias propuestas con pantallas llamativas, mucha animación y detalle minimalista, sin cambiar ni
+complicar el uso. «Movimiento y detalle» en el panel de prueba (estado `mov`, por defecto «actual»); pone
+`data-mov` en `.m-app` y en `<html>` (transiciones entre pantallas). Se combina con cualquier piel.
+
+- **Pulso:** onda naranja desde el dedo en cada toque (span fijo en body, se borra al terminar), latido al soltar,
+  cifras que cuentan, entrada con impulso, disco que gira, gotas con rebote, destello del anillo.
+- **Luz:** las superficies se enfocan al entrar, reflejo que sigue al dedo (`--lx/--ly` por cuadro con rAF),
+  filamento cónico una vez por el borde de las tarjetas `data-glow`, cifras que se enfocan, fundido entre pantallas.
+- **Cinético:** cifras como marcador (tiras 0–9 por dígito, texto real en `sr-only`), títulos que suben de una
+  ranura (clip-path + translate), tarjetas que se descubren, y la pantalla anterior se aleja.
+
+Código: `src/prototipo/movimiento.tsx` (`Movimiento`, `Cifra`), `movimiento.css`; `Cifra` se usa en Hoy (kcal,
+macros, agua, peso) y en Entrenar (ejercicios, series, minutos). Con «reducir movimiento» solo quedan fundidos y
+las cifras aparecen en su valor.
+
+Se corrigió un cuadro gris en la transición de Luz (el desenfoque sobre la pantalla entera); ahora es un fundido con escala.
+
+Pruebas: tsc, eslint, prettier; flujo7 20/20 (valores finales exactos, con y sin reducir movimiento, sin ondas
+sueltas), flujo3 10/10, flujo4 9/9, flujo6 4/4, sin errores de consola.
+Revisión con videos: https://claude.ai/artifact/X8pZMkCgkGwbpKDLyetXvW

@@ -24,11 +24,13 @@ import { Haptic } from "@/mobile/ui/haptic";
 import { EstadoPrototipo, usePrototipo } from "./estado";
 import { HojasGlobales } from "./hojas";
 import { PanelPrueba } from "./panel";
+import { Movimiento } from "./movimiento";
 import { P } from "./rutas";
 import "@/mobile/mobile.css";
 import "@/mobile/screens/training/guide.css";
 import "./prototipo.css";
 import "./pieles.css";
+import "./movimiento.css";
 
 /** La barra nueva: Hoy · Entrenar · Nutrición · Progreso · Tú. */
 const NAV = [
@@ -164,7 +166,7 @@ function BotonPanel({ onOpen }: { onOpen: () => void }) {
 }
 
 function Interior({ children }: { children: React.ReactNode }) {
-  const { piel } = usePrototipo();
+  const { piel, mov } = usePrototipo();
   const pathname = usePathname();
   const router = useRouter();
   const [panel, setPanel] = useState(false);
@@ -173,6 +175,7 @@ function Interior({ children }: { children: React.ReactNode }) {
       className={`m-app ${manrope.variable} ${saira.variable}`}
       data-accent="naranja"
       data-piel={piel === "actual" ? undefined : piel}
+      data-mov={mov === "actual" ? undefined : mov}
       style={accentVars("naranja") as CSSProperties}
     >
       <main id="contenido">
@@ -198,6 +201,7 @@ function Interior({ children }: { children: React.ReactNode }) {
         }}
       />
       <HojasGlobales />
+      <Movimiento mov={mov} />
       <Suspense fallback={null}>
         <NavTracker />
       </Suspense>

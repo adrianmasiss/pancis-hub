@@ -36,6 +36,7 @@ import {
 import { usePrototipo } from "../estado";
 import { P } from "../rutas";
 import { Encabezado, Ir, Pista, Seccion } from "../ui";
+import { Cifra } from "../movimiento";
 import { Cardio } from "./cardio";
 import cuerpo from "../img/cuerpo.png";
 import {
@@ -166,7 +167,13 @@ function Hoy() {
                   <dt className="m-day-stat-label">{label}</dt>
                   <dd className="m-day-stat-value m-num">
                     <Icon size={16} strokeWidth={2} aria-hidden="true" />
-                    {value}
+                    {typeof value === "number" ? (
+                      <Cifra valor={value} />
+                    ) : (
+                      <>
+                        ~<Cifra valor={Number(value.slice(1))} />
+                      </>
+                    )}
                     {unit && <small>{unit}</small>}
                   </dd>
                 </div>

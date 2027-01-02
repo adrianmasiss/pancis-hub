@@ -1,0 +1,409 @@
+/* ─────────── Paso 5: movimiento y detalle (data-mov en .m-app) ───────────
+   Tres propuestas con un momento principal cada una. Mismas pantallas y
+   mismos toques; cambia la respuesta. La lógica vive en movimiento.tsx. */
+
+:root {
+  --p-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --p-muelle: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+
+/* Cifras: el marcador del Cinético y el enfoque de la Luz. */
+.p-odo {
+  display: inline-flex;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.p-odo-col {
+  display: inline-block;
+  height: 1.12em;
+  line-height: 1.12em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.p-odo-tira {
+  display: flex;
+  flex-direction: column;
+  transition: transform 1.1s var(--p-expo);
+}
+.p-odo-tira > span {
+  height: 1.12em;
+}
+.p-cifra-luz {
+  display: inline-block;
+  animation: p-enfoque 0.7s var(--p-expo) both;
+}
+@keyframes p-enfoque {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+/* ═══════════════════════════════ Pulso ═══════════════════════════════
+   Momento: el toque. Una onda naranja sale del dedo y la pieza late al
+   soltarla; las cifras cuentan hasta su valor. Las piezas entran con un
+   pequeño impulso. */
+
+.p-onda {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2.5px currentColor,
+    0 0 24px -4px currentColor;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, currentColor 22%, transparent) 0%,
+    transparent 62%
+  );
+  transform: scale(0);
+  opacity: 1;
+  animation: p-onda 0.62s var(--p-expo) forwards;
+}
+@keyframes p-onda {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.m-app[data-mov="pulso"] [data-latido] {
+  animation: p-latido 0.42s var(--p-muelle);
+}
+@keyframes p-latido {
+  0% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.m-app[data-mov="pulso"] .m-stagger > * {
+  animation-name: p-impulso;
+  animation-duration: 0.7s;
+  animation-timing-function: var(--p-muelle);
+}
+@keyframes p-impulso {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+}
+/* El disco de la acción gira un cuarto al apretar: la flecha «arranca». */
+.m-app[data-mov="pulso"] :is(.m-home-go-disc, .p-isla-end) {
+  transition: transform 0.45s var(--p-muelle);
+}
+.m-app[data-mov="pulso"]
+  :is(.m-home-go, .p-isla):active
+  :is(.m-home-go-disc, .p-isla-end) {
+  transform: rotate(-90deg) scale(0.9);
+}
+/* El agua se llena gota a gota, cada una con su rebote. */
+.m-app[data-mov="pulso"] .m-home-drops span[data-on] {
+  animation: p-gota 0.5s var(--p-muelle) both;
+}
+.m-app[data-mov="pulso"] .m-home-drops span:nth-child(2) {
+  animation-delay: 30ms;
+}
+.m-app[data-mov="pulso"] .m-home-drops span:nth-child(3) {
+  animation-delay: 60ms;
+}
+.m-app[data-mov="pulso"] .m-home-drops span:nth-child(4) {
+  animation-delay: 90ms;
+}
+.m-app[data-mov="pulso"] .m-home-drops span:nth-child(n + 5) {
+  animation-delay: 120ms;
+}
+@keyframes p-gota {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0.2;
+  }
+}
+/* El anillo se dibuja más largo y con un destello al terminar. */
+.m-app[data-mov="pulso"] .m-ring-value {
+  transition: stroke-dashoffset 1s var(--p-expo);
+}
+.m-app[data-mov="pulso"] .m-ring-value[data-draw] {
+  animation:
+    m-ring-draw 1.3s var(--p-expo) 0.25s both,
+    p-destello 0.9s ease-out 1.3s both;
+}
+@keyframes p-destello {
+  40% {
+    filter: drop-shadow(0 0 10px var(--ring-color, var(--m-accent-line)));
+  }
+}
+
+/* ═══════════════════════════════ Luz ═══════════════════════════════
+   Momento: la materia. Las superficies aparecen enfocándose, un reflejo
+   sigue al dedo y un filamento de luz recorre una vez el borde de la
+   tarjeta principal. */
+
+.m-app[data-mov="luz"] .m-stagger > * {
+  animation-name: p-materia;
+  animation-duration: 0.9s;
+  animation-timing-function: var(--p-expo);
+}
+@keyframes p-materia {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(0.985);
+  }
+}
+.m-app[data-mov="luz"] .m-sheet {
+  animation: p-materia-hoja 0.55s var(--p-expo) both;
+}
+@keyframes p-materia-hoja {
+  from {
+    filter: blur(8px);
+  }
+}
+.m-app[data-mov="luz"]
+  :is(
+    .m-btn,
+    .m-home-go,
+    .m-chip-toggle,
+    .m-tab,
+    .p-isla,
+    .p-tile,
+    .p-bento-tile,
+    .p-rapida,
+    .m-list-row,
+    .m-pref-card,
+    .p-bezel-core,
+    .m-card
+  ) {
+  position: relative;
+  isolation: isolate;
+}
+.m-app[data-mov="luz"]
+  :is(
+    .m-btn,
+    .m-home-go,
+    .m-chip-toggle,
+    .m-tab,
+    .p-isla,
+    .p-tile,
+    .p-bento-tile,
+    .p-rapida,
+    .m-list-row,
+    .m-pref-card,
+    .p-bezel-core,
+    .m-card
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--lx, 50%) var(--ly, 0%),
+    rgb(255 255 255 / 0.15),
+    transparent 60%
+  );
+  /* El borde también recoge la luz donde está el dedo. */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  transition: opacity 0.45s var(--p-expo);
+}
+.m-app[data-mov="luz"] [data-luz]::before {
+  opacity: 1;
+  transition-duration: 0.15s;
+}
+/* En la tarjeta clara de Nutrición la luz es cálida, no blanca. */
+.m-app[data-mov="luz"] .m-home-nutri::before {
+  background: radial-gradient(
+    220px circle at var(--lx, 50%) var(--ly, 0%),
+    color-mix(in srgb, var(--m-accent) 12%, transparent),
+    transparent 60%
+  );
+}
+@property --p-giro {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.m-app[data-mov="luz"] .m-card[data-glow]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--p-giro),
+    transparent 0deg,
+    var(--m-accent) 40deg,
+    rgb(255 255 255 / 0.85) 60deg,
+    transparent 110deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: p-filamento 2.8s var(--p-expo) 0.5s both;
+}
+@keyframes p-filamento {
+  0% {
+    --p-giro: 0deg;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    --p-giro: 360deg;
+    opacity: 0;
+  }
+}
+
+/* ═════════════════════════════ Cinético ═════════════════════════════
+   Momento: los números. Las cifras ruedan como un marcador, los títulos
+   suben desde una ranura y cada pieza se descubre de abajo hacia arriba. */
+
+.m-app[data-mov="cinetico"]
+  :is(.m-home-hello, .m-title, .m-home-title, .m-card-title, .m-sheet-title) {
+  animation: p-ranura 0.8s var(--p-expo) 0.05s backwards;
+}
+@keyframes p-ranura {
+  from {
+    transform: translateY(100%);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.m-app[data-mov="cinetico"] .m-stagger > * {
+  animation-name: p-descubre;
+  animation-duration: 0.85s;
+  animation-timing-function: var(--p-expo);
+  animation-fill-mode: backwards;
+}
+@keyframes p-descubre {
+  from {
+    opacity: 0.2;
+    transform: translateY(28px);
+    clip-path: inset(0 0 100% 0 round 24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0 round 24px);
+  }
+}
+.m-app[data-mov="cinetico"] .m-bar-fill[data-draw] {
+  animation-duration: 1.4s;
+  animation-timing-function: var(--p-expo);
+}
+
+/* ═════════════ Entre pantallas: cada propuesta con su paso ═════════════ */
+
+:root[data-mov="pulso"]::view-transition-old(.m-page) {
+  animation: p-vt-pulso-sale 220ms var(--p-expo) both;
+}
+:root[data-mov="pulso"]::view-transition-new(.m-page) {
+  animation: p-vt-pulso-entra 420ms var(--p-muelle) both;
+}
+@keyframes p-vt-pulso-sale {
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@keyframes p-vt-pulso-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+:root[data-mov="luz"]::view-transition-old(.m-page) {
+  animation: p-vt-luz-sale 260ms var(--p-expo) both;
+}
+:root[data-mov="luz"]::view-transition-new(.m-page) {
+  animation: p-vt-luz-entra 480ms var(--p-expo) 60ms both;
+}
+@keyframes p-vt-luz-sale {
+  to {
+    opacity: 0;
+    transform: scale(1.01);
+  }
+}
+@keyframes p-vt-luz-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+:root[data-mov="cinetico"]::view-transition-old(.m-page) {
+  animation: p-vt-cine-sale 280ms var(--p-expo) both;
+}
+:root[data-mov="cinetico"]::view-transition-new(.m-page) {
+  animation: p-vt-cine-entra 460ms var(--p-expo) both;
+}
+@keyframes p-vt-cine-sale {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes p-vt-cine-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10%);
+  }
+}
+:root[data-mov][data-m-nav="none"]::view-transition-old(.m-page),
+:root[data-mov][data-m-nav="none"]::view-transition-new(.m-page) {
+  animation: none;
+}
+
+/* ═══════════ Reducir movimiento: sin desplazamientos, con estado ═══════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .p-onda {
+    display: none;
+  }
+  .m-app[data-mov] [data-latido],
+  .m-app[data-mov] .m-home-drops span[data-on],
+  .m-app[data-mov]
+    :is(.m-home-hello, .m-title, .m-home-title, .m-card-title, .m-sheet-title),
+  .m-app[data-mov="luz"] .m-card[data-glow]::after,
+  .m-app[data-mov="luz"] .m-sheet {
+    animation: none;
+  }
+  .m-app[data-mov] .m-stagger > * {
+    animation: m-vt-fade-in 0.3s ease-out both;
+  }
+  .m-app[data-mov] .p-odo-tira {
+    transition: none;
+  }
+  .m-app[data-mov] .p-cifra-luz {
+    animation: p-solo-opacidad 0.3s ease-out both;
+  }
+  .m-app[data-mov="pulso"]
+    :is(.m-home-go, .p-isla):active
+    :is(.m-home-go-disc, .p-isla-end) {
+    transform: none;
+  }
+  :root[data-mov]::view-transition-old(.m-page),
+  :root[data-mov]::view-transition-new(.m-page) {
+    animation: m-vt-fade-in 0.2s ease-out both;
+  }
+}
+@keyframes p-solo-opacidad {
+  from {
+    opacity: 0;
+  }
+}

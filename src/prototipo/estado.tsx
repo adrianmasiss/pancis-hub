@@ -31,6 +31,8 @@ export type DisenoId =
 export type Variante = "actual" | "a" | "b";
 /** Piel de los componentes (paso 4): cómo se ven, no cómo se ordenan. */
 export type Piel = "actual" | "spotify" | "netflix" | "disney";
+/** Propuesta de movimiento y detalle (paso 5): cómo responde, no qué hace. */
+export type Mov = "actual" | "pulso" | "luz" | "cinetico";
 
 export type PasoId = "perfil" | "rutina" | "plan" | "peso" | "sesion";
 
@@ -50,6 +52,7 @@ type Datos = {
   favoritos: string[];
   disenos: Record<DisenoId, Variante>;
   piel: Piel;
+  mov: Mov;
   /** Cardio registrado esta semana (solo en el prototipo). */
   cardio: { tipo: string; min: number }[];
 };
@@ -83,6 +86,7 @@ const INICIAL: Datos = {
     primeruso: "a",
   },
   piel: "actual",
+  mov: "actual",
   cardio: [],
 };
 

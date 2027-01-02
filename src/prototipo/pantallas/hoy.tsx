@@ -36,6 +36,7 @@ import { P } from "../rutas";
 import { Bisel, Comparador, Isla } from "../piezas";
 import { ComoFunciona, Ir, Pista, Seccion } from "../ui";
 import { HojaPeso } from "./progreso";
+import { Cifra } from "../movimiento";
 
 const MACROS_HOY = [
   {
@@ -523,7 +524,7 @@ function HoyDatos() {
             <span className="m-row" style={{ gap: 18 }}>
               <Ring value={fraccion} size={116} stroke={10}>
                 <span className="m-num m-home-ring-value">
-                  {kcal(restantes)}
+                  <Cifra valor={restantes} formato={kcal} />
                 </span>
                 <span className="m-home-ring-label">kcal restantes</span>
               </Ring>
@@ -535,7 +536,7 @@ function HoyDatos() {
                       <span className="m-home-macro">
                         <span>{m.label}</span>
                         <span className="m-num">
-                          {g}
+                          <Cifra valor={g} />
                           <small> / {m.meta} g</small>
                         </span>
                       </span>
@@ -608,7 +609,7 @@ function HoyDatos() {
               Agua
             </h2>
             <div className="m-home-big m-num">
-              {litros(p.aguaMl)}
+              <Cifra valor={p.aguaMl} formato={litros} />
               <small> / {litros(METAS.aguaMl)} L</small>
             </div>
             <div className="m-home-drops" aria-hidden="true">
@@ -641,7 +642,7 @@ function HoyDatos() {
             {pesoActual !== null ? (
               <>
                 <div className="m-home-big m-num">
-                  {pesoActual.toLocaleString("es-CR")}
+                  <Cifra valor={pesoActual} />
                   <small> kg</small>
                 </div>
                 <span

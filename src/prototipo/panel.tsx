@@ -5,7 +5,7 @@ import { Sheet } from "@/mobile/ui/sheet";
 import { Segmented, Switch } from "@/mobile/ui/controls";
 import { SECCIONES, usePrototipo, type EstadoSeccion } from "./estado";
 import { P } from "./rutas";
-import { DISENOS, PIELES } from "./variantes";
+import { DISENOS, MOVS, PIELES } from "./variantes";
 
 const ESTADOS: { value: EstadoSeccion; label: string }[] = [
   { value: "normal", label: "Normal" },
@@ -36,6 +36,24 @@ export function PanelPrueba({
         className="m-stack"
         style={{ gap: 14, maxHeight: "60svh", overflowY: "auto" }}
       >
+        <section className="m-stack" aria-labelledby="p-panel-mov">
+          <h3 id="p-panel-mov" className="m-eyebrow">
+            Movimiento y detalle
+          </h3>
+          <div className="m-stack p-panel-diseno">
+            <Segmented
+              label="Movimiento y detalle"
+              value={p.mov}
+              onChange={(x) => p.set({ mov: x })}
+              options={MOVS.map((o) => ({ value: o.value, label: o.label }))}
+            />
+            <span className="m-sub">
+              {MOVS.find((o) => o.value === p.mov)?.idea}. Se combina con
+              cualquier piel.
+            </span>
+          </div>
+        </section>
+
         <section className="m-stack" aria-labelledby="p-panel-piel">
           <h3 id="p-panel-piel" className="m-eyebrow">
             Piel de los componentes

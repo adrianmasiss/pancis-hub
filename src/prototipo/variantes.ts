@@ -1,4 +1,4 @@
-import type { DisenoId, Piel, Variante } from "./estado";
+import type { DisenoId, Mov, Piel, Variante } from "./estado";
 import { P } from "./rutas";
 
 /**
@@ -146,5 +146,29 @@ export const PIELES: { value: Piel; label: string; idea: string }[] = [
     value: "disney",
     label: "Disney+",
     idea: "Marco fino que se enciende al tocar, sombra profunda, MAYÚSCULAS",
+  },
+];
+
+/**
+ * Paso 5: propuestas de movimiento y detalle. Mismas pantallas, mismo orden y
+ * mismos toques; cambia cómo responde la app. Cada una tiene un momento
+ * principal propio y todas respetan «reducir movimiento».
+ */
+export const MOVS: { value: Mov; label: string; idea: string }[] = [
+  { value: "actual", label: "Actual", idea: "Entrada escalonada y anillo" },
+  {
+    value: "pulso",
+    label: "Pulso",
+    idea: "Cada toque suelta una onda naranja y las cifras cuentan hasta su valor",
+  },
+  {
+    value: "luz",
+    label: "Luz",
+    idea: "Las superficies se materializan y un reflejo sigue a tu dedo",
+  },
+  {
+    value: "cinetico",
+    label: "Cinético",
+    idea: "Las cifras ruedan como un marcador y los títulos suben de una ranura",
   },
 ];
