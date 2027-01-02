@@ -1,4 +1,4 @@
-import type { DisenoId, Estilo, Variante } from "./estado";
+import type { DisenoId, Piel, Variante } from "./estado";
 import { P } from "./rutas";
 
 /**
@@ -126,25 +126,25 @@ export const DISENOS: {
 ];
 
 /**
- * Paso 4: estilos de Hoy inspirados en cómo las apps de streaming presentan
- * lo que sigue. Solo la idea de la composición; los colores, la letra y el
- * vidrio son los de la app.
+ * Paso 4: pieles de los componentes inspiradas en cómo se ven las piezas de
+ * Spotify, Netflix y Disney+ (tarjetas, botones, chips, filas). El orden de
+ * las pantallas no cambia; el color sigue siendo el naranja de la app.
  */
-export const ESTILOS: { value: Estilo; label: string; idea: string }[] = [
-  { value: "actual", label: "Actual", idea: "Las tarjetas de siempre" },
+export const PIELES: { value: Piel; label: string; idea: string }[] = [
+  { value: "actual", label: "Actual", idea: "Vidrio, curvas amplias y brillo" },
   {
-    value: "cartelera",
-    label: "Cartelera",
-    idea: "Como Netflix: tu entreno en portada y filas que se deslizan",
+    value: "spotify",
+    label: "Spotify",
+    idea: "Planas y sin bordes, carátulas cuadradas, botones píldora en negrita",
   },
   {
-    value: "mezcla",
-    label: "Mezcla",
-    idea: "Como Spotify: accesos rápidos, carátulas y la comida que sigue abajo",
+    value: "netflix",
+    label: "Netflix",
+    idea: "Esquinas casi rectas, botones rectangulares, pestañas subrayadas",
   },
   {
-    value: "portada",
-    label: "Portada",
-    idea: "Como Disney+ y Apple TV: carrusel grande y mosaico de secciones",
+    value: "disney",
+    label: "Disney+",
+    idea: "Marco fino que se enciende al tocar, sombra profunda, MAYÚSCULAS",
   },
 ];

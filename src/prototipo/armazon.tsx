@@ -28,6 +28,7 @@ import { P } from "./rutas";
 import "@/mobile/mobile.css";
 import "@/mobile/screens/training/guide.css";
 import "./prototipo.css";
+import "./pieles.css";
 
 /** La barra nueva: Hoy · Entrenar · Nutrición · Progreso · Tú. */
 const NAV = [
@@ -163,6 +164,7 @@ function BotonPanel({ onOpen }: { onOpen: () => void }) {
 }
 
 function Interior({ children }: { children: React.ReactNode }) {
+  const { piel } = usePrototipo();
   const pathname = usePathname();
   const router = useRouter();
   const [panel, setPanel] = useState(false);
@@ -170,6 +172,7 @@ function Interior({ children }: { children: React.ReactNode }) {
     <div
       className={`m-app ${manrope.variable} ${saira.variable}`}
       data-accent="naranja"
+      data-piel={piel === "actual" ? undefined : piel}
       style={accentVars("naranja") as CSSProperties}
     >
       <main id="contenido">

@@ -1,0 +1,778 @@
+/* ─────────────── Paso 4: pieles de los componentes ───────────────
+   Solo cambia cómo se ven las piezas (tarjetas, filas, botones, chips,
+   segmentado, isla, mosaico, hojas), nunca el orden de las pantallas.
+   Inspiradas en el diseño de componentes de Spotify, Netflix y Disney+; el
+   color de acción sigue siendo el naranja de la app y todo sigue siendo una
+   sola superficie por pieza (sin tarjetas dentro de tarjetas).
+   Se activan con data-piel en .m-app (las hojas viven dentro). */
+
+/* ═════════════════════════════ Spotify ═════════════════════════════
+   Superficies planas sin borde ni sombra, esquinas chicas, carátulas
+   cuadradas, botones píldora en negrita, chips grises llenos. */
+
+.m-app[data-piel="spotify"] {
+  --m-bg: #121212;
+  --m-surface: #181818;
+  --m-surface-2: #242424;
+  --m-surface-3: #2f2f2f;
+  --m-card-edge: none;
+  --m-glass-hi: none;
+  --m-sheet-bg: #181818;
+  background: var(--m-bg);
+}
+.m-app[data-piel="spotify"]
+  :is(.m-card, .m-card[data-glow], .p-bezel-core, .m-pref-card) {
+  border-radius: 8px;
+  box-shadow: none;
+  background: var(--m-surface);
+}
+/* La tarjeta del entreno toma el degradado de cabecera de una lista. */
+.m-app[data-piel="spotify"] .m-card.m-home-train {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-accent) 38%, #181818) 0%,
+    #181818 78%
+  );
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .p-bezel[data-glow] > .p-bezel-core {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-accent) 22%, #181818),
+    #181818 70%
+  );
+}
+.m-app[data-piel="spotify"] .m-card.m-home-nutri,
+.m-app[data-piel="spotify"] .m-home-pair > .m-card {
+  border-radius: 8px;
+}
+.m-app[data-piel="spotify"] .m-list-row {
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 8px;
+  transition: background 0.2s var(--m-ease);
+}
+.m-app[data-piel="spotify"] .m-list-row:active {
+  background: var(--m-surface-2);
+}
+.m-app[data-piel="spotify"] .m-btn {
+  font-weight: 700;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #7c7c7c;
+  transition: transform 0.2s var(--m-ease);
+}
+.m-app[data-piel="spotify"] .m-btn[data-variant="soft"] {
+  background: transparent;
+}
+.m-app[data-piel="spotify"] .m-btn[data-variant="ghost"] {
+  box-shadow: none;
+  color: var(--m-text-soft);
+}
+.m-app[data-piel="spotify"] .m-btn[data-variant="primary"] {
+  height: 48px;
+  font-weight: 800;
+  background: var(--m-accent);
+  color: #000;
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .m-btn:active {
+  transform: scale(0.96);
+}
+.m-app[data-piel="spotify"] .m-home-go {
+  background: var(--m-accent);
+  color: #000;
+  font-weight: 800;
+}
+.m-app[data-piel="spotify"] .m-home-go-disc {
+  background: #000;
+  color: var(--m-accent);
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .m-chip-toggle {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--m-text);
+  background: var(--m-surface-2);
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .m-chip-toggle[aria-pressed="true"] {
+  background: var(--m-accent);
+  color: #000;
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .m-seg {
+  background: transparent;
+  box-shadow: none;
+  gap: 8px;
+  padding: 0;
+}
+.m-app[data-piel="spotify"] .m-seg-item {
+  height: 32px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--m-surface-2);
+  color: var(--m-text);
+}
+.m-app[data-piel="spotify"] .m-seg-thumb {
+  background: var(--m-accent);
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"]
+  :is(
+    .m-seg-item[aria-pressed="true"],
+    .m-seg-item[aria-selected="true"],
+    .m-seg-item[aria-current="page"]
+  ) {
+  color: #000;
+}
+/* Isla: una fila de canción; el icono es una carátula y la flecha, el «play». */
+.m-app[data-piel="spotify"] :is(.p-isla, .p-isla[data-premium]) {
+  border-radius: 8px;
+  background: var(--m-surface-2);
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .p-isla::after {
+  display: none;
+}
+.m-app[data-piel="spotify"]
+  :is(.p-isla-lead, .p-isla[data-premium] .p-isla-lead) {
+  border-radius: 4px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--m-accent) 60%, #000),
+    var(--m-accent)
+  );
+  color: #000;
+  box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.6);
+}
+.m-app[data-piel="spotify"] .p-isla[data-premium] .p-isla-end {
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  background: var(--m-accent);
+  color: #000;
+  box-shadow: 0 8px 12px rgb(0 0 0 / 0.3);
+}
+.m-app[data-piel="spotify"] .p-isla-iconos > span {
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 2px;
+}
+.m-app[data-piel="spotify"] :is(.p-tile, .p-tile[data-premium]) {
+  border-radius: 8px;
+  background: var(--m-surface-2);
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"]
+  :is(.p-tile-ico, .p-tile[data-premium] .p-tile-ico) {
+  border-radius: 4px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--m-accent) 55%, #000),
+    var(--m-accent)
+  );
+  color: #000;
+  box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.6);
+}
+.m-app[data-piel="spotify"] .p-tile-pill {
+  padding: 0;
+  height: auto;
+  background: transparent;
+  color: var(--m-muted);
+}
+.m-app[data-piel="spotify"] .m-food-thumb {
+  border-radius: 4px;
+}
+.m-app[data-piel="spotify"]
+  :is(.m-home-title, .m-home-hello, .m-home-card-title, .m-card-title) {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.m-app[data-piel="spotify"] .m-eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.m-app[data-piel="spotify"] .m-sheet {
+  border-radius: 12px 12px 0 0;
+  border-top: 0;
+}
+
+/* ═════════════════════════════ Netflix ═════════════════════════════
+   Negro profundo, esquinas casi rectas, botones rectangulares (el de
+   acción lleno, el otro gris translúcido), pestañas subrayadas y las
+   piezas «saltan» un poco al tocarlas. */
+
+.m-app[data-piel="netflix"] {
+  --m-bg: #000;
+  --m-surface: #141414;
+  --m-surface-2: #232323;
+  --m-surface-3: #333;
+  --m-card-edge: none;
+  --m-glass-hi: none;
+  --m-sheet-bg: #181818;
+  background: var(--m-bg);
+}
+.m-app[data-piel="netflix"]
+  :is(.m-card, .m-card[data-glow], .p-bezel-core, .m-pref-card) {
+  border-radius: 6px;
+  background: var(--m-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+}
+.m-app[data-piel="netflix"] .m-card.m-home-train {
+  border-radius: 6px;
+  background: linear-gradient(
+    to top,
+    #141414 10%,
+    color-mix(in srgb, var(--m-accent) 10%, #141414) 100%
+  );
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+}
+.m-app[data-piel="netflix"] :is(.m-card.m-home-nutri, .m-home-pair > .m-card) {
+  border-radius: 6px;
+}
+.m-app[data-piel="netflix"] .p-bezel[data-glow] > .p-bezel-core {
+  background: linear-gradient(
+    to top,
+    #141414 30%,
+    color-mix(in srgb, var(--m-accent) 14%, #141414)
+  );
+}
+.m-app[data-piel="netflix"] .m-list-row {
+  border-radius: 4px;
+  background: var(--m-surface);
+  box-shadow: none;
+}
+.m-app[data-piel="netflix"] .m-btn {
+  border-radius: 4px;
+  font-weight: 700;
+  background: rgb(109 109 110 / 0.7);
+  color: #fff;
+  box-shadow: none;
+}
+.m-app[data-piel="netflix"] .m-btn[data-variant="soft"] {
+  background: rgb(109 109 110 / 0.4);
+}
+.m-app[data-piel="netflix"] .m-btn[data-variant="ghost"] {
+  background: transparent;
+}
+.m-app[data-piel="netflix"] .m-btn[data-variant="primary"] {
+  border-radius: 4px;
+  font-weight: 800;
+  background: var(--m-accent);
+  color: #fff;
+  box-shadow: none;
+}
+/* «Empezar» como el botón de reproducir: blanco, rectangular, icono delante. */
+.m-app[data-piel="netflix"] .m-home-go {
+  height: 52px;
+  border-radius: 4px;
+  padding: 0 6px 0 18px;
+  background: #fff;
+  color: #000;
+  font-weight: 800;
+}
+.m-app[data-piel="netflix"] .m-home-go-disc {
+  border-radius: 3px;
+  width: 40px;
+  height: 40px;
+  box-shadow: none;
+  color: #fff;
+}
+.m-app[data-piel="netflix"] .m-chip-toggle {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  background: transparent;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+.m-app[data-piel="netflix"] .m-chip-toggle[aria-pressed="true"] {
+  background: #fff;
+  color: #000;
+  box-shadow: none;
+}
+/* Segmentado como pestañas: texto y una raya de acento debajo. */
+.m-app[data-piel="netflix"] .m-seg {
+  background: transparent;
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.15);
+  border-radius: 0;
+  padding: 0;
+}
+.m-app[data-piel="netflix"] .m-seg-item {
+  border-radius: 0;
+  font-weight: 700;
+}
+.m-app[data-piel="netflix"] .m-seg-thumb {
+  inset: auto 18% 0;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--m-accent);
+  box-shadow: none;
+}
+.m-app[data-piel="netflix"] :is(.p-isla, .p-isla[data-premium]) {
+  border-radius: 6px;
+  background: var(--m-surface-2);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  transition: transform 0.3s var(--m-ease);
+}
+.m-app[data-piel="netflix"] .p-isla::after {
+  display: none;
+}
+.m-app[data-piel="netflix"]
+  :is(.p-isla-lead, .p-isla[data-premium] .p-isla-lead) {
+  border-radius: 4px;
+  background: var(--m-accent);
+  color: #fff;
+  box-shadow: none;
+}
+/* La flecha como los botones redondos de la ficha: aro blanco fino. */
+.m-app[data-piel="netflix"] .p-isla[data-premium] .p-isla-end,
+.m-app[data-piel="netflix"] .p-isla-end {
+  background: rgb(42 42 42 / 0.6);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+}
+.m-app[data-piel="netflix"] .p-isla-iconos > span {
+  border-radius: 3px;
+  background: var(--m-surface-3);
+  box-shadow: none;
+}
+.m-app[data-piel="netflix"] :is(.p-tile, .p-tile[data-premium]) {
+  border-radius: 4px;
+  background: linear-gradient(
+    to top,
+    #181818 20%,
+    color-mix(in srgb, var(--m-accent) 12%, #232323)
+  );
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  transition:
+    transform 0.3s var(--m-ease),
+    box-shadow 0.3s var(--m-ease);
+}
+.m-app[data-piel="netflix"] :is(.p-tile, .p-isla):active {
+  transform: scale(1.03);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.75);
+}
+.m-app[data-piel="netflix"]
+  :is(.p-tile-ico, .p-tile[data-premium] .p-tile-ico) {
+  border-radius: 4px;
+  background: var(--m-surface-3);
+  color: var(--m-accent);
+  box-shadow: none;
+}
+.m-app[data-piel="netflix"] .p-tile-pill {
+  border-radius: 3px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  background: transparent;
+  color: var(--m-text-soft);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+}
+.m-app[data-piel="netflix"] .m-food-thumb {
+  border-radius: 4px;
+}
+.m-app[data-piel="netflix"] :is(.m-home-title, .m-home-hello, .m-card-title) {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.m-app[data-piel="netflix"] .m-eyebrow {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.m-app[data-piel="netflix"] .m-sheet {
+  border-radius: 8px 8px 0 0;
+  border-top: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ═════════════════════════════ Disney+ ═════════════════════════════
+   Marco fino claro alrededor de cada pieza que se enciende al tocarla,
+   sombra profunda que la despega del fondo, esquinas medianas y los
+   botones en mayúsculas con letras espaciadas. */
+
+.m-app[data-piel="disney"] {
+  --m-surface: #16161a;
+  --m-surface-2: #202026;
+  --m-surface-3: #2c2c33;
+  --p-marco: rgb(249 249 249 / 0.1);
+  --p-marco-on: rgb(249 249 249 / 0.8);
+  --p-hondo:
+    rgb(0 0 0 / 0.69) 0 26px 30px -10px, rgb(0 0 0 / 0.73) 0 16px 10px -10px;
+  --m-card-edge: inset 0 0 0 2px var(--p-marco);
+  --m-glass-hi: none;
+  background:
+    radial-gradient(
+      120% 60% at 50% -10%,
+      color-mix(in srgb, var(--m-accent) 8%, transparent),
+      transparent 70%
+    ),
+    var(--m-bg);
+}
+.m-app[data-piel="disney"]
+  :is(
+    .m-card,
+    .m-card[data-glow],
+    .m-card.m-home-train,
+    .p-bezel-core,
+    .m-pref-card,
+    .p-tile,
+    .p-tile[data-premium],
+    .p-isla,
+    .p-isla[data-premium]
+  ) {
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px var(--p-marco),
+    var(--p-hondo);
+  transition:
+    box-shadow 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.m-app[data-piel="disney"] :is(.p-tile, .p-isla, .m-list-row):active {
+  box-shadow:
+    inset 0 0 0 2px var(--p-marco-on),
+    0 0 26px -6px color-mix(in srgb, var(--m-accent) 60%, transparent),
+    var(--p-hondo);
+}
+.m-app[data-piel="disney"] .m-card.m-home-train {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--m-accent) 16%, #111113) 0%,
+    #111113 60%
+  );
+}
+.m-app[data-piel="disney"] .m-card.m-home-nutri {
+  box-shadow: var(--p-hondo);
+}
+.m-app[data-piel="disney"] .m-list-row {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--p-marco);
+  transition: box-shadow 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.m-app[data-piel="disney"] .p-isla::after {
+  display: none;
+}
+.m-app[data-piel="disney"] .m-btn {
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgb(0 0 0 / 0.3);
+  color: #f9f9f9;
+  box-shadow: inset 0 0 0 1px #f9f9f9;
+}
+.m-app[data-piel="disney"] .m-btn[data-variant="ghost"] {
+  background: transparent;
+  box-shadow: none;
+}
+.m-app[data-piel="disney"] .m-btn[data-variant="primary"] {
+  font-size: 14px;
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+  box-shadow: none;
+}
+.m-app[data-piel="disney"] .m-home-go {
+  border-radius: 4px;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: #f9f9f9;
+  color: #000;
+}
+.m-app[data-piel="disney"] .m-home-go-disc,
+.m-app[data-piel="disney"] .p-isla[data-premium] .p-isla-end,
+.m-app[data-piel="disney"] .p-isla-end {
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #f9f9f9;
+  box-shadow: inset 0 0 0 2px #f9f9f9;
+}
+.m-app[data-piel="disney"] .m-chip-toggle {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--m-surface);
+  color: var(--m-text-soft);
+  box-shadow: inset 0 0 0 2px var(--p-marco);
+}
+.m-app[data-piel="disney"] .m-chip-toggle[aria-pressed="true"] {
+  background: var(--m-surface-2);
+  color: #f9f9f9;
+  box-shadow:
+    inset 0 0 0 2px var(--m-accent),
+    0 0 18px -6px var(--m-accent);
+}
+.m-app[data-piel="disney"] .m-seg {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--p-marco);
+}
+.m-app[data-piel="disney"] .m-seg-item {
+  border-radius: 6px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.m-app[data-piel="disney"] .m-seg-thumb {
+  border-radius: 6px;
+  background: var(--m-surface-3);
+  box-shadow: inset 0 0 0 1px var(--p-marco-on);
+}
+.m-app[data-piel="disney"]
+  :is(
+    .p-isla-lead,
+    .p-isla[data-premium] .p-isla-lead,
+    .p-tile-ico,
+    .p-tile[data-premium] .p-tile-ico
+  ) {
+  border-radius: 8px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--m-accent) 32%, #202026),
+    #16161a
+  );
+  color: #f9f9f9;
+  box-shadow: inset 0 0 0 1px var(--p-marco);
+}
+.m-app[data-piel="disney"] .p-isla-iconos > span {
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--p-marco);
+}
+.m-app[data-piel="disney"] .p-tile-pill {
+  border-radius: 4px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.m-app[data-piel="disney"] .m-food-thumb {
+  border-radius: 8px;
+}
+.m-app[data-piel="disney"] .m-eyebrow {
+  letter-spacing: 0.2em;
+}
+.m-app[data-piel="disney"] .m-sheet {
+  border-radius: 16px 16px 0 0;
+  border-top: 2px solid var(--p-marco);
+}
+
+/* ─── Piezas que comparten las tres: pestañas, Preguntar, buscador,
+   mosaico de Explorar y acciones rápidas. ─── */
+
+/* Spotify: pestañas como chips llenos, buscador blanco, todo plano. */
+.m-app[data-piel="spotify"] .m-tab {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--m-text);
+  background: var(--m-surface-2);
+  border: 0;
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .m-tabs {
+  height: 50px;
+  gap: 8px;
+}
+.m-app[data-piel="spotify"] .m-tab[aria-current="page"] {
+  background: var(--m-accent);
+  color: #000;
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .p-preguntar {
+  height: 36px;
+  border-radius: 18px;
+  border: 0;
+  font-weight: 700;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #7c7c7c;
+}
+.m-app[data-piel="spotify"] .m-search {
+  border-radius: 6px;
+  background: #fff;
+  color: #121212;
+  font-weight: 700;
+}
+.m-app[data-piel="spotify"] .m-search input {
+  color: #121212;
+}
+.m-app[data-piel="spotify"]
+  :is(.p-bento-tile, .p-bento-tile[data-alto], .p-rapida) {
+  border-radius: 8px;
+  background: var(--m-surface-2);
+  box-shadow: none;
+}
+.m-app[data-piel="spotify"] .p-bento-tile[data-alto] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-accent) 34%, #242424),
+    #242424 75%
+  );
+}
+.m-app[data-piel="spotify"] .p-rapida > span:first-child {
+  border-radius: 4px;
+  background: var(--m-surface-3);
+}
+.m-app[data-piel="spotify"] .m-sheet :is(.p-tile, .p-isla, .p-rapida) {
+  background: #2a2a2a;
+}
+
+/* Netflix: pestañas de texto con raya de acento, buscador rectangular. */
+.m-app[data-piel="netflix"] .m-tabs {
+  gap: 2px;
+}
+.m-app[data-piel="netflix"] .m-tab {
+  border-radius: 0;
+  padding: 0 12px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.6);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.m-app[data-piel="netflix"] .m-tab[aria-current="page"] {
+  color: #fff;
+  background: transparent;
+  box-shadow: inset 0 -3px 0 var(--m-accent);
+}
+.m-app[data-piel="netflix"] .p-preguntar {
+  border-radius: 4px;
+  border: 0;
+  font-weight: 700;
+  background: rgb(109 109 110 / 0.7);
+  color: #fff;
+}
+.m-app[data-piel="netflix"] .m-search {
+  border-radius: 4px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55);
+}
+.m-app[data-piel="netflix"]
+  :is(.p-bento-tile, .p-bento-tile[data-alto], .p-rapida) {
+  border-radius: 4px;
+  background: var(--m-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  transition:
+    transform 0.3s var(--m-ease),
+    box-shadow 0.3s var(--m-ease);
+}
+.m-app[data-piel="netflix"] .p-bento-tile[data-alto] {
+  background: linear-gradient(
+    to top,
+    #141414 35%,
+    color-mix(in srgb, var(--m-accent) 22%, #141414)
+  );
+}
+.m-app[data-piel="netflix"] :is(.p-bento-tile, .p-rapida):active {
+  transform: scale(1.03);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.75);
+}
+.m-app[data-piel="netflix"] .p-rapida > span:first-child {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+
+/* Disney+: pestañas en mayúsculas con marco que se enciende. */
+.m-app[data-piel="disney"] .m-tab {
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--m-surface);
+  border: 0;
+  box-shadow: inset 0 0 0 2px var(--p-marco);
+}
+.m-app[data-piel="disney"] .m-tab[aria-current="page"] {
+  background: var(--m-surface-2);
+  color: #f9f9f9;
+  box-shadow:
+    inset 0 0 0 2px var(--m-accent),
+    0 0 18px -6px var(--m-accent);
+}
+.m-app[data-piel="disney"] .p-preguntar {
+  border-radius: 4px;
+  border: 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgb(0 0 0 / 0.3);
+  box-shadow: inset 0 0 0 1px #f9f9f9;
+}
+.m-app[data-piel="disney"] .m-search {
+  border-radius: 6px;
+  background: var(--m-surface);
+  box-shadow: inset 0 0 0 2px var(--p-marco);
+}
+.m-app[data-piel="disney"]
+  :is(.p-bento-tile, .p-bento-tile[data-alto], .p-rapida) {
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px var(--p-marco),
+    var(--p-hondo);
+  transition: box-shadow 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.m-app[data-piel="disney"] .p-bento-tile[data-alto] {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--m-accent) 18%, #16161a),
+    #16161a 65%
+  );
+}
+.m-app[data-piel="disney"] :is(.p-bento-tile, .p-rapida):active {
+  box-shadow:
+    inset 0 0 0 2px var(--p-marco-on),
+    0 0 26px -6px color-mix(in srgb, var(--m-accent) 60%, transparent),
+    var(--p-hondo);
+}
+.m-app[data-piel="disney"] .p-rapida > span:first-child {
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--p-marco-on);
+  color: #f9f9f9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-app[data-piel] :is(.p-tile, .p-isla, .m-btn):active {
+    transform: none;
+  }
+}
+
+/* Dentro de las hojas, las piezas necesitan un punto más de luz que el fondo. */
+.m-app[data-piel="netflix"] .m-sheet :is(.p-tile, .p-isla, .p-rapida) {
+  background: var(--m-surface-2);
+}
+.m-app[data-piel="netflix"] .p-rapidas .p-rapida > span:first-child {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+.m-app[data-piel="spotify"] .p-rapidas .p-rapida > span:first-child {
+  border-radius: 4px;
+  background: var(--m-surface-3);
+  box-shadow: none;
+}
+.m-app[data-piel="disney"] .p-rapidas .p-rapida > span:first-child {
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--p-marco-on);
+  color: #f9f9f9;
+}
