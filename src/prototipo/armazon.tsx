@@ -166,7 +166,7 @@ function BotonPanel({ onOpen }: { onOpen: () => void }) {
 }
 
 function Interior({ children }: { children: React.ReactNode }) {
-  const { piel, mov } = usePrototipo();
+  const { piel, mov, lento } = usePrototipo();
   const pathname = usePathname();
   const router = useRouter();
   const [panel, setPanel] = useState(false);
@@ -201,7 +201,7 @@ function Interior({ children }: { children: React.ReactNode }) {
         }}
       />
       <HojasGlobales />
-      <Movimiento mov={mov} />
+      <Movimiento mov={mov} lento={Number(lento)} />
       <Suspense fallback={null}>
         <NavTracker />
       </Suspense>

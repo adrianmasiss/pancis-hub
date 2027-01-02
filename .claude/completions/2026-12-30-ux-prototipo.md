@@ -143,3 +143,15 @@ Se corrigió un cuadro gris en la transición de Luz (el desenfoque sobre la pan
 Pruebas: tsc, eslint, prettier; flujo7 20/20 (valores finales exactos, con y sin reducir movimiento, sin ondas
 sueltas), flujo3 10/10, flujo4 9/9, flujo6 4/4, sin errores de consola.
 Revisión con videos: https://claude.ai/artifact/X8pZMkCgkGwbpKDLyetXvW
+
+### Paso 5b: verlo despacio (2 ene 2027)
+
+El dueño no alcanzaba a apreciar el movimiento en los videos. Dos cambios:
+
+- **Prototipo:** «Cámara lenta» (Normal, ½, ¼) en el panel, debajo de «Movimiento y detalle» (estado `lento`).
+  Cada cuadro pone `playbackRate` a todas las animaciones y transiciones CSS, incluidas las del cambio de
+  pantalla; las cifras que cuentan usan el mismo factor.
+- **Revisión:** videos grabados a ¼ real con un reproductor que sincroniza los cuatro. Tiene pausa, cuadro a
+  cuadro, velocidades (Real, ½, ¼, ⅛), línea de tiempo, marcas por momento, ver una sola y atajos de teclado.
+
+Pruebas: flujo7 con cámara lenta 20/20 y flujo4 sin errores; el reproductor probado a 1280 y 390 px (16/16).

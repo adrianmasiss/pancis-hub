@@ -22,12 +22,34 @@ const TOCABLES =
 const SUPERFICIES =
   ".m-btn, .m-home-go, .m-chip-toggle, .m-tab, .p-isla, .p-tile, .p-bento-tile, .p-rapida, .m-list-row, .m-pref-card, .p-bezel-core, .m-card";
 
+/** Factor de cámara lenta vigente (1 = normal). Lo usan las cifras que cuentan. */
+let factorLento = 1;
+
 function reducido() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** Efectos globales de cada propuesta; se monta una vez en el armazón. */
-export function Movimiento({ mov }: { mov: Mov }) {
+export function Movimiento({ mov, lento }: { mov: Mov; lento: number }) {
+  // Cámara lenta: todas las animaciones y transiciones CSS (también las de
+  // cambio de pantalla) van al ritmo elegido; se revisa una vez por cuadro.
+  useEffect(() => {
+    factorLento = lento;
+    if (lento === 1) return;
+    let cuadro = 0;
+    const frenar = () => {
+      for (const a of document.getAnimations())
+        if (a.playbackRate !== lento) a.playbackRate = lento;
+      cuadro = requestAnimationFrame(frenar);
+    };
+    cuadro = requestAnimationFrame(frenar);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      factorLento = 1;
+      for (const a of document.getAnimations()) a.playbackRate = 1;
+    };
+  }, [lento]);
+
   // El atributo también en <html>: las transiciones entre pantallas viven ahí.
   useEffect(() => {
     const html = document.documentElement;
@@ -145,7 +167,7 @@ function Contador({
       return () => cancelAnimationFrame(id);
     }
     const t0 = performance.now();
-    const dur = 900;
+    const dur = 900 / factorLento;
     let id = 0;
     const paso = (t: number) => {
       const p = Math.min(1, (t - t0) / dur);

@@ -33,6 +33,8 @@ export type Variante = "actual" | "a" | "b";
 export type Piel = "actual" | "spotify" | "netflix" | "disney";
 /** Propuesta de movimiento y detalle (paso 5): cómo responde, no qué hace. */
 export type Mov = "actual" | "pulso" | "luz" | "cinetico";
+/** Cámara lenta para revisar el movimiento (solo prototipo). */
+export type Lento = "1" | "0.5" | "0.25";
 
 export type PasoId = "perfil" | "rutina" | "plan" | "peso" | "sesion";
 
@@ -53,6 +55,7 @@ type Datos = {
   disenos: Record<DisenoId, Variante>;
   piel: Piel;
   mov: Mov;
+  lento: Lento;
   /** Cardio registrado esta semana (solo en el prototipo). */
   cardio: { tipo: string; min: number }[];
 };
@@ -87,6 +90,7 @@ const INICIAL: Datos = {
   },
   piel: "actual",
   mov: "actual",
+  lento: "1",
   cardio: [],
 };
 

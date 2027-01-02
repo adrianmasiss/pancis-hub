@@ -51,6 +51,17 @@ export function PanelPrueba({
               {MOVS.find((o) => o.value === p.mov)?.idea}. Se combina con
               cualquier piel.
             </span>
+            <span className="m-list-row-sub">Cámara lenta</span>
+            <Segmented
+              label="Cámara lenta"
+              value={p.lento}
+              onChange={(x) => p.set({ lento: x })}
+              options={[
+                { value: "1", label: "Normal" },
+                { value: "0.5", label: "½ velocidad" },
+                { value: "0.25", label: "¼ velocidad" },
+              ]}
+            />
           </div>
         </section>
 
