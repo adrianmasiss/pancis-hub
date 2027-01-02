@@ -472,7 +472,7 @@ export function PantallaSesion() {
             </button>
           </>
         ) : p.disenos.opciones === "b" ? (
-          <div className="m-stack" style={{ gap: 14 }}>
+          <div className="m-stack p-ficha" style={{ gap: 14 }}>
             <Bisel glow>
               <div className="p-ficha-cab">
                 <span className="p-ficha-foto">
@@ -524,6 +524,7 @@ export function PantallaSesion() {
               icon={<ArrowLeftRight size={20} />}
               titulo="Cambiar solo hoy"
               sub="Mismos músculos"
+              pieza="ficha"
               iconos={e.musculos.map((m) => (
                 <span key={m} className="p-isla-txt">
                   {m}

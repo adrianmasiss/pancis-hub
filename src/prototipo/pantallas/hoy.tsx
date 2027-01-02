@@ -205,6 +205,7 @@ function EntradaCambiarHoy({
         icon={<SlidersHorizontal size={20} />}
         titulo="Cambiar hoy"
         sub="Solo este día"
+        pieza="cambiar"
         iconos={CAMBIOS.map(({ id, icon: Icon }) => (
           <Icon key={id} size={13} />
         ))}
@@ -259,7 +260,7 @@ function HojaCambiarHoy({
       {c ? (
         <>
           {disenos.cambiar === "b" ? (
-            <Bisel glow>
+            <Bisel glow className="p-cambio-res">
               <span className="p-isla-cab">
                 <span className="p-tile-ico" aria-hidden="true">
                   <c.icon size={20} />
@@ -319,6 +320,7 @@ function HojaCambiarHoy({
       ) : disenos.cambiar === "b" ? (
         <div
           className="p-mosaico m-stagger"
+          data-pieza="cambiar"
           role="group"
           aria-label="Qué cambió hoy"
         >

@@ -25,12 +25,14 @@ import { EstadoPrototipo, usePrototipo } from "./estado";
 import { HojasGlobales } from "./hojas";
 import { PanelPrueba } from "./panel";
 import { Movimiento } from "./movimiento";
+import { Inclinar } from "./acabados";
 import { P } from "./rutas";
 import "@/mobile/mobile.css";
 import "@/mobile/screens/training/guide.css";
 import "./prototipo.css";
 import "./pieles.css";
 import "./movimiento.css";
+import "./acabados.css";
 
 /** La barra nueva: Hoy · Entrenar · Nutrición · Progreso · Tú. */
 const NAV = [
@@ -166,7 +168,7 @@ function BotonPanel({ onOpen }: { onOpen: () => void }) {
 }
 
 function Interior({ children }: { children: React.ReactNode }) {
-  const { piel, mov, lento } = usePrototipo();
+  const { piel, mov, lento, acabados } = usePrototipo();
   const pathname = usePathname();
   const router = useRouter();
   const [panel, setPanel] = useState(false);
@@ -176,6 +178,11 @@ function Interior({ children }: { children: React.ReactNode }) {
       data-accent="naranja"
       data-piel={piel === "actual" ? undefined : piel}
       data-mov={mov === "actual" ? undefined : mov}
+      {...Object.fromEntries(
+        Object.entries(acabados)
+          .filter(([, v]) => v !== "elegido")
+          .map(([k, v]) => [`data-ac-${k}`, v]),
+      )}
       style={accentVars("naranja") as CSSProperties}
     >
       <main id="contenido">
@@ -202,6 +209,7 @@ function Interior({ children }: { children: React.ReactNode }) {
       />
       <HojasGlobales />
       <Movimiento mov={mov} lento={Number(lento)} />
+      <Inclinar />
       <Suspense fallback={null}>
         <NavTracker />
       </Suspense>

@@ -169,7 +169,7 @@ export function Cardio() {
     );
   } else if (p.disenos.cardio === "b") {
     tarjeta = (
-      <section className="m-card" aria-labelledby="p-cardio">
+      <section className="m-card p-cardio-toque" aria-labelledby="p-cardio">
         <div
           className="m-row"
           style={{ justifyContent: "space-between", alignItems: "baseline" }}

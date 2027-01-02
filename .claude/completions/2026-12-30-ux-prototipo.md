@@ -155,3 +155,26 @@ El dueño no alcanzaba a apreciar el movimiento en los videos. Dos cambios:
   cuadro, velocidades (Real, ½, ¼, ⅛), línea de tiempo, marcas por momento, ver una sola y atajos de teclado.
 
 Pruebas: flujo7 con cámara lenta 20/20 y flujo4 sin errores; el reproductor probado a 1280 y 390 px (16/16).
+
+## Paso 6: rediseño de lo elegido (2 ene 2027) · rama `ux-prototipo-componentes`
+
+Pedido: que las piezas elegidas en el paso 3 también tengan diseños y opciones nuevos, no solo pieles o movimiento
+encima. Las cinco piezas (isla de Cambiar hoy, Cardio un toque, ficha del ejercicio, Bento de Explorar y
+Historias) tienen tres direcciones más, con el mismo uso, lugar y orden:
+
+- **Aurora:** luz naranja detrás de la pieza principal que se enciende y deriva; un filo de luz recorre el borde
+  (`@property --p-giro`). Iconos con halo; tramos y series que brillan.
+- **Monolito:** sin cajas, entre líneas finas que se trazan al aparecer; tipografía grande, índice 01·02 (la hoja
+  de Cambiar hoy pasa a lista), rejilla de líneas en el Bento. El naranja queda solo en lo que tocas.
+- **Relieve:** piezas con luz arriba y canto abajo que se asientan al aparecer, se inclinan hacia el dedo
+  (`acabados.tsx`, `--p-rx/--p-ry`) y se hunden al apretar; el botón naranja es una tecla con canto.
+
+Estado `acabados` por pieza (por defecto «elegido»), atributos `data-ac-<pieza>` en `.m-app`, estilos en
+`src/prototipo/acabados.css`. En el panel: «Rediseño de lo elegido» (las cinco a la vez o una por una, con «Ver»).
+Marcas nuevas: `Isla pieza`, `data-pieza` en el mosaico, `.p-cambio-res`, `.p-cardio-toque`, `.p-ficha`.
+«Reducir movimiento» deja el diseño y quita el movimiento.
+
+Pruebas: tsc, eslint, prettier. flujo8 57/57 (las 4 opciones × con y sin reducir movimiento: la isla abre, 5
+motivos, antes/después, aplicar, cardio, ficha, bento, historias; Relieve se inclina). flujo3, flujo4 y flujo7
+(20) siguen igual, sin errores de consola.
+Revisión: https://claude.ai/artifact/TyaVRNPE6xGk8ba9p6EVo1

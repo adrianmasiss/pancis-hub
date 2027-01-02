@@ -3,9 +3,14 @@
 import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { Sheet } from "@/mobile/ui/sheet";
 import { Segmented, Switch } from "@/mobile/ui/controls";
-import { SECCIONES, usePrototipo, type EstadoSeccion } from "./estado";
+import {
+  SECCIONES,
+  usePrototipo,
+  type Acabado,
+  type EstadoSeccion,
+} from "./estado";
 import { P } from "./rutas";
-import { DISENOS, MOVS, PIELES } from "./variantes";
+import { ACABADOS, DISENOS, MOVS, PIELES, PIEZAS_ACABADO } from "./variantes";
 
 const ESTADOS: { value: EstadoSeccion; label: string }[] = [
   { value: "normal", label: "Normal" },
@@ -25,6 +30,8 @@ export function PanelPrueba({
   onIr: (href: string) => void;
 }) {
   const p = usePrototipo();
+  const valores = Object.values(p.acabados);
+  const todas = valores.every((v) => v === valores[0]) ? valores[0] : null;
   return (
     <Sheet
       open={open}
@@ -36,6 +43,65 @@ export function PanelPrueba({
         className="m-stack"
         style={{ gap: 14, maxHeight: "60svh", overflowY: "auto" }}
       >
+        <section className="m-stack" aria-labelledby="p-panel-acabado">
+          <h3 id="p-panel-acabado" className="m-eyebrow">
+            Rediseño de lo elegido
+          </h3>
+          <div className="m-stack p-panel-diseno">
+            <span className="m-list-row-sub">Las cinco piezas a la vez</span>
+            <Segmented
+              label="Rediseño de las cinco piezas"
+              value={todas ?? ("" as Acabado)}
+              onChange={(x) =>
+                p.set({
+                  acabados: {
+                    cambiar: x,
+                    cardio: x,
+                    opciones: x,
+                    explorar: x,
+                    primeruso: x,
+                  },
+                })
+              }
+              options={ACABADOS.map((o) => ({
+                value: o.value,
+                label: o.label,
+              }))}
+            />
+            <span className="m-sub">
+              {ACABADOS.find((o) => o.value === (todas ?? "elegido"))?.idea}.
+            </span>
+          </div>
+          {PIEZAS_ACABADO.map((d) => (
+            <div key={d.id} className="m-stack p-panel-diseno">
+              <div className="m-row" style={{ gap: 8 }}>
+                <span className="m-list-row-title" style={{ flex: 1 }}>
+                  {d.nombre}
+                </span>
+                <button
+                  type="button"
+                  className="m-chip-toggle m-press p-chip-ico"
+                  onClick={() => onIr(d.href)}
+                >
+                  Ver
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+              <Segmented
+                label={`Rediseño de ${d.nombre}`}
+                value={p.acabados[d.id]}
+                onChange={(x) =>
+                  p.set((s) => ({ acabados: { ...s.acabados, [d.id]: x } }))
+                }
+                options={ACABADOS.map((o) => ({
+                  value: o.value,
+                  label: o.label,
+                }))}
+              />
+            </div>
+          ))}
+        </section>
+
         <section className="m-stack" aria-labelledby="p-panel-mov">
           <h3 id="p-panel-mov" className="m-eyebrow">
             Movimiento y detalle

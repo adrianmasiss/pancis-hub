@@ -33,6 +33,13 @@ export type Variante = "actual" | "a" | "b";
 export type Piel = "actual" | "spotify" | "netflix" | "disney";
 /** Propuesta de movimiento y detalle (paso 5): cómo responde, no qué hace. */
 export type Mov = "actual" | "pulso" | "luz" | "cinetico";
+/**
+ * Paso 6: rediseños de las piezas elegidas. «Elegido» es el diseño del paso 3;
+ * las otras tres son direcciones nuevas de la misma pieza, con el mismo uso.
+ */
+export type AcabadoId =
+  "cambiar" | "cardio" | "opciones" | "explorar" | "primeruso";
+export type Acabado = "elegido" | "aurora" | "monolito" | "relieve";
 /** Cámara lenta para revisar el movimiento (solo prototipo). */
 export type Lento = "1" | "0.5" | "0.25";
 
@@ -56,6 +63,7 @@ type Datos = {
   piel: Piel;
   mov: Mov;
   lento: Lento;
+  acabados: Record<AcabadoId, Acabado>;
   /** Cardio registrado esta semana (solo en el prototipo). */
   cardio: { tipo: string; min: number }[];
 };
@@ -91,6 +99,13 @@ const INICIAL: Datos = {
   piel: "actual",
   mov: "actual",
   lento: "1",
+  acabados: {
+    cambiar: "elegido",
+    cardio: "elegido",
+    opciones: "elegido",
+    explorar: "elegido",
+    primeruso: "elegido",
+  },
   cardio: [],
 };
 
@@ -163,6 +178,7 @@ export function EstadoPrototipo({ children }: { children: React.ReactNode }) {
           ...INICIAL,
           ...g,
           disenos: { ...INICIAL.disenos, ...g.disenos },
+          acabados: { ...INICIAL.acabados, ...g.acabados },
         });
       }
     } catch {

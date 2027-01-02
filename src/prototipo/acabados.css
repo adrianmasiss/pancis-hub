@@ -1,0 +1,1160 @@
+/*
+ * Paso 6 · Rediseño de lo elegido. Tres direcciones para cada pieza del paso 3
+ * (isla de Cambiar hoy, Cardio un toque, ficha del ejercicio, Bento de Explorar
+ * e Historias). Mismo uso, mismo lugar, mismo orden; cambia el diseño.
+ *
+ * Se activan por pieza con `data-ac-<pieza>` en `.m-app` (panel de prueba).
+ * Cada dirección tiene un solo momento principal al aparecer:
+ *   - Aurora: la luz naranja se enciende detrás de la pieza.
+ *   - Monolito: las líneas finas se trazan y el texto sube.
+ *   - Relieve: las piezas se asientan y se hunden al tocarlas.
+ * Ninguna mete una tarjeta dentro de otra. Todo respeta «reducir movimiento».
+ */
+
+.m-app {
+  --p-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --p-muelle: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --p-seno: cubic-bezier(0.45, 0, 0.55, 1);
+  --p-aura: color-mix(in srgb, var(--m-accent) 58%, transparent);
+  --p-aura-2: color-mix(in srgb, var(--m-accent-line) 34%, transparent);
+  --p-linea: var(--m-glass-line);
+}
+
+@keyframes p-aura-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+@keyframes p-aura-deriva {
+  to {
+    transform: translate(14%, -10%) rotate(28deg) scale(1.08);
+  }
+}
+@keyframes p-halo {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--m-accent) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--m-accent) 0%, transparent);
+  }
+}
+@keyframes p-prende {
+  from {
+    opacity: 0.25;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  60% {
+    opacity: 1;
+    color: var(--m-accent-line);
+    filter: drop-shadow(0 0 6px var(--p-aura));
+  }
+}
+@keyframes p-brilla {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes p-flota {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes p-traza {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes p-sube {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 -20% 0);
+  }
+}
+@keyframes p-asienta {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 0 0 transparent;
+  }
+}
+@keyframes p-vaiven {
+  0% {
+    transform: perspective(900px) rotateX(6deg) rotateY(-5deg);
+  }
+  100% {
+    transform: perspective(900px) rotateX(3deg) rotateY(5deg);
+  }
+}
+
+/* ════════════════════════ AURORA ════════════════════════════════════════ */
+
+/* La superficie que lleva la luz: vidrio oscuro, filo naranja, sombra cálida. */
+.m-app[data-ac-cambiar="aurora"] .p-isla[data-pieza="cambiar"],
+.m-app[data-ac-cambiar="aurora"] .p-cambio-res .p-bezel-core,
+.m-app[data-ac-cardio="aurora"] .p-cardio-toque,
+.m-app[data-ac-opciones="aurora"] .p-ficha .p-bezel-core,
+.m-app[data-ac-opciones="aurora"] .p-isla[data-pieza="ficha"],
+.m-app[data-ac-explorar="aurora"] .p-bento-tile[data-alto],
+.m-app[data-ac-explorar="aurora"] .p-herr-hero .p-bezel-core,
+.m-app[data-ac-primeruso="aurora"] .p-historia-pieza .p-bezel-core {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-surface-2) 80%, transparent),
+    var(--m-surface)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px color-mix(in srgb, var(--m-accent-line) 24%, transparent),
+    0 26px 50px -30px var(--p-aura);
+}
+/* La luz: dos manchas del mismo naranja que se encienden y derivan despacio. */
+.m-app[data-ac-cambiar="aurora"] .p-isla[data-pieza="cambiar"]::before,
+.m-app[data-ac-cambiar="aurora"] .p-cambio-res .p-bezel-core::before,
+.m-app[data-ac-cardio="aurora"] .p-cardio-toque::before,
+.m-app[data-ac-opciones="aurora"] .p-ficha .p-bezel-core::before,
+.m-app[data-ac-opciones="aurora"] .p-isla[data-pieza="ficha"]::before,
+.m-app[data-ac-explorar="aurora"] .p-bento-tile[data-alto]::before,
+.m-app[data-ac-explorar="aurora"] .p-herr-hero .p-bezel-core::before,
+.m-app[data-ac-primeruso="aurora"] .p-historia-pieza .p-bezel-core::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -45%;
+  pointer-events: none;
+  background:
+    radial-gradient(32% 38% at 28% 42%, var(--p-aura), transparent 72%),
+    radial-gradient(28% 30% at 74% 62%, var(--p-aura-2), transparent 70%);
+  animation:
+    p-aura-entra 1.4s var(--p-expo) backwards,
+    p-aura-deriva 16s var(--p-seno) 1.4s infinite alternate;
+}
+
+/* La firma de Aurora: un filo de luz que recorre el borde de la pieza principal. */
+@property --p-giro {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes p-giro {
+  to {
+    --p-giro: 360deg;
+  }
+}
+.m-app[data-ac-cambiar="aurora"] .p-isla[data-pieza="cambiar"]::after,
+.m-app[data-ac-cardio="aurora"] .p-cardio-toque::after,
+.m-app[data-ac-opciones="aurora"] .p-ficha .p-bezel-core::after,
+.m-app[data-ac-explorar="aurora"] .p-bento-tile[data-alto]::after,
+.m-app[data-ac-explorar="aurora"] .p-herr-hero .p-bezel-core::after,
+.m-app[data-ac-primeruso="aurora"] .p-historia-pieza .p-bezel-core::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--p-giro),
+    transparent 0deg,
+    transparent 250deg,
+    color-mix(in srgb, var(--m-accent-line) 90%, #fff) 320deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transform: none;
+  opacity: 1;
+  animation: p-giro 5s linear infinite;
+}
+
+/* Isla. */
+.m-app[data-ac-cambiar="aurora"] .p-isla[data-pieza="cambiar"] .p-isla-lead,
+.m-app[data-ac-opciones="aurora"] .p-isla[data-pieza="ficha"] .p-isla-lead {
+  background: radial-gradient(
+    circle at 32% 28%,
+    color-mix(in srgb, var(--m-accent) 70%, #fff 10%),
+    color-mix(in srgb, var(--m-accent) 30%, transparent) 72%
+  );
+  color: var(--m-on-accent);
+  animation: p-halo 1.6s 0.5s var(--p-expo) both;
+}
+.m-app[data-ac-cambiar="aurora"]
+  .p-isla[data-pieza="cambiar"]
+  .p-isla-iconos
+  > span,
+.m-app[data-ac-opciones="aurora"]
+  .p-isla[data-pieza="ficha"]
+  .p-isla-iconos
+  > span {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--m-accent-line) 22%, transparent);
+  animation: p-prende 1.1s var(--p-expo) backwards;
+}
+.p-isla-iconos > span:nth-child(1) {
+  animation-delay: 0.55s;
+}
+.p-isla-iconos > span:nth-child(2) {
+  animation-delay: 0.65s;
+}
+.p-isla-iconos > span:nth-child(3) {
+  animation-delay: 0.75s;
+}
+.p-isla-iconos > span:nth-child(4) {
+  animation-delay: 0.85s;
+}
+.p-isla-iconos > span:nth-child(5) {
+  animation-delay: 0.95s;
+}
+.m-app[data-ac-cambiar="aurora"] .p-isla[data-pieza="cambiar"] .p-isla-end,
+.m-app[data-ac-opciones="aurora"] .p-isla[data-pieza="ficha"] .p-isla-end {
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--m-accent) 75%, #fff),
+    var(--m-accent) 55%
+  );
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--m-accent) 14%, transparent),
+    0 10px 24px -8px var(--m-accent);
+}
+
+/* Cambiar hoy · la hoja: cada motivo con su luz en la esquina del icono. */
+.m-app[data-ac-cambiar="aurora"] [data-pieza="cambiar"] .p-tile {
+  background:
+    radial-gradient(
+      80% 75% at 0% 0%,
+      color-mix(in srgb, var(--m-accent) 34%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--m-surface-2), var(--m-surface));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 0 0 1px color-mix(in srgb, var(--m-accent-line) 16%, transparent);
+  transition:
+    box-shadow 0.4s var(--p-expo),
+    transform 160ms ease;
+}
+.m-app[data-ac-cambiar="aurora"] [data-pieza="cambiar"] .p-tile:active {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1.5px var(--m-accent-line),
+    0 0 28px -6px var(--p-aura);
+}
+.m-app[data-ac-cambiar="aurora"] [data-pieza="cambiar"] .p-tile-ico,
+.m-app[data-ac-cardio="aurora"] .p-cardio-toque .p-tipo svg,
+.m-app[data-ac-opciones="aurora"] .p-ficha .p-rapida > span:first-child,
+.m-app[data-ac-explorar="aurora"] .p-tile-ico {
+  filter: drop-shadow(0 0 8px var(--p-aura));
+}
+.m-app[data-ac-cambiar="aurora"] [data-pieza="cambiar"] .p-tile-pill,
+.m-app[data-ac-cambiar="aurora"] .p-cambio-res .p-tile-pill {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--m-accent) 30%, transparent),
+    color-mix(in srgb, var(--m-accent) 12%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--m-accent-line) 30%, transparent);
+}
+.m-app[data-ac-cambiar="aurora"]
+  .p-cambio-res
+  .p-comp-lado[data-lado="despues"]
+  strong {
+  text-shadow: 0 0 22px var(--p-aura);
+}
+.m-app[data-ac-cambiar="aurora"] .p-cambio-res .p-comp-flecha {
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+  box-shadow: 0 0 22px -4px var(--m-accent);
+}
+
+/* Cardio: los tramos hechos brillan; un destello los recorre al llegar. */
+.m-app[data-ac-cardio="aurora"] .p-cardio-toque .p-tramos i {
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.06);
+}
+.m-app[data-ac-cardio="aurora"] .p-cardio-toque .p-tramos i[data-on] {
+  background:
+    linear-gradient(
+        100deg,
+        transparent 30%,
+        rgb(255 255 255 / 0.55) 50%,
+        transparent 70%
+      )
+      0 0 / 200% 100%,
+    linear-gradient(90deg, var(--m-accent), var(--m-accent-line));
+  box-shadow: 0 0 16px -2px var(--p-aura);
+  animation: p-brilla 1.8s 0.6s var(--p-expo) both;
+}
+.m-app[data-ac-cardio="aurora"] .p-cardio-toque .p-tipo {
+  background: rgb(255 255 255 / 0.05);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.m-app[data-ac-cardio="aurora"] .p-cardio-toque .p-tipo:active {
+  box-shadow:
+    inset 0 0 0 1.5px var(--m-accent-line),
+    0 0 24px -6px var(--p-aura);
+}
+
+/* Ficha: la foto con su aro de luz, las series encendidas. */
+.m-app[data-ac-opciones="aurora"] .p-ficha .p-ficha-foto img {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--m-accent) 55%, transparent),
+    0 14px 34px -10px var(--m-accent);
+}
+.m-app[data-ac-opciones="aurora"] .p-ficha .p-ficha-dots i[data-hecho] {
+  background: linear-gradient(90deg, var(--m-accent), var(--m-accent-line));
+  box-shadow: 0 0 12px -2px var(--p-aura);
+}
+.m-app[data-ac-opciones="aurora"] .p-ficha .p-rapida {
+  background: rgb(255 255 255 / 0.04);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/* Bento: la biblioteca lleva la luz; las demás, un brillo en la esquina. */
+.m-app[data-ac-explorar="aurora"] .p-bento-tile:not([data-alto]) {
+  background:
+    radial-gradient(
+      90% 70% at 100% 0%,
+      color-mix(in srgb, var(--m-accent) 12%, transparent),
+      transparent 70%
+    ),
+    var(--m-surface);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+.m-app[data-ac-explorar="aurora"] .p-bento-thumbs > * {
+  animation: p-flota 5s var(--p-seno) infinite;
+}
+.m-app[data-ac-explorar="aurora"] .p-bento-thumbs > :nth-child(2) {
+  animation-delay: -1.2s;
+}
+.m-app[data-ac-explorar="aurora"] .p-bento-thumbs > :nth-child(3) {
+  animation-delay: -2.4s;
+}
+.m-app[data-ac-explorar="aurora"] .p-bento-thumbs > :nth-child(4) {
+  animation-delay: -3.6s;
+}
+
+/* Historias: la foto se tiñe de naranja, la pieza flota y el título se enciende. */
+.m-app[data-ac-primeruso="aurora"] .p-historia-fondo::after {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  background:
+    radial-gradient(
+      closest-side at 72% 30%,
+      var(--p-aura),
+      color-mix(in srgb, var(--m-accent) 18%, transparent) 55%,
+      transparent
+    ),
+    radial-gradient(closest-side at 28% 55%, var(--p-aura-2), transparent);
+  mix-blend-mode: screen;
+  animation:
+    p-aura-entra 1.8s var(--p-expo) backwards,
+    p-aura-deriva 18s var(--p-seno) 1.8s infinite alternate;
+}
+.m-app[data-ac-primeruso="aurora"] .p-historia-barras i::after {
+  background: linear-gradient(90deg, var(--m-accent-line), var(--m-accent));
+  box-shadow: 0 0 10px var(--m-accent);
+}
+.m-app[data-ac-primeruso="aurora"] .p-historia-pieza {
+  animation: p-flota 6s var(--p-seno) infinite;
+}
+.m-app[data-ac-primeruso="aurora"] .p-historia-cuerpo .m-title {
+  background: linear-gradient(
+    100deg,
+    var(--m-text) 40%,
+    color-mix(in srgb, var(--m-accent-line) 80%, #fff)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ════════════════════════ MONOLITO ══════════════════════════════════════ */
+
+/* Sin caja: la pieza vive entre dos líneas finas, con tipografía grande. */
+.m-app[data-ac-cambiar="monolito"] .p-isla[data-pieza="cambiar"],
+.m-app[data-ac-opciones="monolito"] .p-isla[data-pieza="ficha"] {
+  min-height: 0;
+  padding: 18px 2px;
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 0 1px 0 var(--p-linea);
+  gap: 14px;
+}
+/* El reflejo se vuelve la línea de abajo, que se traza al aparecer. */
+.m-app[data-ac-cambiar="monolito"] .p-isla[data-pieza="cambiar"]::after,
+.m-app[data-ac-opciones="monolito"] .p-isla[data-pieza="ficha"]::after {
+  inset: auto 0 0 0;
+  height: 1px;
+  background: var(--m-text);
+  opacity: 0.5;
+  transform-origin: left;
+  animation: p-traza 1.2s 0.2s var(--p-expo) backwards;
+}
+.m-app[data-ac-cambiar="monolito"] .p-isla[data-pieza="cambiar"] .p-isla-lead,
+.m-app[data-ac-opciones="monolito"] .p-isla[data-pieza="ficha"] .p-isla-lead {
+  width: 24px;
+  height: 24px;
+  background: none;
+  box-shadow: none;
+  color: var(--m-text-soft);
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.m-app[data-ac-cambiar="monolito"]
+  .p-isla[data-pieza="cambiar"]
+  .m-list-row-title,
+.m-app[data-ac-opciones="monolito"]
+  .p-isla[data-pieza="ficha"]
+  .m-list-row-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  animation: p-sube 0.9s 0.15s var(--p-expo) backwards;
+}
+.m-app[data-ac-cambiar="monolito"] .p-isla[data-pieza="cambiar"] .p-isla-iconos,
+.m-app[data-ac-opciones="monolito"] .p-isla[data-pieza="ficha"] .p-isla-iconos {
+  gap: 12px;
+  color: var(--m-muted);
+}
+.m-app[data-ac-cambiar="monolito"]
+  .p-isla[data-pieza="cambiar"]
+  .p-isla-iconos
+  > span,
+.m-app[data-ac-opciones="monolito"]
+  .p-isla[data-pieza="ficha"]
+  .p-isla-iconos
+  > span {
+  min-width: 0;
+  padding: 0;
+  height: auto;
+  background: none;
+  box-shadow: none;
+}
+.m-app[data-ac-cambiar="monolito"]
+  .p-isla[data-pieza="cambiar"]
+  .p-isla-iconos
+  small,
+.m-app[data-ac-opciones="monolito"]
+  .p-isla[data-pieza="ficha"]
+  .p-isla-iconos
+  small {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.m-app[data-ac-cambiar="monolito"] .p-isla[data-pieza="cambiar"] .p-isla-end,
+.m-app[data-ac-opciones="monolito"] .p-isla[data-pieza="ficha"] .p-isla-end {
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  background: none;
+  color: var(--m-text);
+  box-shadow: inset 0 0 0 1px var(--m-text-soft);
+  transition:
+    background-color 0.35s var(--p-expo),
+    color 0.35s var(--p-expo),
+    box-shadow 0.35s var(--p-expo),
+    transform 0.35s var(--p-expo);
+}
+.m-app[data-ac-cambiar="monolito"]
+  .p-isla[data-pieza="cambiar"]:is(:hover, :active)
+  .p-isla-end,
+.m-app[data-ac-opciones="monolito"]
+  .p-isla[data-pieza="ficha"]:is(:hover, :active)
+  .p-isla-end {
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+  box-shadow: inset 0 0 0 1px var(--m-accent);
+}
+
+/* Cambiar hoy · la hoja: un índice 01–05 en vez de un mosaico. */
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] {
+  grid-template-columns: 1fr;
+  gap: 0;
+  counter-reset: p-n;
+}
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] > [data-ancho] {
+  grid-column: auto;
+}
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] .p-tile {
+  counter-increment: p-n;
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px 2px;
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 0 1px 0 var(--p-linea);
+}
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] .p-tile:last-child {
+  box-shadow:
+    inset 0 1px 0 var(--p-linea),
+    inset 0 -1px 0 var(--p-linea);
+}
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] .p-tile::before {
+  content: counter(p-n, decimal-leading-zero);
+  width: 26px;
+  flex: none;
+  font-family: var(--m-font-num-stack);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--m-muted);
+  transition: color 0.3s var(--p-expo);
+}
+.m-app[data-ac-cambiar="monolito"]
+  [data-pieza="cambiar"]
+  .p-tile:active::before {
+  color: var(--m-accent-line);
+}
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] .p-tile-ico {
+  order: 3;
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  background: none;
+  box-shadow: none;
+  color: var(--m-text-soft);
+}
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] .p-tile > .m-stack {
+  gap: 4px !important;
+}
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] .p-tile-label {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.m-app[data-ac-cambiar="monolito"] [data-pieza="cambiar"] .p-tile-pill,
+.m-app[data-ac-cambiar="monolito"] .p-cambio-res .p-tile-pill {
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--m-accent-line);
+  font-size: 13px;
+}
+/* El resultado: sin caja, cifras grandes entre líneas. */
+.m-app[data-ac-cambiar="monolito"] .p-cambio-res .p-bezel-core {
+  background: none;
+  box-shadow:
+    inset 0 1px 0 var(--p-linea),
+    inset 0 -1px 0 var(--p-linea);
+  border-radius: 0;
+  padding: 18px 2px;
+}
+.m-app[data-ac-cambiar="monolito"] .p-cambio-res .p-tile-ico {
+  background: none;
+  color: var(--m-text-soft);
+  width: 24px;
+}
+.m-app[data-ac-cambiar="monolito"] .p-cambio-res .p-comp {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.m-app[data-ac-cambiar="monolito"]
+  .p-cambio-res
+  .p-comp-lado[data-lado="despues"] {
+  text-align: left;
+  align-items: flex-start;
+}
+.m-app[data-ac-cambiar="monolito"] .p-cambio-res .p-comp-lado strong {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.m-app[data-ac-cambiar="monolito"]
+  .p-cambio-res
+  .p-comp-lado[data-lado="despues"]
+  strong {
+  animation: p-sube 0.8s 0.2s var(--p-expo) backwards;
+}
+.m-app[data-ac-cambiar="monolito"] .p-cambio-res .p-comp-flecha {
+  width: auto;
+  height: 1px;
+  border-radius: 0;
+  background: var(--p-linea);
+  color: transparent;
+  transform-origin: left;
+  animation: p-traza 1s var(--p-expo) backwards;
+}
+
+/* Cardio: la cifra grande manda; tramos de un trazo; los tipos como teclas de texto. */
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque {
+  background: none;
+  border-radius: 0;
+  box-shadow:
+    inset 0 1px 0 var(--p-linea),
+    inset 0 -1px 0 var(--p-linea);
+  padding: 20px 2px;
+  gap: 16px;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque > .m-row {
+  flex-direction: column;
+  align-items: flex-start !important;
+  gap: 6px;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .m-card-title {
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m-muted);
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque > .m-row > .m-sub {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--m-text);
+  animation: p-sube 0.9s var(--p-expo) backwards;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tramos {
+  gap: 4px;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tramos i {
+  height: 2px;
+  border-radius: 0;
+  background: var(--p-linea);
+  transform-origin: left;
+  animation: p-traza 1s var(--p-expo) backwards;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tramos i:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tramos i:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tramos i:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tramos i:nth-child(5) {
+  animation-delay: 0.32s;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tramos i[data-on] {
+  background: var(--m-text);
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tipos {
+  gap: 0;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tipo {
+  min-height: 64px;
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 1px 0 0 var(--p-linea);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--m-text-soft);
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tipo:first-child {
+  box-shadow: none;
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tipo svg {
+  color: var(--m-text-soft);
+  transition: color 0.3s var(--p-expo);
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tipo:active {
+  color: var(--m-accent-line);
+}
+.m-app[data-ac-cardio="monolito"] .p-cardio-toque .p-tipo:active svg {
+  color: var(--m-accent-line);
+}
+
+/* Ficha: la foto arriba a lo ancho, el nombre grande, todo sin cajas. */
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-bezel-core {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  gap: 16px;
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-cab {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-foto {
+  width: 100%;
+  height: 168px;
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-foto img {
+  object-fit: contain;
+  border-radius: 20px;
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-nombre {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  animation: p-sube 0.9s 0.1s var(--p-expo) backwards;
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-series {
+  position: relative;
+  border-top: 0;
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-series::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--p-linea);
+  transform-origin: left;
+  animation: p-traza 1.1s 0.2s var(--p-expo) backwards;
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-dots i {
+  width: 22px;
+  height: 2px;
+  border-radius: 0;
+  background: var(--p-linea);
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-dots i[data-hecho] {
+  background: var(--m-text);
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-ficha-dots i[data-on] {
+  background: var(--m-accent-line);
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-rapidas {
+  gap: 0;
+  box-shadow:
+    inset 0 1px 0 var(--p-linea),
+    inset 0 -1px 0 var(--p-linea);
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-rapida {
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 1px 0 0 var(--p-linea);
+  padding: 16px 4px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--m-text-soft);
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-rapida:first-child {
+  box-shadow: none;
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-rapida > span:first-child {
+  width: 28px;
+  height: 28px;
+  background: none;
+  box-shadow: none;
+  color: var(--m-text-soft);
+}
+.m-app[data-ac-opciones="monolito"] .p-ficha .p-rapida:active,
+.m-app[data-ac-opciones="monolito"]
+  .p-ficha
+  .p-rapida:active
+  > span:first-child {
+  color: var(--m-accent-line);
+}
+
+/* Bento: una rejilla de líneas finas, números 01·02 y títulos grandes. */
+.m-app[data-ac-explorar="monolito"] .p-bento,
+.m-app[data-ac-explorar="monolito"] .p-bento-fila {
+  gap: 1px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--p-linea);
+  box-shadow: inset 0 0 0 1px var(--p-linea);
+  counter-reset: p-b;
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-fila {
+  counter-reset: p-b 3;
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-tile {
+  counter-increment: p-b;
+  border-radius: 0;
+  background: var(--m-bg);
+  box-shadow: none;
+  padding: 16px;
+  transition: background-color 0.35s var(--p-expo);
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-tile:active {
+  background: var(--m-surface);
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-tile::after {
+  content: counter(p-b, decimal-leading-zero);
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-family: var(--m-font-num-stack);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--m-muted);
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-tile .p-tile-ico {
+  width: 24px;
+  height: 24px;
+  background: none;
+  box-shadow: none;
+  color: var(--m-text-soft);
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-tile[data-alto] .p-tile-label {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-tile .p-tile-label {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-fila .p-bento-tile svg {
+  color: var(--m-text-soft) !important;
+}
+.m-app[data-ac-explorar="monolito"] .p-bento-thumbs > * {
+  border-color: var(--m-bg);
+}
+.m-app[data-ac-explorar="monolito"] .p-herr-hero .p-bezel-core {
+  background: none;
+  box-shadow: inset 0 -1px 0 var(--p-linea);
+  border-radius: 0;
+  padding: 4px 2px 20px;
+}
+.m-app[data-ac-explorar="monolito"] .p-herr-hero .p-tile-ico {
+  background: none;
+  width: 24px;
+  color: var(--m-text-soft);
+}
+.m-app[data-ac-explorar="monolito"] .p-herr-titulo {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  animation: p-sube 0.9s 0.1s var(--p-expo) backwards;
+}
+
+/* Historias: la foto en blanco y negro, el título enorme, la pieza plana. */
+.m-app[data-ac-primeruso="monolito"] .p-historia-fondo {
+  filter: grayscale(1) brightness(0.7);
+}
+.m-app[data-ac-primeruso="monolito"] .p-historia-barras {
+  gap: 4px;
+}
+.m-app[data-ac-primeruso="monolito"] .p-historia-barras i {
+  height: 2px;
+  border-radius: 0;
+}
+.m-app[data-ac-primeruso="monolito"] .p-historia-cuerpo .m-title {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  animation: p-sube 1s 0.1s var(--p-expo) backwards;
+}
+.m-app[data-ac-primeruso="monolito"] .p-historia-cuerpo .m-eyebrow {
+  font-family: var(--m-font-num-stack);
+  font-size: 13px;
+  color: var(--m-text-soft);
+}
+.m-app[data-ac-primeruso="monolito"] .p-historia-pieza .p-bezel-core {
+  background: color-mix(in srgb, var(--m-bg) 82%, transparent);
+  box-shadow: inset 0 0 0 1px var(--p-linea);
+  border-radius: 20px;
+}
+
+/* ════════════════════════ RELIEVE ═══════════════════════════════════════ */
+
+/* En relieve: luz arriba, canto oscuro abajo y sombra que la despega. */
+.m-app[data-ac-cambiar="relieve"] .p-isla[data-pieza="cambiar"],
+.m-app[data-ac-cambiar="relieve"] [data-pieza="cambiar"] .p-tile,
+.m-app[data-ac-cambiar="relieve"] .p-cambio-res .p-bezel-core,
+.m-app[data-ac-cardio="relieve"] .p-cardio-toque .p-tipo,
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-bezel-core,
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-rapida,
+.m-app[data-ac-opciones="relieve"] .p-isla[data-pieza="ficha"],
+.m-app[data-ac-explorar="relieve"] .p-bento-tile,
+.m-app[data-ac-explorar="relieve"] .p-herr-hero .p-bezel-core,
+.m-app[data-ac-primeruso="relieve"] .p-historia-pieza .p-bezel-core {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-surface-3) 88%, #fff 12%),
+    var(--m-surface-2) 45%,
+    color-mix(in srgb, var(--m-surface) 80%, #000) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -3px 0 rgb(0 0 0 / 0.5),
+    0 2px 0 rgb(0 0 0 / 0.8),
+    0 22px 34px -14px rgb(0 0 0 / 0.95),
+    0 6px 10px -4px rgb(0 0 0 / 0.7);
+}
+/* Se inclinan hacia el dedo (acabados.tsx) y vuelven con un resorte. */
+.m-app[data-ac-cambiar="relieve"] .p-isla[data-pieza="cambiar"],
+.m-app[data-ac-cambiar="relieve"] [data-pieza="cambiar"] .p-tile,
+.m-app[data-ac-cardio="relieve"] .p-cardio-toque .p-tipo,
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-bezel,
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-rapida,
+.m-app[data-ac-explorar="relieve"] .p-bento-tile,
+.m-app[data-ac-explorar="relieve"] .p-herr-hero,
+.m-app[data-ac-primeruso="relieve"] .p-historia-pieza .p-bezel {
+  transform: perspective(700px) rotateX(var(--p-rx, 0deg))
+    rotateY(var(--p-ry, 0deg));
+  transition:
+    transform 0.6s var(--p-muelle),
+    box-shadow 0.25s var(--p-expo);
+  animation: p-asienta 0.9s var(--p-muelle) backwards;
+}
+.m-app[data-ac-cambiar="relieve"] .p-isla[data-pieza="cambiar"][data-inclina],
+.m-app[data-ac-cambiar="relieve"] [data-pieza="cambiar"] .p-tile[data-inclina],
+.m-app[data-ac-cardio="relieve"] .p-cardio-toque .p-tipo[data-inclina],
+.m-app[data-ac-opciones="relieve"] .p-ficha [data-inclina],
+.m-app[data-ac-explorar="relieve"] [data-inclina],
+.m-app[data-ac-primeruso="relieve"] .p-historia-pieza .p-bezel[data-inclina] {
+  transition:
+    transform 0.14s var(--p-expo),
+    box-shadow 0.2s var(--p-expo);
+}
+/* Al apretar se hunde: la sombra pasa adentro. */
+.m-app[data-ac-cambiar="relieve"] .p-isla[data-pieza="cambiar"]:active,
+.m-app[data-ac-cambiar="relieve"] [data-pieza="cambiar"] .p-tile:active,
+.m-app[data-ac-cardio="relieve"] .p-cardio-toque .p-tipo:active,
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-rapida:active,
+.m-app[data-ac-opciones="relieve"] .p-isla[data-pieza="ficha"]:active,
+.m-app[data-ac-explorar="relieve"] .p-bento-tile:active {
+  transform: perspective(700px) rotateX(var(--p-rx, 0deg))
+    rotateY(var(--p-ry, 0deg)) translateY(1px) scale(0.985);
+  box-shadow:
+    inset 0 3px 8px rgb(0 0 0 / 0.65),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05),
+    0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+/* Isla: icono abombado, los motivos como fichas apiladas que se abren al tocar. */
+.m-app[data-ac-cambiar="relieve"] .p-isla[data-pieza="cambiar"] .p-isla-lead,
+.m-app[data-ac-opciones="relieve"] .p-isla[data-pieza="ficha"] .p-isla-lead,
+.m-app[data-ac-cambiar="relieve"] [data-pieza="cambiar"] .p-tile-ico,
+.m-app[data-ac-explorar="relieve"] .p-tile-ico {
+  background: radial-gradient(
+    circle at 35% 25%,
+    color-mix(in srgb, var(--m-surface-3) 80%, #fff 20%),
+    var(--m-surface-2) 75%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 6px 12px -4px rgb(0 0 0 / 0.8);
+}
+.m-app[data-ac-cambiar="relieve"] .p-isla[data-pieza="cambiar"] .p-isla-iconos {
+  gap: 0;
+}
+.m-app[data-ac-cambiar="relieve"]
+  .p-isla[data-pieza="cambiar"]
+  .p-isla-iconos
+  > span {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 13px;
+  margin-right: -7px;
+  background: linear-gradient(180deg, var(--m-surface-3), var(--m-surface-2));
+  box-shadow:
+    0 0 0 2px var(--m-surface),
+    0 3px 6px -2px rgb(0 0 0 / 0.8);
+  transition: margin 0.5s var(--p-muelle);
+}
+.m-app[data-ac-cambiar="relieve"]
+  .p-isla[data-pieza="cambiar"]:is(:hover, :active, [data-inclina])
+  .p-isla-iconos
+  > span {
+  margin-right: 3px;
+}
+.m-app[data-ac-cambiar="relieve"]
+  .p-isla[data-pieza="cambiar"]
+  .p-isla-iconos
+  small {
+  margin-left: 14px;
+}
+/* El botón naranja es una tecla: tiene canto y baja al apretar. */
+.m-app[data-ac-cambiar="relieve"] .p-isla[data-pieza="cambiar"] .p-isla-end,
+.m-app[data-ac-opciones="relieve"] .p-isla[data-pieza="ficha"] .p-isla-end {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-accent) 80%, #fff),
+    var(--m-accent) 60%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 3px 0 color-mix(in srgb, var(--m-accent) 55%, #000),
+    0 10px 18px -6px rgb(0 0 0 / 0.8);
+  transition:
+    transform 0.2s var(--p-expo),
+    box-shadow 0.2s var(--p-expo);
+}
+.m-app[data-ac-cambiar="relieve"]
+  .p-isla[data-pieza="cambiar"]:active
+  .p-isla-end,
+.m-app[data-ac-opciones="relieve"]
+  .p-isla[data-pieza="ficha"]:active
+  .p-isla-end {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 0 0 color-mix(in srgb, var(--m-accent) 55%, #000);
+}
+.m-app[data-ac-cambiar="relieve"] .p-isla[data-pieza="cambiar"]::after,
+.m-app[data-ac-opciones="relieve"] .p-isla[data-pieza="ficha"]::after {
+  display: none;
+}
+.m-app[data-ac-cambiar="relieve"] .p-cambio-res .p-comp-flecha {
+  background: linear-gradient(180deg, var(--m-surface-3), var(--m-surface-2));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 4px 8px -2px rgb(0 0 0 / 0.8);
+}
+
+/* Cardio: los tramos son ranuras; lo hecho, cuentas naranjas que sobresalen. */
+.m-app[data-ac-cardio="relieve"] .p-cardio-toque .p-tramos i {
+  height: 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--m-bg) 70%, #000);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.8),
+    0 1px 0 rgb(255 255 255 / 0.06);
+}
+.m-app[data-ac-cardio="relieve"] .p-cardio-toque .p-tramos i[data-on] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-accent) 75%, #fff),
+    var(--m-accent) 55%,
+    color-mix(in srgb, var(--m-accent) 80%, #000)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 2px 6px -1px color-mix(in srgb, var(--m-accent) 60%, #000);
+  animation: p-asienta 0.7s var(--p-muelle) backwards;
+}
+.m-app[data-ac-cardio="relieve"] .p-cardio-toque .p-tipo svg {
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.7));
+}
+
+/* Ficha: la foto grabada en la superficie; las series, ranuras. */
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-ficha-foto img {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.2),
+    0 0 0 3px color-mix(in srgb, var(--m-bg) 70%, #000),
+    0 0 0 4px rgb(255 255 255 / 0.06);
+}
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-ficha-dots i {
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--m-bg) 70%, #000);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.8);
+}
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-ficha-dots i[data-hecho] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--m-accent) 75%, #fff),
+    var(--m-accent)
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.m-app[data-ac-opciones="relieve"] .p-ficha .p-rapida > span:first-child {
+  background: radial-gradient(
+    circle at 35% 25%,
+    color-mix(in srgb, var(--m-surface-3) 80%, #fff 20%),
+    var(--m-surface-2) 75%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 6px 12px -4px rgb(0 0 0 / 0.8);
+}
+
+/* Bento: las fotos de la biblioteca salen de la tarjeta al inclinarla. */
+.m-app[data-ac-explorar="relieve"] .p-bento-tile {
+  overflow: visible;
+  transform-style: preserve-3d;
+}
+.m-app[data-ac-explorar="relieve"] .p-bento-thumbs {
+  transform: translateZ(22px);
+  transition: transform 0.5s var(--p-muelle);
+}
+.m-app[data-ac-explorar="relieve"] .p-bento-thumbs > * {
+  box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.8);
+}
+.m-app[data-ac-explorar="relieve"] .p-bento-tile .p-tile-ico {
+  transform: translateZ(14px);
+}
+
+/* Historias: la pieza se mece en el aire; las barras son ranuras. */
+.m-app[data-ac-primeruso="relieve"] .p-historia-pieza {
+  animation: p-vaiven 7s var(--p-seno) infinite alternate;
+  transform-style: preserve-3d;
+}
+.m-app[data-ac-primeruso="relieve"] .p-historia-pieza .p-bezel {
+  box-shadow: 0 50px 80px -40px rgb(0 0 0 / 1);
+}
+.m-app[data-ac-primeruso="relieve"] .p-historia-barras i {
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.45);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.8),
+    0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+/* ═══ Reducir movimiento: se queda el diseño, se quita el movimiento ═══════ */
+@media (prefers-reduced-motion: reduce) {
+  .m-app[data-ac-cambiar] :is(.p-isla, [data-pieza], .p-cambio-res),
+  .m-app[data-ac-cambiar] :is(.p-isla, [data-pieza], .p-cambio-res)::before,
+  .m-app[data-ac-cambiar] :is(.p-isla, [data-pieza], .p-cambio-res)::after,
+  .m-app[data-ac-cambiar] :is(.p-isla, [data-pieza], .p-cambio-res) *,
+  .m-app[data-ac-cambiar] :is(.p-isla, [data-pieza], .p-cambio-res) *::before,
+  .m-app[data-ac-cambiar] :is(.p-isla, [data-pieza], .p-cambio-res) *::after,
+  .m-app[data-ac-cardio] .p-cardio-toque,
+  .m-app[data-ac-cardio] .p-cardio-toque *,
+  .m-app[data-ac-cardio] .p-cardio-toque::before,
+  .m-app[data-ac-opciones] .p-ficha *,
+  .m-app[data-ac-opciones] .p-ficha *::before,
+  .m-app[data-ac-opciones] .p-ficha *::after,
+  .m-app[data-ac-explorar] .p-bento-tile,
+  .m-app[data-ac-explorar] .p-bento-tile::before,
+  .m-app[data-ac-explorar] .p-bento *,
+  .m-app[data-ac-explorar] .p-bento-fila *,
+  .m-app[data-ac-explorar] .p-herr-hero,
+  .m-app[data-ac-explorar] .p-herr-hero *,
+  .m-app[data-ac-explorar] .p-herr-hero *::before,
+  .m-app[data-ac-opciones] .p-ficha .p-bezel,
+  .m-app[data-ac-opciones] .p-ficha .p-rapida,
+  .m-app[data-ac-primeruso] .p-historia *,
+  .m-app[data-ac-primeruso] .p-historia *::before,
+  .m-app[data-ac-primeruso] .p-historia *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+  }
+  .m-app[data-ac-primeruso="relieve"] .p-historia-pieza,
+  .m-app[data-ac-primeruso="aurora"] .p-historia-pieza,
+  .m-app[data-ac-explorar="aurora"] .p-bento-thumbs > * {
+    animation: none !important;
+  }
+}

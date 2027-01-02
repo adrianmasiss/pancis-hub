@@ -1,4 +1,11 @@
-import type { DisenoId, Mov, Piel, Variante } from "./estado";
+import type {
+  Acabado,
+  AcabadoId,
+  DisenoId,
+  Mov,
+  Piel,
+  Variante,
+} from "./estado";
 import { P } from "./rutas";
 
 /**
@@ -171,4 +178,49 @@ export const MOVS: { value: Mov; label: string; idea: string }[] = [
     label: "Cinético",
     idea: "Las cifras ruedan como un marcador y los títulos suben de una ranura",
   },
+];
+
+/**
+ * Paso 6: tres direcciones nuevas para cada pieza elegida. Misma función, mismo
+ * lugar y mismos toques; cambia el diseño de la pieza. Ninguna lleva una
+ * tarjeta dentro de otra.
+ */
+export const ACABADOS: { value: Acabado; label: string; idea: string }[] = [
+  {
+    value: "elegido",
+    label: "Elegido",
+    idea: "El diseño que elegiste en el paso 3",
+  },
+  {
+    value: "aurora",
+    label: "Aurora",
+    idea: "Una luz naranja viva detrás de la pieza, iconos con halo y progreso que brilla",
+  },
+  {
+    value: "monolito",
+    label: "Monolito",
+    idea: "Editorial: tipografía grande, líneas finas, números 01·02 y el naranja solo en lo que tocas",
+  },
+  {
+    value: "relieve",
+    label: "Relieve",
+    idea: "Táctil: piezas en relieve que se hunden al tocarlas y se inclinan con el dedo",
+  },
+];
+
+/** Las piezas elegidas que tienen rediseño, y dónde verlas. */
+export const PIEZAS_ACABADO: {
+  id: AcabadoId;
+  nombre: string;
+  href: string;
+}[] = [
+  { id: "cambiar", nombre: "Isla · Cambiar hoy", href: P.hoy },
+  { id: "cardio", nombre: "Cardio · Un toque", href: P.entrenar },
+  { id: "opciones", nombre: "Ficha del ejercicio", href: P.sesion },
+  {
+    id: "explorar",
+    nombre: "Bento · Explorar",
+    href: `${P.nutricion}?vista=explorar`,
+  },
+  { id: "primeruso", nombre: "Historias · Primer uso", href: P.recorrido },
 ];

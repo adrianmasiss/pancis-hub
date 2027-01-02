@@ -34,12 +34,15 @@ export function Isla({
   titulo,
   sub,
   iconos,
+  pieza,
   onClick,
 }: {
   icon: ReactNode;
   titulo: string;
   sub?: string;
   iconos?: ReactNode[];
+  /** Qué pieza es (para su rediseño en el panel). */
+  pieza?: string;
   onClick: () => void;
 }) {
   return (
@@ -47,6 +50,7 @@ export function Isla({
       type="button"
       className="p-isla m-press"
       data-premium={iconos ? "" : undefined}
+      data-pieza={pieza}
       onClick={onClick}
     >
       <Haptic />
